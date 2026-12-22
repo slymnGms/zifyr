@@ -567,6 +567,45 @@
   @media (max-width: 520px) { .topbar a.doc { display: none; } .viewer[data-mode="drive"] .hint { display: none; } .hud { padding: 8px 10px; gap: 3px 10px; font-size: 11px; } .bar { width: 84px; } }
   .below { padding: 0 max(env(safe-area-inset-right), var(--s4)) calc(var(--s7) + env(safe-area-inset-bottom)) max(env(safe-area-inset-left), var(--s4)); max-width: 1100px; margin-inline: auto; }
 
+  /* Film: görüntüleyici bütün genişliği alır; denetimler oynarken solar, hareket ya da odakla geri gelir */
+  .stage:has(.viewer[data-mode="film"]) { grid-template-columns: minmax(0, 1fr); }
+  .stage:has(.viewer[data-mode="film"]) .info, .viewer[data-mode="film"] .hint, .viewer[data-mode="film"] #padChip { display: none; }
+  .viewer[data-mode="film"] { background: oklch(0.12 0.008 270); }
+  .viewer[data-mode="film"] { background: oklch(0.07 0.004 270); }
+  .filmad { position: absolute; z-index: 1; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7em; pointer-events: none; color: oklch(0.93 0.006 270); font-size: clamp(20px, 2.3vw, 34px); font-weight: 600; letter-spacing: .2em; text-indent: .2em; }
+  .filmad::after { content: ''; width: min(9em, 56vw); height: 1px; background: oklch(0.93 0.006 270); opacity: .6; }
+  .filmad[hidden] { display: none; }
+  .viewer.film-oynuyor .filmtrack > span { visibility: hidden; }
+  .filmbar {
+    position: absolute; z-index: 2; left: 50%; bottom: max(var(--s3), env(safe-area-inset-bottom)); translate: -50% 0; width: min(680px, 100% - 2 * var(--s3));
+    display: flex; align-items: center; gap: var(--s2); padding: 6px; border-radius: var(--r-m); border: 1px solid var(--border);
+  }
+  .filmbar .btn { min-width: 44px; padding: 0 var(--s3); flex-shrink: 0; border-radius: calc(var(--r-m) - 6px); font-size: var(--fs-xs); white-space: nowrap; }
+  .filmbar .btn:has(svg) { padding: 0; }
+  .filmbar .btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .filmtrack { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: var(--s2); padding-inline: var(--s1); height: 44px; font-size: var(--fs-xs); line-height: 1.2; color: var(--text-2); position: relative; }
+  .filmtrack > span { align-self: start; padding-top: 3px; }
+  .filmname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: 600; }
+  .filmtrack input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; cursor: pointer; padding-top: 18px; border-radius: 6px; }
+  .filmtrack input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) calc(var(--p, 0) * 100%), oklch(1 0 0 / 0.2) 0); }
+  .filmtrack input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) calc(var(--p, 0) * 100%), oklch(1 0 0 / 0.2) 0); }
+  .filmtrack input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--accent); }
+  .filmtrack input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--accent); }
+  .filmend { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(max(var(--s3), env(safe-area-inset-bottom)) + 74px); display: flex; justify-content: center; gap: var(--s3); }
+  .filmend .btn { min-height: 48px; padding-inline: var(--s5); }
+  .filmend .btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: no-preference) {
+    .filmend:not([hidden]) .btn { animation: filmend 280ms var(--ease-out) backwards; } .filmend:not([hidden]) .btn + .btn { animation-delay: 70ms; }
+    @keyframes filmend { from { opacity: 0; scale: .97; } }
+  }
+  .viewer[data-mode="film"] .toolbar { z-index: 2; }
+  .viewer[data-mode="film"] .toolbar, .filmbar { transition: opacity 240ms var(--ease-out); }
+  .viewer.film-idle .toolbar, .viewer.film-idle .filmbar { opacity: 0; }
+  .viewer.film-idle, .viewer.film-idle canvas { cursor: none; }
+  .viewer:fullscreen { width: 100vw; height: 100dvh; border-radius: 0; }
+  /* Beş sekme 375 px'te tek satıra sığar */
+  @media (max-width: 520px) { .viewer .toolbar .tabs { padding: 3px; gap: 0; } .viewer .toolbar .tab { padding-inline: clamp(6px, 2.4vw, 12px); } }
+
 </style>
 </head>
 <body>
@@ -586,6 +625,7 @@
           <button class="tab" role="tab" data-mode="body" data-text="Gövde" aria-selected="true"><span>Gövde</span></button>
           <button class="tab" role="tab" data-mode="inside" data-text="İç düzen" aria-selected="false"><span>İç düzen</span></button>
           <button class="tab" role="tab" data-mode="assembly" data-text="Montaj" aria-selected="false"><span>Montaj</span></button>
+          <button class="tab" role="tab" data-mode="film" data-text="Film" aria-selected="false"><span>Film</span></button>
           <button class="tab" role="tab" data-mode="drive" data-text="Sür" aria-selected="false"><span>Sür</span></button>
         </div>
         <div class="right">
@@ -790,6 +830,25 @@
         <div class="stepinfo"><span class="num" id="stepNum">Montaj</span><span id="stepTitle"></span><span class="substep" id="stepSub"></span><span class="progress"><i id="stepBar"></i></span></div>
         <button class="btn" id="stepSpeed" aria-label="Hız: 1 kat">1×</button>
         <button class="btn" id="stepNext" aria-label="Sonraki adım"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <p class="filmad" id="filmAd" hidden>Zifyr</p>
+      <div class="filmend" id="filmStart" hidden>
+        <button class="btn primary" id="filmLoud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>Sesli izle</button>
+      </div>
+      <div class="filmend" id="filmEnd" hidden>
+        <button class="btn" id="filmAgain">Yeniden izle</button>
+        <button class="btn primary" id="filmDrive">Sür</button>
+      </div>
+      <div class="filmbar glass" id="filmBar" role="group" aria-label="Zifyr filmi denetimleri" hidden>
+        <button class="btn" id="filmPlay" aria-label="Oynat" aria-keyshortcuts="Space"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+        <button class="btn" id="filmPrev" aria-label="Önceki plan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="btn" id="filmNext" aria-label="Sonraki plan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div class="filmtrack">
+          <span class="filmname" id="filmName"></span><span class="num" id="filmTime"></span>
+          <input type="range" id="filmSeek" min="0" max="70" step="0.1" value="0" aria-label="Zifyr filmi, konum">
+        </div>
+        <button class="btn" id="filmCam" hidden>Film kamerası</button>
+        <button class="btn" id="filmFull" aria-label="Tam ekran" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
     </div>
 
@@ -1124,7 +1183,7 @@ window.__modelLoading = true;
 const skel = document.getElementById('skeleton');
 skel.innerHTML = '<span class="skload"><span>3D model yükleniyor</span><span class="skbar"><i></i></span><span class="num" id="skPct">%0</span></span>';
 const skBar = skel.querySelector('.skbar i'), skPct = document.getElementById('skPct');
-const MODEL_BYTES = 2066272;   // ilerleme çubuğu için (sunucu boyut bildirmezse)
+const MODEL_BYTES = 2069184;   // ilerleme çubuğu için (sunucu boyut bildirmezse)
 function loadFail(err) {
   console.warn('Model yüklenemedi', err);
   window.__loadFail('3D model ya da verisi indirilemedi. Bağlantını kontrol et.');
@@ -1847,12 +1906,13 @@ const cv = renderer.domElement;
 cv.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
 cv.addEventListener('pointerup', (e) => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+  if (mode === 'film') return FILM.tap(e);
   const part = pick(e), px = hitPix();
   if (px) { brush(px.key); openZone(px.zone); return; }
   if (part && mode !== 'drive' && LEDUI.side !== 'led') select(part);
 });
 cv.addEventListener('pointermove', (e) => {
-  if (e.buttons) return;
+  if (e.buttons || mode === 'film') return;
   const part = pick(e), px = hitPix();
   if (LEDUI.side === 'led') setHoverPx(px?.key || null);
   if (mode === 'drive') { cv.style.cursor = px ? 'crosshair' : ''; return; }
@@ -1863,7 +1923,7 @@ cv.addEventListener('pointermove', (e) => {
 cv.addEventListener('pointerleave', () => { setHover(null); if (LEDUI.side === 'led') setHoverPx(null); });
 
 /* =====================================================================
-   Modlar: Gövde · İç düzen · Montaj · Sür
+   Modlar: Gövde · İç düzen · Montaj · Film · Sür
    ===================================================================== */
 let mode = 'body';
 let explodeTarget = 0, explode = 0, splitTarget = 0, split = 0;
@@ -1874,12 +1934,13 @@ const HINTS = {
   body: 'Döndürmek için sürükle, yakınlaştırmak için kaydır. Parçaya tıkla, ne işe yaradığını gör.',
   inside: 'Dört kat: şasi, elektronik, ışıklar ve gövde. Kablolar renkli; bir katı gizlemek için soldaki düğmelere bas.',
   assembly: '',
+  film: '',
   drive: '',
 };
 const tabs = [...document.querySelectorAll('.viewer .tab[data-mode]')];
 function setMode(m) {
   if (m === mode) return;
-  const wasDrive = mode === 'drive', wasAssembly = mode === 'assembly';
+  const wasDrive = mode === 'drive', wasAssembly = mode === 'assembly', wasFilm = mode === 'film';
   mode = m;
   viewer.dataset.mode = m;
   for (const t of tabs) {
@@ -1895,6 +1956,7 @@ function setMode(m) {
   document.querySelector('#tabPart span').textContent = m === 'drive' ? 'Sahne' : 'Parça';
   document.getElementById('tabPart').dataset.text = m === 'drive' ? 'Sahne' : 'Parça';
   document.getElementById('rsOff').hidden = m === 'drive';
+  if (wasFilm) { FILM.leave(); resize(); }                            // yan sütun geri geldi: hazır kamera uzaklığı yeni orana göre
   stepper.hidden = m !== 'assembly';
   setNight(m === 'drive');
   if (wasDrive) { resetCar(); setView('car'); }
@@ -1903,6 +1965,7 @@ function setMode(m) {
   if (m === 'assembly') SEQ.enter();
   applyVisibility();
   applyLayers();
+  if (m === 'film') FILM.enter();   // görünürlük kurulduktan sonra: düğümleri film yönetir
   writeHash();
 }
 for (const t of tabs) {
@@ -2522,9 +2585,1109 @@ const SEQ = (() => {
   });
   // Montajda LED rengi: yalnız denenen bölgeler yanar
   const led = (px, c) => (lit && lit.has(px.zone) ? c : [0, 0, 0]);
-  return { enter, leave, tick, open, go, cur, N, led, evalOp, hash: () => `${cur.kind}-adim-${cur.S + 1}`, stepOf: (S) => go(S, 0, !reduced),
+  return { enter, leave, tick, open, go, cur, N, led, data: { BM, own, P2G, B2G, poseOf }, evalOp, hash: () => `${cur.kind}-adim-${cur.S + 1}`, stepOf: (S) => go(S, 0, !reduced),
     counts: { montaj: BM.steps.length, sokum: BS.steps.length } };
 })();
+
+/* =====================================================================
+   Film: tanıtım fragmanı (72 sn, müzikle eş). Her plan kendi sahne durumunu kurar: hangi aşamaya kadar takılı olduğu (st),
+   planda hareket eden parçalar (a), kamera, ışık. Parçaların hepsi gösterilmez; gerisi planlar arasında takılmış olur.
+   Bütün hareket film saatinin (t) saf işlevidir: seek(t) her zaman aynı kareyi verir.
+   Çerçeve: ROOT yerel (x sol, y yukarı, z burun, cm). Kamera az: 0 burundan, 90 soldan, 180 kuyruktan.
+   ===================================================================== */
+const FILM = (() => {
+  const { BM, poseOf } = SEQ.data, N = SEQ.N;
+  const V = (a) => new THREE.Vector3(...a), UP = V([0, 1, 0]);
+  const cl = (x) => Math.min(1, Math.max(0, x)), smooth = (x) => { x = cl(x); return x * x * (3 - 2 * x); }, out3 = (x) => 1 - (1 - cl(x)) ** 3;
+
+  /* Ritim: kesmeler, oturma anları ve sentez müzik bu ızgaradadır; planlar vuruş numarasıyla yazılır.
+     uyanis: müziğin sessizlikten sonraki büyük vuruşu. FILM_MUZIK'in 0. saniyesi filmin 0. saniyesidir; yalnız ses açılınca istenir. '' ya da yüklenemezse sentez alt yapı çalar. */
+  const RITIM = { bpm: 100, ofset: 0.05, uyanis: 64.25 }, FILM_MUZIK = 'assets/ses/film.m4a', FILM_FINAL = 'assets/ses/final.m4a', DUR = 72;
+  const BT = 60 / RITIM.bpm, B = (b) => RITIM.ofset + b * BT;
+  // Aşamalar: düğüm hangi aşamada takılmış sayılır (ilk eşleşen kural)
+  const ST = ['yok', 'sasi', 'aks', 'jant', 'motor', 'guc', 'kablo', 'kat', 'iskelet', 'fis', 'on', 'cevre', 'alt', 'panel', 'yuzgec', 'kaput'];
+  const STAGE = [
+    ['jant', /^wheel_/], ['sasi', /^(chassis_plate|side_guards|diff_|center_|shock_tower)/], ['aks', /^(arm|knuckle|upright|dogbone|ulink|shockb|shockr|spring)_/],
+    ['motor', /^(motor_|steering|tierod_|bumper_front|body_post_)/], ['guc', /^(battery_|esc|hall_|guc_|pil_kayis)/], ['kablo', /^(kb|fis|klips)_(sasi|pil)/],
+    ['kat', /^(deck_plate|pi5|ana_kart|gnss|pi_5v|(kb|fis)_kat_K_)/], ['kaput', /^(body_hood|hinge_tongue_(nose|hood)|.*kaput|.*_hood)/], ['iskelet', /^(frame_|kanal_govde|nose_panel)/],
+    ['fis', /^((kb|fis|klips)_kat|park_klips)/], ['on', /^(carrier_front|cob_front|led_(v|intake)|camera_front|park_F|ir_gun|(kb|fis|klips)_on|zone_F)/],
+    ['yuzgec', /^(fin|led_fin|carrier_fin)/], ['alt', /^(alt_|cikis|giris)/], ['panel', /^(body_|liner|cam_glass|win_gun|airbrake|hinge_tongue)/], ['cevre', /./],
+  ];
+  const KABUK = /^(body_(?!post)|liner|fin|led_|cob_|wheel_|cam_glass|win_gun|park_|alt_|arm_|upright|knuckle|chassis_plate|spring|shock|dogbone|carrier_(front|rear|side)|airbrake|hinge|camera)/;   // gövde kapalıyken çizilenler
+  const GOVDE = /^(body_(?!post)|liner|led_|wheel_|fin)/;
+
+  /* --- Planlar: S(vuruş, kimlik, { st aşama, no / only görünürlük, a hareketler, kamera, ışık }) ---
+     Hareket: [düğümler, oturma vuruşu, { D başlangıç kayması (cm), rot derece, turn eksende tur, d süre (vuruş), g sıradaki parça gecikmesi, tip }]
+     Kamera: f konu, z konunun kadrajdaki payı, az / el / r açı, fov mercek, roll eğim, off kayma, ride hareketli parçayla git, e hız eğrisi; ya da path + look
+     wi / wo savrulma (derece, girişte / çıkışta), dof bulanıklık, L ışık: k tepe, r kenar, f dolgu, w sıcak, e ortam, s şerit [baştan, sona], h sis, fa / fe dolgu yönü; yer: zemindeki ışık lekesi, b: gövdede kayan ışık şeridi [baştan, sona] (cm), bx ekseni, bk gücü
+     ar: arka düzen (ufuk | softbox | huzme | sis | yok), kiv kıvılcım, toz su tozu, rad ışınsal bulanıklık */
+  const STAGE_P = ST.indexOf('panel'), SHOTS = [], S = (b, id, o) => SHOTS.push({ b, id, t: b ? B(b) : 0, ...o });
+  const W = (o) => (w, T, t) => ({ on: true, tire: true, rim: 0, nut: 0, ang: 0, dz: 0, ox: 0, ...o(w, T, t) });
+  const rem = (x) => (x <= 0 ? 1 : x >= 1 ? 0 : x < 0.5 ? 0.16 + 0.84 * (1 - x / 0.5) ** 2 : x < 0.9 ? 0.05 + 0.11 * (1 - (x - 0.5) / 0.4) : 0.05 * (1 - ((x - 0.9) / 0.1) ** 2));   // hızlı yaklaşır, oturmadan önce ağırlaşır, vuruşta sert oturur
+  const to = (t, h, d) => cl(1 - (B(h) - t) / (d * BT));             // h vuruşunda biten d vuruşluk ilerleme
+
+  // I. Karanlıktan: az plan, sabırlı
+  S(0, 'lastik', { ar: 'ufuk', ad: 'Tekerler', st: 'yok', wh: W((w, T) => ({ on: w.k === 0, rim: null, dz: -24 + 50 * (T / 3.05) ** 1.25, ang: 0 })), path: [[20.5, 1.5, 60], [19, 1.3, 60]], look: 'w0', fov: [20, 22], L: { k: 0.25, r: 5, f: 0, w: 1.2, h: 1.0 }, dof: 0.012, kare: 1 });
+  S(5, 'halka', { ar: 'softbox', ad: 'Tekerler', st: 'yok', wh: W((w, T) => ({ rim: null, dz: -(9 + w.k * 7) * (1 - out3(T / 1.55)) })), f: /^wheel_F/, z: [1.15, 0.92], az: [90, 90], el: [0, 0], fov: [17, 17], e: 'out', L: { k: 0.2, r: 4, f: 0, w: 0.6, h: 1.3 }, dof: 0.006 });
+  S(8, 'plaka', { ar: 'huzme', ad: 'Şasi', st: 'yok', wh: null, a: [[/^(chassis_plate|side_guards)$/, 11, { D: [0, 17, 6], rot: [10, 0, 5], d: 3.6 }]], f: /^chassis_plate$/, z: [1.1, 0.95], az: [34, 20], el: [9, 13], fov: [30, 26], L: { k: 0.35, r: 5, f: 0.1, w: 0.7, h: 1.1 }, dof: 0.006, kare: 1 });
+  S(12, 'kus', { ad: 'Şasi', st: 'yok', show: /^(chassis_plate|side_guards)$/, wh: null, a: [[/^diff_front/, 13, { D: [0, 3, 20], d: 1.6 }], [/^diff_rear/, 14, { D: [0, 3, -20], d: 1.6 }], [/^center_diff/, 14.5, { D: [16, 3, 0], d: 1.6 }], [/^shock_tower/, 15, { D: [0, 9, 0], d: 1.4 }]], f: /^chassis_plate$/, z: [0.98, 0.86], az: [90, 84], el: [89, 89], fov: [24, 24], L: { k: 0.45, r: 2.6, f: 0.1, w: 1.2, h: 0 }, dof: 0 });
+
+  // II. Mekanik: 1,2–2,4 sn'lik planlar
+  S(16, 'mil', { ad: 'Aktarma', st: 'sasi', no: /^shock_tower/, wh: null, a: [[/^center_shafts/, 17, { D: [0, 0, 17], turn: 1.2, d: 1.5 }]], f: /^center_diff/, z: [0.8, 0.95], az: [28, 36], el: [24, 17], fov: [22, 20], roll: [-7, -4], L: { k: 0.6, r: 5, w: 1.6, e: 0.7, h: 0.4 }, dof: 0.02 });
+  S(18, 'yay', { ad: 'Süspansiyon', st: 'aks', no: /^(shock[br]|spring)_FL$/, wh: null, a: [[/^(shock[br]|spring)_FL$/, 19.5, { D: [-6.3, 10, 0], turn: 0.4, ax: [-0.53, 0.85, 0], d: 2 }]], f: /^spring_FL/, z: [1.0, 1.2], az: [44, 58], el: [16, 9], fov: [30, 24], ride: 0.1, L: { k: 0.6, r: 4, w: 1.4, e: 0.8, h: 0 }, dof: 0.022, sikis: 'spring_FL', kare: 1 });
+  S(21, 'kollar', { ar: 'sis', ad: 'Süspansiyon', st: 'aks', no: /^(arm|ulink|dogbone|knuckle|upright)_R/, wh: null, a: [[/^(arm|ulink|dogbone|knuckle|upright)_RL/, 22, { D: [17, 1, -3], rot: [0, 0, 10], d: 1.6 }], [/^(arm|ulink|dogbone|knuckle|upright)_RR/, 22, { D: [-17, 1, -3], rot: [0, 0, -10], d: 1.6 }]], f: /^(shock_tower_R|upright_R|chassis_plate$)/, z: [0.74, 0.86], az: [180, 176], el: [4, 6], fov: [66, 60], e: 'out', L: { k: 0.9, f: 0.6, r: 5, w: 1.6, h: 1.2 }, dof: 0.004 });
+  S(23, 'porya', { ar: 'huzme', ad: 'Süspansiyon', st: 'aks', no: /^(knuckle|upright)_FL/, wh: null, a: [[/^(knuckle|upright)_FL/, 24, { D: [10, 0, 0], rot: [50, 0, 0], d: 1.4 }]], f: /^knuckle_FL/, z: [0.85, 1.0], az: [60, 72], el: [10, 5], fov: [17, 16], roll: [6, 4], L: { k: 0.5, r: 6, w: 2, e: 0.9, h: 0.3 }, dof: 0.022, wo: 26 });
+  S(25, 'bijon', { ad: 'Tekerler', st: 'jant', wh: W((w, T, t) => ({ nut: w.k ? 0 : 15 * rem(to(t, 27, 2.2)), nutA: w.k ? 0 : -30 * rem(to(t, 27, 2.2)) })), f: [[15.3, 5, 16.5], 0.95], z: [0.62, 0.8], az: [48, 74], el: [14, 6], fov: [40, 26], ride: 'nut', wi: -26, L: { k: 0.4, f: 0.5, fe: 10, fa: 34, r: 6, w: 2.2, e: 1.2, h: 0.4 }, dof: 0.022, hit: 27, kiv: { p: [15.4, 5, 16.5], n: [1, 0.2, 0], hit: 27 }, kare: 1 });
+  S(28, 'jant', { ar: 'softbox', ad: 'Tekerler', st: 'jant', wh: W((w, T) => ({ ang: -34 * T + 12 * T * T * 0.9 })), f: /^wheel_FL$/, z: [1.1, 0.96], az: [90, 90], el: [0, 0], fov: [16, 16], L: { k: 0.4, f: 1.1, r: 5, w: 1.8, e: 1.3, s: [-60, 40], h: 0.5 }, dof: 0.008 });
+  S(30, 'fan', { ad: 'Soğutma', st: 'yok', show: /^(fan_|kopru_)/, wh: null, rotor: (T) => 40 * T, f: /^fan_emis/, z: [1.05, 0.98], az: [14, 6], el: [0, 0], fov: [18, 18], L: { k: 0.25, f: 1.6, fa: 74, fe: 6, r: 4, w: 1.8, e: 0.9, h: 0 }, dof: 0.012 });
+  S(31, 'motor', { ar: 'huzme', ad: 'Güç', st: 'motor', no: /^motor_/, a: [[/^motor_/, 34, { D: [0, 2.5, -19], rot: [0, 0, 60], d: 2.8 }]], f: /^motor_4074/, z: [0.75, 0.95], az: [152, 128], el: [44, 34], fov: [38, 24], ride: 0.4, L: { k: 0.8, r: 6, w: 1.8, e: 1, h: 0.5 }, dof: 0.016, kare: 1 });
+  S(35, 'pil', { ar: 'huzme', ad: 'Güç', st: 'guc', no: /^(battery_lipo|pil_kayis)/, a: [[/^(battery_lipo|pil_kayis)/, 36, { D: [-7, 21, 4], rot: [8, 0, 14], d: 1.6 }]], f: /^battery_lipo/, z: [0.8, 0.9], az: [-52, -66], el: [44, 30], fov: [62, 50], ride: 0.85, roll: [8, 0], L: { k: 0.8, r: 4, w: 1.4, h: 0.3 }, dof: 0.008 });
+  S(37, 'faz', { ad: 'Güç', st: 'kablo', no: /_J_/, a: [[/^kb_sasi_M_A/, 38, { d: 1.8 }], [/^kb_sasi_M_B/, 38.5, { d: 1.8 }], [/^kb_sasi_M_C/, 39, { d: 1.8 }]], f: /^(fis_sasi_M_._A|kb_sasi_M_A)/, z: [0.8, 1.05], az: [66, 82], el: [22, 13], fov: [18, 16], L: { k: 0.8, r: 5, w: 1.8, h: 0 }, dof: 0.024 });
+  S(40, 'guc', { ad: 'Güç', st: 'kablo', no: /_J_ESC/, a: [[/^kb_sasi_J_ESC$/, 41, { d: 1.8 }]], f: /^fis_sasi_J_ESC_/, z: [0.62, 0.85], az: [24, 10], el: [36, 26], fov: [24, 18], roll: [-8, -5], L: { k: 0.8, r: 5, w: 2.4, h: 0 }, dof: 0.022, wo: -28 });
+  S(42, 'katlar', { ad: 'Elektronik', st: 'kablo', a: [[/^deck_plate/, 43, { D: [0, 3, -30], d: 1.8 }], [/^ana_kart/, 44, { D: [24, 4, 0], d: 1.8 }], [/^pi5/, 44.5, { D: [-24, 4, 0], d: 1.8 }]], f: /^deck_plate$/, z: [1.05, 0.98], az: [88, 92], el: [88, 88], fov: [22, 22], wi: 28, L: { k: 0.8, r: 2.4, w: 1.2, h: 0 }, dof: 0 });
+  S(45, 'kent', { ad: 'Elektronik', st: 'kat', path: [[-3.4, 11.6, 12.4], [-0.2, 11.0, 7.6], [2.0, 10.7, 3.4]], look: [[3.6, 8.9, 0], [3.6, 8.8, -5]], fov: [34, 30], fd: [[2.6, 9.2, 3], [3.2, 9.2, -1.5]], L: { k: 0.8, r: 3, w: 1.4, e: 0.8, h: 0.3 }, dof: 0.018, sh: 0.5, kare: 1 });
+  S(47, 'fisler', { ad: 'Elektronik', st: 'kat', no: /_kat_K_US/, a: [[/^kb_kat_K_USB$/, 48, { d: 1.7 }], [/^kb_kat_K_USBC$/, 48.5, { d: 1.7 }]], f: /^fis_kat_K_USB_/, z: [0.62, 0.8], az: [214, 196], el: [20, 13], fov: [22, 18], L: { k: 0.8, r: 5, w: 2, h: 0 }, dof: 0.024 });
+  S(49, 'iskelet', { ar: 'ufuk', ad: 'İskelet', st: 'kat', a: [[/^frame_hoops/, 51, { D: [0, 24, 0], rot: [4, 0, 0], d: 2.6 }]], f: /^(frame_hoops|wheel_F)/, z: [1.0, 0.92], az: [6, 0], el: [1.5, 2.5], fov: [19, 17], L: { k: 0.25, r: 4, w: 1.2, h: 1.5 }, dof: 0.004, kiv: { p: [7.4, 9.2, 8], n: [0.4, 1, 0.5], hit: 51 }, kare: 1 });
+  S(52, 'boru', { ad: 'İskelet', st: 'iskelet', no: /^(frame_tubes|frame_nose)/, a: [[/^frame_tubes/, 53, { D: [0, 0, 34], d: 1.5 }]], path: [[-3, 13.5, 30], [-2, 12.6, 27]], look: [[0, 8.5, 0], [0, 8.5, -4]], fov: [66, 60], roll: [9, 5], fd: [[0, 10, 8], [0, 10, 8]], L: { k: 1.4, f: 0.8, r: 5, w: 1.6, h: 0.8 }, dof: 0.004 });
+  S(54, 'serit', { ar: 'huzme', ad: 'Ön modül', st: 'on', no: /^(led_v|cob_front)/, a: [[/^(led_v|cob_front)/, 55, { D: [0, 0, 13], d: 1.6 }]], f: [[8, 6.7, 26], 2.6], z: [0.8, 1.0], az: [74, 66], el: [9, 5], fov: [17, 15], L: { k: 0.5, f: 0.5, r: 6, w: 2.2, e: 1, h: 0.5 }, dof: 0.02 });
+  S(56, 'icinden', { ad: 'İçinden geçiş', st: 'cevre', no: /^(side_guards|carrier_side|hava_|kanal_kapak|filtre)/, path: [[-5.6, 7.2, 46], [-6.4, 7.4, 33], [-6.75, 8.5, 26], [-7.4, 8.6, 21], [-9, 8.2, 16], [-9, 6.2, 12], [-9, 5.5, 7], [-9, 5.5, -10], [-6.9, 5.5, -14], [-5.3, 5, -17.4], [-6, 4.1, -20.5], [-5.6, 4.5, -22]], ahead: 6, kay: [2.6, 0.5, 0], fov: [72, 82], e: 'sm2', wo: 30, sh: 0.4, L: { k: 1.3, r: 2, f: 0.9, w: 1.2, e: 0.9, h: 1.1 }, ar: 'ufuk', dof: 0, kare: 1 });
+  S(61, 'arka', { ar: 'softbox', ad: 'Arka modül', st: 'cevre', no: /^park_R/, a: [[/^park_R/, 62, { D: [0, 1, -15], rot: [0, 0, 120], d: 1.4, g: 0.25 }]], wi: 30, f: /^(led_tail|park_R)/, z: [1.0, 0.92], az: [180, 172], el: [3, 5], fov: [21, 19], L: { k: 0.5, r: 5, w: 1.8, e: 0.9, h: 0.9 }, dof: 0.008 });
+  S(64, 'alttan', { ar: 'sis', ad: 'Alt taban', st: 'cevre', car: () => ({ y: 34 }), a: [[/^(alt_panel_orta_L|alt_conta)/, 66, { D: [10, -15, 0], rot: [0, 0, 18], d: 2.8 }], [/^alt_panel_orta_R/, 66, { D: [-10, -15, 0], rot: [0, 0, -18], d: 2.8 }], [/^alt_panel_burun/, 66.5, { D: [0, -13, 9], rot: [-14, 0, 0], d: 2.8 }], [/^alt_panel_kuyruk/, 66.5, { D: [0, -13, -9], rot: [14, 0, 0], d: 2.8 }]], f: /^chassis_plate$|^alt_panel/, z: [1.75, 1.6], az: [34, 10], el: [-34, -30], fov: [58, 54], roll: [-10, -6], L: { k: 0.2, r: 3, f: 2.2, fe: -34, e: 0.25, w: 0.1, we: -20, h: 0.9 }, dof: 0.003 });
+  S(68, 'dusus', { ar: 'softbox', ad: 'İniş', st: 'cevre', car: (T, t) => { const x = to(t, 69, 1), d = t - B(69); return { y: 13 * (1 - x ** 2.2) + (d > 0 ? -0.9 * Math.exp(-6 * d) * Math.sin(15 * d) : 0), pitch: d > 0 ? 0.9 * Math.exp(-5 * d) * Math.sin(13 * d) : 0 }; }, f: /^wheel_FL$|^arm_FL/, z: [0.95, 1.1], az: [32, 40], el: [1, 2], fov: [48, 40], hit: 69, toz: { p: [[13.2, 0.2, 16.5], [13.2, 0.2, -16.5]], n: [0.5, 0.35, 0], hit: 69 }, agir: 2.4, L: { k: 0.8, f: 0.6, r: 5, w: 2, h: 1 }, dof: 0.008, kare: 1 });
+  S(70, 'profil', { ar: 'ufuk', ad: 'Şasi hazır', st: 'cevre', f: /^(wheel_|frame_hoops)/, z: [0.98, 0.98], az: [90, 90], el: [1.5, 1.5], off: [[0, 0, 7], [0, 0, -5]], fov: [14, 14], e: 'lin', L: { k: 0.12, r: 2.5, w: 1.4, e: 0.5, s: [-70, 60], h: 1.5 }, dof: 0 });
+
+  // III. Kabuk: kamera panele bağlı, sonra kesmeler sıklaşır
+  S(72, 'yanpanel', { ar: 'ufuk', ad: 'Gövde', st: 'cevre', a: [[/^body_side_L/, 74, { D: [30, 9, 3], rot: [0, 9, -24], d: 2.5 }]], f: /^body_side_L/, z: [0.62, 0.9], az: [58, 76], el: [26, 8], fov: [60, 42], ride: 0.8, roll: [7, 0], L: { k: 0.6, r: 5, w: 1.6, e: 1.4, s: [-60, 20], h: 0.7 }, dof: 0.006, kare: 1 });
+  S(75, 'sagomuz', { ar: 'ufuk', ad: 'Gövde', st: 'cevre', show: /^body_side/, a: [[/^(body_haunch_R|liner_RR)/, 76, { D: [-26, 11, -9], rot: [0, -14, 22], d: 1.7 }]], f: /^body_haunch_R/, z: [0.75, 1.0], az: [-142, -122], el: [6, 12], fov: [58, 40], ride: 0.7, roll: [-9, 0], L: { k: 0.4, r: 4, w: 1.6, e: 1.6, s: [40, -30], h: 1 }, dof: 0.006 });
+  S(77, 'boyunca', { ar: 'huzme', ad: 'Gövde', st: 'cevre', show: /^(body_(side|haunch)|liner_R)/, wh: W((w, T) => ({ ang: 3 * T })), a: [[/^(body_nose_L|liner_FL)/, 79, { D: [22, 7, 12], rot: [0, -20, -12], d: 2.2 }]], path: [[27, 2.2, 39], [25, 2.8, 34]], look: [[7, 7, 12], [7, 6.6, 10]], fov: [64, 56], fd: [[15, 6, 15], [15, 6, 15]], L: { k: 0.8, f: 1.2, r: 5, w: 2, e: 1.3, s: [-60, 10], h: 0.9 }, dof: 0.006 });
+  S(80, 'tampon', { ar: 'ufuk', ad: 'Gövde', st: 'cevre', show: /^(body_(side|haunch|nose)|liner)/, a: [[/^(body_bumper_F$|cam_glass_front|win_gun)/, 81, { D: [0, 2, 34], rot: [-10, 0, 0], d: 1.5 }], [/^body_bumper_FL/, 81.5, { D: [14, 1, 10], rot: [0, 30, 0], d: 1.2 }], [/^body_bumper_FR/, 81.5, { D: [-14, 1, 10], rot: [0, -30, 0], d: 1.2 }]], f: /^(body_bumper_F|led_v)/, z: [1.1, 1.0], az: [8, 0], el: [2, 3], fov: [62, 50], L: { k: 0.5, f: 1.5, fe: 14, fa: 46, b: [60, -60], bx: 'z', bk: 3, r: 5, w: 1.8, e: 1.2, h: 1 }, dof: 0.004 });
+  S(82, 'cicek', { ad: 'Gövde', st: 'cevre', show: /^(body_(side|bumper_F)|cam_glass_front|win_gun)/, a: [[/^(body_haunch_L|liner_RL)/, 83, { D: [22, 6, -10], rot: [0, 20, 0], d: 1.6 }], [/^(body_haunch_R|liner_RR)/, 83, { D: [-22, 6, -10], rot: [0, -20, 0], d: 1.6 }], [/^(body_nose_L|liner_FL)/, 83.5, { D: [20, 6, 12], rot: [0, -20, 0], d: 1.6 }], [/^(body_nose_R|liner_FR)/, 83.5, { D: [-20, 6, 12], rot: [0, 20, 0], d: 1.6 }], [/^body_(tail|bumper_R|service|charge)|^cam_glass_rear/, 84, { D: [0, 5, -20], d: 1.6 }], [/^(body_deck|hinge_tongue_deck)/, 84.5, { D: [0, 14, 0], rot: [0, 40, 0], d: 1.6 }]], f: /^(body_side|body_nose|body_haunch|body_tail)/, z: [1.0, 0.92], az: [90, 82], el: [88, 88], fov: [30, 26], L: { k: 0.9, r: 2.5, w: 1.6, e: 1.6, s: [-20, 14], h: 0 }, dof: 0, kare: 1 });
+
+  S(85, 'ucceyrek', { ar: 'softbox', ad: 'Kabuk', st: 'panel', hood: () => 1, f: GOVDE, z: [1.3, 1.42], az: [36, 28], el: [2, 3], fov: [30, 26], L: { k: 0.3, f: 0.4, r: 5, w: 2.2, e: 2, s: [-75, 45], h: 1.2 }, dof: 0.003, kare: 1 });
+  S(86.5, 'omuz', { ar: 'huzme', ad: 'Kabuk', st: 'panel', f: /^body_haunch_L/, z: [1.2, 1.3], az: [128, 116], el: [16, 12], fov: [18, 18], L: { k: 0.1, r: 2.4, w: 2, e: 2.4, s: [-50, 60], h: 0.6 }, dof: 0.008 });
+  S(87.5, 'kanat', { ar: 'huzme', ad: 'Yüzgeç', st: 'yuzgec', no: /^(fin|led_fin)[a-z]*_L/, a: [[/^(fin|led_fin)[a-z]*_L/, 88.5, { D: [9, 14, -14], rot: [30, 0, 30], d: 1.1 }]], f: /^fin(base)?_L/, z: [0.8, 0.95], az: [140, 128], el: [8, 14], fov: [40, 30], ride: 0.7, roll: [10, 4], L: { k: 0.4, r: 2.4, w: 2.4, e: 2, s: [-20, 40], h: 0.9 }, dof: 0.012 });
+  S(89, 'patinaj', { ar: 'sis', ad: 'Tekerler', st: 'panel', wh: W((w, T) => ({ ang: 60 * T })), f: /^wheel_RL$/, z: [1.3, 1.25], az: [90, 90], el: [0, 0], fov: [16, 16], L: { k: 0.4, f: 0.9, r: 5, w: 2, e: 1.6, s: [0, 60], h: 0.4 }, dof: 0 });
+  S(90, 'tepe', { ad: 'Kabuk', st: 'kaput', f: GOVDE, z: [1.35, 1.2], az: [90, 90], el: [88, 88], off: [[0, 0, 9], [0, 0, -2]], fov: [18, 18], L: { k: 0.12, r: 1.5, w: 1, e: 1.3, s: [-26, 26], h: 0 }, dof: 0 });
+  S(91, 'yelken', { ar: 'ufuk', ad: 'Yüzgeç', st: 'yuzgec', no: /^(fin|led_fin)[a-z]*_R/, a: [[/^(fin|led_fin)[a-z]*_R/, 92, { D: [-3, 18, -4], rot: [0, 0, 20], d: 1.3 }]], f: /^(fin_[LR]|body_tail)/, z: [0.95, 1.05], az: [180, 186], el: [-1, 1], fov: [22, 20], L: { k: 0.1, r: 4, w: 1.8, e: 1.4, h: 1.5 }, dof: 0.004 });
+  S(93, 'yanal', { ad: 'Kabuk', st: 'yuzgec', path: [[27, 5.4, 34], [22, 5.2, 10], [27, 5.6, -30]], look: [[10, 6.4, 14], [10, 6.4, -4], [10, 7, -20]], fov: [50, 58], e: 'sm', L: { k: 0.15, r: 5, w: 2, e: 2.2, s: [-50, 30], h: 0.8 }, dof: 0 });
+  S(94.5, 'kuyruk', { ar: 'softbox', ad: 'Kabuk', st: 'yuzgec', no: /^body_(service|charge|bumper_R$)/, a: [[/^body_bumper_R$/, 95.5, { D: [0, -1, -26], rot: [14, 0, 0], d: 1.4 }], [/^body_(service|charge)/, 95, { D: [0, 4, -20], rot: [-20, 0, 0], d: 1.2 }]], f: /^(body_bumper_R|body_tail)/, z: [1.0, 1.1], az: [188, 180], el: [1, 2], fov: [56, 46], L: { k: 0.4, f: 1.4, fe: 10, r: 3, w: 2.2, e: 1.6, s: [20, -30], h: 1.2 }, dof: 0.004 });
+  S(96, 'fren', { ad: 'Kabuk', st: 'yuzgec', no: /^(body_airbrake|airbrake)/, a: [[/^(body_airbrake|airbrake)/, 96.5, { D: [0, 15, -10], rot: [-50, 0, 0], d: 1.1 }]], f: /^body_airbrake/, z: [0.95, 1.1], az: [150, 162], el: [24, 17], fov: [28, 24], roll: [-8, -5], L: { k: 0.2, b: [10, -50], r: 2.4, w: 2, e: 1.2, s: [-30, 40], h: 0.6 }, dof: 0.012 });
+  S(97.5, 'sarmal', { ad: 'Kabuk', st: 'yuzgec', hood: () => 1, f: GOVDE, z: [1.75, 1.9], az: [-150, -40], el: [48, 24], fov: [34, 34], e: 'sm', L: { k: 0.5, r: 4, w: 2, e: 2, s: [-60, 60], h: 0.7 }, dof: 0 });
+  S(99, 'burun', { ar: 'huzme', ad: 'Kabuk', st: 'yuzgec', a: [[/^(body_hood_nose|hinge_tongue_nose)/, 99.5, { D: [0, 14, 12], rot: [24, 0, 0], d: 1.2 }]], f: /^body_hood_nose/, z: [1.0, 1.1], az: [24, 16], el: [10, 7], fov: [32, 26], L: { k: 0.2, r: 5, w: 2.2, e: 2.2, s: [-60, 10], h: 0.9 }, dof: 0.006 });
+  S(100, 'karanlikta', { ar: 'softbox', ad: 'Kaput', st: 'kaput', hood: (T, t) => 1 - 0.62 * to(t, 101, 1) ** 1.4, path: [[-3.2, 11.3, -3.4], [-2.6, 11.3, -2.8]], look: [[0.4, 13.2, 12], [0.4, 12.6, 12]], fov: [68, 62], haze: [0, 0.1, 1], L: { k: 0.3, r: 2, f: 0.3, w: 1, e: 0.5, h: 2 }, dof: 0 });
+  S(101, 'kapanis', { ar: 'ufuk', ad: 'Kaput', st: 'kaput', hood: (T, t) => 0.38 - 0.2 * to(t, 102, 1), f: /^(body_hood$|body_hood_nose|body_nose)/, z: [1.05, 1.15], az: [58, 50], el: [4, 3], fov: [24, 22], L: { k: 0.12, r: 5, w: 2.2, e: 2, s: [-50, 30], h: 1.2 }, dof: 0.004 });
+  S(102, 'dudak', { ar: 'sis', ad: 'Kaput', st: 'kaput', hood: (T, t) => { const x = to(t, 103, 1), d = t - B(103); return x < 1 ? 0.18 * rem(x) : 0.004 * Math.exp(-14 * d); }, f: [[7.2, 12, 4], 3.2], z: [0.9, 1.05], az: [80, 72], el: [13, 9], fov: [15, 14], L: { k: 0.35, f: 0.3, r: 5, w: 2.4, e: 2, h: 0.8 }, dof: 0.02, hit: 103, vur: 2.2, kare: 1 });
+
+  // IV. Sessizlik ve uyanış
+  S(103.2, 'sessiz', { ar: 'ufuk', ad: 'Karanlık', st: 'kaput', f: GOVDE, z: [1.0, 1.06], az: [90, 88], el: [2, 2], fov: [15, 15], e: 'lin', isik: (T) => 0.75 * smooth(T / 0.9) * (1 - 0.85 * smooth((T - 1.5) / 0.7)), L: { k: 0, r: 0.5, w: 0.3, e: 0.25, h: 0.6, b: [70, -80], bk: 0.7 }, dof: 0 });
+  const son = B(107);
+  S(107, 'hat', { ar: 'sis', ad: 'Uyanış', st: 'kaput', f: [[7, 6.8, 25.8], 2.4], z: [1.0, 1.1], az: [58, 40], el: [6, 4], fov: [15, 16], L: { k: 0.05, r: 2.4, w: 0.8, e: 0.6, h: 0.35 }, dof: 0.016, parla: 1, hit: 107, vur: 2, kare: 1 });
+  S(108.5, 'uclu', { ad: 'Uyanış', st: 'kaput', f: /^led_gill_L/, z: [0.85, 1.05], az: [70, 58], el: [4, 6], fov: [20, 18], roll: [-6, -3], L: { k: 0.1, r: 4, w: 1.4, e: 1.2, s: [-60, 0], h: 0.5 }, dof: 0.014, parla: 0.5 });
+  S(109.5, 'yuzgecisik', { ar: 'huzme', ad: 'Uyanış', st: 'kaput', f: /^(led_fin_L|fin_L)/, z: [0.95, 1.05], az: [116, 128], el: [2, 5], fov: [20, 18], L: { k: 0.1, f: 0.5, r: 1.6, w: 1.4, e: 1.2, h: 0.9 }, dof: 0.012, parla: 0.5 });
+  S(110, 'arkaisik', { ar: 'softbox', ad: 'Uyanış', st: 'kaput', f: /^led_tail/, z: [1.1, 1.0], az: [204, 192], el: [3, 3], fov: [17, 17], L: { k: 0.2, f: 0.8, fe: 8, r: 3, w: 1, e: 0.9, h: 0.7 }, dof: 0.008, parla: 0.7 });
+  S(111, 'jantisik', { ar: 'huzme', ad: 'Uyanış', st: 'kaput', steer: (T) => -0.4 * smooth(T / 0.45), f: /^wheel_FL$/, z: [1.05, 1.15], az: [52, 46], el: [1, 2], fov: [30, 26], L: { k: 0.3, f: 0.8, r: 1.2, w: 1.2, e: 1.6, s: [-70, 0], h: 0.7 }, dof: 0.01, parla: 0.4 });
+  S(111.5, 'kahraman', { ar: 'ufuk', ad: 'Kahraman planı', st: 'kaput', steer: () => -0.3, f: GOVDE, z: [0.92, 1.12], az: [34, 24], el: [1, 1.4], off: [[0, 0.5, 0], [0, 0.5, 0]], fov: [32, 27], e: 'lin', L: { k: 0.3, f: 0.5, r: 2.4, w: 2, e: 1.8, s: [-70, 25], h: 1.2 }, dof: 0.002, parla: 1, kare: 1 });
+  S(113.5, 'cekis', { ar: 'huzme', ad: 'Hareket', st: 'kaput', wh: W((w, T) => ({ ang: w.k > 1 ? 90 * T * smooth(T / 0.2) : 0 })), car: (T) => ({ y: -0.7 * smooth(T / 0.25) + 0.05 * Math.sin(T * 70), pitch: -2.2 * smooth(T / 0.3) }), f: /^wheel_RL$/, z: [0.85, 0.98], az: [146, 138], el: [1, 1.5], fov: [54, 48], L: { k: 0.7, f: 1.8, fe: 8, r: 3.5, w: 2.4, e: 1.4, h: 1.1 }, dof: 0.004, parla: 0.4, toz: { p: [[13.2, 0.3, -17.5], [-13.2, 0.3, -17.5]], n: [0.1, 0.35, -1] }, kare: 0.7 });
+  S(115.5, 'gecis', { ar: 'sis', ad: 'Hareket', st: 'kaput', wh: W((w, T) => ({ ang: 20 * T + 60 * T * T })), car: (T) => ({ y: -0.4 + 0.9 * smooth((T - 0.6) / 0.1), pitch: -1.6, z: -95 + 40 * T + 170 * T * T }), path: [[2.5, 0.75, 34], [2.5, 0.75, 34]], look: [[1.2, 4.6, -40], [1.2, 5.6, -40]], fov: [34, 58], e: 'sm', isik: (T) => 1 - smooth((T - 0.75) / 0.05), rad: (T) => 0.5 * smooth((T - 0.5) / 0.25), yer: 0, L: { k: 0.12, r: 2.5, w: 0.6, e: 0.9, h: 0.5 }, dof: 0, parla: 1, toz: { hit: 116.5, p: [[9, 0.3, 4], [-9, 0.3, 4]], n: [0, 0.3, 1] }, kare: 0.45 });
+  S(117.05, 'ad', { ad: 'Zifyr', st: 'yok', wh: null, f: [[0, 5, 0], 10], z: [1, 1], az: [90, 90], el: [2, 2], fov: [20, 20], isik: () => 0, L: { h: 0 }, dof: 0, kare: 1 });
+  SHOTS.forEach((s, i) => { s.i = i; s.d = (SHOTS[i + 1]?.t ?? DUR) - s.t; for (const k of ['z', 'az', 'el', 'fov', 'roll']) s[k] ??= k === 'fov' ? [30, 30] : [0, 0]; s.kabuk = ST.indexOf(s.st) >= STAGE_P || /body_/.test((s.a || []).map((a) => a[0].source).join());
+    s.L = { k: 0.5, r: 4, f: 0.25, w: 1.4, e: 0.9, h: 0.5, ...s.L }; s.ar ??= 'yok'; });
+  const shotAt = (t) => { let i = SHOTS.length - 1; while (i && SHOTS[i].t > t) i--; return SHOTS[i]; };
+  const T_SHUT = B(103), T_WAKE = RITIM.uyanis, T_AD = B(117.05), T_REV = B(114);
+
+  // ===== Kurulum: ilk girişte bir kez =====
+  const NODES = Object.keys(N), STI = Object.fromEntries(ST.map((k, i) => [k, i])), stage = {}, host = {}, CAB = {}, WH = [], GLOWMAT = new Set(), HOOD = { ns: [], c: new THREE.Vector3(), ax: new THREE.Vector3(1, 0, 0), a: 0 };
+  let boot = false, floorG = null, active = null;
+  const rnd = seeded(41);
+  const boxOf = (ns) => { const b = new THREE.Box3(); for (const n of ns) b.union(N[n].box); return b; };
+  function setup() {
+    boot = true;
+    const ops = BM.steps.flatMap((a) => a.ops);
+    for (const n of NODES) if (!/^vida/.test(n)) stage[n] = STI[STAGE.find(([, re]) => re.test(n))[0]];
+    for (const n of NODES) if (SEQ.data.own[n] === 'M-KAPUT') { HOOD.ns.push(n); stage[n] = STI.kaput; }
+    // Vida, tuttuğu iki parçadan sonra takılınca görünür
+    for (const { it } of ops) for (const t of it.tutucular || []) if (t.tur === 'vida' && N[t.dugum]) { host[t.dugum] = [t.parca, t.karsi].filter((n) => N[n]); stage[t.dugum] = Math.max(1, ...host[t.dugum].map((n) => stage[n] ?? 1)); }
+    for (const n of NODES) stage[n] ??= STI.panel;
+    const hinge = ops.find((o) => o.it.tur === 'ac' && o.it.kapat && o.it.mentese);
+    if (hinge) { const q = poseOf(hinge.it.mentese); HOOD.c.copy(q.c); HOOD.ax.copy(q.ax); HOOD.a = Math.min(Math.abs(q.a), 58 * D2R) * Math.sign(q.a || 1); }
+    for (const n of NODES) if (/^wheel_/.test(n)) wheelSetup(n);
+    WH.forEach((w, k) => (w.k = k));
+    for (const { it } of ops) for (const k of it.kablolar || []) cableSetup(k);
+    for (const s of SHOTS) plan(s);
+    for (const x of Object.values(N)) for (const m of x.meshes) { const b = m.material.userData.base; if (b && b.intensity > 0 && b.color.r + b.color.g + b.color.b > 0.05) GLOWMAT.add(m.material); }
+    score();
+    buildStage();
+  }
+  // Planın sahnesi: durağan düğümler, hareketli gruplar, oturunca beliren vidalar, kadraj kutusu
+  function plan(s) {
+    const lim = STI[s.st], on = new Set(), later = [], when = {};
+    s.acts = [];
+    for (const [re, hit, o] of s.a || []) {
+      let ns = NODES.filter((n) => re.test(n) && !/^wheel_/.test(n));
+      const cab = ns.filter((n) => CAB[n]);
+      const step = o.g ? ns.map((n) => [n]) : cab.length ? cab.map((n) => [n]) : [ns];
+      step.forEach((g, i) => {
+        if (!g.length) return;
+        const c = CAB[g[0]], b = boxOf(g), D = V(o.D || [0, 0, 0]), a = { ns: c ? [...g, ...c.plugs.map((p) => p.n)] : g, cab: c, c: b.getCenter(new THREE.Vector3()), b, size: b.getSize(new THREE.Vector3()).length(), hit: B(hit + i * (o.g || 0)), d: (o.d || 1.5) * BT, D,
+          eu: V(o.rot || [0, 0, 0]).multiplyScalar(D2R), turn: (o.turn || 0) * 6.283, ax: (o.ax ? V(o.ax) : D.clone()).normalize(), Q: new THREE.Quaternion(), P: new THREE.Vector3() };
+        if (o.turn && b.getSize(_v1).length() < 90) a.c.copy(a.c);
+        s.acts.push(a);
+        for (const n of a.ns) when[n] = a.hit;
+      });
+    }
+    const closed = lim >= STI.panel && !s.a && !s.no && !s.hood && !s.path;
+    for (const n of NODES) {
+      if (/^wheel_/.test(n) || when[n] !== undefined) continue;
+      if (!((lim && stage[n] <= lim) || s.show?.test(n)) || s.no?.test(n) || (closed && !KABUK.test(n) && !/^vida/.test(n))) continue;
+      const hs = host[n];
+      if (hs && !s.show?.test(n)) {
+        if (hs.some((h) => when[h] === undefined && (s.no?.test(h) || (stage[h] > lim && !s.show?.test(h))))) continue;
+        const t = Math.max(...hs.map((h) => when[h] ?? -1), -1);
+        if (t > 0) { later.push([n, t]); continue; }
+        if (closed && !hs.some((h) => KABUK.test(h))) continue;
+      }
+      on.add(n);
+    }
+    s.on = on; s.later = later;
+    const ns = s.f instanceof RegExp ? NODES.filter((n) => s.f.test(n)) : null, b = ns ? boxOf(ns) : new THREE.Box3().setFromCenterAndSize(V(s.f?.[0] || [0, 6, 0]), V([1, 1, 1]).multiplyScalar(2 * (s.f?.[1] || 10)));
+    s.fb = b; s.fc = b.getCenter(new THREE.Vector3()); s.fh = b.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+    if (s.path) s.curve = new THREE.CatmullRomCurve3(s.path.map(V), false, 'centripetal');
+    if (Array.isArray(s.look)) s.lcurve = new THREE.CatmullRomCurve3(s.look.map(V), false, 'centripetal');
+    if (s.curve) s.len = s.curve.getLength();
+    s.hits = s.acts.map((a) => ({ t: a.hit, w: clamp(a.size / 24, 0.25, 1.2) }));
+    if (s.hit) s.hits.push({ t: B(s.hit), w: s.agir || s.vur || 1 });
+  }
+
+  // --- Teker: lastik, jant ve bijon ayrı ağ; bijon jant ağının ortadaki bağımsız altıgenidir (ağ bölünür) ---
+  function wheelSetup(n) {
+    const x = N[n], sx = Math.sign(x.c.x) || 1, w = { n, x, sx, tire: [], rim: [], nut: [], swap: [], k: 0, R: (x.box.max.y - x.box.min.y) / 2, inv: x.q0.clone().invert() };
+    for (const m of x.meshes.slice()) {
+      if (/tire|lastik/i.test(m.material.name)) { w.tire.push(m); continue; }
+      w.rim.push(m);
+      const idx = splitNut(m, x, w.R * 0.28);
+      if (!idx) continue;
+      const g0 = m.geometry, mk = (a) => { const g = new THREE.BufferGeometry(); for (const [k, v] of Object.entries(g0.attributes)) g.setAttribute(k, v); g.setIndex(a); return g; };
+      const nut = new THREE.Mesh(mk(idx.nut), m.material);
+      nut.castShadow = nut.receiveShadow = true;
+      nut.visible = false;
+      m.parent.add(nut);
+      nut.position.copy(m.position); nut.quaternion.copy(m.quaternion);
+      w.nut.push(nut);
+      w.swap.push([m, g0, mk(idx.rest)]);
+    }
+    if (!w.tire.length) w.tire = w.rim.splice(0);                     // tek ağlı teker: bütün yuvarlanır
+    WH.push(w);
+    WH.sort((a, b) => b.x.c.z - a.x.c.z || b.sx - a.sx);
+  }
+  function splitNut(m, x, rMax) {
+    const pos = m.geometry.attributes.position, ix = m.geometry.index;
+    if (!ix) return null;
+    const M = new THREE.Matrix4().copy(ROOT.matrixWorld).invert().multiply(m.matrixWorld), v = new THREE.Vector3(), ids = {}, id = [], par = [], R = [], X = [];
+    const find = (a) => { while (par[a] !== a) a = par[a] = par[par[a]]; return a; };
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(M);
+      const k = `${Math.round(v.x * 200)},${Math.round(v.y * 200)},${Math.round(v.z * 200)}`;
+      if (!(k in ids)) { ids[k] = par.length; par.push(par.length); }
+      id.push(ids[k]); R.push(Math.hypot(v.y - x.c.y, v.z - x.c.z)); X.push(v.x);
+    }
+    for (let i = 0; i < ix.count; i += 3) { const a = find(id[ix.getX(i)]); par[find(id[ix.getX(i + 1)])] = a; par[find(id[ix.getX(i + 2)])] = find(a); }
+    const comp = {};
+    for (let i = 0; i < pos.count; i++) { const c = (comp[find(id[i])] ||= { r: 0, a: 1e9, b: -1e9 }); c.r = Math.max(c.r, R[i]); c.a = Math.min(c.a, X[i]); c.b = Math.max(c.b, X[i]); }
+    const ok = new Set(Object.entries(comp).filter(([, c]) => c.r < rMax && c.b - c.a > 0.15 && Math.abs((c.a + c.b) / 2) > Math.abs(x.c.x)).map(([k]) => +k));
+    if (!ok.size) return null;
+    const nut = [], rest = [];
+    for (let i = 0; i < ix.count; i += 3) (ok.has(find(id[ix.getX(i)])) ? nut : rest).push(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2));
+    return { nut, rest };
+  }
+  const _wo = new THREE.Vector3(), _wq = new THREE.Quaternion(), X1 = V([1, 0, 0]), W0 = { on: true, tire: true, rim: 0, nut: 0, nutA: 0, ang: 0, dz: 0, ox: 0 };
+  const meshAt = (w, ms, x, vis) => { for (const m of ms) { m.visible = vis; m.position.copy(_wo.set(x * w.sx, 0, 0).applyQuaternion(w.inv)); } };
+  const whAt = (s, w, t) => (s.wh ? s.wh(w, t - s.t, t) : s.wh === null || (s.wh === undefined && STI[s.st] < STI.jant) ? null : W0);
+  function rollers(s, t) {
+    for (const w of WH) {
+      const q = whAt(s, w, t), on = !!q && q.on;
+      w.x.node.visible = on;
+      if (!on) continue;
+      w.x.node.position.copy(w.x.home).add(_wo.set(q.ox * w.sx, 0, q.dz).applyMatrix3(w.x.lin));
+      w.x.node.quaternion.copy(w.x.q0).premultiply(_wq.setFromAxisAngle(X1, q.dz / w.R + q.ang));
+      meshAt(w, w.tire, 0, q.tire);
+      meshAt(w, w.rim, q.rim || 0, q.rim !== null);
+      meshAt(w, w.nut, q.nut || 0, q.rim !== null && q.nut !== null);
+      for (const m of w.nut) m.quaternion.setFromAxisAngle(X1, q.nutA || 0);
+    }
+  }
+
+  // --- Kablo: köşe başına konum; s uçtan uca 0…1. Bir uçtan öbürüne dalga gibi yatar, fişi dalga ulaşınca oturur ---
+  const WAVE = 0.55, CH = 6;
+  function cableSetup(k) {
+    const ns = (k.dugum || []).filter((n) => N[n]), kb = ns.filter((n) => /^kb_/.test(n));
+    if (!kb.length || CAB[kb[0]]) return;
+    const K = KL.kablolar[k.kablo || k.ad] || Object.values(KL.kablolar).find((q) => q.dugum?.includes(kb[0]));
+    const pa = K?.a?.p ? SEQ.data.P2G(K.a.p) : null, pb = K?.b?.p ? SEQ.data.P2G(K.b.p) : null, M = new THREE.Matrix4(), v = new THREE.Vector3(), c = boxOf(ns).getCenter(new THREE.Vector3());
+    const sOf = (p) => { if (!pa || !pb) return cl((p.z - c.z) / 20 + 0.5); const a = p.distanceTo(pa), b = p.distanceTo(pb); return a / Math.max(0.01, a + b); };
+    const u = (CAB[kb[0]] = { kb: [], plugs: [], ns: kb, q: 1 });
+    for (const n of kb) for (const m of N[n].meshes) u.kb.push({ m, n });
+    u.prep = () => {                                                  // köşe verisi yalnız filmde oynayan kablo için hazırlanır
+      u.prep = null;
+      for (const q of u.kb) {
+        const p = q.m.geometry.attributes.position, s = new Float32Array(p.count);
+        M.copy(ROOT.matrixWorld).invert().multiply(q.m.matrixWorld);
+        for (let j = 0; j < p.count; j++) s[j] = sOf(v.fromBufferAttribute(p, j).applyMatrix4(M));
+        Object.assign(q, { p, base: p.array.slice(), s, up: UP.clone().transformDirection(M.clone().invert()) });
+      }
+    };
+    for (const n of ns) if (!/^kb_/.test(n)) u.plugs.push({ n, s: sOf(N[n].c) < 0.5 ? 0 : 1 });
+  }
+  const drop = (s, q) => { const p = cl((q * (1 + WAVE) - s) / WAVE); return (1 - p) ** 2.4 * (CH + 1.6 * Math.sin(Math.PI * s)); };
+  function cable(u, q) {
+    if (q !== u.q) {
+      u.q = q;
+      for (const c of u.kb) {
+        const a = c.p.array, b = c.base;
+        for (let j = 0, i = 0; j < c.s.length; j++, i += 3) { const h = drop(c.s[j], q); a[i] = b[i] + c.up.x * h; a[i + 1] = b[i + 1] + c.up.y * h; a[i + 2] = b[i + 2] + c.up.z * h; }
+        c.p.needsUpdate = true;
+        c.m.frustumCulled = q >= 1;
+      }
+    }
+    for (const p of u.plugs) N[p.n].node.position.copy(N[p.n].home).addScaledVector(_v3.copy(UP).applyMatrix3(N[p.n].lin), drop(p.s, q));
+  }
+
+  // ===== t anı =====
+  const _q1 = new THREE.Quaternion(), _e1 = new THREE.Euler(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
+  // Grubun t anındaki duruşu: x' = Q·x + P (ROOT yerel). Oturunca eksende sönen küçük sekme
+  function pose(a, t, Q = a.Q, P = a.P) {
+    const x = 1 - (a.hit - t) / a.d, r = rem(x);
+    Q.setFromEuler(_e1.set(a.eu.x * r, a.eu.y * r, a.eu.z * r));
+    if (a.turn) Q.premultiply(_q1.setFromAxisAngle(a.ax, a.turn * r));
+    P.copy(a.D).multiplyScalar(r);
+    const d = t - a.hit;
+    if (d > 0 && d < 0.4) P.addScaledVector(a.D, 0.012 * Math.exp(-11 * d) * Math.abs(Math.sin(27 * d)));
+    P.add(a.c).sub(_v1.copy(a.c).applyQuaternion(Q));
+    return x;
+  }
+  const put = (n, Q, P) => { const x = N[n], o = x.node; _v2.copy(x.org).applyQuaternion(Q).add(P).sub(x.org); o.position.copy(x.home).add(_v2.applyMatrix3(x.lin)); o.quaternion.copy(x.q0).premultiply(Q); };
+  function stagePlan(s) {                                             // plana geçiş: bütün düğümler durağan yerine
+    if (active) for (const a of active.acts) if (a.cab) cable(a.cab, 1);
+    active = s;
+    for (const n of NODES) { const x = N[n]; x.node.visible = s.on.has(n); x.node.position.copy(x.home); x.node.quaternion.copy(x.q0); }
+    for (const n in SIK) N[n].node.scale.setScalar(1);
+    for (const a of s.acts) { a.cab?.prep?.(); for (const n of a.ns) N[n].node.visible = true; }
+  }
+  function parts(s, t) {
+    if (s !== active) stagePlan(s);
+    for (const a of s.acts) {
+      if (a.cab) { cable(a.cab, cl(1 - (a.hit - t) / a.d)); continue; }
+      pose(a, t);
+      for (const n of a.ns) put(n, a.Q, a.P);
+    }
+    for (const [n, h] of s.later) N[n].node.visible = t >= h;
+    if (s.st === 'kaput' || s.hood) {
+      const h = s.hood ? s.hood(t - s.t, t) : 0;
+      _hq.setFromAxisAngle(HOOD.ax, HOOD.a * h);
+      _hp.copy(HOOD.c).sub(_v1.copy(HOOD.c).applyQuaternion(_hq));
+      for (const n of HOOD.ns) put(n, _hq, _hp);
+    }
+    if (s.sikis) sik(s.sikis, t - s.acts[0].hit);
+    if (s.rotor) turnRotor(s.rotor(t - s.t));
+  }
+  // Yay, oturunca sıkışıp açılır (alt ucu sabit)
+  const _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), SIK = {};
+  function sik(n, d) {
+    const x = N[n]; if (!x) return;
+    const q = (SIK[n] ||= { lo: V([(x.box.min.x + x.box.max.x) / 2 + 0.9 * Math.sign(x.c.x), x.box.min.y, x.c.z]) }), k = d > 0 ? 1 - 0.3 * Math.exp(-4.5 * d) * Math.sin(15 * d) : 1;
+    x.node.scale.setScalar(1); if (k === 1) return;
+    _m1.makeTranslation(q.lo.x, q.lo.y, q.lo.z).multiply(_m2.makeScale(1, k, 1)).multiply(_m2.makeTranslation(-q.lo.x, -q.lo.y, -q.lo.z));
+    _m2.copy(ROOT.matrixWorld).invert().multiply(x.node.parent.matrixWorld);     // üst düğüm → kök
+    x.node.updateMatrix(); x.node.matrix.premultiply(_m2).premultiply(_m1).premultiply(_m2.invert());
+    x.node.matrix.decompose(x.node.position, x.node.quaternion, x.node.scale);
+  }
+  const _hq = new THREE.Quaternion(), _hp = new THREE.Vector3();
+  let _rot = null;                                                    // fan kanadı kendi merkezinde, burun ekseninde döner
+  const ROTOR = () => (_rot ||= (N.fan_emis?.meshes || []).filter((m) => /rotor/.test(m.material.name)).map((m) => { m.geometry.computeBoundingBox(); return { m, c: m.geometry.boundingBox.getCenter(new THREE.Vector3()), ax: V([0, 0, 1]).transformDirection(new THREE.Matrix4().copy(m.matrixWorld).invert().multiply(ROOT.matrixWorld)), p0: m.position.clone(), q0: m.quaternion.clone() }; }));
+  const turnRotor = (a) => { for (const o of ROTOR()) { _q1.setFromAxisAngle(o.ax, a); o.m.quaternion.copy(o.q0).multiply(_q1); _v1.copy(o.c).sub(_v2.copy(o.c).applyQuaternion(_q1)).applyQuaternion(o.q0); o.m.position.copy(o.p0).add(_v1); } };
+
+  // --- Sahne: ıslak koyu beton, arkada ışıklı sis, LED'lerin yere düşen parıltısı ---
+  const GLOW = [], ENVS = {};
+  let _gt = null, floorMat = null, haze = null, glowG = null;
+  const glowTex = () => (_gt ||= canvasTex(256, 256, (c) => { const g = c.createRadialGradient(128, 128, 0, 128, 128, 128); for (let i = 0; i <= 12; i++) { const v = Math.round(255 * (1 - smooth(i / 12)) ** 2.3); g.addColorStop(i / 12, `rgb(${v},${v},${v})`); } c.fillStyle = g; c.fillRect(0, 0, 256, 256); }));
+  const add = (w, h, col) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col, alphaMap: glowTex(), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.renderOrder = 1; return m; };
+  function buildStage() {
+    const r = seeded(7);
+    const tex = canvasTex(1024, 1024, (c) => {                         // döküm beton: geniş bulutlar ve ince pürüz, çizgi yok
+      c.fillStyle = '#6a6b6e'; c.fillRect(0, 0, 1024, 1024);
+      for (let i = 0; i < 900; i++) { const g = 70 + r() * 70, x = r() * 1024, y = r() * 1024, q = 30 + r() * 120; for (const [ox, oy] of [[0, 0], [1024, 0], [-1024, 0], [0, 1024], [0, -1024]]) { const h = c.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, q); h.addColorStop(0, `rgba(${g},${g},${g + 2},.13)`); h.addColorStop(1, `rgba(${g},${g},${g + 2},0)`); c.fillStyle = h; c.fillRect(x + ox - q, y + oy - q, 2 * q, 2 * q); } }
+      for (let i = 0; i < 9000; i++) { const g = r() < 0.5 ? 40 : 150; c.fillStyle = `rgba(${g},${g},${g},${0.05 + r() * 0.1})`; c.fillRect(r() * 1024, r() * 1024, 1 + r() * 2, 1 + r() * 2); }
+    }, [6, 6]);
+    floorMat = new THREE.MeshLambertMaterial({ color: 0x54565c, map: tex, alphaMap: fadeTex, transparent: true, depthWrite: false });
+    const m = new THREE.Mesh(new THREE.CircleGeometry(420, 72), floorMat);
+    m.rotation.x = -Math.PI / 2; m.receiveShadow = true;
+    floorG = new THREE.Group(); floorG.add(m);
+    glowG = new THREE.Group(); glowG.rotation.y = ROOT.rotation.y;
+    for (const [x, z, w, d, c, k] of [[0, 34, 90, 50, 0xe6ecff, 0.06], [17, 1, 28, 50, 0xff1a08, 0.18], [-17, 1, 28, 50, 0xff1a08, 0.18], [0, -33, 72, 40, 0xff1a08, 0.26]]) { const p = add(w, d, c); p.rotation.x = -Math.PI / 2; p.position.set(x, 0.05, z); GLOW.push([p, k]); glowG.add(p); }
+    floorG.add(glowG);
+    islak(floorMat);
+    haze = new THREE.Mesh(new THREE.PlaneGeometry(620, 240), hazeMat()); haze.renderOrder = -1; haze.frustumCulled = false; floorG.add(haze);
+    scene.add(floorG);
+    const room = (list, col = 0x050608) => {
+      const es = new THREE.Scene(), q = new THREE.Mesh(new THREE.BoxGeometry(240, 240, 240), new THREE.MeshBasicMaterial({ color: col, side: THREE.BackSide }));
+      es.add(q);
+      for (const [w, h, c, i, p] of list) { const k = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); k.position.set(...p); k.up.set(1, 0, 0); k.lookAt(0, 0, 0); es.add(k); }
+      return pmrem.fromScene(es, 0.012).texture;
+    };
+    // serit: aracın boyuna uzanan tek yumuşak ışık (dünya x); ortam x ekseninde döndürülünce gövdenin üstünden kayar
+    ENVS.serit = room([[9, 230, 0xf4f7ff, 26, [0, 100, 0]], [3, 230, 0xffb27a, 2.6, [0, 62, 84]]]);
+    ENVS.yumusak = room([[90, 60, 0xf2f5ff, 2.2, [0, 100, 0]], [40, 90, 0xdfe8ff, 2.4, [-20, 20, -105]], [30, 60, 0xffc79a, 2.2, [30, 14, 105]], [60, 14, 0xffffff, 2, [105, 30, 0]], [60, 14, 0xffffff, 2, [-105, 30, 0]]], 0x0b0c0f);
+  }
+
+  // --- Işık: plana özel. Soğuk karanlık, arkadan kenar ışığı, tek sıcak kenar ---
+  const AR = ['yok', 'ufuk', 'softbox', 'huzme', 'sis'], BANT = { k: { value: 0 }, u: { value: 0 }, ax: { value: new THREE.Vector3(1, 0, 0) } };
+  const BG = new THREE.Color(0x020203), W2 = (v, x, y, z) => v.set(z, y, -x);   // ROOT yerel → dünya (araç kökü sıfırdayken)
+  const dirW = (v, az, el) => { const a = az * D2R, e = el * D2R; return W2(v, Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)); };
+  function lights(s, t) {
+    const T = t - s.t, u = cl(T / s.d), l = s.L, K = (s.isik ? s.isik(T, t) : 1) * smooth((t + 0.15) / 1.4), az = Math.atan2(-(cam.p.z - cam.t.z), cam.p.x - cam.t.x) / D2R;
+    studio.visible = false; floorG.visible = t < T_AD;
+    BG.setRGB(0.0016, 0.0019, 0.0026); scene.background = BG; scene.backgroundIntensity = 1; scene.fog = null;
+    scene.environment = l.s ? ENVS.serit : ENVS.yumusak; scene.environmentIntensity = l.e * (s.kabuk ? 0.42 : 0.9) * K; scene.environmentRotation.set(l.s ? lerp(l.s[0], l.s[1], u) * D2R : 0, 0, 0);
+    hemi.intensity = 0;
+    key.color.set(0xeef3ff); key.intensity = l.k * (s.kabuk ? 0.32 : 1.3) * K; key.position.set(cam.t.x + 20, 104, cam.t.z + 18); key.target.position.set(cam.t.x, 0, cam.t.z);
+    rim.color.set(0xc4d6ff); rim.intensity = l.r * (s.kabuk ? 0.42 : 0.6) * K; dirW(rim.position, az + 152, l.re ?? 20).multiplyScalar(100);
+    fill.color.set(0xd6e2ff); fill.intensity = l.f * K; dirW(fill.position, az + (l.fa ?? -70), l.fe ?? 24).multiplyScalar(100);
+    warm.visible = true; warm.color.set(0xffa873); warm.intensity = l.w * (s.kabuk ? 0.3 : 0.55) * K; dirW(warm.position, az - (s.kabuk ? 172 : 160), l.we ?? 7).multiplyScalar(110); warm.target.position.set(0, 4, 0);
+    // Arka düzen: kameranın baktığı yönde, konunun arkasında duran ışıklı sis perdesi
+    const h = l.h * K;
+    haze.visible = s.ar !== 'yok' && h > 0.002;
+    if (s.haze) W2(_v1, ...s.haze).normalize(); else { _v1.copy(cam.t).sub(cam.p); _v1.y = 0; _v1.normalize(); }
+    haze.position.copy(cam.t).addScaledVector(_v1, 150); if (!s.haze) haze.position.y = 60;
+    haze.lookAt(cam.p.x, haze.position.y, cam.p.z);
+    const hu = haze.material.uniforms; hu.k.value = h; hu.tur.value = AR.indexOf(s.ar); hu.t.value = t; hu.yon.value = s.i % 2 ? 1 : -1;
+    // Gövdenin üstünden bir kez geçen ince ışık şeridi
+    const b = l.b || [62, -62]; BANT.k.value = (s.kabuk || l.b ? 1 : 0) * (l.bk ?? 1) * (s.isik ? K : 1); BANT.u.value = lerp(b[0], b[1], u) + (l.bx ? 0 : car.position.x); BANT.ax.value.set(l.bx ? 0 : 1, 0, l.bx ? 1 : 0);
+    const x = t - T_WAKE, w = x > 0 ? 1 : 0, r = rev(t);
+    bloom.strength = 0.16 + 0.22 * w; bloom.threshold = w ? 2.6 : 8; bloom.radius = 0.55;
+    glowG.position.set(car.position.x, 0, 0);
+    GLOW.forEach(([p, k], i) => { p.material.opacity = k * (i && s.id !== 'gecis' ? 1 : s.yer ?? 1) * (t >= T_AD ? 0 : smooth((x - [0, 0.9, 0.9, 1.5][i]) / 0.5)) * (0.75 + 0.9 * r); });
+    for (const m of GLOWMAT) m.emissiveIntensity = m.userData.base.intensity * (x < 0 ? 0 : 0.35 * smooth((x - 0.5) / 1));
+  }
+  // LED'ler: mevcut uyanış sırası (ignite), ardından devir yükselişi (kaput göstergesi dolar)
+  const rev = (t) => smooth((t - T_REV) / 0.9);
+  const ledP = { v: 0, t: 0, s: 0, boost: false, head: true, stage: 'free', brake: false, vmax: 1 };
+  function leds() {
+    const t = cur.t, x = t - T_WAKE, on = x >= 0 && t < T_AD, r = rev(t);
+    for (const m of LEDMESH) m.visible = on;
+    for (const s of spots) s.intensity = 0;
+    if (!on) return;
+    SHOW.wakeAt = 1000; SHOW.idleSince = 1e6; SHOW.flashAt = -1e9; SHOW.prevStage = 'free';
+    ledP.v = r; ledP.t = r * 0.95; ledP.boost = r > 0.55;
+    lightFrame(1000 + (reduced ? 6 : x), ledP);
+  }
+
+  // --- Kamera ---
+  const cam = { p: new THREE.Vector3(), t: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), fov: 30 }, prev = { p: new THREE.Vector3(), t: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), fov: 30 };
+  const EASE = { lin: (u) => u, out: (u) => 1 - (1 - u) ** 3, sm: smooth, sm2: (u) => 0.55 * u + 0.45 * smooth(u), gecis: (u) => 0.72 * u + 0.28 * u ** 3, var: (u) => 0.45 * (1 - (1 - u) ** 2.4) + 0.55 * u };
+  const _c1 = new THREE.Vector3(), _c2 = new THREE.Vector3(), _cq = new THREE.Quaternion(), _cp = new THREE.Vector3(), _d1 = new THREE.Vector3(), _d2 = new THREE.Vector3(), _d3 = new THREE.Vector3();
+  // Konu kutusunun kadrajda istenen payı kaplaması için uzaklık. Dar ekranda konu yanlardan taşabilir, küçülmez
+  function dist(s, az, el, fov, z) {
+    dirW(_d1, az, el); _d2.set(0, 1, 0).cross(_d1).normalize(); _d3.crossVectors(_d1, _d2);
+    const h = s.fh, ex = h.z, ey = h.y, ez = h.x, ext = (v) => Math.abs(v.x) * ex + Math.abs(v.y) * ey + Math.abs(v.z) * ez, tn = Math.tan(fov * D2R / 2), A = clamp(camera.aspect, 1.15, 2.39);
+    return Math.max(ext(_d3) / (tn * z), ext(_d2) / (tn * A * z)) + ext(_d1) * 0.55;
+  }
+  function camAt(s, t, o) {
+    const T = t - s.t, u = cl(T / s.d), w = EASE[s.e || 'var'](u), k = (a) => lerp(a[0], a[1], w);
+    let fov = k(s.fov);
+    if (s.path) {
+      s.curve.getPoint(w, _c1); W2(o.p, _c1.x, _c1.y, _c1.z);
+      if (s.look === 'w0') { const q = whAt(s, WH[0], t); _c2.copy(WH[0].x.c); _c2.z += q.dz; }
+      else if (s.look === 'car') _c2.set(0, 6, (s.car?.(T, t).z || 0) + 10);
+      else if (s.ahead) { const v = w + s.ahead / s.len; s.curve.getPoint(Math.min(1, v), _c2); if (v > 1) _c2.addScaledVector(s.curve.getTangent(1, _cp), (v - 1) * s.len); if (s.kay) _c2.addScaledVector(_cp.set(...s.kay), Math.sin(Math.PI * w)); }
+      else s.lcurve.getPoint(w, _c2);
+      W2(o.t, _c2.x, _c2.y, _c2.z);
+      o.fd = s.fd ? _c2.set(lerp(s.fd[0][0], s.fd[1][0], w), lerp(s.fd[0][1], s.fd[1][1], w), lerp(s.fd[0][2], s.fd[1][2], w)).distanceTo(_c1) : _c1.distanceTo(_c2);
+    } else {
+      const az = k(s.az), el = k(s.el), r = Math.exp(lerp(Math.log(dist(s, s.az[0], s.el[0], fov, s.z[0])), Math.log(dist(s, s.az[1], s.el[1], fov, s.z[1])), w));
+      _c2.copy(s.fc);
+      if (s.off) _c2.add(_c1.set(k([s.off[0][0], s.off[1][0]]), k([s.off[0][1], s.off[1][1]]), k([s.off[0][2], s.off[1][2]])));
+      if (s.car) { const e = s.car(s.d, s.t + s.d); _c2.y += e.y || 0; }
+      if (s.ride === 'nut') _c2.x += whAt(s, WH[0], t).nut;
+      else if (s.ride) { const a = s.acts[0]; if (a) { const q = rem(1 - (a.hit - t) / a.d) * s.ride; _c2.addScaledVector(a.D, q); } }
+      W2(o.t, _c2.x, _c2.y, _c2.z);
+      dirW(_d1, az, el); o.fd = r - 0.5 * (Math.abs(_d1.x) * s.fh.z + Math.abs(_d1.y) * s.fh.y + Math.abs(_d1.z) * s.fh.x);
+      o.p.copy(o.t).addScaledVector(_d1, r);
+    }
+    o.p.y = Math.max(o.p.y, 0.6);
+    o.up.set(0, 1, 0);
+    _c1.copy(o.t).sub(o.p);
+    let roll = k(s.roll) * D2R;
+    if (!reduced) {
+      const L = _c1.length(), h = 0.0011 * L;                          // elde taşınan kamera: çok hafif
+      let yaw = 0, pit = 0;
+      yaw += 0.0011 * (Math.sin(t * 1.7) + 0.6 * Math.sin(t * 3.1 + 1)); pit += 0.0011 * (Math.sin(t * 2.1 + 2) + 0.5 * Math.sin(t * 3.7));
+      o.p.y += h * 0.3 * Math.sin(t * 1.3);
+      const a = T / 0.17, b = (T - s.d + 0.17) / 0.17;                 // savrulma: kesmenin iki yanında aynı yöne
+      if (s.wi && a < 1) yaw += s.wi * D2R * (1 - cl(a)) ** 2;
+      if (s.wo && b > 0) yaw += s.wo * D2R * cl(b) ** 2;
+      for (const e of s.hits) { const d = t - e.t; if (d >= 0 && d < 0.35) { const g = e.w * Math.exp(-15 * d); pit += 0.0065 * g * Math.cos(62 * d); yaw += 0.003 * g * Math.sin(71 * d); roll += 0.004 * g * Math.sin(55 * d); fov *= 1 - 0.03 * g; } }
+      _c1.applyAxisAngle(UP, yaw); _d2.crossVectors(_c1, UP).normalize(); _c1.applyAxisAngle(_d2, pit);
+      o.t.copy(o.p).add(_c1);
+    }
+    if (roll) o.up.applyAxisAngle(_d2.copy(_c1).normalize(), roll);
+    o.fov = fov;
+    return o;
+  }
+
+  const cur = { t: 0, playing: false, ended: false, fresh: true, free: false, held: false, backAt: 0, blend: 1, hold: 0, wake: 0 };
+  const from = { p: new THREE.Vector3(), t: new THREE.Vector3(), fov: 30 };
+  function apply(t = cur.t) {
+    const s = shotAt(t), T = t - s.t, c = s.car ? s.car(T, t) : null;
+    car.position.set(c?.z || 0, c?.y || 0, 0); car.rotation.set(0, 0, -(c?.pitch || 0) * D2R);
+    CTRL.steer = s.steer ? s.steer(T) : 0;
+    applyRig();
+    parts(s, t); rollers(s, t);
+    if (c?.pitch || c?.y) for (const w of WH) if (s.st === 'kaput' && w.x.node.visible) { const dy = (c.y || 0) - Math.sin((c.pitch || 0) * D2R) * w.x.c.z * -1; w.x.node.position.add(_wo.set(0, -dy, 0).applyMatrix3(w.x.lin)); }   // gövde çöker, teker yerde kalır
+    camAt(s, t, cam);
+    lights(s, t);
+    if (!cur.free) {
+      const b = cur.blend >= 1 ? 1 : smooth(cur.blend);
+      if (b < 1) { camera.position.lerpVectors(from.p, cam.p, b); controls.target.lerpVectors(from.t, cam.t, b); camera.up.set(0, 1, 0); }
+      else { camera.position.copy(cam.p); controls.target.copy(cam.t); camera.up.copy(cam.up); }
+      camera.lookAt(controls.target);
+      const f = lerp(from.fov, cam.fov, b);
+      if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); }
+    } else camera.up.set(0, 1, 0);
+    fx(s, t);
+  }
+  // Sinema bandı: yatay ekranda 2,39:1, dikeyde ekranı doldurur
+  const fit = (w, h) => (w / h > 1.15 ? Math.min(h, Math.round(w / 2.39)) : h);
+
+  // ===== Görüntü efektleri: ıslak zemin yansıması, hareket bulanıklığı, alan derinliği, mercek =====
+  // Q örnekleme sayıları: canlı oynatmada kademe düşürür; çevrimdışı kare için frame(t, n) yükseltilebilir. kilit: kademe değişmesin
+  const Q = { dof: 22, mb: 9, yansi: true, kilit: false, kademe: 0 };
+  const KADEME = [[22, 9, true], [12, 9, true], [0, 9, true], [0, 5, true], [0, 0, true], [0, 0, false]];
+  const NOISE = `float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+    float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}`;
+  const hazeMat = () => new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { k: { value: 0 }, tur: { value: 0 }, t: { value: 0 }, yon: { value: 1 } },
+    vertexShader: 'varying vec2 q; void main(){ vec4 w=modelMatrix*vec4(position,1.); q=vec2(position.x,w.y); gl_Position=projectionMatrix*viewMatrix*w; }',
+    fragmentShader: `varying vec2 q; uniform float k,t,yon; uniform int tur; ${NOISE}
+      void main(){
+        float x=q.x*yon,y=max(q.y,0.),I=0.,n=.55*ns(vec2(x*.018+t*.05,y*.03))+.3*ns(vec2(x*.05-t*.07,y*.07))+.15*ns(vec2(x*.13,y*.16+t*.05));
+        if(tur==1) I=.62*exp(-y/11.)*exp(-pow(abs(x+30.)/190.,2.4))+.05*exp(-y/60.)*n;
+        else if(tur==2){ float dx=max(abs(x-14.)-92.,0.),dy=abs(y-37.),d=length(vec2(dx,max(dy-2.6,0.))); I=.62*smoothstep(1.6,0.,d)+.26*exp(-d/15.)*(.6+.8*n); }
+        else if(tur==3){ vec2 o=vec2(-150.,118.),e=normalize(vec2(1.,-.62)),r=vec2(x,y)-o; float l=dot(r,e),c=abs(r.x*e.y-r.y*e.x),w=9.+.2*l; I=step(0.,l)*.62*exp(-c*c/(w*w))*exp(-l/260.)*(.45+1.*n)+.03*exp(-y/40.)*n; }
+        else if(tur==4) I=.42*exp(-y/34.)*(.25+1.25*n)*exp(-pow(abs(x-40.)/210.,2.));
+        I*=k*smoothstep(-.4,.4,q.y)*smoothstep(310.,220.,abs(q.x))*smoothstep(178.,120.,q.y);
+        gl_FragColor=vec4(vec3(.66,.76,.95)*I,1.);
+      }`,
+  });
+  // Gövde boyası: yansıyan ince ışık şeridi. Yansıma ışını 90 cm ötede kesilir, şerit yüzeyin üstünden gerçek yerinde kayar
+  function bantli(m) {
+    if (m.userData.bant) return; m.userData.bant = 1;
+    m.onBeforeCompile = (h) => {
+      h.uniforms.bK = BANT.k; h.uniforms.bU = BANT.u; h.uniforms.bA = BANT.ax;
+      h.fragmentShader = 'uniform float bK,bU; uniform vec3 bA;\n' + h.fragmentShader.replace('#include <opaque_fragment>', `if(bK>0.){
+        vec3 wV=inverseTransformDirection(normalize(vViewPosition),viewMatrix),wN=inverseTransformDirection(normal,viewMatrix),wR=reflect(-wV,wN),wP=cameraPosition+inverseTransformDirection(-normalize(vViewPosition),viewMatrix)*length(vViewPosition);
+        float bd=dot(wP+wR*90.,bA)-bU,bf=.1+.9*pow(1.-clamp(dot(wN,wV),0.,1.),3.);
+        outgoingLight+=vec3(.86,.93,1.)*bK*bf*(2.6*exp(-bd*bd/16.)+.28*exp(-bd*bd/420.))*smoothstep(-.25,.15,wR.y);
+      }\n#include <opaque_fragment>`);
+    };
+    m.needsUpdate = true;
+  }
+  // Islak beton: ayna kameranın görüntüsü, su birikintisi desenine göre keskin ya da dağınık; açı yatıkça güçlenir
+  const YAN = { t: { value: null }, m: { value: new THREE.Matrix4() }, k: { value: 0 } };
+  function islak(m) {
+    m.onBeforeCompile = (h) => {
+      h.uniforms.yT = YAN.t; h.uniforms.yM = YAN.m; h.uniforms.yK = YAN.k;
+      h.vertexShader = 'uniform mat4 yM; varying vec4 yP; varying vec3 yW;\n' + h.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nyW=(modelMatrix*vec4(transformed,1.)).xyz; yP=yM*vec4(yW,1.);');
+      h.fragmentShader = `uniform sampler2D yT; uniform float yK; varying vec4 yP; varying vec3 yW; ${NOISE}\n` + h.fragmentShader.replace('#include <opaque_fragment>', `if(yK>0.){
+        vec2 u=yP.xy/yP.w; vec3 V=normalize(cameraPosition-yW); float w=.6*ns(yW.xz*.055)+.4*ns(yW.xz*.16+7.); w=smoothstep(.36,.62,w);
+        float f=mix(.07,.85,pow(1.-clamp(V.y,0.,1.),2.4)),j=ign(gl_FragCoord.xy); vec3 c=vec3(0.); float g=0.;
+        for(int i=0;i<9;i++){ float a=(float(i)+j-4.5)/4.5,q=exp(-2.*a*a); vec2 o=vec2((ns(yW.xz*.7+float(i)*3.)-.5)*.014,a*mix(.085,.02,w)); c+=min(textureLod(yT,u+o,mix(2.6,.8,w)).rgb,vec3(6.))*q; g+=q; }
+        outgoingLight+=yK*c/g*f*mix(.42,1.,w);
+      }\n#include <opaque_fragment>`);
+    };
+  }
+  let FX = null, mCam = null, pCam = null, tri = null;
+  const quad = (rd, mat, hedef) => { tri.mesh.material = mat; rd.setRenderTarget(hedef); rd.render(tri.sc, tri.cam); };
+  const mat = (u, f) => new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `varying vec2 v; ${NOISE}\n${f}` });
+  const u1 = (o) => Object.fromEntries(Object.entries(o).map(([k, value]) => [k, { value }]));
+  const M4 = () => new THREE.Matrix4(), OBJ = [0, 1, 2, 3].map(() => ({ k: M4(), d: M4() }));
+  const DEP = `uniform sampler2D tD; uniform float nr,fr; float lin(float d){return nr*fr/(fr-d*(fr-nr));}`;
+  function efektKur() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 0, 2, 0, 0, 2]), 2));
+    const mesh = new THREE.Mesh(g); mesh.frustumCulled = false;
+    tri = { mesh, sc: new THREE.Scene(), cam: new THREE.Camera() }; tri.sc.add(mesh);
+    mCam = new THREE.PerspectiveCamera(); mCam.layers.set(1); pCam = new THREE.PerspectiveCamera();
+    const yRT = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    YAN.t.value = yRT.texture;
+    // Yansımaya yalnız büyük ağlar, LED'ler ve arka perde girer (katman 1); ışıklar da o katmanda
+    const sz = new THREE.Vector3();
+    for (const n of NODES) if (!/^(vida|kb_|fis_|klips)/.test(n)) for (const m of N[n].meshes) { m.geometry.boundingBox || m.geometry.computeBoundingBox(); if (/^wheel_|^led_/.test(n) || m.geometry.boundingBox.getSize(sz).length() > 9) m.layers.enable(1); }
+    for (const w of WH) for (const m of [...w.tire, ...w.rim]) m.layers.enable(1);
+    for (const m of [...LEDMESH, haze, key, rim, fill, warm, hemi]) m.layers.enable(1);
+    const mb = mat({ ...u1({ tC: null, tD: null, nr: 0.25, fr: 6000, iv: M4(), pv: M4(), n: 0, rad: 0 }), ok: { value: OBJ.map((o) => o.k) }, od: { value: OBJ.map((o) => o.d) }, on: { value: 0 } }, `uniform sampler2D tC,tD; uniform mat4 iv,pv,ok[4],od[4]; uniform int n,on; uniform float rad;
+      void main(){
+        float d=texture2D(tD,v).r; vec4 w=iv*vec4(vec3(v,d)*2.-1.,1.); w/=w.w; vec4 q=w;
+        for(int i=0;i<4;i++){ if(i>=on) break; vec3 b=abs((ok[i]*w).xyz); if(max(b.x,max(b.y,b.z))<1.){ q=od[i]*w; break; } }
+        vec4 p=pv*q; vec2 s=p.w>0.?v-(p.xy/p.w*.5+.5):vec2(0.); s+=(v-.5)*rad; float l=length(s); if(l>.16) s*=.16/l;
+        vec4 c=texture2D(tC,v); if(n<2||l<.0006){ gl_FragColor=c; return; }
+        float j=ign(gl_FragCoord.xy)-.5; vec3 a=vec3(0.); for(int i=0;i<32;i++){ if(i>=n) break; a+=min(texture2D(tC,v-s*((float(i)+.5+j)/float(n)-.5)).rgb,vec3(12.)); }
+        gl_FragColor=vec4(a/float(n),1.);
+      }`);
+    const dof = mat(u1({ tC: null, tD: null, nr: 0.25, fr: 6000, fd: 50, ap: 0, n: 0, asp: 2.39 }), `uniform sampler2D tC; ${DEP} uniform float fd,ap,asp; uniform int n;
+      float coc(float z){ return min(ap*abs(1.-fd/z),.02); }
+      void main(){
+        vec3 c=texture2D(tC,v).rgb; float z=lin(texture2D(tD,v).r),o=coc(z),R=max(o,min(ap*1.2,.02)),T=1.,a=6.2832*ign(gl_FragCoord.xy); c=min(c,vec3(14.));
+        for(int i=0;i<96;i++){ if(i>=n) break; a+=2.39996323; float r=sqrt((float(i)+.5)/float(n))*R; vec2 u=v+vec2(cos(a)/asp,sin(a))*r; float zs=lin(texture2D(tD,u).r),cs=coc(zs); if(zs>z) cs=min(cs,o*2.); float m=smoothstep(r*.6,r*1.1+.0002,cs); c+=mix(c/T,min(texture2D(tC,u).rgb,vec3(14.)),m); T+=1.; }
+        gl_FragColor=vec4(c/T,1.);
+      }`);
+    const mer = mat(u1({ tC: null, tB: null, par: 0, ca: 0, gr: 0.04, tt: 0, vin: 1, res: new THREE.Vector2(1, 1) }), `uniform sampler2D tC,tB; uniform float par,ca,gr,tt,vin; uniform vec2 res;
+      vec3 kir(vec3 c){ float m=max(c.g,c.b),r=smoothstep(.72,.93,(c.r-m)/max(c.r,.001))*step(.02,c.r); return vec3(mix(c.r,1.02*(1.-exp(-c.r/.8)),r),mix(c.gb,vec2(0.),r)); }
+      void main(){
+        vec2 q=v-.5; vec3 c=texture2D(tC,v).rgb; if(ca>0.){ c.r=texture2D(tC,v-q*ca).r; c.b=texture2D(tC,v+q*ca).b; }
+        c=kir(c);
+        if(par>0.){ vec3 s=vec3(0.); float j=ign(gl_FragCoord.xy)-.5; for(int i=-14;i<=14;i++){ float x=(float(i)+j)*.026; vec3 b=texture2D(tB,v+vec2(x,0.)).rgb; s+=max(b-.35,0.)*exp(-abs(x)*7.); } float l=dot(s,vec3(.3,.5,.2)); c+=par*.05*l*vec3(.42,.66,1.); }
+        c*=1.-vin*smoothstep(.12,.62,dot(q*vec2(1.,.8),q*vec2(1.,.8))*1.6)*.75;
+        float g=hs(gl_FragCoord.xy+vec2(fract(tt*7.13)*911.,fract(tt*3.77)*613.))-.5,l=dot(c,vec3(.3,.6,.1)); c+=g*gr*(.012+sqrt(max(l,0.))*.28*exp(-l*1.5));
+        gl_FragColor=vec4(max(c,0.),1.);
+      }`);
+    const pass = (o) => ({ enabled: true, needsSwap: true, clear: false, renderToScreen: false, setSize() {}, dispose() {}, ...o });
+    const dtex = () => gtao.normalRenderTarget.depthTexture;
+    FX = { mb, dof, mer, yRT, list: [
+      [0, pass({ needsSwap: false, setSize(w, h) { yRT.setSize(Math.max(8, w >> 2), Math.max(8, h >> 2)); }, render(rd) { yansit(rd); } })],
+      [4, pass({ render(rd, w, r) { const u = mb.uniforms; u.tC.value = r.texture; u.tD.value = dtex(); quad(rd, mb, this.renderToScreen ? null : w); } })],
+      [5, pass({ render(rd, w, r) { const u = dof.uniforms; u.tC.value = r.texture; u.tD.value = dtex(); quad(rd, dof, this.renderToScreen ? null : w); } })],
+      [7, pass({ render(rd, w, r) { const u = mer.uniforms; u.tC.value = r.texture; u.tB.value = bloom.renderTargetsVertical[2].texture; quad(rd, mer, this.renderToScreen ? null : w); } })],
+    ] };
+    tanecik(); dumanKur();
+    FX.list.push([3, pass({ needsSwap: false, setSize(w, h) { DUM.rt.setSize(Math.max(8, w >> 1), Math.max(8, h >> 1)); }, render(rd, w, q) { dumanCiz(rd, q); } })]);
+    FX.dum = FX.list.pop(); FX.list.splice(1, 0, FX.dum);
+  }
+  const _t3 = new THREE.Vector3(), _u3 = new THREE.Vector3();
+  function yansit(rd) {
+    const e = camera.matrixWorld.elements, au = rd.shadowMap.autoUpdate;
+    mCam.fov = camera.fov; mCam.aspect = camera.aspect; mCam.near = 0.5; mCam.far = camera.far; mCam.updateProjectionMatrix();
+    mCam.position.copy(camera.position); mCam.position.y *= -1;
+    camera.getWorldDirection(_t3); _t3.y *= -1; _u3.set(e[4], -e[5], e[6]);
+    mCam.up.copy(_u3); mCam.lookAt(_t3.add(mCam.position)); mCam.updateMatrixWorld();
+    // Ayna görüntüsü kökten çekilir; sağ-sol dönüklüğünü dünya konumundan izdüşüm kendiliğinden düzeltir
+    YAN.m.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(mCam.projectionMatrix).multiply(mCam.matrixWorldInverse);
+    rd.shadowMap.autoUpdate = false;
+    rd.setRenderTarget(FX.yRT); rd.setClearColor(0x000000, 1); rd.clear(); rd.render(scene, mCam); rd.setRenderTarget(null);
+    rd.shadowMap.autoUpdate = au;
+  }
+  // Kıvılcım (kısa çizgiler) ve su tozu (yumuşak noktalar): konum yalnız yaştan hesaplanır
+  let KIV = null, TOZ = null;
+  function tanecik() {
+    const r = seeded(97), K = 46, P = 150, kp = new Float32Array(K * 6), kr = new Float32Array(K * 8), tp = new Float32Array(P * 3), tr = new Float32Array(P * 4);
+    for (let i = 0; i < K; i++) { const q = [r(), r(), r(), r()]; for (const j of [0, 1]) { kr.set(q, i * 8 + j * 4); kp[i * 6 + j * 3] = j; } }
+    for (let i = 0; i < P * 4; i++) tr[i] = r();
+    const geo = (p, q) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('q', new THREE.BufferAttribute(q, 4)); return g; };
+    const U = () => u1({ yas: 0, p: new THREE.Vector3(), p2: new THREE.Vector3(), n: new THREE.Vector3(0, 1, 0), sur: 0, h: 900 });
+    const opt = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+    KIV = new THREE.LineSegments(geo(kp, kr), new THREE.ShaderMaterial({ ...opt, uniforms: U(), vertexShader: `attribute vec4 q; uniform float yas; uniform vec3 p,n; varying float a;
+      void main(){ float o=.16+.26*q.w,t=max(yas-position.x*.014,0.); vec3 d=normalize(n*.75+(q.xyz-.5)*1.9)*(26.+95.*q.x*q.y); vec3 w=p+d*t*(1.-.9*t)+vec3(0.,-190.*t*t,0.); w.y=max(w.y,.1); a=step(0.,yas)*(1.-smoothstep(o*.4,o,yas))*(1.-position.x*.8); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
+    fragmentShader: 'varying float a; void main(){ gl_FragColor=vec4(vec3(5.,2.3,.8)*a,1.); }' }));
+    TOZ = new THREE.Points(geo(tp, tr), new THREE.ShaderMaterial({ ...opt, uniforms: U(), vertexShader: `attribute vec4 q; uniform float yas,sur,h; uniform vec3 p,p2,n; varying float a;
+      void main(){ float L=.3+.5*q.w,t=sur>0.?fract(yas/L+q.x)*L:yas; float on=sur>0.?step(q.x*L,yas+.02)*smoothstep(0.,.25,yas):step(0.,yas); vec3 s=q.y<.5?p:p2; s.z+=0.; vec3 d=n*(18.+60.*q.z)+vec3(q.x-.5,.32*q.w,q.z-.5)*46.; vec3 w=s+d*t*(1.-.55*t)+vec3(0.,-38.*t*t,0.); w.y=max(w.y,.15);
+        float k=clamp(t/L,0.,1.); a=on*(1.-k)*(1.-k)*smoothstep(0.,.08,k); vec4 m=viewMatrix*vec4(w,1.); gl_Position=projectionMatrix*m; gl_PointSize=min(h*(.5+4.2*k*(.4+q.w))/max(-m.z,1.)*projectionMatrix[1][1]*.5,h*.22); }`,
+    fragmentShader: 'varying float a; void main(){ vec2 c=gl_PointCoord-.5; gl_FragColor=vec4(vec3(.62,.74,.95)*a*.085*smoothstep(.5,0.,length(c)),1.); }' }));
+    for (const m of [KIV, TOZ]) { m.frustumCulled = false; m.visible = false; m.renderOrder = 3; floorG.add(m); }
+  }
+  const tane = (m, o, s, t, y) => {
+    m.visible = !!o && !reduced && (o.hit ? t - B(o.hit) > 0 && t - B(o.hit) < 0.85 : true);
+    if (!m.visible) return;
+    const u = m.material.uniforms, a = Array.isArray(o.p[0]) ? o.p : [o.p, o.p];
+    u.yas.value = o.hit ? t - B(o.hit) : t - s.t; u.sur.value = o.hit ? 0 : 1; u.h.value = renderer.domElement.height;
+    W2(u.p.value, ...a[0]); W2(u.p2.value, ...a[1]); W2(u.n.value, ...o.n);
+  };
+  // Lastik dumanı: dönerek büyüyen kartlar. Yer, boy ve sönüm yalnız t'den; sahne derinliğiyle kesişimde kenar yumuşar, yarı çözünürlükte çizilir.
+  // kip 0 patinaj (temas noktasından geriye), 1 geçiş (araç kendi bulutundan çıkar, izi perdeyi örter), 2 ad (silik kalıntı)
+  let DUM = null, IZ = null;
+  const DUM_N = [120, 120, 90, 70, 54, 44];
+  function dumanKur() {
+    const N = DUM_N[0], rn = seeded(41), g = new THREE.InstancedBufferGeometry(), pl = new THREE.PlaneGeometry(2, 2), a = new Float32Array(N * 4), b = new Float32Array(N * 4);
+    g.index = pl.index; g.setAttribute('position', pl.attributes.position);
+    for (let i = 0; i < N; i++) { a.set([(i * 0.61803) % 1, rn(), rn(), rn()], i * 4); b.set([rn(), rn(), rn(), rn()], i * 4); }
+    g.setAttribute('q', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('r', new THREE.InstancedBufferAttribute(b, 4));
+    // Kenarları kapanan bulut dokusu: beş katlı değer gürültüsü
+    const S = 128, px = new Uint8Array(S * S), kat = [4, 8, 16, 32, 64].map((k) => ({ k, v: Float32Array.from({ length: k * k }, rn) }));
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      let v = 0, w = 0.5;
+      for (const { k, v: d } of kat) { const X = (x / S) * k, Y = (y / S) * k, i = X | 0, j = Y | 0, u = smooth(X - i), z = smooth(Y - j), at = (m, n) => d[(n % k) * k + (m % k)]; v += w * ((at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - z) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * z); w /= 2; }
+      px[y * S + x] = Math.min(255, v * 262);
+    }
+    const tex = new THREE.DataTexture(px, S, S, THREE.RedFormat); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
+    const over = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor };
+    const m = new THREE.ShaderMaterial({ ...over, side: THREE.DoubleSide, uniforms: u1({ yas: 0, kip: 0, cz: 0, far: 1, kir: 1, gen: 1, tN: tex, tD: null, boy: new THREE.Vector2(1, 1), ip: new THREE.Matrix4() }), vertexShader: `
+      attribute vec4 q,r; uniform float yas,kip,cz; varying vec2 v; varying vec3 wr; varying float al,vz,ton,kp; varying vec2 kay; varying vec3 wh;
+      float yol(float t){ return -95.+40.*t+170.*t*t; }
+      void main(){
+        float sd=q.y<.5?-1.:1.,R,age; vec3 o; al=0.; kp=kip;
+        if(kip<.5){
+          age=yas-q.x*1.12; float a=max(age,0.),e=(1.-exp(-1.9*a))/1.9;
+          o=vec3(sd*13.2+(r.x-.5)*3.,1.,-18.5)+vec3(sd*(1.+11.*r.y),4.+26.*r.z*r.z,-(34.+88.*q.z))*e; o.y+=9.*a*a;
+          R=2.+25.*pow(a,.75)*(.6+.8*q.w); al=.5*step(0.,age)*smoothstep(0.,.05,a)*(1.-.4*a);
+        } else if(kip<1.5){
+          if(q.x<.55){
+            age=yas; o=vec3((r.x-.5)*84.,1.+22.*r.y*r.y,-112.+126.*q.z); float f=smoothstep(-18.,34.,cz-o.z);
+            o.z+=f*26.; o.x+=sign(o.x)*f*9.; o.y+=5.*yas+4.*f; R=(13.+13.*q.w)*(1.+.35*yas); al=.42*mix(1.,.03,smoothstep(-88.,-62.,-112.+126.*q.z)); if(q.z>.5) o.x*=.6;
+          } else {
+            age=yas-r.w*.86; float a=max(age,0.); o=vec3(sd*(5.+10.*r.x),1.+5.*r.y,yol(yas-a)+mix(-26.,14.,r.z)+46.*a);
+            o.xy+=vec2(sd*26.,22.)*a; R=3.+34.*a; al=.5*step(0.,age)*smoothstep(0.,.05,a)*(1.-.5*a);
+          }
+        } else { age=yas; o=vec3((r.x-.5)*30.,(r.y-.3)*9.,(r.z-.5)*18.)+vec3(1.5*(q.z-.5),.7,1.2)*yas; R=4.+4.*q.w; al=.16; }
+        float c=cos(q.w*6.28+(q.z-.5)*2.6*age),s=sin(q.w*6.28+(q.z-.5)*2.6*age); v=mat2(c,s,-s,c)*position.xy; kay=r.xy*7.; ton=position.y;
+        vec4 m=viewMatrix*vec4(o.z,max(o.y,R*.25),-o.x,1.); m.xy+=position.xy*R; vz=-m.z;
+        vec3 w=(inverse(viewMatrix)*m).xyz; wr=vec3(-w.z,w.y,w.x);
+        vec4 pw=projectionMatrix*viewMatrix*vec4(-18.5,5.,-13.2,1.); wh=vec3(pw.xy/pw.w,pw.w);
+        gl_Position=projectionMatrix*m;
+      }`, fragmentShader: `
+      uniform sampler2D tN,tD; uniform mat4 ip; uniform vec2 boy; uniform float cz,far,kir,gen; varying vec2 v,kay; varying vec3 wr,wh; varying float al,vz,ton,kp;
+      void main(){
+        float d=dot(v,v); if(d>1.||al<=0.) discard;
+        float n=texture2D(tN,v*.3+kay).r, n2=texture2D(tN,v*.3+kay+vec2(.03,.05)).r;
+        vec2 u=gl_FragCoord.xy/boy; vec4 p=ip*vec4(u*2.-1.,texture2D(tD,u).r*2.-1.,1.); float z=-p.z/p.w;
+        float a=al*smoothstep(.2,.85,n*(1.-d)*1.7)*(kp>1.5?1.:clamp((z-vz)/5.,0.,1.))*smoothstep(1.,9.,vz);
+        if(kp<.5) a*=mix(.1,1.,max(smoothstep(.45,1.,length((u*2.-1.-wh.xy)*vec2(boy.x/boy.y,1.))),smoothstep(.9,1.1,vz/wh.z)));   // tekerin önünde ince tül
+        if(a<.003) discard;
+        float g=clamp(.42+.3*ton+(n-n2)*3.2,0.,1.);
+        vec3 c=mix(vec3(.008,.01,.015),vec3(.12,.132,.16)*(kp<.5?1.5:1.),g*g);
+        for(int i=0;i<2;i++){ float x=i==0?-10.5:10.5;
+          vec3 k=wr-vec3(x,8.,cz-29.); c+=vec3(.3,.004,.003)*kir*exp(-dot(k,k)/42.)*(.15+g);
+          vec3 f=wr-vec3(x,6.5,cz+31.); float w=2.6+.13*max(f.z,0.); c+=vec3(1.,.95,.86)*far*smoothstep(-2.,5.,f.z)*exp(-max(f.z,0.)/55.)*exp(-dot(f.xy,f.xy)/(w*w))*(.5+.6*g); }
+        gl_FragColor=vec4(c*gen*a,a);
+      }` });
+    const sc = new THREE.Scene(), me = new THREE.Mesh(g, m); me.frustumCulled = false; sc.add(me);
+    DUM = { on: false, g, m, sc, rt: new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, depthBuffer: false }),
+      out: new THREE.ShaderMaterial({ ...over, uniforms: u1({ tC: null }), vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'uniform sampler2D tC; varying vec2 v; void main(){ gl_FragColor=texture2D(tC,v); }' }) };
+    DUM.rt.setSize(Math.max(8, composer.renderTarget1.width >> 1), Math.max(8, composer.renderTarget1.height >> 1));
+    // Patinaj izi: arka tekerlerin altında koyu, uçları sönen iki şerit
+    IZ = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: u1({ k: 0 }), vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'uniform float k; varying vec2 v; void main(){ float x=abs(abs(v.y-.5)*31.4-13.2),s=smoothstep(2.3,1.7,x)*(.7+.3*sin(v.y*420.)); gl_FragColor=vec4(0.,0.,0.,k*.85*s*smoothstep(0.,.35,v.x)*smoothstep(1.,.75,v.x)); }' }));
+    IZ.rotation.x = -Math.PI / 2; IZ.scale.set(26, 31.4, 1); IZ.position.set(-24, 0.07, 0); IZ.visible = false; floorG.add(IZ);
+  }
+  function duman(s, t) {
+    const k = { cekis: 0, gecis: 1, ad: 2 }[s.id], T = t - s.t, u = DUM.m.uniforms;
+    IZ.visible = s.id === 'cekis'; IZ.material.uniforms.k.value = smooth(T / 0.35);
+    FX.dum[1].enabled = k !== undefined; if (k === undefined) return;
+    u.kip.value = k; u.yas.value = T; u.cz.value = s.car ? s.car(T, t).z || 0 : 0;
+    u.far.value = k === 1 ? 0.5 * (1 - smooth((T - 0.78) / 0.08)) : 0; u.kir.value = k === 0 ? 1 : k === 1 ? 0.5 : 0;
+    u.gen.value = k === 1 ? 1 - smooth((T - 0.82) / 0.1) : k === 2 ? 0.16 * smooth(T / 0.5) * (1 - 0.6 * smooth(T / 1.6)) : 1;
+    DUM.g.instanceCount = DUM_N[Q.kademe];
+  }
+  function dumanCiz(rd, q) {
+    const u = DUM.m.uniforms, ac = rd.autoClear;
+    u.tD.value = gtao.normalRenderTarget.depthTexture; u.ip.value.copy(camera.projectionMatrixInverse); u.boy.value.set(DUM.rt.width, DUM.rt.height);
+    rd.autoClear = false; rd.setRenderTarget(DUM.rt); rd.setClearColor(0x000000, 0); rd.clear(); rd.render(DUM.sc, camera);
+    DUM.out.uniforms.tC.value = DUM.rt.texture; quad(rd, DUM.out, q); rd.autoClear = ac;
+  }
+  // Hareketli nesneler: kutusunun içindeki piksel, nesnenin deklanşör süresindeki dönüşümüyle geri taşınır
+  const _C = M4(), _P = M4(), _T1 = M4(), _RW = M4(), _RP = M4(), ONE = new THREE.Vector3(1, 1, 1), _bq = new THREE.Quaternion(), _bp = new THREE.Vector3(), _bs = new THREE.Vector3(), _bc = new THREE.Vector3();
+  let nObj = 0;
+  const obj = (C, P, c, h) => { if (nObj > 3) return; const o = OBJ[nObj++]; o.d.copy(C).invert(); o.k.makeScale(1 / h.x, 1 / h.y, 1 / h.z).multiply(_T1.makeTranslation(-c.x, -c.y, -c.z)).multiply(o.d); o.d.premultiply(P); };
+  const spin = (c, ax, a, M) => M.makeTranslation(c.x, c.y, c.z).multiply(_T1.makeRotationAxis(ax, a)).multiply(_T1.makeTranslation(-c.x, -c.y, -c.z));
+  const Z1 = V([0, 0, 1]), _S = M4(), CARB = { c: V([0, 8, 0]), h: V([19, 9, 32]) };
+  let sh = 0.021;                                                     // deklanşör: 180°, 24 kare/sn
+  function fx(s, t) {
+    if (!FX) return;
+    const T = t - s.t, t0 = Math.max(s.t, t - sh * (s.sh || 1)), mb = FX.mb.uniforms, d = FX.dof.uniforms, m = FX.mer.uniforms, hz = !reduced && !cur.free && cur.blend >= 1;
+    camera.updateMatrixWorld(); ROOT.updateWorldMatrix(true, false);
+    if (hz && t0 < t) { camAt(s, t0, prev); pCam.fov = prev.fov; pCam.aspect = camera.aspect; pCam.near = camera.near; pCam.far = camera.far; pCam.position.copy(prev.p); pCam.up.copy(prev.up); pCam.lookAt(prev.t); pCam.updateProjectionMatrix(); pCam.updateMatrixWorld(); }
+    const pc = hz && t0 < t ? pCam : camera;
+    mb.iv.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse); mb.pv.value.multiplyMatrices(pc.projectionMatrix, pc.matrixWorldInverse);
+    nObj = 0;
+    if (hz) {
+      _RW.copy(ROOT.matrixWorld); _RP.copy(_RW);
+      const c1 = s.car ? s.car(T, t) : null, c0 = s.car ? s.car(t0 - s.t, t0) : null;
+      if (c1) _RP.premultiply(_T1.makeTranslation((c0.z || 0) - (c1.z || 0), (c0.y || 0) - (c1.y || 0), 0));
+      for (const a of s.acts) if (!a.cab && t < a.hit + 0.3 && nObj < 3) {
+        _C.compose(a.P, a.Q, ONE).premultiply(_RW); pose(a, t0, _bq, _bp); _P.compose(_bp, _bq, ONE).premultiply(_RP);
+        a.b.getSize(_bs).multiplyScalar(0.52).addScalar(0.15); obj(_C, _P, a.b.getCenter(_bc), _bs);
+      }
+      if (s.rotor && N.fan_emis) { const x = N.fan_emis; obj(_C.copy(_RW), _P.copy(_RP).multiply(spin(x.c, Z1, -Math.min(0.5, s.rotor(T) - s.rotor(t0 - s.t)), _S)), _bc.copy(x.c), _bs.set(4.2, 4.2, 4)); }
+      if (s.wh) for (const w of WH) {
+        const a = whAt(s, w, t), b = whAt(s, w, t0); if (!a?.on || !b) continue;
+        const dz = a.dz - b.dz, da = clamp(dz / w.R + a.ang - b.ang, -0.3, 0.3); if (Math.abs(da) + Math.abs(dz) < 0.002) continue;
+        _bc.copy(w.x.c); _bc.z += a.dz; _bs.set(2.6, 5.3, 5.3);
+        obj(_C.copy(_RW), _P.copy(_RP).multiply(_T1.makeTranslation(0, 0, -dz)).multiply(spin(_bc, X1, -da, _S)), _bc, _bs);
+      }
+      if (c1 && Math.abs(c0.z - c1.z || 0) + Math.abs(c0.y - c1.y || 0) > 0.004) obj(_C.copy(_RW), _P.copy(_RP), CARB.c, CARB.h);
+    }
+    mb.on.value = nObj; mb.n.value = Q.mb; mb.rad.value = hz && s.rad ? s.rad(T) * 0.3 : 0;
+    FX.list[2][1].enabled = Q.mb > 1 && hz;
+    d.fd.value = cam.fd || 50; d.ap.value = (s.dof || 0) * 1.25; d.n.value = Q.dof; d.asp.value = camera.aspect;
+    FX.list[3][1].enabled = Q.dof > 0 && s.dof > 0 && !cur.free;
+    YAN.k.value = Q.yansi ? 1 : 0; FX.list[0][1].enabled = Q.yansi && t < T_AD;
+    let v = 0; if (!reduced) for (const e of s.hits) { const x = t - e.t; if (x >= 0 && x < 0.3) v = Math.max(v, e.w * Math.exp(-16 * x)); }
+    m.ca.value = v * 0.006; m.tt.value = Math.floor(t * 24) / 24; m.gr.value = reduced ? 0 : 0.27;
+    m.par.value = (s.parla || 0) * (t >= T_WAKE ? 1 : 0) * (s.id === 'hat' ? 1 + 1.4 * Math.exp(-3 * T) : 1);
+    tane(KIV, s.kiv, s, t); tane(TOZ, s.toz, s, t); duman(s, t);
+  }
+  // Film açılınca geçişler zincire girer, kapanınca çıkar; LED pikselleri filmde aralıksız tek çubuk olur
+  const ledM = [];
+  // Film süresince ucuz gölge: küçük parçalar gölge düşürmez, gölge yumuşatma ve ortam gölgelemesi az örnekle çalışır
+  let ufak = null;
+  function hafif(on) {
+    const v = new THREE.Vector3();
+    ufak ||= NODES.flatMap((n) => N[n].meshes).filter((m) => m.castShadow && (m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox)).getSize(v).length() < 3);
+    for (const m of ufak) m.castShadow = !on;
+    key.shadow.blurSamples = on ? 8 : 20; key.shadow.radius = on ? 6 : 9;
+    gtao.updateGtaoMaterial({ samples: on ? 8 : 16 });
+  }
+  function efekt(on) {
+    if (on) {
+      if (!FX) efektKur();
+      hafif(true);
+      for (const [m] of PAINT()) bantli(m);
+      for (const [i, p] of FX.list) if (!composer.passes.includes(p)) composer.insertPass(p, i);
+      LEDMESH.forEach((m, k) => { const a = m.instanceMatrix.array; ledM[k] ||= a.slice(); for (let i = 0; i < a.length; i += 16) for (let j = 0; j < 3; j++) a[i + j] = ledM[k][i + j] * 1.16; m.instanceMatrix.needsUpdate = true; });
+      kademe(Q.kademe); isin = 0;
+    } else if (FX) {
+      for (const [, p] of FX.list) composer.removePass(p);
+      LEDMESH.forEach((m, k) => { m.instanceMatrix.array.set(ledM[k]); m.instanceMatrix.needsUpdate = true; });
+      hafif(false);
+      BANT.k.value = 0; KIV.visible = TOZ.visible = IZ.visible = false;
+    }
+  }
+  // Kalite kademesi: kare süresi uzun kalırsa önce alan derinliği, sonra bulanıklık, en son yansıma düşer
+  let ema = 16, uzun = 0, isin = 0;
+  const kademe = (k) => { Q.kademe = clamp(k, 0, KADEME.length - 1); [Q.dof, Q.mb, Q.yansi] = KADEME[Q.kademe]; };
+  function olc(dt) {
+    if (!cur.playing || Q.kilit || dt > 0.2) return;
+    if ((isin += dt) < 2.5) return;                                   // ilk saniyeler: gölgelendirici derlemesi sayılmaz
+    ema += (dt * 1000 - ema) * 0.06; uzun = ema > 27 ? uzun + dt : 0;
+    if (uzun > 1.1 && Q.kademe < KADEME.length - 1) { kademe(Q.kademe + 1); uzun = 0; ema = 18; }
+  }
+  // Çevrimdışı kare: n alt kareyi deklanşör süresine yayıp ortalar, tuvale yazar (kare kare video çıkarmak için)
+  let acc = null;
+  function frame(t, n = 1) {
+    if (n <= 1) { seek(t); leds(); composer.render(0); return; }
+    const W = composer.renderTarget1.width, H = composer.renderTarget1.height, sh0 = sh;
+    acc ||= { rt: new THREE.WebGLRenderTarget(W, H, { type: THREE.FloatType }), m: new THREE.ShaderMaterial({ uniforms: u1({ tC: null, k: 1 }), depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'varying vec2 v; uniform sampler2D tC; uniform float k; void main(){ gl_FragColor=vec4(texture2D(tC,v).rgb*k,k); }' }) };
+    acc.rt.setSize(W, H); renderer.setRenderTarget(acc.rt); renderer.setClearColor(0x000000, 0); renderer.clear();
+    const ac = renderer.autoClear, s = shotAt(t); composer.renderToScreen = false; sh = sh0 / n;
+    for (let i = 0; i < n; i++) { seek(clamp(t - (sh0 * i) / n, s.t, DUR)); leds(); composer.render(0); renderer.autoClear = false; acc.m.uniforms.tC.value = composer.readBuffer.texture; acc.m.uniforms.k.value = 1 / n; quad(renderer, acc.m, acc.rt); renderer.autoClear = ac; }
+    composer.renderToScreen = true; sh = sh0; acc.m.uniforms.tC.value = acc.rt.texture; acc.m.uniforms.k.value = 1; renderer.setClearColor(0x000000, 1); quad(renderer, acc.m, null); renderer.setClearColor(0x000000, 0);
+    seek(t);
+  }
+
+  // ===== Arayüz =====
+  const $ = (id) => document.getElementById(id);
+  const ui = { bar: $('filmBar'), play: $('filmPlay'), seek: $('filmSeek'), time: $('filmTime'), name: $('filmName'), prev: $('filmPrev'), next: $('filmNext'), cam: $('filmCam'), full: $('filmFull'), end: $('filmEnd'), start: $('filmStart'), ad: $('filmAd') };
+  const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  ui.seek.max = DUR.toFixed(1);
+  const shown = { s: '', n: '', p: null, e: null, c: null };
+  function sync() {
+    const s = shotAt(cur.t), txt = `${mmss(cur.t)} / ${mmss(DUR)}`;
+    ui.seek.value = cur.t;
+    ui.seek.style.setProperty('--p', cur.t / DUR);
+    if (shown.s !== txt) { shown.s = txt; ui.time.textContent = txt; ui.seek.setAttribute('aria-valuetext', `${mmss(cur.t)}, ${s.ad}`); }
+    if (shown.n !== s.ad) { shown.n = s.ad; ui.name.textContent = s.ad; }
+    if (shown.p !== cur.playing) { shown.p = cur.playing; ui.play.querySelector('svg').innerHTML = cur.playing ? '<path d="M9 5v14M15 5v14"/>' : '<path d="M8 5.5v13l11-6.5z"/>'; ui.play.setAttribute('aria-label', cur.playing ? 'Duraklat' : 'Oynat'); }
+    if (shown.e !== cur.ended) { shown.e = cur.ended; ui.end.hidden = !cur.ended; viewer.classList.toggle('film-ended', cur.ended); }
+    if (shown.o !== cur.playing) { shown.o = cur.playing; viewer.classList.toggle('film-oynuyor', cur.playing); }
+    const ad = cur.t >= T_AD ? smooth((cur.t - T_AD - 0.2) / 0.5) : 0;            // siyahta yalnız araç adı
+    if (shown.ad !== ad) { shown.ad = ad; ui.ad.hidden = !ad; ui.ad.style.opacity = ad; }
+    if (shown.c !== cur.free) { shown.c = cur.free; ui.cam.hidden = !cur.free; }
+    const ask = !soundOn && !reduced && !cur.ended && cur.t < 7;      // ses kapalıyken film başında öneri; ses açılınca ya da film ilerleyince gider
+    if (shown.a !== ask) { shown.a = ask; ui.start.hidden = !ask; }
+    const quiet = cur.playing && performance.now() - cur.wake > 2400 && !ui.bar.matches(':hover') && !viewer.querySelector('.filmbar :focus-visible, .toolbar :focus-visible');
+    viewer.classList.toggle('film-idle', quiet);
+  }
+  const stir = () => { cur.wake = performance.now(); };
+  function seek(t, keep) {
+    hush();
+    cur.t = clamp(+t || 0, 0, DUR); cur.ended = false; cur.hold = 0;
+    if (!keep) cur.playing = false;
+    if (mode === 'film') { apply(); sync(); }
+    return cur.t;
+  }
+  // Azaltılmış hareket: seçilmiş planların durgun karesi, kesmeyle
+  const KARE = SHOTS.filter((s) => s.kare), still = (i) => { const s = KARE[clamp(i, 0, KARE.length - 1)]; return s.t + s.d * (s.kare < 1 ? s.kare : 0.86); };
+  const kareNo = () => { let i = KARE.length - 1; while (i && KARE[i].t > cur.t) i--; return i; };
+  const step = (d) => { cur.playing = false; const i = kareNo(); seek(still(i + d)); if (i + d >= KARE.length - 1) { cur.ended = true; sync(); } };
+  function toggle(on = !cur.playing) {
+    if (on && cur.t >= DUR - 0.01) seek(0);
+    cur.playing = on; cur.ended = false; stir();
+    if (on) recam();
+    sync();
+  }
+  function recam() { if (!cur.free) return; from.p.copy(camera.position); from.t.copy(controls.target); from.fov = camera.fov; cur.free = false; cur.blend = reduced ? 1 : 0; }
+  let clk = 0;
+  function tick() {
+    if (mode !== 'film') return;
+    const t0 = cur.t, n = performance.now(), dt = Math.min(0.25, (n - clk) / 1000);   // gerçek saat: yavaş makinede kare atlar, süre ve ses kaymaz
+    clk = n; olc(dt);
+    if (cur.playing) {
+      if (reduced) {                                                  // azaltılmış hareket: planların son karesi, kesmeyle
+        cur.hold += dt;
+        if (cur.hold > 2.8) { const i = kareNo(); if (i >= KARE.length - 1) { cur.playing = false; cur.ended = true; } else seek(still(i + 1), true); }
+      } else {
+        // Müzik çalarken film ona uyar: küçük fark saat hızıyla (en çok yüzde 25) kapanır, sıçrama olmaz
+        const el = snd?.on && snd.elOk && !snd.el.paused && !snd.el.seeking ? snd.el : null, gap = el ? el.currentTime - cur.t - dt : 0;
+        cur.t = Math.min(DUR, cur.t + dt + (Math.abs(gap) < 0.3 ? clamp(gap * 0.12, -dt * 0.25, dt * 0.25) : 0));
+        if (cur.t >= DUR) { cur.playing = false; cur.ended = true; stir(); }
+      }
+    }
+    if (cur.blend < 1) cur.blend = Math.min(1, cur.blend + dt / 0.9);
+    if (cur.free && !cur.held && performance.now() - cur.backAt > 3500 && (cur.playing || cur.ended)) recam();
+    apply(); sync(); sound(t0);
+  }
+  controls.addEventListener('start', () => { if (mode === 'film') { cur.held = cur.free = true; } });
+  controls.addEventListener('end', () => { cur.held = false; cur.backAt = performance.now(); });
+  // Dokunma ya da tıklama: denetimler gizliyse önce onları getirir, görünürse oynatır / duraklatır
+  function tap(e) {
+    if (cur.blend >= 1 && camera.position.distanceTo(cam.p) < 2) cur.free = false;
+    const hid = e.pointerType !== 'mouse' && viewer.classList.contains('film-idle');
+    stir();
+    if (!hid && e.button === 0) toggle();
+  }
+  ui.play.addEventListener('click', () => toggle());
+  ui.prev.addEventListener('click', () => step(-1));
+  ui.next.addEventListener('click', () => step(1));
+  ui.cam.addEventListener('click', () => { recam(); ui.play.focus({ preventScroll: true }); });
+  ui.seek.addEventListener('input', () => { stir(); seek(ui.seek.value, true); });
+  ui.seek.addEventListener('keydown', (e) => {
+    const d = { ArrowRight: 2, ArrowUp: 2, ArrowLeft: -2, ArrowDown: -2, PageUp: 10, PageDown: -10 }[e.key];
+    if (d) { e.preventDefault(); stir(); seek(cur.t + d, true); }
+  });
+  $('filmAgain').addEventListener('click', () => { if (reduced) { seek(still(0)); ui.next.focus(); } else { seek(0); toggle(true); ui.play.focus({ preventScroll: true }); } });
+  $('filmLoud').addEventListener('click', () => { if (!soundOn) toggleSound(); seek(0); toggle(true); ui.play.focus({ preventScroll: true }); });
+  $('filmDrive').addEventListener('click', () => setMode('drive'));
+  if (reduced) { ui.prev.hidden = ui.next.hidden = false; }
+  if (!viewer.requestFullscreen) ui.full.hidden = true;
+  ui.full.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else viewer.requestFullscreen().catch(() => {}); });
+  document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; ui.full.setAttribute('aria-pressed', on); ui.full.setAttribute('aria-label', on ? 'Tam ekrandan çık' : 'Tam ekran'); });
+  for (const ev of ['pointermove', 'pointerdown', 'focusin', 'keydown']) viewer.addEventListener(ev, stir);
+  addEventListener('keydown', (e) => {
+    if (mode !== 'film' || e.code !== 'Space' || e.repeat || e.target.closest?.('button:not([data-mode="film"]), a, summary, textarea, select')) return;
+    e.preventDefault();
+    toggle();
+  });
+
+  // ===== Ses: yalnız “Ses” açıkken; hepsi sentez. Vuruşlar parçaların oturma anından (ızgarada), esintiler hareketin süresinden gelir =====
+  const SFX = [];                                                     // { t, k: tür, w: şiddet, z: boy (cm), p: yer, d: süre, r: küçük fark }
+  const sfx = (t, k, w, o = {}) => SFX.push({ t, k, w, z: 12, p: null, r: rnd() * 2 - 1, d: 0, ...o });
+  function score() {
+    for (const s of SHOTS) {
+      for (const a of s.acts) {
+        const n = a.ns[0], w = clamp(a.size / 26, 0.2, 1), o = { z: a.size, p: a.c };
+        const k = a.cab ? 'soket' : /^(spring|shock[br])_/.test(n) ? 'yay' : /^(body_(?!post)|liner|alt_|fin|deck_plate|airbrake)/.test(n) ? 'panel' : /^(pi5|ana_kart|gnss|pi_5v|guc_karti|hall|camera|park_|led_|cob_)/.test(n) ? 'soket' : /^(motor|diff|center_diff|battery|esc|steering)/.test(n) ? 'tok' : 'metal';
+        const d = Math.min(a.d, a.hit - s.t);
+        if (a.turn > 12) sfx(a.hit - 1.05, 'vida', 0.8, { ...o, d: 1.05, z: 14 });
+        else { if (d > 0.1 && a.size > 4) sfx(a.hit - d, 'hizli', 0.35 + 0.65 * w, { ...o, d }); sfx(a.hit, k, w, o); }
+      }
+      if (s.wo) sfx(s.t + s.d - 0.17, 'hizli', 1, { d: 0.34 });
+    }
+    sfx(0.05, 'yuvar', 0.5, { d: 3 }); sfx(B(5), 'yuvar', 0.4, { d: 1.5 });
+    for (const [b, d] of [[27, 1.05]]) { sfx(B(b) - d, 'vida', 0.9, { d, z: 14 }); sfx(B(b), 'metal', 0.8); }
+    sfx(B(28), 'hizli', 0.7, { d: 1.1 }); sfx(B(30), 'hizli', 0.6, { d: 0.6 }); sfx(B(56), 'hizli', 0.9, { d: 2.9 }); sfx(B(89), 'hizli', 0.6, { d: 0.55 });
+    sfx(B(69), 'inis', 1); sfx(B(69) + 0.03, 'yay', 0.9); sfx(B(93), 'hizli', 1, { d: 0.6 }); sfx(B(97.5), 'hizli', 0.8, { d: 0.9 });
+    sfx(T_SHUT, 'kilit', 1); sfx(T_WAKE, 'uyan', 1);
+    // Sentez müziğin nabzı aynı ızgarada: iki vuruşta bir → her vuruş → yarım vuruş; kaput kapanınca susar
+    for (let i = 16; i < 206; i++) {
+      const q = (i - 16) / 190;
+      if (q < 0.3 ? i % 4 === 0 : q < 0.62 ? i % 2 === 0 : true) sfx(B(i / 2), 'nabiz', (0.35 + 0.45 * q) * (i % 2 ? 0.55 : 1), { r: i % 8 ? 0 : 1 });
+    }
+    for (let i = SFX.length; i--;) if (SFX[i].t > T_WAKE + 0.01) SFX.splice(i, 1);      // finalin motoru, patinajı ve geçişi kayıttan (FILM_FINAL)
+    SFX.sort((a, b) => a.t - b.t);
+  }
+  let snd = null;
+  const live = new Set();
+  function sndInit() {
+    const c = audio.ctx, out = c.createGain(), fx = c.createGain(), mus = c.createGain(), comp = c.createDynamicsCompressor();
+    out.gain.value = 0; comp.threshold.value = -16; comp.ratio.value = 4;
+    fx.connect(comp); mus.connect(comp); comp.connect(out).connect(c.destination);
+    const noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), a = noise.getChannelData(0);
+    for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
+    const ir = c.createBuffer(2, c.sampleRate * 0.9, c.sampleRate);   // oda: beton atölye, kısa
+    for (let ch = 0; ch < 2; ch++) { const q = ir.getChannelData(ch); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / q.length) ** 4 * 0.5; }
+    const room = c.createConvolver(), wet = c.createGain();
+    room.buffer = ir; wet.gain.value = 0.28; room.connect(wet).connect(comp);
+    const lane = (type, f, dst) => { const o = c.createOscillator(), k = c.createGain(); o.type = type; o.frequency.value = f; k.gain.value = 0; o.connect(k).connect(dst); o.start(); return { o, k }; };
+    const bedF = c.createBiquadFilter(), kis = c.createGain();
+    bedF.type = 'lowpass'; bedF.frequency.value = 180; bedF.Q.value = 2; bedF.connect(mus); kis.connect(mus);
+    snd = { c, out, fx, mus, room, noise, bedF, kis, fin: null, finSrc: null, finAt: 0, on: false, bed: [lane('sawtooth', 36.7, bedF), lane('sawtooth', 36.9, bedF), lane('triangle', 55, bedF)],
+      open: [73.4, 110, 146.8, 220, 277.2].map((f, i) => lane(i > 2 ? 'triangle' : 'sawtooth', f * (1 + (i % 2 ? 0.0015 : -0.0015)), bedF)), el: null, elOk: false };
+    if (FILM_MUZIK) {
+      const el = new Audio();
+      fetch(FILM_MUZIK).then((q) => (q.ok ? q.blob() : Promise.reject())).then((b) => { el.src = URL.createObjectURL(b); }).catch(() => { snd.el = null; });   // bütün dosya: sunucu aralık (Range) vermese de sarılabilir
+      el.addEventListener('canplay', () => { snd.elOk = true; fx.gain.value = 0.6; }, { once: true });   // müzikle mekanik sesler vurmalı çalgı gibi arkada durur
+      el.addEventListener('error', () => { snd.el = null; snd.elOk = false; fx.gain.value = 1; });
+      c.createMediaElementSource(el).connect(kis);
+      snd.el = el;
+    }
+    if (FILM_FINAL) fetch(FILM_FINAL).then((q) => (q.ok ? q.arrayBuffer() : Promise.reject())).then((b) => c.decodeAudioData(b)).then((b) => { snd.fin = b; }).catch(() => {});   // inmezse finalde yalnız müzik kalır
+  }
+  // Olayın sesi, parçanın ekrandaki yerinden gelir (sağ / sol) ve kamera uzaklaştıkça kısılır
+  function place(e, g) {
+    const p = snd.c.createStereoPanner(), v = snd.c.createGain();
+    if (e.p) { W2(_v3, e.p.x, e.p.y, e.p.z); v.gain.value = g * clamp(40 / camera.position.distanceTo(_v3), 0.6, 1.2); p.pan.value = clamp(_v3.project(camera).x * 0.6, -0.7, 0.7) || 0; }
+    else { v.gain.value = g; p.pan.value = e.pan || 0; }
+    v.connect(p); p.connect(snd.fx); p.connect(snd.room);
+    return v;
+  }
+  const hold = (n, t0, t1) => { n.start(t0); n.stop(t1); live.add(n); n.onended = () => { live.delete(n); }; };
+  function ping(dst, f0, f1, g, t, d, type = 'sine') {
+    const { c } = snd, o = c.createOscillator(), k = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + d * 0.7);
+    k.gain.setValueAtTime(0.0001, t); k.gain.exponentialRampToValueAtTime(g, t + 0.002); k.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(k).connect(dst); hold(o, t, t + d + 0.02);
+  }
+  function hiss(dst, f, q, g, t, d, type = 'bandpass', swell = 0) {   // swell: 0 vuruş, 0…1 kabarıp sönen esinti
+    const { c } = snd, n = c.createBufferSource(), b = c.createBiquadFilter(), k = c.createGain();
+    n.buffer = snd.noise; n.loop = true; b.type = type; b.frequency.setValueAtTime(f, t); b.Q.value = q;
+    if (swell) { k.gain.setValueAtTime(0.0001, t); k.gain.exponentialRampToValueAtTime(g, t + d * swell); } else k.gain.setValueAtTime(g, t);
+    k.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    n.connect(b).connect(k).connect(dst);
+    n.start(t, Math.random() * 1.9); n.stop(t + d + 0.02); live.add(n); n.onended = () => { live.delete(n); };
+    return b.frequency;
+  }
+  function duck(a) { const g = snd.mus.gain, t = snd.c.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(1 - a, t, 0.015); g.setTargetAtTime(1, t + 0.14, 0.22); }
+  const PLAY = {
+    // savrulma: kameranın ya da parçanın hızıyla açılıp kapanan esinti
+    hizli(e, t, d) { const f = hiss(d, 300, 0.7, 0.28 * e.w, t, e.d, 'bandpass', 0.7); f.exponentialRampToValueAtTime(1700 * (1 + 0.15 * e.r), t + e.d * 0.7); f.exponentialRampToValueAtTime(240, t + e.d); },
+    hava(e, t, d) { const f = hiss(d, 260, 0.9, 0.05 + 0.1 * e.w, t, e.d, 'bandpass', 0.45); f.exponentialRampToValueAtTime((900 - 420 * cl(e.z / 40)) * (1 + 0.15 * e.r), t + e.d * 0.5); f.exponentialRampToValueAtTime(220, t + e.d); },
+    metal(e, t, d) {                                                  // büyük parça tok ve uzun, küçük parça ince ve kısa çınlar
+      const f = clamp(2600 * (4 / Math.max(3, e.z)) ** 0.75, 260, 2800) * (1 + 0.06 * e.r), l = 0.1 + 0.3 * e.w;
+      [1, 2.76, 5.4].forEach((m, i) => { if (f * m < 9000) ping(d, f * m, f * m, (0.16 + 0.12 * e.w) / (i + 1), t, l / (1 + i * 0.6)); });
+      hiss(d, 3800, 1.2, 0.3, t, 0.03);
+      if (e.w > 0.4) ping(d, 130, 48, 0.4 * e.w, t, 0.18);
+    },
+    tok(e, t, d) { ping(d, 170 * (1 + 0.08 * e.r), 52, 0.5 + 0.3 * e.w, t, 0.2); hiss(d, 900, 0.8, 0.35, t, 0.05); ping(d, 640 * (1 + 0.05 * e.r), 610, 0.1, t, 0.12, 'triangle'); },
+    panel(e, t, d) { hiss(d, 420 - 160 * e.w, 0.9, 0.7, t, 0.09, 'lowpass'); ping(d, 210 * (1 + 0.07 * e.r), 84, 0.42 * (0.5 + e.w), t, 0.14, 'triangle'); hiss(d, 2300, 2, 0.16, t + 0.012, 0.025); },
+    soket(e, t, d) { const f = 1900 * (1 + 0.12 * e.r); hiss(d, f * 1.7, 6, 0.9 * (0.5 + e.w), t, 0.018); hiss(d, f, 5, 0.75 * (0.5 + e.w), t + 0.034, 0.022); ping(d, f * 0.5, f * 0.45, 0.07, t, 0.04); },
+    yay(e, t, d) { for (let i = 0; i < 3; i++) ping(d, (340 + i * 233) * (1 + 0.07 * e.r), (270 + i * 180) * (1 + 0.07 * e.r), 0.16 / (i + 1), t + i * 0.006, 0.4 - i * 0.09, i ? 'sine' : 'triangle'); hiss(d, 1500, 1.4, 0.2, t, 0.05); ping(d, 120, 60, 0.25, t, 0.12); },
+    vida(e, t, d) {                                                   // cırcır: dişler sıklaşır, sonda sıkma tıkı (vuruşta)
+      const big = e.z > 13, n = big ? 15 : 5, f = (big ? 2300 : 4300) * (1 + 0.1 * e.r);
+      for (let i = 0; i < n; i++) hiss(d, f * (1 + 0.05 * (i % 2)), 4, (big ? 0.42 : 0.16) * (0.6 + 0.4 * i / n), t + e.d * (1 - (1 - i / n) ** 1.35), 0.014);
+      ping(d, big ? 420 : 1500, big ? 300 : 1300, big ? 0.3 : 0.06, t + e.d, big ? 0.12 : 0.05, 'triangle');
+    },
+    yuvar(e, t, d) { hiss(d, 150 * (1 + 0.15 * e.r), 1.1, 0.5, t, e.d, 'bandpass', 0.2).exponentialRampToValueAtTime(70, t + e.d); },
+    inis(e, t, d) { ping(d, 95, 30, 1.1 * e.w, t, 0.7); hiss(d, 340, 0.7, 0.9 * e.w, t, 0.2, 'lowpass'); PLAY.metal({ ...e, z: 46, w: 1 }, t + 0.01, d); },
+    kilit(e, t, d) { hiss(d, 3200, 5, 0.9, t, 0.02); hiss(d, 520, 0.8, 1, t, 0.1, 'lowpass'); ping(d, 110, 36, 1.1, t, 0.4); ping(d, 760, 700, 0.14, t + 0.05, 0.1, 'triangle'); },
+    uyan(e, t, d) { ping(d, 82, 24, snd.elOk ? 0.7 : 1.5, t, 2.2); ping(d, 146.8, 73.4, 0.5, t, 1.4, 'triangle'); hiss(d, 700, 0.5, 0.7, t, 0.5, 'lowpass'); hiss(d, 6000, 0.8, 0.1, t, 1.2); },
+    nabiz(e, t) { if (snd.elOk) return; ping(snd.mus, e.r ? 98 : 82, 37, 0.55 * e.w, t, 0.22); hiss(snd.mus, 5200, 2, 0.03 * e.w, t, 0.03); },
+  };
+  // Durdurma, sarma, sekme değişimi: çalan her şey kısa sönümle kesilir; sarılan yerden sesler yeniden başlar
+  function hush() {
+    if (!snd) return;
+    const t = snd.c.currentTime;
+    for (const n of live) { try { n.stop(t + 0.03); } catch { /* bitmiş */ } }
+    live.clear(); snd.finSrc = null;
+    snd.out.gain.cancelScheduledValues(t); snd.out.gain.setTargetAtTime(0, t, 0.012);
+    snd.el?.pause();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+  function sound(t0) {
+    if (!snd) { if (!soundOn || !audio) return; sndInit(); }
+    const c = snd.c, on = soundOn && mode === 'film' && (cur.playing || cur.ended) && !reduced, t = cur.t, now = c.currentTime;
+    if (!on) { if (snd.on) hush(); snd.on = false; return; }
+    snd.on = true;
+    snd.out.gain.setTargetAtTime(0.75, now, 0.03);
+    const run = t, set = (l, g, f) => { l.k.gain.setTargetAtTime(g, now, 0.05); if (f) l.o.frequency.setTargetAtTime(f, now, 0.05); };
+    if (snd.elOk && cur.playing) { if (snd.el.paused) snd.el.play().catch(() => {}); if (Math.abs(snd.el.currentTime - t) > 0.3 && !snd.el.seeking) snd.el.currentTime = Math.min(t + 0.04, DUR - 0.05); }
+    const q = cl(t / T_SHUT), syn = snd.elOk ? 0 : 1, bed = syn * (t < T_SHUT ? smooth(t / 3) * (0.16 + 0.12 * q) : 0), root = [1, 1, 0.891, 1.189][Math.floor((t - RITIM.ofset) / (BT * 16)) & 3];
+    snd.bed.forEach((l, i) => set(l, bed * [1, 0.8, 0.7][i], [36.7, 36.95, 55][i] * root));
+    const x = run - T_WAKE, op = syn * (x > 0 ? Math.min(1, x / 0.5) * (0.35 + 0.65 * Math.exp(-x * 0.35)) : 0) * (cur.ended ? 0.25 : 1);
+    snd.open.forEach((l, i) => set(l, op * [0.13, 0.1, 0.09, 0.08, 0.05][i]));
+    snd.bedF.frequency.setTargetAtTime(x > 0 ? 500 + 1500 * smooth(x / 3) : 130 + 420 * q * q, now, 0.08);
+    // Final kaydı: 0. saniyesi uyanış; film saatine bağlanır, film saati kayarsa yeniden hizalanır
+    snd.kis.gain.setTargetAtTime(1 - 0.44 * smooth((t - 68.025) / 0.15) * (1 - smooth((t - 70.125) / 0.15)), now, 0.02);   // patinaj ve geçişte müzik 5 dB geride
+    if (snd.fin && cur.playing && x > -0.3 && x < snd.fin.duration - 0.05) {
+      if (snd.finSrc && Math.abs(now - snd.finAt - x) > 0.12) { try { snd.finSrc.stop(now + 0.02); } catch { /* bitmiş */ } snd.finSrc = null; }
+      if (!snd.finSrc) {
+        const n = c.createBufferSource(), g = c.createGain(), t1 = now + Math.max(0.01, -x), off = Math.max(0, x + 0.01);
+        n.buffer = snd.fin; g.gain.setValueAtTime(off ? 0 : 1, t1); if (off) g.gain.linearRampToValueAtTime(1, t1 + 0.03);
+        n.connect(g).connect(snd.out); n.start(t1, off); live.add(n); n.onended = () => { live.delete(n); };
+        snd.finSrc = n; snd.finAt = t1 - off;
+      }
+    }
+    if (!cur.playing) return;
+    const n = {};
+    for (const e of SFX) {
+      if (e.t > t) break;
+      if (e.t <= t0 && !(t0 === 0 && e.t === 0)) continue;
+      if ((live.size > 60 && e.w < 0.6) || (n[e.k] = (n[e.k] || 0) + 1) > 2) continue;      // aynı anda aynı sesten en çok iki
+      PLAY[e.k](e, now + 0.005, e.k === 'nabiz' ? null : place(e, 0.8 + 0.12 * e.r));
+      if (e.w > 0.65 && e.k !== 'hava' && e.k !== 'nabiz') duck((e.k === 'inis' || e.k === 'kilit' ? 0.5 : 0.28) * (snd.elOk ? 0.5 : 1));
+    }
+  }
+
+  // ===== Giriş / çıkış =====
+  const keep = {};
+  function enter() {
+    explode = explodeTarget = split = splitTarget = 0;                // iç düzen açılımı sönmeyi beklemeden kapanır
+    for (const k of ['shell', 'lights', 'deck', 'frame', 'air', 'park', 'under']) G[k].position.y = 0;
+    for (const w of wheels) w.g.position.x = 0;
+    CTRL.steer = CTRL.wheel = CTRL.fin = CTRL.airbrake = CTRL.shield = 0;
+    car.position.set(0, 0, 0); car.rotation.set(0, 0, 0);
+    applyRig();
+    setHover(null);
+    keep.sel = selected; selected = null; if (keep.sel) shade(keep.sel);
+    if (!boot) setup();
+    keep.vis = new Map(NODES.map((n) => [n, N[n].node.visible]));
+    Object.assign(keep, { rim: rim.position.clone(), fill: fill.position.clone(), warm: warm.position.clone(), wt: warm.target.position.clone(), wi: warm.intensity, wc: warm.color.clone(), rc: rim.color.clone(), fc: fill.color.clone(), kc: key.color.clone(), fov: camera.fov, near: camera.near, min: controls.minDistance, max: controls.maxDistance, pol: controls.maxPolarAngle, hemi: hemi.intensity });
+    controls.minDistance = 4; controls.maxDistance = 330; controls.maxPolarAngle = Math.PI * 0.6;
+    camera.near = 0.25;
+    for (const [m, q] of PAINT()) { m.roughness = q.f; }
+    for (const w of WH) for (const [m, , g] of w.swap) m.geometry = g;
+    active = null;
+    renderer.domElement.style.cursor = '';
+    keep.ad = renderer.domElement.getAttribute('aria-label'); renderer.domElement.setAttribute('aria-label', 'Zifyr filmi');
+    ui.bar.hidden = false;
+    cur.free = cur.held = false; cur.blend = 1; clk = performance.now();
+    stir();
+    if (cur.ended || cur.fresh) { cur.t = 0; cur.ended = false; }
+    if (reduced && cur.fresh) cur.t = still(0);
+    cur.playing = !reduced;
+    cur.fresh = false;
+    resize();
+    camera.updateProjectionMatrix();
+    efekt(true);
+    apply(); sync();
+  }
+  // Gövde boyası filmde yarı mat: ışık şeridi yüzeylerden kayarak okunur. Çıkışta eski değer
+  let _paint = null;
+  const PAINT = () => (_paint ||= [...new Map(NODES.flatMap((n) => N[n].meshes).map((m) => [m.material.uuid, m.material])).values()].filter((m) => /^mat_body$/.test(m.name)).map((m) => [m, { r: m.roughness, f: 0.44 }]));
+  function leave() {
+    cur.playing = false;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (active) for (const a of active.acts) if (a.cab) { cable(a.cab, 1); for (const c of a.cab.kb) { c.p.array.set(c.base); c.p.needsUpdate = true; c.m.frustumCulled = true; } }
+    for (const n of NODES) { const x = N[n]; x.node.visible = keep.vis.get(n); x.node.position.copy(x.home); x.node.quaternion.copy(x.q0); }
+    if (_rot) for (const o of _rot) { o.m.position.copy(o.p0); o.m.quaternion.copy(o.q0); }
+    for (const w of WH) {
+      for (const [m, g] of w.swap) m.geometry = g;
+      for (const m of [...w.tire, ...w.rim]) { m.visible = true; m.position.set(0, 0, 0); }
+      for (const m of w.nut) m.visible = false;
+    }
+    for (const n in SIK) N[n].node.scale.setScalar(1);
+    active = null;
+    for (const [m, q] of PAINT()) m.roughness = q.r;
+    for (const m of GLOWMAT) m.emissiveIntensity = m.userData.base.intensity;
+    if ((selected = keep.sel)) shade(selected);
+    CTRL.steer = 0;
+    car.position.set(0, 0, 0); car.rotation.set(0, 0, 0);
+    applyRig();
+    for (const m of LEDMESH) m.visible = true;
+    SHOW.wakeAt = -1e9; SHOW.idleSince = performance.now() / 1000; SHOW.flashAt = -1e9;
+    floorG.visible = false; efekt(false);
+    scene.backgroundIntensity = 1; scene.environmentRotation.set(0, 0, 0); hemi.intensity = keep.hemi;
+    rim.position.copy(keep.rim); fill.position.copy(keep.fill); warm.position.copy(keep.warm); warm.target.position.copy(keep.wt); warm.intensity = keep.wi; warm.color.copy(keep.wc); rim.color.copy(keep.rc); fill.color.copy(keep.fc); key.color.copy(keep.kc);
+    camera.up.set(0, 1, 0); camera.fov = keep.fov; camera.near = keep.near; camera.updateProjectionMatrix();
+    controls.minDistance = keep.min; controls.maxDistance = keep.max; controls.maxPolarAngle = keep.pol;
+    userMoved = false;
+    controls.target.copy(HOME_TARGET); camera.position.copy(HOME_CAM);
+    ui.bar.hidden = ui.end.hidden = ui.start.hidden = ui.ad.hidden = true; shown.e = shown.a = shown.ad = shown.o = null;
+    viewer.classList.remove('film-idle', 'film-ended', 'film-oynuyor');
+    renderer.domElement.setAttribute('aria-label', keep.ad);
+    hush();
+    if (snd) snd.on = false;
+  }
+  return { enter, leave, tick, leds, tap, seek, toggle, fit, frame, Q, cur, DUR, RITIM, SHOTS, SFX, WH, cam, stage, get snd() { return snd; }, get free() { return cur.free; } };
+})();
+window.__film = FILM;
 
 /* =====================================================================
    Sürüş simülasyonu: araçtaki kurallar (kaynak: pi/zifyr.py).
@@ -3951,7 +5114,7 @@ function lightFrame(now, p, inside = false) {
   const sig = (now * 1.4) % 1, breath = reduced ? 0.27 : 0.12 + 0.3 * (0.5 + 0.5 * Math.sin((now * Math.PI * 2) / 4));
   const comet = (((now - SHOW.idleSince) % 4) / 4) * 1.4 - 0.2;
   const speed = cl01(Math.abs(p.v) / Math.max(0.1, p.vmax)) * 5, thr = Math.max(0, p.t), tail = p.head ? 0.35 : 0.15;
-  const tw = now - SHOW.wakeAt, pwrF = inside ? null : mode === 'drive' ? pwrLed(now) : pwrFade(now);
+  const tw = now - SHOW.wakeAt, pwrF = inside ? null : mode === 'drive' ? pwrLed(now) : mode === 'film' ? null : pwrFade(now);
   const la = [0, 0];
   for (const px of PIX) {
     const { zone: z, side, i, t, u } = px;
@@ -3988,13 +5151,13 @@ function lightFrame(now, p, inside = false) {
       if (rev && Math.abs(u) < 0.25) { c = sc(C_W, 0.9); urg = true; }
       if (cside && side === cside && k >= 0) { c = sig < 0.8 && k < sig * 1.25 ? C_A : sc(C_R, tail * 0.5); urg = true; }
     }
-    c = userColor(px, c, urg && !inside, now);
+    if (mode !== 'film') c = userColor(px, c, urg && !inside, now);   // film kendi ışığını yakar, kullanıcı ayarı değişmez
     if (!inside && tw < 2.4 && px.key !== LEDUI.hoverKey) {
       const ti = ignite(z, i, t, u), lit = c[0] + c[1] + c[2] > 0.01;
       if (tw < ti) c = [0, 0, 0];
       else if (tw < ti + 0.45 && lit) {
         const e = ease3((tw - ti) / 0.45), wc = z === 'v' || z === 'hood' || z === 'gill' ? C_W : C_R;
-        c = c.map((v, j) => Math.max(v, wc[j] * (1 - e) * LC.bright + v * e));
+        c = c.map((v, j) => Math.max(v, wc[j] * (1 - e) * (mode === 'film' ? 1 : LC.bright) + v * e));
       }
     }
     if (pwrF && px.key !== LEDUI.hoverKey) c = pwrF(px, c);
@@ -4017,6 +5180,7 @@ function lightFrame(now, p, inside = false) {
 function stepLights(now) {
   const t = now / 1000;
   const driving = mode === 'drive';
+  if (mode === 'film') return FILM.leds();
   if (mode === 'inside') {
     for (const s of spots) s.intensity = 0;
     lightFrame(t, { v: 0, t: 0, s: 0, boost: false, head: false, stage: 'free', brake: false, vmax: 1 }, true);
@@ -4303,9 +5467,10 @@ function stepAudio() {
    Döngü
    ===================================================================== */
 function resize() {
-  const { clientWidth: w, clientHeight: h } = viewer;
+  const { clientWidth: w, clientHeight: vh } = viewer, h = mode === 'film' ? FILM.fit(w, vh) : vh, cv = renderer.domElement.style;
+  cv.height = h === vh ? '' : `${h}px`; cv.top = h === vh ? '' : `${Math.round((vh - h) / 2)}px`;   // filmde sinema bandı
   // Tam ekranda piksel bütçesi: en çok ≈ 2,4 milyon piksel (GTAO ve bloom piksel başına çalışır)
-  const pr = Math.max(1, Math.min(devicePixelRatio, 1.75, Math.sqrt(2.4e6 / Math.max(1, w * h))));
+  const pr = Math.max(1, Math.min(devicePixelRatio, 1.75, Math.sqrt((mode === 'film' ? 1.55e6 : 2.4e6) / Math.max(1, w * h))));
   renderer.setPixelRatio(pr);
   renderer.setSize(w, h, false);
   composer.setPixelRatio(pr);
@@ -4355,14 +5520,14 @@ const loop = (now) => {
   }
   gtao.enabled = mode !== 'drive' && e < 0.05;
   SEQ.tick(dt);
+  FILM.tick(dt);
   if (celebrateAt > 0) { wakeLights(); celebrateAt = -1; }   // montaj bitti: araç uyanır
   stepDrive(dt);
   stepLights(now);
   stepAudio();
-  key.position.copy(car.position).add(KEY_OFFSET);
-  key.target.position.copy(car.position);
+  if (mode !== 'film') { key.position.copy(car.position).add(KEY_OFFSET); key.target.position.copy(car.position); }   // filmde ışığı plan kurar
   warm.target.position.set(0, 0, 0);
-  if (!drive.fpv) controls.update();
+  if (!drive.fpv && (mode !== 'film' || FILM.free)) controls.update();
   // Görüntüleyici ekranda değilse ana kareyi çizme (simülasyon ve uzak ekran sürer)
   if ((viewerVisible && !viewer.classList.contains('phoneview')) || !window.__viewerReady) composer.render(dt);
   if (!window.__viewerReady) {
@@ -4376,8 +5541,8 @@ renderer.setAnimationLoop(loop);
 // Sekme gizliyken döngü tamamen durur
 document.addEventListener('visibilitychange', () => { renderer.setAnimationLoop(document.hidden ? null : loop); if (!document.hidden) clock.getDelta(); });
 
-/* --- Adres: #govde #ic #montaj #montaj-adim-N #sokum-adim-N #sur-yol #sur-magara #sur-test #parca-<id> --- */
-const MODE_HASH = { body: 'govde', inside: 'ic', assembly: 'montaj' };
+/* --- Adres: #govde #ic #montaj #montaj-adim-N #sokum-adim-N #film #sur-yol #sur-magara #sur-test #parca-<id> --- */
+const MODE_HASH = { body: 'govde', inside: 'ic', assembly: 'montaj', film: 'film' };
 const SCENE_HASH = { road: 'yol', cave: 'magara', test: 'test' };
 const unhash = (o, v) => Object.keys(o).find((k) => o[k] === v);
 function writeHash() {

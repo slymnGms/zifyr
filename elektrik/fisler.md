@@ -79,13 +79,13 @@ X1 / X2 Micro-Fit 2×4 (aynı pin düzeni; ANA KART’taki Nano-Fit’lere fizik
 | **X0** | GUC → ANA | minifit_bmi 2x12 | 64 × 16 × 25 | 100 | – | – | – | 4.35 A / 6 A (%72) |
 | **X1** | ANA → ZONE_F | microfit_2x4 2x4 | 14 × 10.5 × 17 | 35 | 4.1 | 20.5 | 21.7 | 1.60 A / 5 A (%32) |
 | **X2** | ANA → ZONE_R | microfit_2x4 2x4 | 14 × 10.5 × 17 | 35 | 4.6 | 23.0 | 18.3 | 3.40 A / 5 A (%68) |
-| **X3L** | ANA → YAN_L | nanofit_2 2x4 A | 11.5 × 8.6 × 15 | 30 | 3.5 | 17.5 | 13.8 | 1.10 A / 5 A (%22) |
-| **X3R** | ANA → YAN_R | nanofit_2 2x4 B | 11.5 × 8.6 × 15 | 30 | 3.5 | 17.5 | 20.3 | 1.10 A / 5 A (%22) |
+| **X3L** | ANA → YAN_L | nanofit_2 2x4 A | 11.5 × 8.6 × 15 | 30 | 3.5 | 17.5 | 13.1 | 1.10 A / 5 A (%22) |
+| **X3R** | ANA → YAN_R | nanofit_2 2x4 B | 11.5 × 8.6 × 15 | 30 | 3.5 | 17.5 | 19 | 1.10 A / 5 A (%22) |
 | **X4L** | ZONE_R → YUZGEC_L | nanofit_2 2x3 A | 9 × 8.6 × 15 | 30 | 3.3 | 16.5 | 10.1 | 1.26 A / 5 A (%25) |
 | **X4R** | ZONE_R → YUZGEC_R | nanofit_2 2x3 B | 9 × 8.6 × 15 | 30 | 3.3 | 16.5 | 9.8 | 1.26 A / 5 A (%25) |
-| **X5** | ANA → PORT | nanofit_1 1x8 | 21.5 × 6.2 × 15 | 30 | 3.7 | 18.5 | 21.6 | 3.00 A / 5 A (%60) |
+| **X5** | ANA → PORT | nanofit_1 1x8 | 21.5 × 6.2 × 15 | 30 | 3.7 | 18.5 | 21.5 | 3.00 A / 5 A (%60) |
 | **X6** | ANA → HAVA | nanofit_1 1x7 | 19 × 6.2 × 15 | 30 | 3.1 | 15.5 | 8.1 | 0.25 A / 5 A (%5) |
-| **X7** | ANA → KAPUT | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 4.4 | 44.0 | 13.9 | 1.74 A / 5 A (%35) |
+| **X7** | ANA → KAPUT | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 4.4 | 44.0 | 14 | 1.74 A / 5 A (%35) |
 | **X8L** (ops. `su`) | ANA → SU_L | nanofit_1 1x2 A | 6.5 × 6.2 × 15 | 30 | 1.6 | 8.0 | 22 (T) | 0.00 A / 5 A (%0) |
 | **X8R** (ops. `su`) | ANA → SU_R | nanofit_1 1x2 A | 6.5 × 6.2 × 15 | 30 | 1.6 | 8.0 | 22 (T) | 0.00 A / 5 A (%0) |
 | **X9** | ZONE_F → BURUN | nanofit_1 1x8 | 21.5 × 6.2 × 15 | 30 | 3.3 | 16.5 | 4.2 | 0.06 A / 5 A (%1) |
@@ -103,7 +103,7 @@ X1 / X2 Micro-Fit 2×4 (aynı pin düzeni; ANA KART’taki Nano-Fit’lere fizik
 | **J_NTC** | GUC → PIL_NTC | ph 1x2 | 5.9 × 4.5 × 8 | 10 | 1.6 | 8.0 | 7 | 0.00 A / 2 A (%0) |
 | **PORT_FIS** | PORT → SARJ_CIHAZI | manyetik 1x8 | 26 × 8 × 8 | 5 | – | – | – | 3.00 A / 5 A (%60) |
 | **F_L1** | ZONE_F → LED_ON | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 3.2 | 16.0 | 12.5 | 2.10 A / 5 A (%42) |
-| **R_L4** | ZONE_R → LED_ARKA | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 3.2 | 16.0 | 10.5 | 1.56 A / 5 A (%31) |
+| **R_L4** | ZONE_R → LED_ARKA | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 3.2 | 16.0 | 11.1 | 1.56 A / 5 A (%31) |
 | **F_E1** (ops. `kalkan`) | ZONE_F → SRV_KALKAN | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 8 (T) | 0.80 A / 3 A (%27) |
 | **R_E2** (ops. `hava_freni`) | ZONE_R → SRV_FREN | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 8 (T) | 2.00 A / 3 A (%67) |
 | **R_E8** (ops. `sarj_kapak_servo`) | ZONE_R → SRV_KAPAK | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 8 (T) | 0.70 A / 3 A (%23) |
@@ -115,7 +115,7 @@ X1 / X2 Micro-Fit 2×4 (aynı pin düzeni; ANA KART’taki Nano-Fit’lere fizik
 | **R_P3** | ZONE_R → PARK_R3 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 4.8 | 0.03 A / 3 A (%1) |
 | **F_P4** | ZONE_F → PARK_F4 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 13.3 | 0.03 A / 3 A (%1) |
 | **R_P4** | ZONE_R → PARK_R4 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 10 | 0.03 A / 3 A (%1) |
-| **R_RING** | ZONE_R → PORT_HALKA | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.2 | 11.0 | 12.5 | 0.48 A / 3 A (%16) |
+| **R_RING** | ZONE_R → PORT_HALKA | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.2 | 11.0 | 12.7 | 0.48 A / 3 A (%16) |
 | **F_E5** | ZONE_F → IR_TABANCA | xh 1x4 | 12.4 × 5.8 × 9.8 | 20 | 2.3 | 11.5 | 10.9 | 0.15 A / 3 A (%5) |
 | **F_LID** (ops. `kapak_algi`) | ZONE_F → REED_BURUN | ph 1x2 | 5.9 × 4.5 × 8 | 10 | 1.6 | 8.0 | 8 (T) | 0.01 A / 2 A (%0) |
 | **R_LID0** (ops. `kapak_algi`) | ZONE_R → REED_SERVIS | ph 1x2 | 5.9 × 4.5 × 8 | 10 | 1.6 | 8.0 | 8 (T) | 0.01 A / 2 A (%0) |
@@ -124,7 +124,7 @@ X1 / X2 Micro-Fit 2×4 (aynı pin düzeni; ANA KART’taki Nano-Fit’lere fizik
 | **YL_P1** | YAN_L → PARK_SFL | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.2 | 11.0 | 4.4 | 0.03 A / 3 A (%1) |
 | **YL_P2** | YAN_L → PARK_SRL | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.2 | 11.0 | 4.9 | 0.03 A / 3 A (%1) |
 | **YL_LED** | YAN_L → LED_YAN_L | lehim 1x3 | 8 × 4 × 3 | 0 | 2.5 | 12.5 | 3.6 | 2.10 A / 5 A (%42) |
-| **KP_LED** | KAPUT → LED_KAPUT | lehim 1x3 | 8 × 4 × 3 | 0 | 3.9 | 19.5 | 11.4 | 3.48 A / 5 A (%70) |
+| **KP_LED** | KAPUT → LED_KAPUT | lehim 1x3 | 8 × 4 × 3 | 0 | 3.9 | 19.5 | 9.9 | 3.48 A / 5 A (%70) |
 | **ZL_SRV** (ops. `yuzgec_servo`) | YUZGEC_L → SRV_YUZGEC_L | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 6 (T) | 0.80 A / 3 A (%27) |
 | **YR_P1** | YAN_R → PARK_SRR | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.2 | 11.0 | 4.9 | 0.03 A / 3 A (%1) |
 | **YR_P2** | YAN_R → PARK_SFR | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.2 | 11.0 | 4.4 | 0.03 A / 3 A (%1) |

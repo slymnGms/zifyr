@@ -26,7 +26,7 @@ YOL_ESKI = ((0.0, .4), (.4, 1.0), (1.0, 2.0), (2.0, 4.0), (4.0, 8.0))      # tak
 DIS_ET = .075                                       # dis yuzde en az 0,75 mm et (iki cidar). 1,2 mm denendi: LED difuzor yuvalari (0,6-0,9 mm et, isik gecsin diye ince) ve
                                                     # tasiyici raylari kesilmeyip panelle ic ice kaliyordu
 PAY_DAR = .015                                      # panelin DAYANDIGI parca (iskelet kulagi, kendi vidasi) ve kapaga yapisik parcalar: temas yuzu acilmaz
-DAYANAK = re.compile(r'^(frame_kulak|insert_)')
+DAYANAK = re.compile(r'^(frame_kulak|insert_|liner_)')
 KAPAK = re.compile(r'^body_(deck|hood|hood_nose|airbrake|service|charge_flap)')      # menteseli: oteleme yolu yok
 DELER = re.compile(r'^(fincore_|finbase_|fin_fis_|vida_kanat_|alet_|vida_tail_[LR]_2)')      # dis yuzden gecmesi istenenler (yuzgec altinda / gorunur havsa bas)
 YALNIZ = os.environ.get('BAT_BOSALT', '')           # hizli deneme: yalniz bu panel kalibi
@@ -34,8 +34,12 @@ YALNIZ = os.environ.get('BAT_BOSALT', '')           # hizli deneme: yalniz bu pa
 # panel -> takma yonu (parcanin geldigi yon, birim). Kilavuzdaki 'yon' ile ayni olmali.
 YON = [(r'^body_side_L$', (1, 0, 0)), (r'^body_side_R$', (-1, 0, 0)), (r'^body_haunch_L$', (1, 0, 0)), (r'^body_haunch_R$', (-1, 0, 0)),
        (r'^body_nose_', (0, 0, 1)), (r'^body_tail_', (0, 0, 1)), (r'^body_bumper_F$', (0, -1, 0)), (r'^body_bumper_R$', (0, 1, 0)),
-       (r'^body_bumper_FL$', (.8, -.6, 0)), (r'^body_bumper_FR$', (-.8, -.6, 0)), (r'^body_bumper_RL$', (1, 0, 0)), (r'^body_bumper_RR$', (-1, 0, 0)),
+       (r'^body_bumper_FL$', (.8, -.6, 0)), (r'^body_bumper_FR$', (-.8, -.6, 0)), (r'^body_bumper_RL$', (.7071, .7071, 0)), (r'^body_bumper_RR$', (-.7071, .7071, 0)),
        (r'^body_service', (0, 1, 0)), (r'^body_', (0, 0, 1))]
+# takma yolunun UZUN supuruldugu ciftler (panel, engel, cm): panelin arka dudagi / kolu, yol ustundeki bu parcaya takiliyordu
+UZUN_YOL = [(r'^body_haunch_', r'^frame_kulak_haunch', 5.0), (r'^body_haunch_', r'^cob_rear', 4.0), (r'^body_side_', r'^body_nose_', 3.0),
+            (r'^body_bumper_F$', r'^ir_gun', 4.0), (r'^body_bumper_R[LR]$', r'^(led_tail|carrier_rear|park_R|body_haunch_)', 7.0)]
+AGIZ = re.compile(r'^led_')                          # difuzor kabuktaki kendi yariginda durur: dis yuze acilan agiz zaten orada, yalniz iceride kalan dudak kesilir
 SIRA = [r'^body_bumper_F$', r'^body_bumper_F[LR]$', r'^body_nose_', r'^body_side_', r'^body_haunch_', r'^body_bumper_R$', r'^body_bumper_R[LR]$', r'^body_tail_C$', r'^body_tail_[LR]$',
         r'^body_deck$', r'^body_airbrake$', r'^body_hood_nose$', r'^body_hood$', r'^body_service', r'^body_charge_flap$']
 ATLA = re.compile(r'^(kb_|fis_|spiral_|win_|cam_glass_|body_|fin_[LR]$|wheel_|battery|pil_|LED|led_dot)')
@@ -75,6 +79,75 @@ def _parcalar(ob):
     return _kapat(out)
 
 
+KIRINTI = .002                                      # cm3: bundan kucuk kopuk parca baskida tutunamaz
+KOPUK = .6                                          # cm3: panele degmeyen (havada kalan) oge bu hacme kadar atilir, buyugu raporlanir; atilan vida / pim gobegi ise montaj testi yakalar
+
+
+def _adalar(v, f, mi):
+    ata = list(range(len(v)))
+
+    def kok(i):
+        while ata[i] != i:
+            ata[i] = ata[ata[i]]
+            i = ata[i]
+        return i
+    for p in f:
+        a = kok(p[0])
+        for b in p[1:]:
+            ata[kok(b)] = a
+    gr = {}
+    for p, m in zip(f, mi):
+        gr.setdefault(kok(p[0]), []).append((p, m))
+    for ps in gr.values():
+        ids = sorted({i for p, _m in ps for i in p})
+        ix = {i: k for k, i in enumerate(ids)}
+        yield np.asarray(v)[ids], [tuple(ix[i] for i in p) for p, _m in ps], [m for _p, m in ps]
+
+
+def _temizle(ad, yeni, uyari):
+    """Kesimden kalan kirintilar: hacimsiz / 2 mm3'ten kucuk adalar ve panele degmeyen kucuk parcalar atilir."""
+    ada = [a for y in yeni for a in _adalar(*y)]
+    ada = [(abs(_hacim(v, f)), v, f, m) for v, f, m in ada]
+    n0 = len(ada)
+    ada = sorted([a for a in ada if a[0] >= KIRINTI], key=lambda a: -a[0])
+    if not ada:
+        return yeni
+    bv = [BVHTree.FromPolygons(_sisir(v, f, .01).tolist(), f) if _kapali(f) else BVHTree.FromPolygons(v.tolist(), f) for _h, v, f, _m in ada]
+    grup = []                                                # birbirine degen adalar
+    kalan = set(range(len(ada)))
+    while kalan:
+        k0 = min(kalan)
+        grup.append(_degen(k0, ada, bv, kalan))
+    out = []
+    for gi, g in enumerate(grup):
+        h = sum(ada[j][0] for j in g)
+        if gi and h <= KOPUK:
+            print('BOSALT %s: havada kalan oge atildi: %.2f cm3, (x, s, z) %s' % (ad, h, [round(float(c), 1) for c in ada[min(g)][1].mean(0) + (0, o.HL, 0)]))
+            continue
+        if gi:
+            uyari.append('%s: panel iki ayri parca: ikincisi %.2f cm3, merkez (x, s, z) %s' % (ad, h, [round(float(c), 1) for c in ada[min(g)][1].mean(0) + (0, o.HL, 0)]))
+        out += [_kapat([ada[j][1:]])[0] for j in sorted(g)]
+    for v, f, _m in out:
+        if not _kapali(f):
+            uyari.append('%s: acik parca (%d yuz), merkez %s' % (ad, len(f), [round(float(c), 1) for c in v.mean(0) + (0, o.HL, 0)]))
+    if len(out) < n0:
+        print('BOSALT %s: %d kirinti atildi, %d parca kaldi' % (ad, n0 - len(out), len(out)))
+    return out
+
+
+def _degen(k0, ada, bv, kalan):
+    bagli, sira = {k0}, [k0]
+    kalan.discard(k0)
+    while sira:
+        i = sira.pop()
+        for j in list(kalan):
+            if np.all(ada[i][1].min(0) - .03 <= ada[j][1].max(0)) and np.all(ada[j][1].min(0) - .03 <= ada[i][1].max(0)) and bv[i].overlap(bv[j]):
+                bagli.add(j)
+                kalan.discard(j)
+                sira.append(j)
+    return bagli
+
+
 def _kapat(pr):
     """Acik parcalar (kabukta birkac kopuk kenar, ayri yazilmis levha yuzleri): koseler kaynatilir, kalan kucuk delik doldurulur.
     Hacmi olmayan artik yuzler (tek ucgen) ve yine kapanmayanlar oldugu gibi kalir."""
@@ -112,6 +185,9 @@ def _onar(v, f, m):
         bmesh.ops.dissolve_degenerate(bm, edges=bm.edges[:], dist=1e-5)
         if all(len(e.link_faces) == 2 for e in bm.edges):
             break
+        fz = {fc for e in bm.edges if len(e.link_faces) > 2 for fc in e.link_faces if any(len(k.link_faces) == 1 for k in fc.edges)}      # pah artigi: ust uste binen fazla yuz
+        if d >= 1e-4 and 0 < len(fz) < 10:
+            bmesh.ops.delete(bm, geom=list(fz), context='FACES')
         ac = [e for e in bm.edges if len(e.link_faces) == 1]
         if d >= 1e-4 and ac and len(ac) < 40:
             bmesh.ops.holes_fill(bm, edges=ac, sides=0)
@@ -320,6 +396,8 @@ def calistir():
             for a_, b_ in ((t_.get('parca'), t_.get('karsi')), (t_.get('karsi'), t_.get('parca'))):
                 if a_ and b_:
                     bagli.setdefault(a_, set()).add(b_)
+                    if t_.get('vida'):                   # panele giren vidanin deligi vida capinda
+                        bagli[a_].add(t_['vida'])
     t0 = time.time()
     for ad in sorted(gov, key=_sira):
         if YALNIZ and not re.search(YALNIZ, ad):
@@ -332,6 +410,8 @@ def calistir():
         aday = [(e, v, f) for e, ps in list(engel.items()) + list(kabuk.items()) for v, f, a0, a1 in ps if np.all(a1 >= lo) and np.all(a0 <= hi) and (not e.startswith('alet_') or ad[:-2] in e)]
         yeni, sayac = [], {}
         for v, f, mi in pr:
+            if _kapali(f) and _hacim(v, f) < 0:                             # ters yonlu kati: cozucu farki degil kesisimi verir
+                f = [p[::-1] for p in f]
             a0, a1 = v.min(0), v.max(0)
             kes, bv = [], None
             for e, q, g in aday if _kapali(f) else []:
@@ -356,6 +436,17 @@ def calistir():
                         if _hacim(hv, hf) < 0:
                             hf = [p_[::-1] for p_ in hf]
                         kesici.append((d0, hv, hf))
+                uzun = 0.0 if kendi else max([L_ for p_, e_, L_ in UZUN_YOL if re.search(p_, ad) and re.search(e_, e)] or [0.0])
+                d0 = max([k_[0] for k_ in kesici]) if e.startswith('body_') else .4
+                while d0 < uzun - 1e-6:
+                    if _disbukey(q, g):
+                        hv, hf = _zarf(np.concatenate([q - yon * d0, q - yon * min(d0 + .8, uzun)]))
+                        if len(hf) >= 4 and _kapali(hf):
+                            kesici.append((d0, hv, [p_[::-1] for p_ in hf] if _hacim(hv, hf) < 0 else hf))
+                        d0 += .8
+                    else:
+                        d0 += .15
+                        kesici.append((d0, q - yon * d0, g))
                 for d, qq, g in kesici:
                     if np.any(qq.max(0) < a0 - .01) or np.any(qq.min(0) > a1 + .01):
                         continue
@@ -375,10 +466,10 @@ def calistir():
                                 h = raw.find_nearest(Vector(p), 2.0)
                                 if h[0] is not None:
                                     ince = min(ince, (h[0] - Vector(p)).dot(h[1]))
-                    if ince < DIS_ET and not e.startswith('body_') and not DELER.search(e):
+                    if ince < DIS_ET and not e.startswith('body_') and not DELER.search(e) and not AGIZ.search(e):
                         uyari.append('%s <- %s (d %.2f): dis yuze %.1f mm kaliyor, kesilmedi' % (ad, e, d, ince * 10))
                         continue
-                    kes.append((e, d, _sisir(qq, g, PAY_DAR if (kendi or e.startswith('body_') or KAPAK.search(ad) or DAYANAK.search(e) or e in bagli.get(ad, ())) else PAY), g))
+                    kes.append((e, d, _sisir(qq, g, PAY_DAR if (kendi or AGIZ.search(e) or e.startswith('body_') or KAPAK.search(ad) or DAYANAK.search(e) or e in bagli.get(ad, ())) else PAY), g))
                     sayac[e] = sayac.get(e, 0) + 1
             if not kes:
                 yeni.append((v, f, mi))
@@ -390,7 +481,7 @@ def calistir():
             rapor.append((ad, sayac))
         print('BOSALT %s: %d parca, %.1f s' % (ad, len(pr), time.time() - t0), flush=True)
         kabuk[ad] = [(v, f, v.min(0), v.max(0)) for v, f, _mi in pr if _kapali(f) and _hacim(v, f) > 0]      # kesilmemis hali: cozucu icin yalin
-        sonuc[ad] = yeni
+        sonuc[ad] = _temizle(ad, yeni, uyari)
     gp = os.path.join(o.OUT_DIR, 'govde.blend')
     bpy.ops.wm.open_mainfile(filepath=gp)
     for ad, yeni in sonuc.items():

@@ -395,6 +395,13 @@ def mat(name):
     return m
 
 
+def disari(ob, mm):
+    """Parca kabugun DISINDA gorunmek uzere tasarlandi: en cok bu kadar mm (1000 = sinirsiz: kabugun kendisi gibi bir dis yuz).
+    sozlesme_test'in kabuk tasma denetimi bu ozelligi okur; isaretsiz her parca icin sinir 0,1 mm."""
+    ob['disari_mm'] = float(mm)
+    return ob
+
+
 class G:
     """Parca kurucu: kutu / silindir / cubuk / prizma ilkelleri, malzeme yuvalariyla tek nesne."""
 
@@ -816,10 +823,10 @@ def led_slots():
     out = []
 
     def add(name, quad, hint, m, chain, mirror=None, n=None, depth=TRAY_DEPTH, kind='face', bias=0, seg='', idx=0,
-            side=0):
+            side=0, gizli=False):
         nn = n if n is not None else qnormal(quad, hint)
         d = dict(name=name, quad=list(quad), n=nn, mat=m, chain=chain, strip=COB_W, depth=depth, kind=kind, bias=bias,
-                 seg=seg, idx=idx, side=side if not mirror else -1)
+                 seg=seg, idx=idx, side=side if not mirror else -1, gizli=gizli)
         out.append(d)
         if mirror:
             out.append(dict(d, name=mirror, quad=mxq(quad), n=mx(nn), side=1))
@@ -865,7 +872,7 @@ def led_slots():
     tri = [Fa, Ba, T2[3]]
     cen = (tri[0] + tri[1] + tri[2]) / 3.0
     add('led_tail', [cen + (p - cen) * 0.50 + BACK * 0.05 for p in tri], UP + BACK, 'red', 3, mirror='led_tail',
-        depth=0.5, seg='tail_tri')
+        depth=0.5, seg='tail_tri', gizli=True)       # kose ucgeni: kabukta yarik YOK, gorunen isik serit ucunda biter; pikseller zincirde kalir (sira degismez), kabugun altinda
     return out
 
 

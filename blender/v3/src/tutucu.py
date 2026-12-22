@@ -119,27 +119,26 @@ PANEL_TABLO = [
     ('nose_S', 'vida', 'frame', 7.3, 16.7, _U, (0, 0, -1), {}),
     ('nose_S', 'vida', 'frame', 9.95, 6.2, _U, (0, 0, -1), dict(koridor='body_nose')),            # teker zarfinin onunde (10.6'da tam kirma + sikismada tekere 3.5 mm giriyordu)
     ('nose_S', 'pim', 'frame', 9.0, 18.2, _P, (0, 0, -1), {}),
-    ('haunch_S', 'vida', 'frame', 7.3, 38.5, _U, (0, 0, -1), {}),
-    ('haunch_S', 'vida', 'frame', 7.3, 45.2, _U, (0, 0, -1), {}),
+    ('haunch_S', 'vida', 'frame', 7.15, 38.5, _U, (0, 0, -1), {}),
+    ('haunch_S', 'vida', 'frame', 7.25, 45.2, _U, (0, 0, -1), {}),
     ('haunch_S', 'pim', 'frame', 8.6, 41.3, ('ust', 1.2), (-1, 0, 0), {}),        # omuz yandan surulur: pim de yatay
     ('tail_C', 'vida', 'carrier_rear', 4.3, 50.85, _U, (0, 0, -1), {}),
     ('tail_C', 'vida', 'carrier_rear', -4.3, 50.85, _U, (0, 0, -1), {}),
     ('tail_C', 'pim', 'carrier_rear', 4.9, 51.8, ('ust', .8), (0, 0, -1), {}),
     ('tail_C', 'pim', 'carrier_rear', -4.9, 51.8, ('ust', .8), (0, 0, -1), {}),
     ('tail_S', 'vida', 'carrier_rear', 6.6, 50.85, _U, (0, 0, -1), {}),
-    ('tail_S', 'vida', 'carrier_rear', 11.6, 51.7, ('ust', .3), (0, 0, -1), dict(havsa=True, neden='kuyruk kosesinin ustunde kapak yok: ikinci vida disaridan, mat siyah havsa basli')),
+    ('tail_S', 'vida', 'carrier_rear', 11.6, 51.7, ('ust', .3), (.02, -.42, -.91), dict(havsa=True, neden='kuyruk kosesinin ustunde kapak yok: ikinci vida disaridan, mat siyah havsa basli')),
     ('tail_S', 'pim', 'carrier_rear', 9.3, 51.8, ('ust', .8), (0, 0, -1), {}),
     ('bumper_R', 'vida', 'carrier_rear', 3.6, 51.9, 4.25, (0, 0, -1), {}),
     ('bumper_R', 'vida', 'carrier_rear', -3.6, 51.9, 4.25, (0, 0, -1), {}),
     ('bumper_R', 'pim', 'carrier_rear', 0.0, 51.9, 3.9, (0, -1, 0), {}),          # arkadan surulur
     ('bumper_RS', 'vida', 'carrier_rear', 10.0, 51.9, 9.0, (0, 0, -1), dict(koridor='body_haunch')),       # tornavida omuzun arka dudagindaki D7 delikten iner (kuyruk paneli sonra kapatir)
     ('bumper_RS', 'vida', 'carrier_rear', 12.5, 51.9, 9.0, (0, 0, -1), dict(koridor='body_haunch')),
-    ('bumper_RS', 'pim', 'frame', 10.6, 50.6, 2.74, (-1, 0, 0), {}),               # yandan surulur
-    ('bumper_F', 'vida', 'carrier_front', 6.0, 3.9, 6.2, (0, 0, -1), {}),
-    ('bumper_F', 'vida', 'carrier_front', -6.0, 3.9, 6.2, (0, 0, -1), {}),
-    ('bumper_F', 'pim', 'carrier_front', 2.6, 4.75, 3.4, (0, 1, 0), {}),
-    ('bumper_F', 'pim', 'carrier_front', -2.6, 4.75, 3.4, (0, 1, 0), {}),
-    ('bumper_FS', 'vida', 'carrier_front', 11.5, 6.2, 6.6, (0, 0, -1), {}),      # tek vida + pim: V bandinin arkasinda dikey tornavidaya acik tek yer (13.9'da ustunde V bandi, arkasinda teker yuvasi)
+    ('bumper_RS', 'pim', 'carrier_rear', 6.4, 52.0, 3.9, (-.7071, -.7071, 0), dict(kok=(7.2, 53.2, 3.6), kulak_kok=((4.9, 49.75, 4.4), (-2.9, 49.75, 4.4)))),   # takma yonunde (arkadan-capraz). Eskiden s 50,6'da, davlumbazin arka duvarinin ONUNDEYDI: kolu duvar kesiyordu, gobek havadaydi
+    ('bumper_F', 'vida', 'carrier_front', 6.0, 3.9, 6.0, (0, 0, -1), dict(kok=(6.6, 1.5, 4.7))),
+    ('bumper_F', 'vida', 'carrier_front', -6.0, 3.9, 6.0, (0, 0, -1), dict(kok=(6.6, 1.5, 4.7))),
+    ('bumper_F', 'pim', 'carrier_front', -2.6, 4.75, 3.4, (0, 1, 0), {}),        # tek pim + iki vida: +x'teki pim cubugu IR tabancasinin icinden geciyordu
+    ('bumper_FS', 'vida', 'carrier_front', 11.5, 6.2, 6.0, (0, 0, -1), dict(kok=(14.6, 6.0, 5.2), kulak_kok=((10.9, 5.05, 5.3), (-10.9, 5.05, 5.3)))),      # tek vida + pim: V bandinin arkasinda dikey tornavidaya acik tek yer (13.9'da ustunde V bandi, arkasinda teker yuvasi)
     ('bumper_FS', 'pim', 'carrier_front', 12.3, 5.5, 4.4, (-.8, .6, 0), {}),       # takma yonunde (8, -6)
 ]
 
@@ -150,12 +149,12 @@ def panel_noktalari(bvh):
     tablo = list(PANEL_TABLO)
     import moduller
     if not moduller.OPSIYON['hava_freni']:           # sabit hava freni: on kenar mentese piminde, arka kenar sarj kapagi agzinin icinden 2 x M3
-        tablo += [('airbrake', 'vida', 'carrier_rear', 1.5, 51.6, ('ust', .90), (0, 0, -1), {}),
-                  ('airbrake', 'vida', 'carrier_rear', -1.5, 51.6, ('ust', .90), (0, 0, -1), {})]
+        tablo += [('airbrake', 'vida', 'carrier_rear', 1.3, 51.6, ('ust', .90), (0, 0, -1), {}),
+                  ('airbrake', 'vida', 'carrier_rear', -1.3, 51.6, ('ust', .90), (0, 0, -1), {})]
     for panel, tur, karsi, x, s, z, e, ek in tablo:
         for sg in ((1, -1) if panel.endswith('S') else (1,)):
             ad = panel if not panel.endswith('S') else panel[:-1] + ('L' if sg > 0 else 'R')
-            ev = Vector((e[0] * sg, e[1], e[2]))
+            ev = Vector((e[0] * sg, e[1], e[2])).normalized()
             zz = z if not isinstance(z, tuple) else 0.0
             if isinstance(x, tuple):
                 hit = bvh.ray_cast(Vector((sg * 5.0, s - o.HL, zz)), Vector((sg, 0, 0)))[0]

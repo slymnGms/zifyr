@@ -9,4 +9,6 @@ Bu dosyalar **Creative Commons Atıf-AynıLisanslaPaylaş 4.0 Uluslararası (CC 
 Paylaşabilir, değiştirebilir ve satışta kullanabilirsiniz; “Zifyr, Süleyman Gümüş” diye atıf yapmanız ve türettiğiniz tasarımı aynı lisansla paylaşmanız gerekir.
 Tam metin: <https://creativecommons.org/licenses/by-sa/4.0/legalcode.tr>
 
+`assets/ses/` altındaki müzik ve sesler bu lisansın dışındadır: fragman için Higgsfield üzerinden yapay zekâyla üretildi, ayrı bir eserde kullanmak için önce o hizmetin koşullarına bakın.
+
 Kaynak kod (`.py`, `.js`, `.h`, `.ino`, `.cpp`, `.sh` ve sayfaların betikleri) MIT lisanslıdır: [`LICENSE`](LICENSE).

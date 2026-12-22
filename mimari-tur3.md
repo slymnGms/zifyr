@@ -171,7 +171,7 @@ Her satırda iki seçenek ölçüyle tartıldı; seçilen modelde duruyor. Sayı
 | Burun paneli 2. vidası | s = 10,6 | s = 6,2 (teker zarfının önü) | B. 10,6'da tam kırma + sıkışmada tekere 3,5 mm giriyordu. |
 | Yan difüzör | Panelde | Taşıyıcının uç tırnaklarında | B. Panel çıkınca difüzör modülde kalır. Eşik difüzöründe tırnak alt panele çarptığı için yok (bilinen kusur). |
 | Kuyruk köşe paneli | Gizli tırnak | 1 görünen mat siyah havşa başlı vida | B. İçeriden erişim yok; vida stop bandının altında, gölgede. |
-| Hoparlör yuvası (opsiyon) | 50 mm | 40 mm, x −8,9 / s 25,6 | B. 50 mm pil ağzına taşıyordu. |
+| Hoparlör yuvası (opsiyon) | Yuvarlak Ø 40 mm | Dikdörtgen 30 × 40 mm, x −8,9 / s 25,6 | B. Ø 40 mm pil çıkış yoluna giriyordu; dikdörtgen tip aynı dört inserte oturur. |
 | Pil çıkışı (günlük) | Menteşe kirişini ve kaput dış çizgisini taşı | Menteşe yerinde; pilin önü 50° kalkar, eğik eksende öne-yukarı 16 cm çekilir | B. Dış çizgi değişmez. 96 ara pozda en dar aralık 2,1 mm (direksiyon servosu). Bedeli: kat levhası ağzı büyüdü, servo enine döndü, kaput dudağı inceldi. Yol `anchors.json` → `pil_cikis_yolu`, ölçüm `tools/pil_yol_test.py`, görsel `previews/49_pil_cikis.jpg`. |
 | Panel içi boşaltma | Çakışan parçaları tek tek kaydır | Panelin iç yüzünde parçanın biçiminde cep (`bosalt.py`) | B. Baskı parçasında cep ek iş getirmez. Dış yüzde yeterli et kalmayan yer kesilmez, derlemede `BOSALT UYARI` yazar. |
 | Cep kesme sırası | Bütün kesiciler tek seferde | Kutuları ayrık demetler, sırayla | B. Üst üste binen kesicilerde çözücü kesimi sessizce atlıyordu. |
@@ -184,18 +184,24 @@ Her satırda iki seçenek ölçüyle tartıldı; seçilen modelde duruyor. Sayı
 | Kanal kapağı | Üstten geçme | Boyuna (s) sürülür | B. Ana kart kenarı ve askı kulakları üstten yolu kapatıyor. |
 | Arka servis ve şarj kapağı menteşesi | Menteşe kaydı yok | Derzin altında, iki iç yüze yapışık TPU film | B. Dışarıdan görünmez. Filmin yorulma ömrü denenmedi. |
 | X4 geçişi | Davlumbazı alttan dolaş | Davlumbaz iç duvarında üst kenara açık U yarık (17 mm, s 48,85–50,55, z 10,35 üstü) | B. Kablo dosyasındaki güzergâha uyar; X4L/R geçiş hatası kapandı. |
+| Arka köşe ışığı | Köşede ışıklı üçgen | Üçgen kabuğun altında, görünen ışık şerit ucunda biter | B. Üçgen beyaz ve kırık kenarlı parlıyordu. Pikseller zincirde kalır: 70, 58, 112, 52. |
+| İç parça dışarı taşması | Gözle bakmak | `sozlesme_test.py` ölçer; dıştan görünmesi beklenen parça modelde `o.disari()` ile işaretli | B. Ad listesi yok; işaretsiz parça kabuğu aşarsa test kalır. |
+| Arka tampon köşesinin yönü | Yandan | Arkadan çapraz (45°) | B. Yandan gelirken park sensörüne ve taşıyıcıya giriyordu. |
+| Panel cebi | Yalnız oturmuş konum | Parçanın takma yolu da süpürülür (`bosalt.py`, `UZUN_YOL`) | B. Montaj yolunda 1 mm'den derin değme kalmadı. Kesimden sonra havada kalan küçük öge atılır ve derlemede yazılır. |
+| Montaj testinde iç/dış ölçümü | Tek ışın | Üç ışının çoğunluğu | B. Kenara denk gelen tek ışın dışarıdaki noktayı içeride sayıyordu. |
 
 ### Bilinen kusurlar (düzeltilmedi)
 
 1. (Kapandı) Yüzgeç takımı panelden sonra üstten takılan ayrı modül; güncel tutturma yukarıdaki tabloda. X4 davlumbazdaki yarıktan geçer.
-2. Kablo denetimi 2 hata: J_ESC yarıçapı 2,41 cm (sınır 3,65), X6’nın B ucunda düz kuyruk 0,54 cm.
+2. (Kapandı) Kablo denetimi 0 hata.
 3. (Kapandı) Yüzgeç LED ara kablosu ve yüzgeç kartı kalktı; teker zarfına giren kablo yok.
 4. (Kapandı) `alt_panel_orta` ↔ `carrier_side`; alt taban testi 0 hata.
 5. 11 klipsin ayağı yüzeye değmiyor (0,3–5,8 mm; `kablolar.py`). `kanal_govde` ↔ iskelet kapandı.
-6. Opsiyonların hepsi açık derleme çakışmasız değil: yüzgeç servo kablosu iskelet kulağına giriyor (2 cm'ye kadar), `fin_rod_L` ↔ `vida_tail_L_2` 14 mm, kalkan kolu kabuğa 1,2 mm; kablo denetimi 71 hata.
+6. Opsiyonlar: `hava_freni` dışındaki yedisi birlikte açıkken sözleşme, kablo, alt taban ve pil yolu testleri 0 hata. `hava_freni` açılınca servo kolu `ZR_X4R` ve `ZR_RE2` fişlerinin yerinden geçiyor, servo gövdesi dört arka kabloya 1,0–1,5 mm giriyor, bir askı vidası kabuktan 2,5 mm çıkıyor; `ZONE_R` sağ fiş sütunu ya da servo yeri değişmeden açılmaz. `yuzgec_servo` açıkken itme çubuğu `vida_tail_L_2` / `R_2` ve `carrier_rear` kolundan geçiyor (testler bunu saymaz); kuyruk köşe vidası taşınmadan açılmaz.
 7. `carrier_side` ve `vida_yan_3` yan panelin içinde 1,2–1,4 mm; parça panelin dış yüzünü 0,3–0,6 mm aştığı için cep açılamıyor (`tasiyici.py`).
-8. 30 vidada tornavida yolu kapalı; hepsi kart, kamera ve sensör vidası (`elektronik.py`, `tasiyici.py`, `park.py`).
-9. Montaj yolunda 156 değme, 105 tanesi 1 mm ya da altında (en derin 7,2 mm, `cob_front` ↔ `carrier_front`). Ölçüm, `HL` değeri düzeltilmiş test kopyasıyla yapıldı: `montaj.blend` araç kökünü 2,5 mm kaydırıyor, `montaj_test.py` bunu saymıyor.
+8. (Kapandı) Tornavida yolu: 0 kapalı vida.
+9. Montaj yolunda 1 mm'den derin değme yok; 89 değme 1 mm ya da altında (`out/montaj_test.json`).
+10. `body_tail_C` iki ayrı parça: şarj kapağı ağzı paneli böler (ikincisi 4,55 cm³). Her yarının kendi vidası ve pimi var.
 
 
 ### Ek (2026-12-22, netlist 226192b)

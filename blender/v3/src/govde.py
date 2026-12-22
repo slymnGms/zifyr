@@ -33,7 +33,7 @@ CELLS = {
     'body_bumper_F': [dict(s=(-99, S_NH), x=(-XN, XN), band=VF_DN)],                 # on tampon: kamera + sensor bandi + etek
     'body_bumper_FL': [dict(s=(-99, S_NH), x=(XN, 99), band=VF_DN)],
     'body_bumper_FR': [dict(s=(-99, S_NH), x=(-99, -XN), band=VF_DN)],
-    'body_hood_nose': [dict(s=(-99, S_NH), x=(-XN, XN), band=VF_UP)],                # burun on kaputu (acilir)
+    'body_hood_nose': [dict(s=(-99, S_NH), x=(-XN + .02, XN - .02), band=VF_UP)],    # burun on kaputu (acilir); yan derz 0,2 mm: acilirken camurluga surtmez
     'body_nose_L': [dict(s=(-99, S_NH), x=(XN, 99), band=VF_UP), dict(s=(S_NH, S_NS), x=(XS, 99))],    # on camurluk
     'body_nose_R': [dict(s=(-99, S_NH), x=(-99, -XN), band=VF_UP), dict(s=(S_NH, S_NS), x=(-99, -XS))],
     'body_hood': [dict(s=(S_NH, S_HD), x=(-XS, XS))],                                 # govde orta kaputu (acilir)
@@ -312,7 +312,7 @@ def build(coll):
 
     # ---------------- pencereler ----------------
     slots = o.led_slots()
-    for sl in slots:
+    for sl in [s_ for s_ in slots if not s_['gizli']]:
         if not cut_poly(surf, sl['quad'], sl['n']):
             print("UYARI: yarik acilamadi", sl['name'])
     wins = o.windows()
@@ -370,7 +370,7 @@ def build(coll):
         patch.free()
 
     # LED cepleri (duvarlar parcaya ait): yarik disarida ince, arkasindaki cep 8 mm serit icin 9 mm
-    for sl in slots:
+    for sl in [s_ for s_ in slots if not s_['gizli']]:
         cen = sum(sl['quad'], Vector()) / len(sl['quad'])
         if sl['seg'].startswith('v_') or sl['seg'].startswith('tail_c'):
             cen = cen - Z * .2                          # bant yariginin cebi alt parcada (yarik zaten derzdir)
@@ -398,6 +398,16 @@ def build(coll):
         sd = sd.normalized() if sd.length > 1e-4 else X.copy()
         up = sd.cross(n)
         mb.prism([a - sd * w / 2 - up * h / 2, a + sd * w / 2 - up * h / 2, a + sd * w / 2 + up * h / 2, a - sd * w / 2 + up * h / 2], n, d.length, 0.0, mi)
+    def ic_boy(p, e, r, L):
+        """Gobegin disa dogru boyu: egik yuzeyde kenari da dis yuzun 0,6 mm icinde kalir."""
+        u = e.orthogonal().normalized()
+        w = e.cross(u)
+        for i_ in range(12):
+            a_ = i_ * math.pi / 6
+            h_ = raw_bvh.ray_cast(p + (u * math.cos(a_) + w * math.sin(a_)) * r, -e, L + .5)
+            if h_[0] is not None:
+                L = min(L, h_[3] - .06)
+        return max(L, .1)
     PN = tt.panel_noktalari(raw_bvh)
     TUT = []
     for t in PN:
@@ -408,19 +418,26 @@ def build(coll):
             print("UYARI: panel tutucusu icin kendi yuzeyi bulunamadi", t['id'])
             continue
         d, co, n = min(own, key=lambda r_: r_[0])
-        kok = co - n * (SKIN * .6)
+        if t['ek'].get('kok'):                                          # kolun koku elle: en yakin yuzey isik bandinin / komsu dudagin arkasinda kaliyor, kol kesilip gobek havada kaliyordu
+            kx_, ks_, kz_ = t['ek']['kok']
+            hd = Q(math.copysign(kx_, p.x), ks_, kz_)
+            d, co, n = min([(d_, c_, n_) for c_, n_, _i, d_ in raw_bvh.find_nearest_range(hd, 4.0) if part_of(c_) == nm], key=lambda r_: r_[0])
+        kok = co - n * (.30 if t['ek'].get('kok') else SKIN * .6)      # elle koklu kol yuzeye egik gelir: ucu ic yuzde biter, kosesi disari tasmaz
         ex = extras[nm]
         if t['tur'] == 'vida':
             if t['ek'].get('havsa'):
-                mb_cyl(ex, p - e * .25, e, .42, .25)
+                L_ = ic_boy(p, e, .42, .25)
+                mb_cyl(ex, p - e * L_, e, .42, L_)
             else:
-                mb_cyl(ex, p - e * .25, e, .45, .25)
+                L_ = ic_boy(p, e, .45, .25)
+                mb_cyl(ex, p - e * L_, e, .45, L_)
                 if not dudakta(nm, p):
                     mb_bar(ex, p - e * .125, kok, .6, .25)
         else:
-            mb_cyl(ex, p - e * .5, e, .36, .5)
+            L_ = ic_boy(p, e, .36, .5)
+            mb_cyl(ex, p - e * L_, e, .36, L_)
             if not dudakta(nm, p):
-                mb_bar(ex, p - e * .25, kok, .5, .3)
+                mb_bar(ex, p - e * min(.25, L_ - .15), kok, .5, .3)
         if (kok - p).length > 3.0:
             print("GOVDE tutucu %s: panel kolu %.1f cm (uzun)" % (t['id'], (kok - p).length))
         TUT.append(t)
@@ -475,7 +492,7 @@ def build(coll):
         bm.free()
         for m in MATS:
             me.materials.append(o.mat(m))
-        ob = bpy.data.objects.new(name, me)
+        ob = o.disari(bpy.data.objects.new(name, me), .2)                       # panel kabugun kendisi: yarik kenarlari kabugun kirisi kadar (0,12 mm) sapar
         coll.objects.link(ob)
         bev = ob.modifiers.new("bevel", 'BEVEL')
         bev.width = 0.035
@@ -531,7 +548,7 @@ def build(coll):
                     ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
                     d = Vector((sgn * ca, 0, sa))
                     hit = raw_bvh.ray_cast(c0, d)
-                    dist = hit[3] - ((o.RELIEF if o.in_relief(hit[0]) else SKIN) + 0.04) if hit[0] is not None else 8.0
+                    dist = hit[3] - ((o.RELIEF if o.in_relief(hit[0]) else SKIN) + 0.025) if hit[0] is not None else 8.0
                     if hit[0] is not None and any(in_cell(c_, hit[0].x, o.s_of(hit[0]), hit[0].z) for _ow, c_ in STRIPS):
                         dist -= .30                                        # derz dudaginin altinda biter
                     if ca < 0:
@@ -612,7 +629,7 @@ def build(coll):
         mb.f(eo[-2], ei[-2], K_i.lerp(A_i, tk), K_o.lerp(A_o, tk))
         mb.prism(o.circle(P(sgn * hx, 42.6, zs(hx, 42.6) - .04), Z, X, .25, 12), Z, -.12, 0.0, 0)        # vida gobegi: panelin 1.5 mm etini gecer, iskelet kulagina oturur
         PIM_K.append(('g_kanat_%s_kaide' % side, 'finbase_' + side, 'body_haunch_' + side, (eo[4] + eo[5]) / 2))
-        objs['finbase_' + side] = mb.to_object('finbase_' + side, ['body'], coll)
+        objs['finbase_' + side] = o.disari(mb.to_object('finbase_' + side, ['body'], coll), 1000)
         # ---- donen arka kabuk: taban noktalari park pozunda yuzeyin 0.8 mm ustunde tanimlanir, kurulum pozuna dondurulur
         Mup = o.fin_rot(sgn, fold)
         sg_ = sp + f['gap']
@@ -636,7 +653,7 @@ def build(coll):
         mb.f(P_o, T_o, T_i, P_i)
         mb.f(T_o, T_i, N)
         # burun yuzu yok: yakanin icinde kalir, LED kablosu buradan kaideye gecer
-        objs['fin_' + side] = mb.to_object('fin_' + side, ['body'], coll)
+        objs['fin_' + side] = o.disari(mb.to_object('fin_' + side, ['body'], coll), 1000)
         # ---- kaide (sabit, kabugun icinde): park pozundaki kabugun icine sigar
         # kaide: alti ve onu acik kabuk (LED kok kablosunun kanali); kablo kuyruktan govdedeki delikten icine cikar
         sc = f['core_s']                                                       # kaide mentesenin 1.1 cm arkasinda baslar: onu kok lehim pedinin yeri
@@ -649,15 +666,15 @@ def build(coll):
         mb.f(c0[0], c0[2], c1[2], c1[0])
         mb.f(c0[1], c0[2], c1[2], c1[1])
         mb.f(c1[0], c1[1], c1[2])
-        objs['fincore_' + side] = mb.to_object('fincore_' + side, ['body_in'], coll)
+        objs['fincore_' + side] = o.disari(mb.to_object('fincore_' + side, ['body_in'], coll), 1000)
         pv = o.fin_pivot(sgn)
         g = G("finaxle_" + side, coll)                                          # 1.2 mm celik mil: uclari govdenin icinde kor yatakta, disaridan gorunmez
         g.rod(pv - X * .215, pv + X * .215, .06, 'body_in', seg=8)
-        objs[g.name] = g.done()
+        objs[g.name] = o.disari(g.done(), 1000)                          # yuzgec kabugunun icinde
         g = G("finpin_" + side, coll)                                           # kabugun ic yuzundeki itme pimi (kabukla doner)
         pn = P(sgn * f['pin'][0], f['pin'][1], f['pin'][2])
         g.rod(pn - X * sgn * .45, pn + X * sgn * .14, .07, 'body_in', seg=8)       # kabugun ic cidarina yapisik (eskiden 2,2 mm onunde bosta bitiyordu); kaide kanalindaki kabloya uzanmaz
-        objs[g.name] = g.done()
+        objs[g.name] = o.disari(g.done(), 1000)
 
     # ---------------- olcu + teker boslugu ----------------
     info = {}

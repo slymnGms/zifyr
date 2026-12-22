@@ -579,7 +579,7 @@ def build(coll):
 
     # ---------------- tekerler ----------------
     for nm, sg, front in CORNERS:
-        w = build_wheel("wheel_" + nm, coll)
+        w = o.disari(build_wheel("wheel_" + nm, coll), 1000)
         w.matrix_world = o.wheel_pose(sg, axle_s(front))
     A['soketler'] = SK
     A['baglanti'] = moduller.kayit()

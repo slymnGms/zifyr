@@ -27,6 +27,9 @@ UYE = {n: m for m, d in MOD.items() for n in d["uyeler"]}
 HL = 28.8 - bpy.data.objects['chassis_plate'].matrix_world.translation.y      # montaj.blend'de rig bütün aracı dingil ortasına kaydırır (şimdi 2,5 mm): sabit değil, modelden okunur
 
 
+POZLAMA = {'46_kat_kartlar_ust': -2.7}               # tam tepeden, isiklarin altinda: beyaz fisler ve kart yazilari patlamasin
+
+
 def isik(ad, konum, hedef, boy, guc):
     L = bpy.data.lights.new(ad, 'AREA')
     L.size, L.energy, L.color = boy, guc, (0.90, 0.93, 1.0)
@@ -134,6 +137,7 @@ def main():
             kamera("k_" + ad, kon_b, hed_b, lens=lens)
         bpy.context.view_layer.update()
         sc.render.filepath = os.path.join(CIKTI, ad + ".jpg")
+        sc.view_settings.exposure = POZLAMA.get(ad, 0.0)
         bpy.ops.render.render(write_still=True)
         for ob, mw in geri:
             ob.matrix_world = mw

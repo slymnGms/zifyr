@@ -244,20 +244,20 @@ def build(coll):
     gk_ = G("kanal_govde", coll)
     gl_ = G("kanal_kapak", coll)
     KANALLAR = []
-    KANAL_CENTIK = (22.4, 33.1)                                                       # ANA KART direkleri (x 7.3)
+    KANAL_CENTIK = ((21.95, 22.85), (32.2, 33.55))                                   # ANA KART direkleri (x 7.3) ve v_ana_6'nin alttan inen basi (x 7.1, s 32.6)
     ASKI_BOS = (S_T1, S_T2, S_T3, HOOPS[0], 16.7, 18.2, 20.6, 28.95, 30.6, 31.9, 35.9, 38.5, 40.6, 41.3, 42.6, 45.2)      # kovan / kulak kollarinin s yerleri
     for ad, kd in tt.KANAL.items():
         (x0, x1), (z0, z1), (s0, s1) = kd['x'], kd['z'], kd['s']
         xm, zm, sm, L, W, H = (x0 + x1) / 2, (z0 + z1) / 2, (s0 + s1) / 2, s1 - s0, x1 - x0, z1 - z0
         dis, dd = x1, -.05                                                             # dis duvar (sol); ic yan acik: kablo her yerden girer / cikar
         gk_.box(Q(dis + dd, sm, zm), (.1, L, H), KM)
-        ara = [s0] + [q for sd_ in KANAL_CENTIK if s0 < sd_ < s1 for q in (sd_ - .45, sd_ + .45)] + [s1]
+        ara = [s0] + [q for a_, b_ in KANAL_CENTIK if s0 < a_ < s1 for q in (a_, b_)] + [s1]
         for i_, (a_, b_) in enumerate(zip(ara, ara[1:])):                              # taban ve kapak: ANA KART direklerinin yaninda ic kenarda centik
             xi_ = x0 if i_ % 2 == 0 else x0 + .50
             gk_.box(Q((xi_ + x1) / 2, (a_ + b_) / 2, z0 + .05), (x1 - xi_, b_ - a_, .1), KM)
         xk_ = 7.66 if s0 < 33 < s1 else x0                                             # kapak: ANA KART'in kenarindan (x 7.5) sonra baslar; boyuna (s) surulur, askilarin icinden gecer
-        gl_.box(Q((xk_ + 8.14) / 2, sm, z1 - .05), (8.14 - xk_, L, .1), 'plastic')
-        gk_.box(Q(8.15, sm, z1 - .13), (.1, L, .06), KM)                                # kapagin oturdugu ray (dis duvarda)
+        gl_.box(Q((xk_ + 8.12) / 2, sm, z1 - .05), (8.12 - xk_, L, .1), 'plastic')
+        gk_.box(Q(8.14, sm, z1 - .13), (.12, L, .06), KM)                                # kapagin oturdugu ray (dis duvarda)
         for k_ in range(3):                                                            # aski: boruya klips
             o_ = s0 + L * (k_ + .5) / 3
             s_ = max((o_ + d_ * .1 for d_ in range(int(-L * 1.5), int(L * 1.5) + 1)), key=lambda q: min(1.2, min(abs(q - b_) for b_ in ASKI_BOS)) - .03 * abs(q - o_))      # kovan ve kulaklardan en uzak yer
@@ -295,8 +295,14 @@ def build(coll):
                 g.bar(top, p + e * L, .5, .5, F)
                 tt.kulak(g, p, e, None, olcu=cap, L=L, mat=F)
                 continue
+            if t['tur'] == 'pim' and abs(e.x) > .9:                                  # yatay pim gobegi borunun ustunden gecmesin: boru kovanlara eksenel surulurken oradan gecer
+                L = max(.3, min(L, abs(p.x) - XL - TR - .05))
             c = p + e * (L / 2)
             kok = kafes.find_nearest(c)[0]
+            if t['tur'] == 'pim' and abs(e.x) > .9 and abs(kok.x) < XL + TR + .05 and abs(p.x) < XL + 1.5:      # kol borunun ustune degil dis yanina iner
+                kok = Vector(((1 if p.x > 0 else -1) * (XL + TR + .2), p.y, lon_z(o.s_of(p))))
+            elif (kok - c).length > .3 and abs(abs(kok.x) - XL) > TR + .06:
+                kok = kok + (kok - c).normalized() * .08                             # kol ucu kafese gomulur (yuzeyde biterse kopuk iki parca)
             if t['tur'] == 'pim':
                 g.cyl(p + e * (L / 2), .32, L, F, d=e, seg=12)
                 tt.pim(g, p, -e)

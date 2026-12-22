@@ -21,7 +21,7 @@ from demet import soket
 
 A = {}
 PI_C = tt.PI_C
-SPK_C = (-8.9, 25.6)                                           # opsiyon 'ses': 40 mm hoparlor yeri (sag dis serit)
+SPK_C = (-8.9, 25.6)                                           # opsiyon 'ses': 30 x 40 mm hoparlor yeri (sag dis serit)
 SES_C = (-6.05, 42.1)                                          # opsiyon 'ses': MAX98357A modulu yeri
 SES_V = [(SES_C[0] - .7, SES_C[1] - .65), (SES_C[0] + .7, SES_C[1] + .65)] + \
         [(SPK_C[0] + 1.75 * math.cos(math.radians(a_)), SPK_C[1] + 1.75 * math.sin(math.radians(a_))) for a_ in (45, 135, 225, 315)]
@@ -98,7 +98,8 @@ def pi5(coll, Mp, PIV):
 
 
 def audio(coll):
-    """Opsiyon 'ses': hazir MAX98357A modulu (19 x 18 mm) Pi'nin 40 pin kenarinda + 40 mm hoparlor (sag dis seritte, koni yukari)."""
+    """Opsiyon 'ses': hazir MAX98357A modulu (19 x 18 mm) Pi'nin 40 pin kenarinda + 30 x 40 mm hoparlor (sag dis seritte, koni yukari).
+    Yuvarlak Ø40 govde pil cikis yoluna 1 mm giriyordu; ayni dort inserte oturan 30 x 40 dikdortgen tip pil agzindan 5 mm uzak kalir."""
     KZ = tt.KAT_Z
     g = G("ses_modul", coll)
     mx_, ms_ = SES_C
@@ -110,8 +111,8 @@ def audio(coll):
     for i, (dx, ds) in enumerate(SES_V[:2]):
         tt.bagla(coll, 'v_ses_%d' % (i + 1), 'ses_modul', 'deck_plate', Q(dx, ds, KZ + .46), -Z, 'M2x6', 'tezgah', t=.46)
     g = G("speaker_5w", coll, place(*SPK_C))
-    g.cyl((0, 0, .06), 2.0, .12, 'chip', seg=36)
-    g.cyl((0, 0, .2), 1.85, .16, 'cone', seg=36, r2=1.6)
+    g.box((0, 0, .06), (3.0, 4.0, .12), 'chip')
+    g.box((0, 0, .2), (2.6, 3.4, .16), 'cone')
     g.cyl((0, 0, .2), .7, .2, 'cone', seg=20, r2=.3)
     g.cyl((0, 0, .7), 1.1, .9, 'can', seg=24)
     soket(g, 'spk', 'lehim', (0, 1.9, .2), Y, Z, ciz=False)
@@ -164,10 +165,13 @@ def charger(coll):
     g.done()
     zk = zt - .66                                                        # port karti ust yuzu
     g = G("port_karti", coll)
-    g.box(Q(.9, s0 - .265, zk - .08), (3.4, 2.73, .16), 'pcb_black')        # on kenar 3,3 mm uzadi (X5 soketi one kaydi)
+    # on kenar 3,3 mm uzadi (X5 soketi one kaydi). Hava freni kulagi (x 1,3, s 51,6) kartin 10 x 10 mm agzindan gecer: kart ustten iner
+    k0, k1, hs = s0 - 1.63, s0 + 1.1, 51.6
+    for (x0_, x1_), (a_, b_) in (((-.8, .79), (k0, k1)), ((1.81, 2.7), (k0, k1)), ((.79, 1.81), (k0, hs - .51)), ((.79, 1.81), (hs + .51, k1))):
+        g.box(Q((x0_ + x1_) / 2, (a_ + b_) / 2, zk - .08), (x1_ - x0_, b_ - a_, .16), 'pcb_black')
     # X5 soketi kartin ALTINDA yatik, sol kenarda +x'e bakar (ustte panel, altta kamera). Ekseni s0 - 0,8'de: tam ortadayken (s0 - 0,1) fisin
     # onundeki stop bandi arkaligi (alt yuzu z 9,55) kablonun duz kuyruguna 0,5 mm giriyordu; 7 mm onde arkaligin onunden 2,7 mm bosla gecer
-    soket(g, 'PORT_X5', 'nf8', Q(2.6, s0 - .8, zk - .16 - .31), X, Z)
+    soket(g, 'PORT_X5', 'nf8', Q(2.7, s0 - .8, zk - .16 - .31), X, Z)
     g.done()
     for i, (dx_, ds_) in enumerate(tt.PORT_VIDA):                           # ustten (sarj kapagi agzindan): bas kartin ust yuzunde
         tt.bagla(coll, 'v_port_%d' % (i + 1), 'port_karti', 'carrier_rear', Q(dx_, s0 + ds_, zk), -Z, 'M2x5', 'tezgah', t=.16)
@@ -317,8 +321,8 @@ def build(coll):
     for nm, tip, x in RR:
         soket(g, nm, tip, Q(x, as1, zt + demet.FIS[tip]['sok'][2] / 2), Y, Z)
     if OPS['su']:
-        for nm, x in (('ANA_X8L', -1.15), ('ANA_X8R', 7.2)):
-            soket(g, nm, 'nf2', Q(x, as0 + 2.0, zt + .3), (-X if x > 0 else X) * -1, Z)
+        for nm, x in (('ANA_X8L', .6), ('ANA_X8R', 1.6)):                      # ESP modulunun solunda, one bakar (kart kenarindaki eski yerleri K_GPS ve X7 fislerine giriyordu)
+            soket(g, nm, 'nf2', Q(x, 31.4, zt + .3), -Y, Z)
     if OPS['kapak_algi']:
         chip(4.0, as0 + .5, .3, .3, .12)
         chip(4.0, as1 - 7.3, .3, .3, .12)                                  # Hall anahtarlari: kaput / guverte kapali algisi

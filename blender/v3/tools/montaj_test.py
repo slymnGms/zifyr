@@ -127,8 +127,16 @@ P = hepsini_oku()
 P = {n: p for n, p in P.items() if len(p.polys)}
 
 
+CAPRAZ = (Vector((.36, .48, .8)), Vector((-.61, .37, -.70)))
+
+
 def icinde(bvh, q, d):
-    """q kapalı ağın içinde mi: d yönündeki ışının kesişim sayısı tek mi."""
+    """q kapalı ağın içinde mi: üç ışından (d ve iki sabit çapraz yön) en az ikisinin kesişim sayısı tek mi.
+    Tek ışın bir kenarın tam üstünden ya da ince kabuğun içinden boylu boyunca geçince sayı bir şaşıyor, dışarıdaki nokta içeride sayılıyordu (yan panel ↔ burun köşesi 1,6-4,7 mm)."""
+    return sum(_tek(bvh, q, s.normalized()) for s in (d,) + CAPRAZ) >= 2
+
+
+def _tek(bvh, q, d):
     n, o = 0, q
     for _ in range(24):
         h = bvh.ray_cast(o + d * 1e-4, d, 200)

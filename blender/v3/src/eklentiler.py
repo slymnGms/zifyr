@@ -12,6 +12,7 @@ vinc/kanca (A4), duman (A6/A7), yana yatan yuzgec mekanizmasi (boyuna mil, krank
 Hareket eden her parca ayri nesnedir; rig.py bunlari kontrol-sozlesmesi.md'deki BAT_Kontrol ozelliklerine baglar.
 """
 import math
+import bpy
 from mathutils import Vector, Matrix
 import ortak as o
 import demet
@@ -103,6 +104,7 @@ def build(coll):
             p_ = Q(sgn * 13.2, s_, zi_)
             tt.bagla(coll, 'v_kanat_%s_%d' % (sd, k_ + 1), 'finbase_' + sd, 'frame_kulak_yuzgec_' + sd, p_, -Z, ol_, 'arac', t=zt_ - zi_, havsa=True, mat='chip',
                      neden='kaide ustunde gorunur: mat siyah havsa bas (LED seridi yandan isir, bas saklanacak kanal yok)')
+            o.disari(bpy.data.objects['vida_kanat_%s_%d' % (sd, k_ + 1)], 3)         # bas kaidenin ustunde, kaide kabuktan yuksek
         moduller.tutucu('m_kanat_%s_arka' % sd, 'miknatis', 'fincore_' + sd, 'body_haunch_' + sd, [round(sgn * 13.0, 2), 49.0, 11.45], (0, 0, -1), 'D6x2 miknatis cifti: yuzgec ustten duz oturur, arka ucu miknatis tutar', 'arac')
         # X4 kuyruk fisi: sabit cekirdegin altinda, panel agzinin icinde; ZONE_R'den gelen X4 yuzgec oturmadan hemen once takilir
         gf = G("fin_fis_" + sd, coll)
@@ -116,14 +118,26 @@ def build(coll):
             for k_, dz_ in enumerate((1.1, -.65)):
                 tt.bagla(coll, 'v_yuzgec_%s_%d' % (sd, k_ + 4), 'fin_servo_' + sd, 'carrier_fin_' + sd, c + Vector((sgn * .0, 1.45, dz_ + .4 + .125)), -Z, 'M2x6', 'tezgah', t=.25)
             g = G("fin_horn_" + sd, coll)                                          # servo kolu: disa bakar, ucu dusey oynar
-            g.cyl(sh, .3, .2, 'nylon', d=Y, seg=12)
-            g.box((sh + tip) / 2, (FIN_HORN, .14, .28), 'nylon')
+            g.cyl(sh - Z * .2, .19, .14, 'nylon', d=Y, seg=12)                      # ince kol (1,4 x 2 mm), mil ekseninin 2 mm altinda: ustunden carrier_rear kolu gecer
+            g.box((sh + tip) / 2 - Z * .2, (FIN_HORN, .14, .2), 'nylon')
             g.done()
+            nh_ = [round(sh.x, 2), round(o.s_of(sh), 2), round(sh.z, 2)]
+            moduller.tutucu('v_yuzgec_%s_kol' % sd, 'gecme', 'fin_horn_' + sd, 'fin_servo_' + sd, nh_, (0, -1, 0), 'servo mili dislisi + kendi vidasi', 'tezgah')
+            moduller.tutucu('p_yuzgec_%s_cubuk' % sd, 'pim', 'fin_rod_' + sd, 'fin_horn_' + sd, [round(tip.x, 2), round(o.s_of(tip), 2), round(tip.z, 2)], (0, -1, 0), 'rotil, kol ucunda', 'tezgah')
             g = G("fin_rod_" + sd, coll)                                           # itme cubugu (rotilli): kol ucu -> kabugun icindeki pim; kuyruk LED seridinin onunden, yuzgec tabaninin altindaki delikten kabugun icine girer
             g.rod(tip, cp, .06, 'carbon', seg=6)
             for p_ in (tip, cp):
                 g.cyl(p_, .16, .22, 'carbon', d=Y, seg=8)
             g.done()
+            # bicak LED'inin esnek teli: sabit cekirdekteki kok ucu mil ekseninde (donerken cekilmez), oteki ucu bicak seridinin basinda; bicakla doner (rig.py)
+            sq_ = [q_ for q_, n_, h_ in o.fin_led_quads(sd) if h_][0]
+            lb_ = min(sq_, key=lambda v: v.y).copy()
+            lb_ = Vector((sum(v.x for v in sq_) / 4, lb_.y + .55, lb_.z - .25))
+            g = G("kb_yuzgec_%s_Z%s_LED" % (sd, sd), coll)
+            g.rod(pv + Y * .02, pv + Y * .3 - Z * .12, .08, 'chip', seg=6)
+            g.rod(pv + Y * .3 - Z * .12, lb_, .08, 'chip', seg=6)
+            o.disari(g.done(), 1000)                                         # yuzgec kabugunun icinde (finaxle gibi)
+            moduller.tutucu('y_yuzgec_%s_ledtel' % sd, 'yapistirma', "kb_yuzgec_%s_Z%s_LED" % (sd, sd), 'led_fin_' + sd, [round(lb_.x, 2), round(o.s_of(lb_), 2), round(lb_.z, 2)], (0, 0, 1), 'serit pedine lehim', 'tezgah')
         else:                                                                  # sabit yuzgec: bicak, cekirdekteki pimden alttan M2 kilit vidasiyla kaideye kilitli (takim tezgahta kurulur)
             ez_ = Vector((-sgn * .35, .3, 1)).normalized()                          # kaidenin egik yanlari duz inen tornavidayi kesiyordu: eksen disa-one yatik
             tt.bagla(coll, 'v_kanat_%s_3' % sd, 'fincore_' + sd, 'finpin_' + sd, cp - ez_ * .35, ez_, 'M2x6', 'tezgah', t=.2)
@@ -157,8 +171,8 @@ def build(coll):
         g.cyl(sh - X * .1, .3, .5, 'brass', d=X, seg=12)
         soket(g, 'srv_airbrake', 'lehim', bc + Vector((-.9, -1.0, -1.5)), -Y, Z)
         g.box(bc + Vector((0, 1.3, -.6)), (3.6, .6, 2.0), C)                     # servo besigi: arka tasiyiciya askili
-        tasiyici.aski(coll, g, TB, 'carrier_rear', bc + Vector((.5, 1.3, .6)), 'v_frenservo_1', 'M2.5x6')
-        tasiyici.aski(coll, g, TB, 'carrier_rear', bc + Vector((-1.2, 1.3, .6)), 'v_frenservo_2', 'M2.5x6')
+        tasiyici.aski(coll, g, TB, 'carrier_rear', bc + Vector((.5, 1.3, -1.2)), 'v_frenservo_1', 'M2.5x6')
+        tasiyici.aski(coll, g, TB, 'carrier_rear', bc + Vector((-1.2, 1.3, -1.2)), 'v_frenservo_2', 'M2.5x6')
         g.done()
         g = G("airbrake_horn", coll)                                            # mil etrafinda doner
         g.cyl(sh + X * .3, .42, .22, 'alu', d=X, seg=14)
@@ -173,6 +187,10 @@ def build(coll):
         for p_ in (hp, cl):
             g.cyl(p_ + X * .3, .2, .34, 'plastic2', d=X, seg=8)
         g.done()
+        k_ = lambda v: [round(v.x + .3, 2), round(o.s_of(v), 2), round(v.z, 2)]
+        moduller.tutucu('g_fren_kol', 'gecme', 'airbrake_horn', 'airbrake_servo', k_(sh), (-1, 0, 0), 'servo mili dislisi + kendi vidasi', 'tezgah')
+        moduller.tutucu('p_fren_cubuk', 'pim', 'airbrake_rod', 'airbrake_horn', k_(hp), (-1, 0, 0), 'rotil, kol ucunda', 'tezgah')
+        moduller.tutucu('p_fren_catal', 'pim', 'airbrake_clevis', 'airbrake_rod', k_(cl), (-1, 0, 0), 'catal pimi; catal panele yapisik', 'arac')
 
     # ============ A3 burun kalkani ============
     Ms, q = shield_frame()
@@ -196,8 +214,11 @@ def build(coll):
             tt.bagla(coll, 'v_kalkan_%d' % (k_ + 1), 'shield_rails', 'carrier_front', Ms @ Vector((sx * (hw + .12), .74, tr * .5)), Ms.to_3x3() @ Y, 'M2x6', 'tezgah', t=.2)
         g.done()
         g = G("shield_arm", coll, Ms)                                           # kulisli kol: servo mili etrafinda doner
-        g.bar(tip, tip + Vector((-1.0, 0, .35)), .22, .1, 'nylon')
+        g.bar(tip + Y * .1, tip + Vector((-1.0, .1, .35)), .22, .1, 'nylon')      # 1 mm iceride: disa bakan kosesi kabuktan 0,4 mm tasiyordu
         g.done()
+        k_ = lambda v: [round((Ms @ v).x, 2), round(o.s_of(Ms @ v), 2), round((Ms @ v).z, 2)]
+        moduller.tutucu('g_kalkan_kol', 'gecme', 'shield_arm', 'shield_rails', k_(tip), (0, -1, 0), 'servo mili dislisi + kendi vidasi', 'tezgah')
+        moduller.tutucu('g_kalkan_plaka', 'gecme', 'shield_plate', 'shield_rails', k_(Vector((hw + .12, .46, tr * .5))), (0, 0, -1), 'iki yan kizak; kol pimi ceker', 'tezgah')
     A['shield_arm_pivot'] = Ms @ tip
     A['shield_M'] = [list(r) for r in Ms]
 

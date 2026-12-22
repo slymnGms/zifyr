@@ -141,7 +141,7 @@ def _build(coll):
 
     # ------------------------------------------------------------------ kopru kanali: fan cikisindan perdeye
     g = o.G("kopru_kanali", coll)
-    k0 = kesit(Y(D['s_n1']))
+    k0 = kesit(Y(D['s_n1']) + .01)                              # fan cercevesinin yuzune 0,1 mm
     k1 = kesit(Y(D['s_d']), za=D['zk0'])
     k2 = kesit(yp, za=D['zk0'])
     boru(g, k0, k1, m)
@@ -288,12 +288,13 @@ def _build(coll):
         gg.box(p, size, 'hv_sensor')
         soket(gg, 'sens_' + ad, 'sh4', Vector(p) + Vector(a) * (min(size) / 2), a, u, ciz=False, kayit=SK)
         gg.done()
+        moduller.tutucu('y_sensor_' + ad, 'yapistirma', 'sensor_' + ad, 'kopru_kanali' if ad == 'T_giris' else 'carrier_rear', [round(p[0], 2), round(o.s_of(Vector(p)), 2), round(p[2], 2)], (0, 0, -1), 'cift yonlu bant', 'tezgah')
         sens.append(dict(ad=ad, p=[round(c, 2) for c in p], tip=tip, okuyan=okuyan))
     sensor('T_giris', (1.5, Y(D['s_d']) + 0.5, z1 + W + 0.08), "SHT40 (sicaklik + nem), kopru kanalinin ustunde, ucu kanalin icinde", "ZONE_F")
     # cikis havasi: kuyruktaki bos hacimde (iskelet arayuzu), yoksa arka aksin arkasi
     hk = hac.get('kuyruk_sol')
-    pk = (0.5 * (hk['x'][0] + hk['x'][1]), 0.5 * (hk['s'][0] + hk['s'][1]) - o.HL, hk['z'][0] + 0.3) if hk else (5.5, Y(o.REAR_AXLE_S + 5.2), 3.3)
-    sensor('T_cikis', pk, "SHT40", "ZONE_R")
+    pk = (0.5 * (hk['x'][0] + hk['x'][1]), 0.5 * (hk['s'][0] + hk['s'][1]) - o.HL, hk['z'][0] + 0.85) if hk else (5.5, Y(o.REAR_AXLE_S + 5.2), 3.3)
+    sensor('T_cikis', pk, "SHT40, arka tasiyici kolunun altinda", "ZONE_R")
     A['sensorler'] = sens
     A['sensor_ntc'] = [dict(ad='T_guc_5V', yer="5 V guc karti sogutucusu", tip="NTC 10k B3950", okuyan="ZONE_M"),
                        dict(ad='T_ESC', yer="ESC sogutucusu (telemetri yoksa)", tip="NTC 10k B3950", okuyan="ZONE_M"),

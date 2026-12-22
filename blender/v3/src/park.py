@@ -413,7 +413,7 @@ def sensor(coll, ad, sv, TB=None):
             yan = M @ Vector((0, -(R_DISC + 0.1), -0.55))
             tasiyici.aski(coll, g, TB, tasiyici_adi(ad), yan, 'v_park_%s_1' % ad, 'M2x6', w=.5, h=.3, govde=M @ Vector((0, 0, -0.55)))
     moduller.tutucu('g_park_' + ad, 'gecme', 'park_' + ad, tasiyici_adi(ad), [round(c, 2) for c in (sv['p'].x, o.s_of(sv['p']), sv['p'].z)], [round(-c, 3) for c in sv['n']], 'yaka + M2', 'tezgah')
-    g.done()
+    o.disari(g.done(), .6)                                                  # halka ve disk panel yuzuyle ayni duzeyde
     return M @ Vector((kp.x, kp.y, -DEPTH)), rec
 
 

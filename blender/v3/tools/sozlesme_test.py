@@ -56,8 +56,9 @@ try:
         OPS = json.load(_f).get('opsiyon', {})
 except Exception:
     OPS = {}
-if os.environ.get('BAT_OPSIYON') == 'hepsi':
-    OPS = {k: True for k in ('sht40', 'su', 'kapak_algi', 'sarj_kapak_servo', 'yuzgec_servo', 'hava_freni', 'kalkan', 'ses')}        # opsiyon: kapaliyken surucu etkisiz, parca uretilmez
+if os.environ.get('BAT_OPSIYON'):
+    _ac = os.environ['BAT_OPSIYON']
+    OPS = {k: _ac == 'hepsi' or k in _ac.split(',') for k in ('sht40', 'su', 'kapak_algi', 'sarj_kapak_servo', 'yuzgec_servo', 'hava_freni', 'kalkan', 'ses')}        # opsiyon: kapaliyken surucu etkisiz, parca uretilmez
 
 errors, warns, report = [], [], {}
 
@@ -66,6 +67,63 @@ def err(msg, quiet=False):
     errors.append(msg)
     if not quiet:
         print("HATA:", msg)
+
+
+def kabuk_tasmasi(meshes, M):
+    """Kabugun disina tasan ve disaridan GORUNEN parca var mi?
+    Referans ortak.build_surface (tasarlanan dis yuzey). Olcum: kose + kenar ortasi + ucgen merkezinin yuzeyden disa isaretli
+    uzakligi. Sinir 0,1 mm; disarida gorunmek uzere tasarlanan parca bunu modelde 'disari_mm' ozelligiyle soyler (ortak.disari).
+    Sinir asilan nokta ancak 26 yonden en az birinde hicbir parcaya carpmadan disari cikan isinla goruluyorsa tasma sayilir."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
+    import ortak as o
+    bm = o.build_surface()
+    yuz = o.bvh_of(bm)
+    kay = Vector((0, M['chassis_plate'].translation.y, 0))     # rig kok kaymasi (montaj.blend araci y'de 2,5 mm kaydirir)
+    vs, fs = [], []
+    for ob in meshes:
+        off = len(vs)
+        vs += [M[ob.name] @ v.co for v in ob.data.vertices]
+        fs += [tuple(off + i for i in pl.vertices) for pl in ob.data.polygons]
+    hepsi = BVHTree.FromPolygons(vs, fs)
+    yon = [Vector((x, y, z)).normalized() for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if (x, y, z) != (0, 0, 0)]
+    dg = bpy.context.evaluated_depsgraph_get()
+    pikseller = [ob for ob in bpy.data.objects if ob.type == 'MESH' and ob.name.startswith('LED_chain')]
+    isaret, tasan = {}, {}
+    for ob in meshes + pikseller:
+        sinir = float(ob.get('disari_mm', .1))
+        if 'disari_mm' in ob:
+            isaret[ob.name] = sinir
+        if sinir >= 1000:
+            continue
+        piksel = ob in pikseller
+        me = ob.evaluated_get(dg).to_mesh() if piksel else ob.data
+        W = ob.evaluated_get(dg).matrix_world if piksel else M[ob.name]
+        if piksel:                                             # yuzgec bolgesinin pikselleri kaidenin ustunde: modelin 'zone' ozniteligi soyler
+            z_ = me.attributes.get('zone')
+            haric = {i for i, d_ in enumerate(z_.data) if d_.value == 5} if z_ is not None and z_.domain == 'POINT' else set()
+        else:
+            haric = set()
+        P_ = [W @ v.co for v in me.vertices]
+        nok = [(p, (i,)) for i, p in enumerate(P_)] + [((P_[e.vertices[0]] + P_[e.vertices[1]]) / 2, tuple(e.vertices)) for e in me.edges]
+        me.calc_loop_triangles()                               # cokgen merkezi degil: icbukey yuzde merkez yuzeyin disina duser
+        nok += [((P_[f.vertices[0]] + P_[f.vertices[1]] + P_[f.vertices[2]]) / 3, tuple(f.vertices)) for f in me.loop_triangles]
+        for p, ix in nok:
+            if haric and any(i in haric for i in ix):
+                continue
+            q = p - kay
+            loc, nrm, _i, _d = yuz.find_nearest(q)
+            d = (q - loc).dot(nrm) * 10
+            if d <= sinir + .005 or d <= tasan.get(ob.name, (0,))[0]:
+                continue
+            if any(y_.dot(nrm) > .15 and hepsi.ray_cast(p + nrm * .003 + y_ * .003, y_)[0] is None for y_ in yon):
+                tasan[ob.name] = (round(d, 2), [round(q.x, 1), round(o.s_of(q), 1), round(q.z, 1)])
+        if piksel:
+            ob.evaluated_get(dg).to_mesh_clear()
+    bm.free()
+    report['kabuk_tasmasi'] = dict(tasan=tasan, isaretli=isaret)
+    for n, (d, p) in sorted(tasan.items(), key=lambda kv: -kv[1][0]):
+        err("kabuk disina tasan parca: %s %.2f mm (x, s, z %s)" % (n, d, p))
+    print("KABUK TASMASI: %d parca + %d LED zinciri denetlendi, modelde isaretli dis parca %d, tasan %d" % (len(meshes), len(pikseller), len(isaret), len(tasan)))
 
 
 def main():
@@ -388,6 +446,7 @@ def main():
         err("kapali durumda govdeden tasan parcalar: %s" % bad)
     else:
         print("KAPALI DURUM: servolar, IR tabancasi ve sensorler kabugun altinda (bilerek disarida: %s)" % sorted(k for k in worst if k in allow))
+    kabuk_tasmasi(meshes, M)
     # tavan kanatlari ve hava freni kapaliyken komsu yuzeyle hizali mi (surucu 0'da tam kapaniyor mu)
     for nm in ('body_airbrake', 'fin_L', 'fin_R', 'finbase_L', 'finbase_R', 'ir_gun'):
         ob = bpy.data.objects.get(nm)

@@ -63,8 +63,9 @@ def build(coll):
         if sl['kind'] == 'face':
             # daralan kanal: disarida ince dudak, kabugun arkasinda 9 mm tabla, cebin dibinde 8 mm serit
             tg = o.tray_geom(sl)
-            d.prism(o.off_poly(q, n, -.012), n, -0.06, -SKIN)
-            d.prism(o.off_poly(tg['inner'], n, -.02), n, -SKIN - 0.005, -SKIN - 0.15)
+            if not sl['gizli']:
+                d.prism(o.off_poly(q, n, -.012), n, -0.06, -SKIN)
+                d.prism(o.off_poly(tg['inner'], n, -.02), n, -SKIN - 0.005, -SKIN - 0.15)
             cob[ch].prism(tg['strip'], n, -D + 0.035, -D, 0)
             cob[ch].prism(o.off_poly(tg['strip'], n, -.07), n, -D + 0.075, -D + 0.035, 1)
             car[ch].prism(tg['outer'], n, -D, -D - 0.1, 0)
@@ -92,8 +93,8 @@ def build(coll):
         for q, n, mov in o.fin_led_quads(side):
             dd[mov].prism(q, n, 0.025, -0.02)
             dd[mov].prism(q, n, -0.02, -0.05)
-        dd[True].to_object('led_fin_' + side, ['opal'], coll)            # donen bicak
-        dd[False].to_object('led_finbase_' + side, ['opal'], coll)       # sabit on kisim
+        o.disari(dd[True].to_object('led_fin_' + side, ['opal'], coll), 1000)            # donen bicak
+        o.disari(dd[False].to_object('led_finbase_' + side, ['opal'], coll), 1000)       # sabit on kisim
     for name, (mb, m) in diff.items():
         mb.to_object(name, [m], coll)
 
@@ -106,7 +107,7 @@ def build(coll):
         a, b, w = o.slot_axis(sl['quad'])
         if flip:
             a, b = b, a
-        return run(a, b, max(0.12, w - 0.03), sl['n'])
+        return run(a, b, max(0.12, w - 0.03), sl['n'], lift=-0.03 if not sl['gizli'] else -sl['depth'] + .10)
 
     def outward(px, sgn):
         """Parcayi merkezden disa (|x| artan) siraya cevir; sgn: +1 sol yari (x>0), -1 sag yari."""
@@ -276,12 +277,13 @@ def build(coll):
     # mentese eksenine PARALEL (+x'e) bakar: kaput acilinca fis yonu degismez. LED zincirinin basina 3 telli kisa lehimli uc (KP_LED) gider.
     import elektronik as _el
     kx, ks = _el.X7['x_kaput'] - .9, _el.X7['s_kaput'] - .25          # kart soketten 2,5 mm onde (kaput kenarina tasmasin)
-    ck = o.Q(kx, ks, o.hood_z(kx, ks) - SKIN - .16 - .03)
+    ck = o.Q(kx, ks, o.hood_z(kx, ks) - SKIN - .16)
     gk = tasiyici.kart(coll, "kaput_karti", ck, Matrix(((1, 0, 0), (0, -1, 0), (0, 0, -1))), 1.8, 1.4, 'pcb_black')
     tasiyici.kenar_soket(gk, (('KAPUT_X7', 'nf5', -.25),), 'x+', .9)
     tasiyici.kenar_soket(gk, (('KAPUT_LED', 'lehim', -.5),), 'y+', .7)
     gk.done()
-    tt.bagla(coll, 'v_kaput_1', 'kaput_karti', 'body_hood', ck + Vector((-.55, -.35, -.16)), Vector((0, 0, 1)), 'M2x5', 'tezgah', t=.16)
+    tt.bagla(coll, 'v_kaput_1', 'kaput_karti', 'body_hood', ck + Vector((-.55, -.35, -.16)), Vector((0, 0, 1)), 'M2x5', 'tezgah', t=.16,
+             arayuz=[round(ck.x - .55, 3), round(o.s_of(ck) + .1, 3), round(ck.z + .16, 3)])       # kart ile kaputun bulustugu duzlem (vidanin 4,5 mm yaninda; vida ucunun cebinde degil)
     for sg, sd in ((1, 'L'), (-1, 'R')):
         cand = [s_ for s_ in slots if s_['name'] == 'led_gill_' + sd]
         if cand:

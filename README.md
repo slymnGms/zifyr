@@ -28,7 +28,7 @@ Gövde ile şasi arasında tek bağlantı vardır: iskelet inerken kendiliğinde
 | Dosya | İçerik |
 |---|---|
 | [`index.html`](index.html) | Proje sayfası: parça listesi, bağlantı şeması, kurulum, ilk sürüş kontrolü |
-| [`3d.html`](3d.html) | 3D model, iç düzen, montaj animasyonu ve sürüş simülasyonu. Three.js internetten yüklenir |
+| [`3d.html`](3d.html) | 3D model, iç düzen, montaj animasyonu, 72 saniyelik fragman (`#film`) ve sürüş simülasyonu. Three.js internetten yüklenir |
 | [`montaj.html`](montaj.html) | Adım adım montaj ve söküm |
 | [`mimari-tur3.md`](mimari-tur3.md) | Geçerli mimari: modüller, fişler, montaj sırası, kabul ölçütleri |
 | [`elektrik/`](elektrik/) | Fişler, kartlar, güç ve şarj; `denetim.py` bağlantıları denetler |
@@ -50,7 +50,7 @@ Araç gerekmez. Klasörü yerel bir sunucudan aç:
 python3 -m http.server 3140
 ```
 
-3D sayfa: `http://localhost:3140/3d.html`. Belirli bir yeri açmak için adresin sonuna `#govde`, `#ic`, `#montaj`, `#montaj-adim-N`, `#sokum-adim-N`, `#sur-yol`, `#sur-magara`, `#sur-test` ya da `#parca-<id>` ekle.
+3D sayfa: `http://localhost:3140/3d.html`. Belirli bir yeri açmak için adresin sonuna `#govde`, `#ic`, `#montaj`, `#film`, `#montaj-adim-N`, `#sokum-adim-N`, `#sur-yol`, `#sur-magara`, `#sur-test` ya da `#parca-<id>` ekle.
 
 Araçtaki yazılımı donanımsız çalıştırmak için:
 

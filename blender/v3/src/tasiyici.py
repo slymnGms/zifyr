@@ -216,7 +216,8 @@ def on(g, coll, slots, bars):
     wins = o.windows()
     Mc = kam_cerceve(wins['cam_glass_front'])                              # kameranin KENDI ekseni (cam normaline egik): direkler kart deliklerine tam gelir
     kc_ = Mc.translation                                                   # kamera vidalarinin tornavida koridoru (kartin onu, 80 mm): agac kollari buradan gecmez
-    KUTU_ON = [(Vector((-1.45, Q(0, PS - .1, 0).y, kc_.z - 1.55)), Vector((1.45, Q(0, PS + 8.4, 0).y, kc_.z + 1.55)))]       # perdenin ARKASI
+    KUTU_ON = [(Vector((-1.2, Q(0, .6, 0).y, kc_.z - 1.2)), Vector((1.2, Q(0, PS - .3, 0).y, kc_.z + 1.2))),       # kamera onden girer: kartin onu da bos
+               (Vector((-1.45, Q(0, PS - .1, 0).y, kc_.z - 1.55)), Vector((1.45, Q(0, PS + 8.4, 0).y, kc_.z + 1.55)))]       # perdenin ARKASI
     for i, (sx, sz) in enumerate(((-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0))):
         # onde LED kollari 20 mm'de: tornavida onden giremez. Vida ARKADAN: perdenin arka yuzunden delikli direkten gecer, kartin onunde M2 somun.
         p = Mc @ Vector((sx, 3.78, sz))
@@ -241,6 +242,11 @@ def on(g, coll, slots, bars):
     for ib in bars:
         q, n = ib['guide'], ib['n']
         c = sum(q, Vector()) / len(q)
+        if ib['sid'] == 'FC':                                              # orta hava girisi rafi: kol kameranin ALTINDAN sag perdeye gider (V bandina baglanan kol seridin ve kameranin takma yolunu kesiyordu)
+            a_ = c - n * 1.0 - X * 1.4
+            a_.z -= .16
+            g.bar(a_, Q(-1.75, PS, a_.z), .6, .35, C)
+            continue
         uc.append((c - n * 1.2,))
     KUTU[:] = KUTU_ON
     gw_ = o.small_windows()['gun']
@@ -364,7 +370,7 @@ def yan(g, coll, slots, sg, bvh):
         pts = [a] + [Q(sg * (wall(o.s_of(a), z_) - 1.0), o.s_of(a), z_) for z_ in zs] + [b]
         for p, q in zip(pts, pts[1:]):
             g.bar(p, q, .8, .25, C)
-    kok = [a0 + (a1 - a0) * t for t in (0, .25, .5, .75, 1)] + [b0 + (b1 - b0) * t for t in (0, .25, .5, .75, 1)]
+    kok = [a0 + (a1 - a0) * t for t in (0, .25, .5, .75, 1)] + [b0 + (b1 - b0) * t for t in (0, .25, .75, 1)]          # alt rayin ortasi yan vidanin: esik kolu oradan cikmaz
     yp_ = lambda s: s['chain'] == 2 and sum(s['quad'], Vector()).x * sg > 0
     uc_ = led_uclari(slots, yp_)
     sensor_pedleri(g, 'carrier_side_' + sd, agac(g, kok, uc_))
@@ -374,9 +380,10 @@ def yan(g, coll, slots, sg, bvh):
         a_, b_, _w = o.slot_axis(sl['quad'])
         for u_ in u2:
             e_ = a_ if (u_ - a_).length < (u_ - b_).length else b_
-            g.bar(u_, e_ - sl['n'] * .08, .3, .25, C)
-    for i, (s_, z_, kk) in enumerate(((S0, ZU, a0), (S1, ZU, a1), (28.2, ZL - .25, (b0 + b1) / 2))):
-        p = Q(sg * (wall(s_, z_) - .75), s_, z_)      # vida basi (3 mm) + 2 mm pay panelin ic yuzunden iceride
+            g.bar(u_, e_ - sl['n'] * (o.SKIN + .16), .3, .25, C)      # tirnak difuzor tablasinin ARKASINDA biter (icine girince difuzor yandan takilamiyordu)
+    for i, (s_, z_, kk) in enumerate(((S0, ZU, a0), (S1, ZU, a1), (28.2, ZL + .15, (b0 + b1) / 2))):
+        w_ = min(wall(s_, z_ + dz_) for dz_ in (-.3, 0, .15, .3)) if i == 2 else wall(s_, z_)      # esik kivriminda duvar 5 mm'de 8 mm iceri girer: bas ve pabuc kenari da kabugun icinde
+        p = Q(sg * min(w_ - .75, abs((kk.x)) - .13), s_, z_)      # oturma yuzu rayin IC yuzu: kulak raya girmez, vida basi (3 mm) panelin ic yuzunden >= 4 mm iceride
         tt.pabuc(g, p, -X * sg, kok=kk, t=.25, mat=C)
         tt.bagla(coll, 'v_yan_%s_%d' % (sd, i + 1), 'carrier_side_' + sd, 'frame_kulak_yan_' + sd, p, -X * sg, 'M3x8', 'tezgah', t=.25)
     # yan modul karti (45 x 18 mm): ust rayin ic yuzunde dik; yerel X = s, Y = z, ust yuz iceri bakar
@@ -515,6 +522,9 @@ def panel_kulak(g, ad, PN):
         p, e = t['p'], t['e']
         c = p + e * .3
         kok = bv.find_nearest(c)[0]
+        kk_ = (t.get('ek') or {}).get('kulak_kok')                 # (sol, sag) elle kok: en yakin nokta tornavida / kablo yolundan geciyorsa
+        if kk_:
+            kok = Q(*kk_[0 if p.x > 0 else 1])
         if t['tur'] == 'vida':
             tt.kulak(g, p, e, kok, olcu=t['olcu'].split('x')[0], L=.6, mat=C)
         else:

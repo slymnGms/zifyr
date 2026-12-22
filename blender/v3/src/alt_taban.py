@@ -425,7 +425,7 @@ def _build(coll):
                 dren.box((x + dx, y + dy, ZT + 0.145), (.16, .16, .29), 'at_panel')
             dren.cyl((x, y, Z0 + T / 2), 0.2, T + 0.004, 'at_delik', seg=10)
             A['drenaj'].append([round(x, 2), round(y, 2)])
-        g.done()
+        o.disari(g.done(), 1000)                                                # aracin alt yuzu
         alan = _alan(dis) - sum((d[1] - d[0]) * (d[3] - d[2]) for d in delik[:len(holes)])
         A['paneller'][name] = dict(alan_cm2=round(alan, 1), hava_deligi=len(holes), atlanan_delik=atlanan, vida=nv, drenaj=len(drn),
                                    dil_kesik_orani=round(kesik, 2), kutle_g=round(alan * T * 1.27, 1))
@@ -472,7 +472,7 @@ def _build(coll):
     vid = [(b['p'][0], b['p'][1] - o.HL, b['p'][2], 'frame_nodes') for b in AI.get('alt_taban_baglanti', []) if b['ad'].startswith('kuyruk_')]
     panel("alt_panel_kuyruk", km['dis'], [kab_tam], [km['sasi'], [(-x, y) for x, y in km['sasi']]], D['cikis'], vid, [], pay=0.2)
     for g in (conta, dren):
-        g.done()
+        o.disari(g.done(), 1000)                                                    # alt yuzun derzinde / deliklerinde
 
     # ---- acik bolgeler (bilgi + test icin): salincak y araliklari, direksiyon ic kose ----
     fa0, fa1 = salincak_y(True)

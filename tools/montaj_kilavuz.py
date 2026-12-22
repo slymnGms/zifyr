@@ -884,7 +884,7 @@ tezgah([ARKA], [
     G('Arka taşıyıcı', '^carrier_rear$', (0, 0, 6)),
     G('Stop bandı LED şeridi', '^cob_rear$', (0, 5, 0), hareket='kay'),
     G('Stop bandı difüzörü', '^led_tail$', (0, 6, 0), hareket='kay'),
-    G('Park kamerası', ['^camera_rear$', '^ir_rx_B$', '^vida_kamarka_'], (0, 6, 0), hareket='kay'),
+    G('Park kamerası', ['^camera_rear$', '^ir_rx_B$', '^vida_kamarka_'], (0, 5, -5), hareket='kay'),
     G('Park sensörleri R1–R4', '^park_R', (0, 6, 0), hareket='kay', adet=4),
     G('Hava freni servosu (opsiyon)', '^airbrake_', (0, 0, 6)),
     G('Manyetik şarj portu, port kartı ve ışık halkası', ['^charge_port$', '^port_karti$', '^sarj_halka$', '^vida_port_'], (0, 0, 7), adet=3),
@@ -1043,8 +1043,8 @@ PANEL_SIRA = [
      'Solungaç yarıkları ile yan modülün difüzörleri hizalı olmalı; değilse yan modülün vidalarını gevşetip rayı kaydır. Paneli zorlayarak hizalama.',
      'İki yan panel eşik rayına boşluksuz oturdu; solungaçlar ve eşik çizgisi difüzörle dolu; kaput ve güverte ağızları açık.'),
     ('m21', 'Kuyruk ve arka tampon', (150, 28),
-     'Arka tamponu arkadan düz sür, köşelerini yandan it (stop bandının altı); sonra kuyruk ortasını ve iki köşesini (bandın üstü) üstten indirip kuyruk kulaklarına vidala. Stop bandı iki parçanın arasındaki yarıktan görünür.',
-     [G('Arka tampon: arkadan düz sür', '^body_bumper_R$', (0, 10, 0), hareket='kay'), G('Arka tampon köşeleri: yandan', '^body_bumper_R[LR]$', (10, 0, 0), ayna=True, adet=2, hareket='kay'),
+     'Arka tamponu arkadan düz sür, köşelerini arkadan çapraz it (stop bandının altı); sonra kuyruk ortasını ve iki köşesini (bandın üstü) üstten indirip kuyruk kulaklarına vidala. Stop bandı iki parçanın arasındaki yarıktan görünür.',
+     [G('Arka tampon: arkadan düz sür', '^body_bumper_R$', (0, 10, 0), hareket='kay'), G('Arka tampon köşeleri: arkadan çapraz', '^body_bumper_R[LR]$', (8, 8, 0), ayna=True, adet=2, hareket='kay'),
       G('Kuyruk ortası: üstten', '^body_tail_C$', (0, 0, 9)), G('Kuyruk köşeleri: üstten', '^body_tail_[LR]$', (0, 0, 9), adet=2)],
      'Omuz panelinin üstündeki yüzgeç ağzı açık kalmalı: X4 ucu ağzın altındaki klipste görünüyor olmalı, panelin altında sıkışmamalı.',
      'Stop bandı yarığı boydan boya dolu; dört arka park sensörü deliklerinin ortasında; şarj portu kuyruk ağzının altında ortalı.'),
@@ -1081,9 +1081,9 @@ if KAPAKLAR:
     for m in KAPAKLAR:
         U.ust[m] = ISK
     hv = [n for m in KAPAKLAR for n in MOD[m]['dugum'] if n not in KABLO_DUGUM]
-    gruplar_kur([G('Güverte kapağı: menteşe dilini yanağa arkadan sür', ['^body_deck$', '^hinge_tongue_deck$', '^miknatis_deck$', '^vida_deck_'], (0, 8, 0), hareket='kay'),
+    gruplar_kur([G('Güverte kapağı: menteşe dilini yanağa arkadan, eğik yukarıdan sür', ['^body_deck$', '^hinge_tongue_deck$', '^miknatis_deck$', '^vida_deck_'], (0, 6, 6), hareket='kay'),
                  G('Hava freni paneli: kapalı konumda vidala', ['^body_airbrake$', '^airbrake_hinge$', '^miknatis_airbrake$', '^vida_airbrake_'], (0, 0, 8)),
-                 G('Burun kaputu ve menteşe dili', ['^body_hood_nose$', '^hinge_tongue_nose$', '^miknatis_hood_nose$', '^vida_hood_nose_'], (0, -3, 8)),
+                 G('Burun kaputu ve menteşe dili: önden, eğik yukarıdan', ['^body_hood_nose$', '^hinge_tongue_nose$', '^miknatis_hood_nose$', '^vida_hood_nose_'], (0, -6, 6)),
                  G('Arka servis kapağı ve camları', ['^body_service', '^cam_glass_rear$', '^win_ir_B$', '^miknatis_service', '^vida_service_'], (0, 8, 0), hareket='kay'),
                  G('Şarj kapağı (elle açılır, mıknatıs mandallı)', ['^body_charge_flap$', '^charge_flap_arm$', '^miknatis_charge_flap$', '^vida_charge_flap_'], (0, 0, 6))], hv)
     kalan_kur(hv, 'kapaklar', yon=(0, 0, 8))
