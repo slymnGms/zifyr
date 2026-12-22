@@ -9,6 +9,8 @@ Web filmindeki kareyi (kamera, her parçanın yeri, LED renkleri) alıp Blender 
 
 İşlemciyle çizilir: 22 Aralık 2026'da Blender 5.3 ve M4'te ekran kartı derlemesi 11 dakikada bitmedi. Sahne verisi depoda değildir, filmden yeniden alınır.
 
+> Film sekmesi ve `window.__film` artık 3D sayfada yok. `aktar.js`, `ses.js` ve `logo.py`’nin sözünü ettiği `LOGO` için git geçmişinde `3d.html`’in 23 Aralık 2026 öncesi sürümü gerekir.
+
 ## Filmin tamamı
 
 1. 3D sayfanın Film sekmesinde `aktar.js` (`__aktar()`) plan verisini, `ses.js` (`__ses()`) 72 saniyelik ses kaydını `al.py`'ye yollar. Veri `out/film/veri` içinde durur (depoda değil).

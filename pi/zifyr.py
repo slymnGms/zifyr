@@ -4156,6 +4156,12 @@ async def index(request):
     return web.FileResponse(HERE / "static" / "index.html", headers={"Cache-Control": "no-cache"})
 
 
+async def detailed(request):
+    """Eski ayrıntılı panel: LED piksel düzenleyici, harita, bölge kartları, servis modu."""
+    from aiohttp import web
+    return web.FileResponse(HERE / "static" / "ayrintili.html", headers={"Cache-Control": "no-cache"})
+
+
 async def stream(request):
     from aiohttp import web
     cam = request.app["rear" if request.query.get("cam") == "rear" else "camera"]
@@ -4288,6 +4294,8 @@ def build_app(args, cfg):
     app = web.Application(handler_args={"max_field_size": 32768, "max_line_size": 32768})
     app.update(pilot=pilot, camera=camera, rear=rear, cfg=cfg, sim=sim, clients=set())
     app.router.add_get("/", index)
+    app.router.add_get("/ayrintili", detailed)
+    app.router.add_static("/s/", HERE / "static")
     app.router.add_get("/stream.mjpg", stream)
     app.router.add_get("/ws", ws_handler)
 

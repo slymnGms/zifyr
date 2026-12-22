@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0d14">
+<title>Zifyr kontrol paneli</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: oklch(0.13 0.014 262);
+    --glass: oklch(0.17 0.016 262 / 0.78);
+    --text: oklch(0.95 0.008 260);
+    --text-2: oklch(0.76 0.014 260);
+    --text-3: oklch(0.64 0.014 260);
+    --border: oklch(1 0 0 / 0.13);
+    --accent: oklch(0.85 0.16 90);
+    --accent-ink: oklch(0.22 0.04 90);
+    --ok: oklch(0.8 0.15 150);
+    --warn: oklch(0.82 0.15 75);
+    --danger: oklch(0.7 0.19 25);
+    --r: 16px; --r-in: 10px;
+    --gap: 10px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --shadow: 0 1px 2px oklch(0.05 0.02 262 / 0.4), 0 8px 28px oklch(0.05 0.02 262 / 0.45);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100dvh; overflow: hidden; background: var(--bg); color: var(--text);
+    font: 400 15px/1.35 ui-sans-serif, system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .num { font-variant-numeric: tabular-nums; }
+  .card { background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow); }
+  .k { font-size: 11px; letter-spacing: .04em; color: var(--text-3); text-transform: uppercase; }
+
+  /* Görüntü */
+  .view { position: fixed; inset: 0; background: radial-gradient(120% 80% at 50% 60%, oklch(0.2 0.02 262), var(--bg)); }
+  .view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .view img.rear { transform: scaleX(-1); }      /* arka kamera ayna gibi */
+  .novideo { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; text-align: center; padding: 24px; color: var(--text-2); }
+  .novideo strong { color: var(--text); font-size: 17px; }
+  .novideo span { max-width: 34ch; margin-inline: auto; text-wrap: pretty; }
+  #guides { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  /* Üst şerit */
+  .top { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: calc(env(safe-area-inset-left) + 10px); right: calc(env(safe-area-inset-right) + 10px);
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 11px; border-radius: 999px;
+    background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--border); font-size: 13px; color: var(--text-2); white-space: nowrap; }
+  .chip b { color: var(--text); font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+  .chip.on .dot { background: var(--ok); }
+  .chip.warn { color: var(--warn); border-color: oklch(0.82 0.15 75 / .5); }
+  .chip.bad { color: var(--danger); border-color: oklch(0.7 0.19 25 / .6); }
+  .spacer { flex: 1; }
+  .modes { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; pointer-events: auto; }
+  .modes:empty { display: none; }
+  .modes button { display: inline-grid; place-items: center; min-height: 38px; min-width: 62px; padding: 0 12px; border: 0; border-radius: 9px;
+    background: transparent; color: var(--text-2); font: 500 13px/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
+  .modes button::after { content: attr(data-text); font-weight: 700; visibility: hidden; grid-area: 1/1; }
+  .modes button span { grid-area: 1/1; }
+  .modes button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+  /* Sol küme: hız + vites, batarya */
+  .left { position: fixed; left: calc(env(safe-area-inset-left) + 10px); bottom: calc(env(safe-area-inset-bottom) + 10px);
+    display: grid; gap: var(--gap); width: 232px; }
+  .speed { padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 10px; }
+  .speed .v { font: 700 54px/0.9 ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .speed .u { grid-column: 1 / -1; font-size: 13px; color: var(--text-2); white-space: nowrap; }
+  .gear { display: grid; grid-template-columns: repeat(3, 26px); gap: 2px; align-self: start; }
+  .gear span { display: grid; place-items: center; height: 26px; border-radius: 7px; font: 700 13px/1 ui-sans-serif, system-ui; color: var(--text-3); }
+  .gear span.on { background: var(--text); color: var(--bg); }
+  .gear span.on.r { background: var(--danger); color: oklch(0.98 0 0); }
+  .speed .sub { grid-column: 1 / -1; font-size: 12px; color: var(--text-3); }
+  .batt { padding: 12px 14px; display: grid; gap: 8px; }
+  .batt .row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .batt .pct { font: 700 26px/1 ui-sans-serif, system-ui; font-variant-numeric: tabular-nums; }
+  .cells { height: 10px; border-radius: 5px; background: oklch(0.3 0.018 260); overflow: hidden; }
+  .cells i { display: block; height: 100%; width: 0; background: var(--ok); border-radius: 5px; transition: width 400ms var(--ease), background-color 400ms var(--ease); }
+  .batt.low .cells i { background: var(--warn); } .batt.bad .cells i { background: var(--danger); }
+  #battLeft i { font-style: normal; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .stats div { display: grid; gap: 1px; }
+  .stats b { font: 600 15px/1.1 ui-sans-serif, system-ui; font-variant-numeric: tabular-nums; }
+  #spark { width: 100%; height: 34px; display: block; }
+
+  /* Sağ küme: harita, radar + eğim */
+  .right { position: fixed; right: calc(env(safe-area-inset-right) + 10px); top: calc(env(safe-area-inset-top) + 54px);
+    display: grid; gap: var(--gap); width: 240px; }
+  .map { padding: 6px; position: relative; }
+  .map canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: var(--r-in); background: oklch(0.2 0.014 262); }
+  .map .cap { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--text-2);
+    text-shadow: 0 1px 2px oklch(0 0 0 / .8); pointer-events: none; }
+  .map .attr { position: absolute; right: 10px; top: 9px; font-size: 9px; color: oklch(0.85 0 0 / .8); text-shadow: 0 1px 2px #000; }
+  .map .empty { position: absolute; inset: 6px; display: grid; place-content: center; gap: 4px; text-align: center; padding: 12px; color: var(--text-2); font-size: 12px; border-radius: var(--r-in); }
+  .map .empty strong { color: var(--text); font-size: 13px; }
+  .twin { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+  .twin > .card { padding: 8px; display: grid; gap: 4px; justify-items: center; }
+  .twin svg { width: 100%; height: auto; display: block; }
+  .twin .lbl { font-size: 11px; color: var(--text-2); text-align: center; font-variant-numeric: tabular-nums; }
+  /* Park radarı: sensör başına üç yay. Uzak engel dış yayı sarı, orta iki yayı turuncu, yakın üçünü kırmızı yakar.
+     Geçişler yumuşak (renk + kalınlık); ölçemeyen sensör kesik çizgi, takılı olmayan panel görünmez. */
+  .radar .band { fill: none; stroke: oklch(0.8 0.02 260 / .2); stroke-width: 3; stroke-linecap: round;
+    transition: stroke 180ms var(--ease), stroke-width 180ms var(--ease), opacity 180ms var(--ease); }
+  .radar .band.l2 { stroke: oklch(0.87 0.15 98); }
+  .radar .band.l1 { stroke: oklch(0.77 0.17 52); }
+  .radar .band.l0 { stroke: var(--danger); }
+  .radar .band.hit { stroke-width: 4.6; }
+  .radar .band.unk { stroke: oklch(0.75 0.02 260 / .5); stroke-dasharray: 0.1 4; }
+  .radar .band.abs { opacity: 0; }
+  .radar .car { fill: oklch(0.85 0.02 260); }
+  .radar.off .car { fill: oklch(0.6 0.02 260); }
+
+  /* Kumandalar */
+  .btns { position: fixed; right: calc(env(safe-area-inset-right) + 10px); bottom: calc(env(safe-area-inset-bottom) + 10px);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 240px; }
+  .btn { min-height: 46px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--glass); backdrop-filter: blur(12px); color: var(--text); font: 600 13px/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer;
+    transition: scale 150ms var(--ease), background-color 150ms var(--ease); touch-action: manipulation; }
+  .btn:active { scale: 0.97; }
+  .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .btn.lock { border-color: oklch(0.7 0.19 25 / .7); }
+  .btn.lock[aria-pressed="true"] { background: var(--danger); color: oklch(0.98 0 0); }
+  .btn:disabled { opacity: 0.4; }
+  .btn.wide.pwr { min-height: 46px; }
+  .btn.pwr[data-st="off"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }   /* kapalıyken tek birincil eylem */
+  .btn.pwr[data-st="boot"], .btn.pwr[data-st="shut"], .btn.pwr[data-st="stopping"] { color: var(--text-2); }
+  /* Şarj satırı (batarya kartında): port halkasının rengi + durum metni */
+  .chg { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: -6px 0; padding: 0; border: 0; background: none;
+    color: var(--text-2); font: 500 13px/1.25 ui-sans-serif, system-ui, sans-serif; text-align: left; cursor: pointer; }
+  .chg .ring { flex-shrink: 0; width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--text-3); transition: border-color 200ms var(--ease); }
+  .chg[data-c="connected"] .ring { border-color: oklch(0.68 0.17 255); }
+  .chg[data-c="charging"] .ring { border-color: var(--ok); animation: chgPulse 2s ease-in-out infinite; }
+  .chg[data-c="full"] .ring, .chg[data-c="limit"] .ring { border-color: var(--ok); }
+  .chg[data-c="fault"] .ring { border-color: var(--warn); }
+  .chg[data-c="fault"], .chg[data-c="limit"] { color: var(--text); }
+  .chg span { flex: 1; text-wrap: pretty; } .chg b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  @keyframes chgPulse { 50% { opacity: 0.25; } }
+
+
+  /* Işık yönetimi sayfası */
+  .btn.wide { grid-column: 1 / -1; min-height: 40px; }
+  dialog.sheet { width: min(460px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); margin: auto; padding: 0; overflow: hidden;
+    border: 1px solid var(--border); border-radius: var(--r); background: oklch(0.17 0.016 262); color: var(--text); box-shadow: var(--shadow); user-select: none; }
+  dialog.sheet[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); animation: sheetIn 220ms var(--ease); }
+  dialog.sheet::backdrop { background: oklch(0.08 0.02 262 / 0.55); }
+  @keyframes sheetIn { from { opacity: 0; scale: .97; } }
+  .sh-head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px 16px; border-bottom: 1px solid var(--border); }
+  .sh-head h2 { margin: 0; font-size: 17px; flex: 1; }
+  .sh-body { overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 16px; display: grid; gap: 14px; align-content: start; }
+  .x { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 20px; cursor: pointer; }
+  .sw { position: relative; flex-shrink: 0; width: 46px; height: 28px; border-radius: 999px; padding: 0; cursor: pointer;
+    background: oklch(1 0 0 / 0.12); border: 1px solid oklch(1 0 0 / 0.18); transition: background-color 150ms var(--ease); }
+  .sw::before { content: ''; position: absolute; inset: -8px -2px; }
+  .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: oklch(0.86 0.01 260); transition: transform 150ms var(--ease); }
+  .sw[aria-checked="true"] { background: var(--accent); border-color: transparent; }
+  .sw[aria-checked="true"]::after { transform: translateX(18px); background: oklch(0.98 0.01 90); }
+  .sw:disabled { opacity: 0.5; cursor: default; }
+  .lstat { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; margin: 0; }
+  .lstat b { color: var(--text); } .lstat.off b { color: var(--danger); }
+  .fld { display: grid; gap: 6px; } .fl { font-size: 12px; color: var(--text-3); display: flex; justify-content: space-between; }
+  .fl output { color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-2); font: 600 13px/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
+  .seg button[aria-checked="true"] { color: var(--text); background: oklch(1 0 0 / 0.08); border-color: oklch(1 0 0 / 0.3); }
+  .seg.pre button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .seg button:active, .x:active { scale: .97; }
+  .note { font-size: 12px; color: var(--text-2); margin: 0; }
+  .trow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 14px; }
+  .trow small { display: block; font-size: 12px; color: var(--text-3); }
+  .sh-body input[type="range"] { width: 100%; accent-color: oklch(0.85 0.16 90); min-height: 28px; }
+  .sws { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .sws button, .sws label { width: 32px; height: 32px; border-radius: 50%; padding: 0; position: relative; cursor: pointer; background: var(--c); border: 1px solid oklch(1 0 0 / 0.2); }
+  .sws button[aria-checked="true"] { box-shadow: 0 0 0 2px oklch(0.17 0.016 262), 0 0 0 4px oklch(0.92 0.01 260); }
+  .sws label { background: conic-gradient(in oklch longer hue, oklch(0.7 0.2 0), oklch(0.7 0.2 360)); overflow: hidden; }
+  .sws input { position: absolute; inset: 0; opacity: 0; }
+  .lz { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; border-top: 1px solid var(--border); padding: 6px 0; }
+  .lz > .sw { margin-top: 10px; }
+  .lz summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+  .lz summary::-webkit-details-marker { display: none; }
+  .lz summary b { font-size: 15px; } .lz summary span span { display: block; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .lz.isoff summary b { color: var(--text-3); }
+  .lz .zb { display: grid; gap: 12px; padding-bottom: 8px; }
+  .pxr { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 6px; } .pxr > span { font-size: 12px; color: var(--text-3); padding-top: 8px; }
+  .pxc { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pxb { width: 30px; height: 30px; border-radius: 7px; padding: 0; cursor: pointer; border: 1px solid oklch(1 0 0 / 0.16); background: var(--c, oklch(0.5 0.02 260 / .35)); }
+  .pxb[data-st="off"] { background: linear-gradient(135deg, transparent 45%, oklch(0.6 0.02 260 / .7) 46% 54%, transparent 55%), oklch(0.13 0.01 260); }
+  .pxb[data-st="paint"] { box-shadow: inset 0 0 0 2px oklch(0.13 0.01 260), inset 0 0 0 3px oklch(0.95 0.01 260 / 0.8); }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ledoff .need { opacity: .45; }
+
+  /* Park modu */
+  .park { position: fixed; left: 50%; translate: -50% 0; bottom: calc(env(safe-area-inset-bottom) + 12px); padding: 10px 18px; display: grid; justify-items: center; gap: 2px;
+    transition: background-color 150ms var(--ease); }
+  .park .d { font: 700 40px/1 ui-sans-serif, system-ui; font-variant-numeric: tabular-nums; }
+  .park.near { background: oklch(0.32 0.12 75 / .85); } .park.stop { background: oklch(0.36 0.16 25 / .9); }
+
+  /* Bölge kartları (CAN): üst şeritte özet düğmesi + ayrıntı sayfası */
+  button.chip { position: relative; pointer-events: auto; cursor: pointer; font: 400 13px/1.35 ui-sans-serif, system-ui, -apple-system, sans-serif;
+    transition: scale 150ms var(--ease); touch-action: manipulation; }
+  button.chip::before { content: ''; position: absolute; inset: -7px 0; }      /* dokunma alanı 44 px */
+  button.chip:active { scale: 0.97; }
+  .chip.warn .dot { background: var(--warn); }
+  .zlist, .dlist { list-style: none; margin: 0; padding: 0; display: grid; }
+  .zlist { gap: 2px; }
+  .zlist li { display: grid; grid-template-columns: minmax(0, 1fr) 5.5ch 8ch; column-gap: 14px; align-items: baseline; min-height: 44px; align-content: center;
+    font-size: 14px; font-variant-numeric: tabular-nums; }
+  .zlist .zn b { font-weight: 600; } .zlist .zn span { color: var(--text-2); }
+  .zlist .zt, .zlist .zf { text-align: right; color: var(--text-2); }
+  .zlist small { grid-column: 1 / -1; font-size: 12px; color: var(--warn); }
+  .zlist small.info { color: var(--text-2); }       /* panel takılı değil: arıza değil */
+  .zlist li.off .zn span, .dlist .sev.sev-k { color: var(--danger); }
+  .dlist { gap: 10px; }
+  .dlist li { display: grid; grid-template-columns: 6ch minmax(0, 1fr); column-gap: 10px; font-size: 14px; }
+  .dlist code { font: 600 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); }
+  .dlist span { text-wrap: pretty; }
+  .dlist .sev { grid-column: 2; font-size: 12px; color: var(--text-3); } .dlist .sev.sev-u { color: var(--warn); }
+  .btn.go { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .note code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+  .lstat.hold b { color: var(--warn); }
+  .lockveil { position: fixed; inset: 0; display: grid; place-content: center; pointer-events: none; background: oklch(0.1 0.02 25 / 0.45); }
+  .lockveil .card { display: grid; gap: 6px; padding: 18px 26px; text-align: center; background: oklch(0.17 0.03 25); border-color: oklch(0.7 0.19 25 / 0.5); }
+  .lockveil strong { font-size: 20px; } .lockveil span { color: var(--text-2); }
+
+  .pad { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 24px); width: 140px; height: 140px; border-radius: 50%;
+    background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(8px); touch-action: none; display: none; }
+  .pad .knob { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px; border-radius: 50%;
+    background: oklch(0.9 0.02 260 / 0.9); box-shadow: 0 4px 16px oklch(0 0 0 / 0.4); transition: transform 160ms var(--ease); }
+  .pad.active .knob { transition: none; background: var(--accent); }
+  body.touch .pad { display: block; }
+  body.touch .pad.l { left: calc(env(safe-area-inset-left) + 252px); }
+  body.touch .pad.r { right: calc(env(safe-area-inset-right) + 260px); }
+
+  /* Dar ekran: harita ve eğim gizlenir; hız, batarya, radar kalır */
+  @media (max-width: 760px), (max-height: 420px) {
+    .left { width: 196px; } .speed .v { font-size: 42px; }
+    .right { width: 180px; } .btns { width: 180px; }
+    .map, .att { display: none !important; } .twin { grid-template-columns: 1fr; } .twin svg { max-height: 92px; }
+    body.touch .pad.l { left: calc(env(safe-area-inset-left) + 214px); } body.touch .pad.r { right: calc(env(safe-area-inset-right) + 198px); }
+    .stats .hide-s { display: none; } .stats { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-height: 420px) { #spark, .speed .sub { display: none; } }
+  /* Telefon: kumanda çubukları iki alt köşede (başparmak), düğmeler aralarında, göstergeler üst şeridin altında.
+     --top-h üst şeridin gerçek yüksekliğidir (betik yazar); uyarı çıkınca göstergeler aşağı kayar, üstüne binmez. */
+  @media (max-width: 760px), (max-height: 500px) {
+    body.touch { --pad: clamp(124px, 36vmin, 140px); --y0: calc(env(safe-area-inset-top) + 18px + var(--top-h, 44px)); }
+    body.touch .map, body.touch .att, body.touch .stats, body.touch #spark, body.touch .speed .sub,
+    body.touch #ping, body.touch #temp:not(.warn), body.touch #gpsChip:not(.warn, .bad), body.touch #srcChip:not(.warn) { display: none !important; }
+    body.touch .pad { width: var(--pad); height: var(--pad); bottom: calc(env(safe-area-inset-bottom) + 14px); }
+    body.touch .pad.l { left: calc(env(safe-area-inset-left) + 14px); }
+    body.touch .pad.r { right: calc(env(safe-area-inset-right) + 14px); }
+    body.touch .left { top: var(--y0); bottom: auto; width: 176px; gap: 8px; }
+    body.touch .speed, body.touch .batt { padding: 8px 12px; } body.touch .batt { gap: 6px; align-content: start; }
+    body.touch .speed .v { font-size: 38px; } body.touch .batt .pct { font-size: 22px; }
+    body.touch .batt .row:first-child .k:first-child { display: none; } body.touch #battLeft { white-space: nowrap; } body.touch #battLeft i { display: none; }
+    body.touch .right { top: var(--y0); width: 118px; }
+    body.touch .twin { grid-template-columns: 1fr; } body.touch .twin svg { max-height: 96px; }
+    body.touch .btns { right: auto; left: 50%; translate: -50% 0; bottom: calc(env(safe-area-inset-bottom) + 14px);
+      width: min(440px, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 2 * var(--pad) - 52px)); grid-template-columns: repeat(60, 1fr); gap: 8px 0; }
+    body.touch .btn { min-height: 48px; }
+    body.touch .btns .btn { grid-column: span 15; margin-inline: 4px; padding: 0 2px; }
+    body.touch .btns:has(#soundBtn:not([hidden])) .btn { grid-column: span 12; }
+    body.touch .btns #boostBtn, body.touch .btns #lockBtn, body.touch .btns #pwrBtn { grid-column: span 20; order: 1; }
+    body.touch .btns #pwrBtn { order: 2; }
+    body.touch .park { bottom: calc(env(safe-area-inset-bottom) + 130px); }
+    body.touch .novideo { padding-inline: 200px; padding-bottom: 60px; }
+  }
+  @media (max-height: 500px) and (orientation: landscape) { body.touch .left:has(#chgRow:not([hidden])) .speed { display: none; } }   /* şarjda sürülmez; şarj satırı çubuğun altında kalmasın */
+  @media (max-width: 760px) and (orientation: portrait) {
+    body.touch .left { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); width: auto; right: calc(env(safe-area-inset-right) + 124px); align-items: stretch; }
+    body.touch .right { width: 106px; }
+    body.touch .speed { grid-template-columns: 1fr; } body.touch .speed .u { font-size: 12px; white-space: normal; } body.touch .gear { order: 1; }
+    body.touch .batt .row { flex-wrap: wrap; gap: 2px 8px; }
+    body.touch .btns { width: calc(100vw - 20px); bottom: calc(env(safe-area-inset-bottom) + var(--pad) + 30px); }
+    body.touch .park { bottom: calc(env(safe-area-inset-bottom) + var(--pad) + 146px); }
+    body.touch .novideo { padding: 24px; }
+  }
+  @media (pointer: coarse) { .seg button { min-height: 44px; } .sws button, .sws label { width: 40px; height: 40px; } .pxb { width: 38px; height: 38px; } .pxc { gap: 6px; } }
+  /* Bağlantı yok: son değerler soluk, kumandalar kapalı */
+  .left, .right, .btns, .pad, .modes { transition: opacity 200ms var(--ease); }
+  body.nolink :is(.left, .right, .btns, .pad, .modes) { opacity: .4; pointer-events: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; animation-duration: 1ms !important; } }
+</style>
+</head>
+<body>
+  <div class="view">
+    <img id="video" alt="Ön kamera" hidden>
+    <img id="rear" class="rear" alt="Park kamerası" hidden>
+    <div class="novideo" id="novideo"><strong id="nvTitle">Araca bağlanılıyor…</strong><span id="nvText">Pi açık ve aynı Wi-Fi ağındaysa birkaç saniye içinde bağlanır.</span></div>
+    <svg id="guides" hidden aria-hidden="true"></svg>
+  </div>
+  <div class="lockveil" id="lockVeil" hidden><div class="card"><strong>Araç kilitli</strong><span>Kilit düğmesi, K tuşu ya da koldaki B ile aç</span></div></div>
+
+  <div class="top" role="status">
+    <a class="chip" href="/" style="color:inherit;text-decoration:none">Yeni panel</a>
+    <span class="chip" id="connChip"><span class="dot"></span><span id="connText">Bağlantı yok</span></span>
+    <div class="modes card" id="modes" role="group" aria-label="Sürüş modu"></div>
+    <span class="chip" id="pwrChip" hidden></span>
+    <span class="chip num" id="sonar" hidden>Asistan <b id="sonarV">—</b></span>
+    <span class="chip warn" id="noteChip" role="status" hidden></span>
+    <span class="spacer"></span>
+    <span class="chip num" id="gpsChip" hidden>GPS <b id="gpsV">—</b></span>
+    <button class="chip num" id="zoneChip" aria-haspopup="dialog" hidden><span class="dot"></span>Bölgeler <b id="zoneV">—</b></button>
+    <span class="chip num" id="temp" hidden>Pi <b id="tempV">—</b></span>
+    <span class="chip num" id="ping" hidden>— ms</span>
+    <span class="chip" id="srcChip">Giriş: —</span>
+  </div>
+
+  <div class="park card" id="parkBox" hidden aria-live="polite">
+    <span class="k">En yakın engel</span>
+    <span class="d" id="parkD">—</span>
+    <span class="k" id="parkNote">park sensörlerinden</span>
+  </div>
+
+  <div class="left">
+    <div class="speed card" aria-label="Hız">
+      <span class="v" id="spd">0,0</span>
+      <div class="gear" aria-label="Vites"><span id="gR" class="r">R</span><span id="gN">N</span><span id="gD">D</span></div>
+      <span class="u">km/sa · <span id="spdSrc">tahmin</span></span>
+      <span class="sub num" id="spdScale">1:8 ölçekte 0 km/sa · — m</span>
+    </div>
+    <div class="batt card" id="battCard" aria-label="Batarya">
+      <div class="row"><span class="k">Batarya</span><span class="k num" id="battLeft">—</span></div>
+      <div class="row"><span class="pct" id="battPct">—</span><span class="num" id="battV" style="color: var(--text-2)">— V</span></div>
+      <div class="cells"><i id="battBar"></i></div>
+      <button class="chg" id="chgRow" aria-haspopup="dialog" hidden><i class="ring"></i><span id="chgText"></span></button>
+      <div class="stats">
+        <div><span class="k">Anlık</span><b id="pw">— W</b></div>
+        <div><span class="k">Akım</span><b id="amp">— A</b></div>
+        <div class="hide-s"><span class="k">Harcanan</span><b id="mah">— mAh</b></div>
+      </div>
+      <canvas id="spark" aria-label="Son 60 saniyenin güç çekişi"></canvas>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="map card">
+      <canvas id="map" width="400" height="400" aria-label="Harita"></canvas>
+      <span class="attr" id="mapAttr" hidden>© OpenStreetMap</span>
+      <div class="cap num"><span id="mapCourse">—</span><span id="mapZoom">≈ 180 m</span></div>
+      <div class="empty" id="mapEmpty"><strong>Konum yok</strong><span id="mapEmptyText">ESP32 sensör kutusu bekleniyor</span></div>
+    </div>
+    <div class="twin">
+      <div class="card radar" id="radar" aria-label="Park sensörleri">
+        <svg viewBox="-46 -72 92 108" aria-hidden="true">
+          <g id="radarG"></g>
+          <path class="car" d="M-5 -45.5 L5 -45.5 Q13 -42 15.5 -30 L16.3 -6 L16.3 6 L14 12.1 L-14 12.1 L-16.3 6 L-16.3 -6 L-15.5 -30 Q-13 -42 -5 -45.5 Z"/>
+        </svg>
+        <span class="lbl" id="radarLbl" aria-live="polite">—</span>
+      </div>
+      <div class="card att" aria-label="Eğim ve g kuvveti">
+        <svg viewBox="-50 -50 100 100" aria-hidden="true">
+          <defs><clipPath id="attClip"><circle r="44"/></clipPath></defs>
+          <g clip-path="url(#attClip)">
+            <g id="horizon"><rect x="-100" y="-100" width="200" height="100" fill="oklch(0.42 0.07 240)"/><rect x="-100" y="0" width="200" height="100" fill="oklch(0.3 0.04 60)"/><line x1="-100" x2="100" stroke="oklch(0.95 0 0 / .8)" stroke-width="1"/></g>
+          </g>
+          <circle r="44" fill="none" stroke="oklch(1 0 0 / .18)"/>
+          <circle r="22" fill="none" stroke="oklch(1 0 0 / .14)" stroke-dasharray="2 3"/>
+          <path d="M-20 0 H-7 M7 0 H20 M0 -3 V3" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
+          <circle id="gdot" r="4" fill="var(--accent)" stroke="oklch(0.15 0.02 262)" stroke-width="1.5"/>
+        </svg>
+        <span class="lbl" id="attLbl">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="btns" id="btns">
+    <button class="btn wide pwr" id="pwrBtn" data-st="on" disabled>Durdur</button>
+    <button class="btn" id="headBtn" aria-pressed="false">Far</button>
+    <button class="btn" id="boostBtn" aria-pressed="false">Turbo</button>
+    <button class="btn" id="assistBtn" aria-pressed="true">Asistan</button>
+    <button class="btn" id="soundBtn" aria-pressed="true" hidden>Ses</button>
+    <button class="btn" id="parkBtn" aria-pressed="false">Park</button>
+    <button class="btn lock" id="lockBtn" aria-pressed="false">Kilit</button>
+    <button class="btn wide" id="ledBtn" aria-haspopup="dialog" disabled>Işıklar</button>
+  </div>
+
+  <dialog class="sheet" id="ledDlg" aria-labelledby="ledTitle">
+    <div class="sh-head"><h2 id="ledTitle">Işıklar</h2><button class="sw" id="lPower" role="switch" aria-checked="true" aria-label="Tüm LED’ler"></button><button class="x" id="ledClose" aria-label="Kapat">×</button></div>
+    <div class="sh-body" id="ledBody">
+      <p class="lstat" id="lStat" aria-live="polite"></p>
+      <div class="fld need"><span class="fl" id="lPreLbl">Hazır mod</span><div class="seg pre" id="lPre" role="radiogroup" aria-labelledby="lPreLbl"></div><p class="note" id="lPreNote"></p></div>
+      <div class="need">
+        <div class="trow"><span>Far<small>Kapalıyken beyazlar %35 gündüz farında kalır</small></span><button class="sw" id="lFar" role="switch" aria-checked="false" aria-label="Far"></button></div>
+        <div class="trow"><span>Fren ve uyarılar her zaman yanar<small>Stop, geri vites, sinyal, park ve asistan uyarısı ayarları geçer</small></span><button class="sw" id="lSafe" role="switch" aria-checked="true" aria-label="Fren ve uyarılar her zaman yanar"></button></div>
+      </div>
+      <label class="fld need"><span class="fl">Genel parlaklık <output id="lBrOut"></output></span><input type="range" id="lBr" min="5" max="100" step="5"></label>
+      <div class="fld need"><span class="fl" id="lBrushLbl">Piksele dokununca</span>
+        <div class="seg" id="lBrush" role="radiogroup" aria-labelledby="lBrushLbl"><button role="radio" data-v="toggle" aria-checked="true">Aç / kapat</button><button role="radio" data-v="paint" aria-checked="false">Boya</button>
+          <span class="sws" id="lPaintWrap" hidden><label id="lPaintLbl" style="--c:#3d8bff"><input type="color" id="lPaint" value="#3d8bff" aria-label="Boya rengi"></label></span></div></div>
+      <div id="lZones" class="need"></div>
+      <div class="acts"><button class="btn" id="lPxClear">Piksel ayarlarını temizle</button><button class="btn" id="lReset">Varsayılana dön</button></div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="zoneDlg" aria-labelledby="zoneTitle">
+    <div class="sh-head"><h2 id="zoneTitle">Bölge kartları</h2><button class="x" id="zoneClose" aria-label="Kapat">×</button></div>
+    <div class="sh-body">
+      <p class="lstat" id="zStat" aria-live="polite">Bölge kartları bekleniyor…</p>
+      <p class="note" id="zFix" hidden><span id="zFixText"></span></p>
+      <ul class="zlist" id="zList" aria-label="Kartlar"></ul>
+      <div class="fld" id="zChargeFld" hidden>
+        <span class="fl" id="zLimitLbl">Şarj <output id="zCharge"></output></span>
+        <div class="seg" id="zLimit" role="radiogroup" aria-label="Şarj sınırı"></div>
+        <p class="note" id="zChgNote">Araçta şarj devresi yok: sınıra gelince şarj cihazı durmaz, panel fişi çekmeni söyler.</p>
+        <div class="trow" id="zFlapRow" hidden><span>Şarj kapağı<small id="zFlapNote">Fiş takılıyken kapanmaz</small></span><button class="sw" id="zFlap" role="switch" aria-checked="false" aria-label="Şarj kapağı"></button></div>
+      </div>
+      <div class="fld"><span class="fl" id="zDtcLbl">Arıza kodları</span><ul class="dlist" id="zDtc" aria-labelledby="zDtcLbl"></ul><p class="note" id="zNone">Etkin arıza kodu yok.</p></div>
+      <div class="trow"><span>Servis modu<small>Gaz kilitlenir; direksiyon, kapaklar ve eklentiler denenebilir</small></span><button class="sw" id="zService" role="switch" aria-checked="false" aria-label="Servis modu"></button></div>
+      <div class="acts"><button class="btn" id="zPlug" hidden>Fişi tak (simülasyon)</button><button class="btn go" id="zEstop" hidden>Acil durdurmayı kaldır</button><button class="btn" id="zClear">Kayıtlı kodları sil</button></div>
+    </div>
+  </dialog>
+
+  <div class="pad l" id="padL" aria-label="Gaz: yukarı ileri, aşağı geri"><div class="knob"></div></div>
+  <div class="pad r" id="padR" aria-label="Direksiyon: sola, sağa"><div class="knob"></div></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const S = { ws: null, connected: false, boostHeld: false, touch: { t: 0, s: 0 }, keys: new Set(), prev: {}, retry: 500,
+    hello: null, power: [], track: [], last: null, park: false };
+  const dec = (v, n = 1) => v.toFixed(n).replace('.', ',');
+  if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') document.body.classList.add('touch'); }, true);   // fareli tablet, melez dizüstü
+
+  new ResizeObserver(([e]) => document.body.style.setProperty('--top-h', `${Math.ceil(e.contentRect.height)}px`)).observe(document.querySelector('.top'));
+  /* Sürerken ekran kararmasın: kararırsa komut kesilir ve araç durur. Yalnız https'te vardır. */
+  const awake = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); };
+  addEventListener('pointerdown', awake, { once: true }); document.addEventListener('visibilitychange', awake);
+
+  /* --- Park radarı: sensör sayısından bağımsız; yaylar sensörlerin yerinden ve açısından çizilir (hello.sonars) --- */
+  const RAD = { bands: {}, by: {}, sig: '' };
+  const LEVELS = { front: [0.3, 0.6, 1.2], rear: [0.3, 0.6, 1.2], left: [0.15, 0.3, 0.6], right: [0.15, 0.3, 0.6] };   // yan sensörlerde yarı mesafe
+  const GROUP = { front: 'ön', rear: 'arka', left: 'sol', right: 'sağ' };
+  function buildRadar(list) {
+    const g = $('radarG');
+    g.replaceChildren();
+    RAD.bands = {}; RAD.by = {}; RAD.sig = '';
+    for (const s of list) {
+      const gap = Math.min(60, ...list.filter((o) => o.g === s.g && o !== s).map((o) => Math.abs(((o.a - s.a + 540) % 360) - 180)));
+      const w = Math.min(16, gap / 2 + 2), side = s.g === 'left' || s.g === 'right';
+      const x = s.r * 100, y = -s.f * 100;      // 1 birim = 1 cm; ileri yukarı
+      RAD.by[s.id] = s;
+      RAD.bands[s.id] = [0, 1, 2].map((i) => {
+        const rad = (side ? 6 : 8) + i * (side ? 5 : 6.5);
+        const a0 = (s.a - w - 90) * Math.PI / 180, a1 = (s.a + w - 90) * Math.PI / 180;
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', `M${(x + rad * Math.cos(a0)).toFixed(1)} ${(y + rad * Math.sin(a0)).toFixed(1)} A${rad} ${rad} 0 0 1 ${(x + rad * Math.cos(a1)).toFixed(1)} ${(y + rad * Math.sin(a1)).toFixed(1)}`);
+        p.setAttribute('class', 'band unk');
+        g.append(p);
+        return p;
+      });
+    }
+  }
+  function drawRadar(d) {
+    const ok = !!d.sonarOk, list = d.sonars || [], hits = d.pathHits || [];
+    const sig = JSON.stringify([ok, list, hits]);
+    if (sig === RAD.sig) return;
+    RAD.sig = sig;
+    let near = null, unknown = 0, absent = 0;
+    for (const u of list) {
+      const b = RAD.bands[u.id], s = RAD.by[u.id];
+      if (!b) continue;
+      const T = LEVELS[s.g], dist = u.st === 'near' ? 0 : u.d;
+      const seen = ok && (u.st === 'ok' || u.st === 'near');
+      const lv = seen ? (dist < T[0] ? 0 : dist < T[1] ? 1 : dist < T[2] ? 2 : 3) : 3;
+      const base = u.st === 'absent' ? ' abs' : !ok || (u.st !== 'clear' && !seen) ? ' unk' : '';
+      if (u.st === 'absent') absent++; else if (base) unknown++;
+      const hit = hits.includes(u.id);
+      b.forEach((p, i) => p.setAttribute('class', `band${base}${lv < 3 && i >= lv ? ` l${lv}${hit ? ' hit' : ''}` : ''}`));
+      if (seen && lv < 3 && (near == null || dist / T[2] < near.k)) near = { k: dist / T[2], d: dist, g: s.g, st: u.st };
+    }
+    $('radar').classList.toggle('off', !ok);
+    const range = S.hello?.sonarRange ?? 1.5;
+    $('radarLbl').textContent = !ok ? 'sensör verisi yok'
+      : near ? `${GROUP[near.g]} ${near.st === 'near' ? 'çok yakın' : `${Math.round(near.d * 100)} cm`}`
+      : unknown ? `${unknown} sensör ölçmüyor` : absent ? `açık · ${absent} sensör takılı değil` : `${dec(range)} m açık`;
+  }
+
+  /* --- Güç grafiği: son 60 sn (5 Hz), watt --- */
+  function drawSpark() {
+    const c = $('spark'), dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    if (!w) return;
+    if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
+    const g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    const pts = S.power;
+    g.font = '10px system-ui';
+    if (pts.length < 2) { g.fillStyle = 'oklch(0.64 0.014 260)'; g.fillText('güç ölçümü bekleniyor', 0, h / 2 + 4); return; }
+    const max = Math.max(20, ...pts) * 1.1, n = 300;
+    const X = (i) => w - (pts.length - 1 - i) / (n - 1) * w;
+    g.beginPath();
+    pts.forEach((v, i) => { const y = h - v / max * (h - 2); i ? g.lineTo(X(i), y) : g.moveTo(X(i), y); });
+    g.lineWidth = 1.5; g.strokeStyle = 'oklch(0.85 0.16 90)'; g.stroke();
+    g.lineTo(w, h); g.lineTo(X(0), h); g.closePath();
+    const grad = g.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, 'oklch(0.85 0.16 90 / .28)'); grad.addColorStop(1, 'oklch(0.85 0.16 90 / 0)');
+    g.fillStyle = grad; g.fill();
+    g.fillStyle = 'oklch(0.64 0.014 260)'; g.fillText(`tepe ${Math.round(Math.max(...pts))} W · 60 sn`, 0, 10);
+  }
+
+  /* --- Harita: OSM karoları (internet varsa) + iz; yoksa yalnız iz --- */
+  const tiles = new Map();
+  const Z = 18;
+  const proj = (lat, lon) => {
+    const n = 2 ** Z, x = (lon + 180) / 360 * n, r = lat * Math.PI / 180;
+    return [x * 256, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n * 256];
+  };
+  function tile(x, y) {
+    const key = `${x}/${y}`;
+    if (!tiles.has(key)) {
+      const img = new Image();
+      img.onload = () => { img.ok = true; $('mapAttr').hidden = false; };
+      img.src = `https://tile.openstreetmap.org/${Z}/${x}/${y}.png`;
+      tiles.set(key, img);
+    }
+    return tiles.get(key);
+  }
+  function drawMap(nav) {
+    const c = $('map'), g = c.getContext('2d'), W = c.width;
+    const have = nav && nav.ok && nav.fix && nav.lat != null;
+    $('mapEmpty').hidden = have;
+    if (!have) {
+      $('mapEmptyText').textContent = !nav || !nav.ok ? 'ESP32 sensör kutusu bekleniyor' : `Uydu aranıyor (${nav.sats || 0}). Açık havada 1–2 dk sürer.`;
+      g.clearRect(0, 0, W, W);
+      return;
+    }
+    const [cx, cy] = proj(nav.lat, nav.lon);
+    g.fillStyle = 'oklch(0.2 0.014 262)'; g.fillRect(0, 0, W, W);
+    const scale = W / 300;             // 300 karo pikseli ≈ 180 m (z18)
+    g.save(); g.translate(W / 2, W / 2); g.scale(scale, scale);
+    g.filter = 'invert(1) hue-rotate(180deg) brightness(.7) saturate(.5)';
+    for (let tx = Math.floor((cx - 150) / 256); tx <= Math.floor((cx + 150) / 256); tx++)
+      for (let ty = Math.floor((cy - 150) / 256); ty <= Math.floor((cy + 150) / 256); ty++) {
+        const img = tile(tx, ty);
+        if (img.ok) g.drawImage(img, tx * 256 - cx, ty * 256 - cy);
+      }
+    g.filter = 'none';
+    if (S.track.length > 1) {
+      g.beginPath();
+      S.track.forEach(([la, lo], i) => { const [x, y] = proj(la, lo); i ? g.lineTo(x - cx, y - cy) : g.moveTo(x - cx, y - cy); });
+      g.lineWidth = 3 / scale; g.strokeStyle = 'oklch(0.85 0.16 90 / .9)'; g.lineJoin = 'round'; g.stroke();
+    }
+    g.restore();
+    g.save(); g.translate(W / 2, W / 2); g.rotate(((nav.course || 0) * Math.PI) / 180);
+    g.beginPath(); g.moveTo(0, -16); g.lineTo(11, 12); g.lineTo(0, 6); g.lineTo(-11, 12); g.closePath();
+    g.fillStyle = 'oklch(0.95 0.008 260)'; g.strokeStyle = 'oklch(0.13 0.014 262)'; g.lineWidth = 3; g.stroke(); g.fill();
+    g.restore();
+    const dirs = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
+    $('mapCourse').textContent = nav.course == null ? '—' : `${dirs[Math.round(nav.course / 45) % 8]} ${Math.round(nav.course)}°`;
+  }
+
+  /* --- Park çizgileri: arka kameradan yere düşen mesafe bantları, direksiyonla kıvrılır --- */
+  function drawGuides(d) {
+    const svg = $('guides'), H = S.hello, W = innerWidth, Hh = innerHeight;
+    if (!H || !H.park || !H.geometry) return;
+    const pk = H.park, geo = H.geometry;
+    const camBack = 0.053;                           // kamera kuyruk yüzünde, arka aksın 5,3 cm gerisinde
+    const t = pk.cam_tilt_deg * Math.PI / 180, h = pk.cam_height_m;
+    const f = (W / 2) / Math.tan((pk.cam_hfov_deg * Math.PI / 180) / 2);
+    // Ekran ayna gibi (sürücü bakışı): aracın sağı ekranın sağında; yc aşağı pozitif
+    const P = (s, x) => {
+      const zc = s * Math.cos(t) + h * Math.sin(t), yc = h * Math.cos(t) - s * Math.sin(t);
+      if (zc < 0.08 || Math.abs(x / zc) > 2.2) return null;          // görüş alanının dışı
+      return [W / 2 + f * x / zc, Hh / 2 + f * yc / zc];
+    };
+    // Geri giderken arka aks R yarıçaplı çemberde: L yol boyunca, w yana kaymış nokta (kameradan geriye s, sağa x)
+    const delta = (d.steerDeg || 0) * Math.PI / 180, k = Math.sign(delta);
+    const R = Math.abs(delta) < 0.01 ? Infinity : geo.wheelbase_m / Math.tan(Math.abs(delta));
+    const at = (L, w) => {
+      if (R === Infinity) return P(L - camBack, w);
+      const ph = Math.min(L / R, Math.PI / 2);
+      const cs = R * Math.sin(ph), cx = k * R * (1 - Math.cos(ph));
+      return P(cs - w * k * Math.sin(ph) - camBack, cx + w * Math.cos(ph));
+    };
+    const hw = geo.half_width_m;
+    // 1:8 ölçek: 10 / 25 / 50 cm, gerçek arabadaki ≈ 0,8 / 2 / 4 m bantlarının karşılığı
+    const band = [[0.1, 'oklch(0.68 0.2 25)'], [0.25, 'oklch(0.82 0.15 75)'], [0.5, 'oklch(0.8 0.15 150)']];
+    const pl = (pts) => pts.filter(Boolean).map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
+    let out = '', L0 = geo.rear_m;               // yol, arka akstan ölçülür; yüzgeç uçlarından başlar
+    for (const [m, col] of band) {
+      const L1 = geo.rear_m + m;
+      for (const sg of [-1, 1]) {
+        const pts = [];
+        for (let i = 0; i <= 12; i++) pts.push(at(L0 + (L1 - L0) * i / 12, sg * hw));
+        out += `<polyline points="${pl(pts)}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+      }
+      out += `<polyline points="${pl([at(L1, -hw), at(L1, hw)])}" stroke="${col}" stroke-width="4" stroke-linecap="round" opacity=".9"/>`;
+      const lp = at(L1, hw + 0.03);
+      if (lp) out += `<text x="${Math.min(lp[0], W - 58).toFixed(1)}" y="${(lp[1] + 5).toFixed(1)}" fill="${col}" font-size="15" font-weight="700" font-family="system-ui" paint-order="stroke" stroke="oklch(0.1 0 0 / .7)" stroke-width="3">${Math.round(m * 100)} cm</text>`;
+      L0 = L1;
+    }
+    svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+    svg.innerHTML = out;
+  }
+
+
+  /* --- Işık yönetimi (aynı JSON 3D sayfada; Pi kaydeder ve diğer ekranlara yayar) --- */
+  const LZ = [['v', 'V bandı', 'Far açıkken tam, kapalıyken %35 gündüz farı; yavaş virajda dönülen kol tam beyaz, pahında amber sinyal.'],
+    ['intake', 'Hava girişi', 'Normalde sönük; asistan yavaşlatırken amber akar, frenlerken çakar, batarya azalınca ortası yanıp söner.'],
+    ['hood', 'Kaput yarıkları', 'Hız göstergesi, turboda ok akışı, acil frende kırmızı, parkta arkadaki engele kalan mesafe.'],
+    ['gill', 'Solungaçlar', 'Far ile parlar, turboda dalga.'], ['sill', 'Eşikler', 'Gaz kadar parlar, akan çizgiler; parkta zemine beyaz ışık.'],
+    ['fin', 'Yüzgeç kenarları', 'Gaz kadar dolar, turboda akar, beklerken nefes alır.'],
+    ['tail', 'Stop bandı', 'Frende tam kırmızı, geri viteste ortası beyaz, virajda amber sinyal, parkta bip ritmi.']];
+  const LFX = [['auto', 'Otomatik'], ['solid', 'Sabit'], ['breath', 'Nefes'], ['chase', 'Akış'], ['blink', 'Yanıp sönme'], ['scan', 'Tarayıcı'], ['cycle', 'Renk döngüsü']];
+  const LSW = [['#fff1e0', 'Beyaz'], ['#ff1408', 'Kırmızı'], ['#ff6000', 'Amber'], ['#3d8bff', 'Buz mavisi'], ['#9a4dff', 'Mor'], ['#20e070', 'Yeşil']];
+  const L = { st: null, presets: {}, layout: [], brush: 'toggle', paint: '#3d8bff', amps: 0, lines: [], head: false, built: false, sendT: 0 };
+  const pctx = (x) => `%${Math.round(x * 100)}`;
+  const radioSet = (els, v) => { for (const b of els) b.setAttribute('aria-checked', b.dataset.v === v); };
+  function ledHello(d) {
+    if (!d.leds) return;
+    L.st = d.leds; L.presets = d.ledPresets || {}; L.layout = d.ledLayout || [];
+    if (!L.built) buildLed();
+    $('ledBtn').disabled = false; syncLed();
+  }
+  function buildLed() {
+    L.built = true;
+    $('lPre').innerHTML = Object.entries(L.presets).map(([k, p]) => `<button role="radio" data-v="${k}" aria-checked="false">${p.name}</button>`).join('');
+    const sideN = (s, z) => (z === 'intake' ? 'Orta' : s < 0 ? 'Sol' : 'Sağ');
+    $('lZones').innerHTML = LZ.map(([z, name, note]) => {
+      const groups = new Map();
+      for (const [k, zz, s] of L.layout) if (zz === z) { if (!groups.has(s)) groups.set(s, []); groups.get(s).push(k); }
+      const sorted = [...groups].sort((a, b) => a[0] - b[0]);
+      return `<div class="lz" data-z="${z}"><button class="sw" role="switch" data-act="on" aria-label="${name}"></button>
+        <details name="lz"><summary><span><b>${name}</b><span class="zm"></span></span><span aria-hidden="true">⌄</span></summary><div class="zb">
+        <div class="fld"><span class="fl">Efekt</span><div class="seg" role="radiogroup" aria-label="${name} efekti">${LFX.map(([k, n]) => `<button role="radio" data-act="fx" data-v="${k}">${n}</button>`).join('')}</div><p class="note" data-an>Otomatikte: ${note}</p></div>
+        <div class="fld" data-cr><span class="fl">Renk</span><div class="sws" role="radiogroup" aria-label="${name} rengi">${LSW.map(([h, n]) => `<button role="radio" data-act="color" data-v="${h}" style="--c:${h}" aria-label="${n}"></button>`).join('')}<label data-cl><input type="color" data-act="custom" aria-label="${name} özel renk"></label></div></div>
+        <label class="fld"><span class="fl">Parlaklık <output></output></span><input type="range" data-act="level" min="0" max="100" step="5"></label>
+        <div class="fld"><span class="fl">Pikseller <output data-pc></output></span>${sorted.map(([s, keys]) => `<div class="pxr"><span>${sideN(s, z)}</span><div class="pxc">${keys.sort((a, b) => a.split(':')[2] - b.split(':')[2] || a.split(':')[3] - b.split(':')[3]).map((k, j) => `<button class="pxb" data-key="${k}" aria-label="${name}, ${sideN(s, z).toLowerCase()} ${j + 1}. piksel"></button>`).join('')}</div></div>`).join('')}
+        <div class="acts"><button class="btn" data-act="allon">Hepsini aç</button><button class="btn" data-act="alloff">Hepsini kapat</button><button class="btn" data-act="invert">Tersine çevir</button></div></div>
+        </div></details></div>`;
+    }).join('');
+  }
+  function syncLed() {
+    const st = L.st; if (!st || !L.built) return;
+    $('lPower').setAttribute('aria-checked', st.power); $('ledBody').classList.toggle('ledoff', !st.power);
+    $('lFar').setAttribute('aria-checked', !!L.head); $('lSafe').setAttribute('aria-checked', st.safety);
+    $('lBr').value = Math.round(st.bright * 100); $('lBrOut').textContent = pctx(st.bright);
+    radioSet($('lPre').children, st.preset);
+    $('lPreNote').textContent = L.presets[st.preset]?.note || 'Özel: bölgeleri kendin ayarladın. Bir hazır moda basınca bölgeler ona döner; piksel ayarların kalır.';
+    radioSet($('lBrush').querySelectorAll('[data-v]'), L.brush); $('lPaintWrap').hidden = L.brush !== 'paint'; $('lPaintLbl').style.setProperty('--c', L.paint);
+    for (const el of $('lZones').children) {
+      const z = el.dataset.z, c = st.zones[z], keys = L.layout.filter((x) => x[1] === z).map((x) => x[0]);
+      const off = keys.filter((k) => st.px[k] === 'off').length, painted = keys.filter((k) => st.px[k] && st.px[k] !== 'off').length;
+      el.classList.toggle('isoff', !c.on); el.querySelector('[data-act=on]').setAttribute('aria-checked', c.on);
+      radioSet(el.querySelectorAll('[data-act=fx]'), c.fx);
+      el.querySelector('[data-an]').hidden = c.fx !== 'auto'; el.querySelector('[data-cr]').hidden = c.fx === 'auto' || c.fx === 'cycle';
+      radioSet(el.querySelectorAll('[data-act=color]'), c.color);
+      el.querySelector('[data-cl]').style.background = LSW.some(([h]) => h === c.color) ? '' : c.color;
+      el.querySelector('[data-act=custom]').value = c.color;
+      el.querySelector('[data-act=level]').value = Math.round(c.level * 100); el.querySelector('label.fld output').textContent = pctx(c.level);
+      el.querySelector('[data-pc]').textContent = `${keys.length - off} / ${keys.length} açık${painted ? ` · ${painted} boyalı` : ''}`;
+      el.querySelector('.zm').textContent = c.on ? `${Object.fromEntries(LFX)[c.fx]} · ${pctx(c.level)}${off ? ` · ${off} piksel kapalı` : ''}` : 'Kapalı';
+      for (const b of el.querySelectorAll('.pxb')) {
+        const v = st.px[b.dataset.key];
+        b.dataset.st = v === 'off' ? 'off' : v ? 'paint' : ''; b.setAttribute('aria-pressed', v !== 'off');
+        b.style.setProperty('--c', v && v !== 'off' ? v : c.fx === 'auto' || c.fx === 'cycle' ? '' : c.color);
+      }
+    }
+    ledStat();
+  }
+  function ledStat() {
+    if (!L.st) return;
+    const s = $('lStat'); s.classList.toggle('off', !L.st.power);
+    const lines = L.lines.length ? L.lines.map((h) => `${h.name} hattı ≈ ${dec(h.amps)} / ${dec(h.max, 0)} A${h.limited ? ' (kısılıyor)' : ''}`).join(' · ') : `≈ ${dec(L.amps)} A`;
+    s.innerHTML = L.st.power ? `<b>Açık</b> · ${L.presets[L.st.preset]?.name || 'Özel'} · ${lines}` : '<b>Tüm LED’ler kapalı</b> · far, stop ve uyarılar dahil';
+  }
+  function pushLed() { syncLed(); clearTimeout(L.sendT); L.sendT = setTimeout(() => send({ type: 'leds', state: L.st }), 80); }
+  $('ledBtn').addEventListener('click', () => { S.keys.clear(); $('ledDlg').showModal(); syncLed(); });
+  $('ledClose').addEventListener('click', () => $('ledDlg').close());
+  $('ledDlg').addEventListener('click', (e) => { if (e.target === $('ledDlg')) $('ledDlg').close(); });
+  $('lPower').addEventListener('click', () => { L.st.power = !L.st.power; pushLed(); });
+  $('lFar').addEventListener('click', () => { send({ type: 'head' }); L.head = !L.head; syncLed(); });
+  $('lSafe').addEventListener('click', () => { L.st.safety = !L.st.safety; pushLed(); });
+  $('lBr').addEventListener('input', (e) => { L.st.bright = e.target.value / 100; pushLed(); });
+  $('lPre').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; L.st.preset = b.dataset.v; L.st.zones = structuredClone(L.presets[b.dataset.v].zones); L.st.power = true; pushLed(); });
+  $('lBrush').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { L.brush = b.dataset.v; syncLed(); } });
+  $('lPaint').addEventListener('input', (e) => { L.paint = e.target.value; syncLed(); });
+  $('lPxClear').addEventListener('click', () => { L.st.px = {}; pushLed(); });
+  $('lReset').addEventListener('click', () => { L.st = { v: 1, power: true, bright: 1, safety: true, preset: 'auto', zones: structuredClone(L.presets.auto.zones), px: {} }; pushLed(); });
+  $('lZones').addEventListener('click', (e) => {
+    const st = L.st, px = e.target.closest('.pxb');
+    if (px) {
+      const k = px.dataset.key, v = st.px[k];
+      if (L.brush === 'toggle') { if (v === 'off') delete st.px[k]; else st.px[k] = 'off'; }
+      else if (v === L.paint) delete st.px[k]; else st.px[k] = L.paint;
+      pushLed(); return;
+    }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const z = b.closest('.lz').dataset.z, c = st.zones[z], keys = L.layout.filter((x) => x[1] === z).map((x) => x[0]);
+    const a = b.dataset.act;
+    if (a === 'on') { c.on = !c.on; st.preset = 'custom'; }
+    else if (a === 'fx') { c.fx = b.dataset.v; st.preset = 'custom'; }
+    else if (a === 'color') { c.color = b.dataset.v; st.preset = 'custom'; }
+    else if (a === 'allon') for (const k of keys) { if (st.px[k] === 'off') delete st.px[k]; }
+    else if (a === 'alloff') for (const k of keys) st.px[k] = 'off';
+    else if (a === 'invert') for (const k of keys) { if (st.px[k] === 'off') delete st.px[k]; else st.px[k] = 'off'; }
+    else return;
+    pushLed();
+  });
+  $('lZones').addEventListener('input', (e) => {
+    const a = e.target.dataset.act; if (!a) return;
+    const c = L.st.zones[e.target.closest('.lz').dataset.z];
+    if (a === 'level') c.level = e.target.value / 100; else if (a === 'custom') c.color = e.target.value;
+    L.st.preset = 'custom'; pushLed();
+  });
+
+  /* --- Bağlantı --- */
+  function connect() {
+    const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    S.ws = ws;
+    ws.onopen = () => { S.connected = true; S.retry = 500; setConn(true); send({ type: 'track' }); };
+    ws.onclose = () => {
+      S.connected = false; setConn(false);
+      setTimeout(connect, S.retry);
+      S.retry = Math.min(S.retry * 1.6, 4000);
+    };
+    ws.onmessage = (ev) => {
+      const d = JSON.parse(ev.data);
+      if (d.type === 'hello') { S.hello = d; $('soundBtn').hidden = !opt('ses'); buildModes(d.modes); buildRadar(d.sonars || []); setView(); ledHello(d); }
+      else if (d.type === 'leds') { L.st = d.state; syncLed(); }
+      else if (d.type === 'telemetry') telemetry(d);
+      else if (d.type === 'track') S.track = d.pts || [];
+      else if (d.type === 'pong') $('ping').textContent = `${Math.round(performance.now() - d.id)} ms`;
+    };
+  }
+  function setConn(on) {
+    document.body.classList.toggle('nolink', !on);
+    $('btns').inert = $('modes').inert = !on;
+    $('connChip').classList.toggle('on', on);
+    $('connText').textContent = on ? 'Araca bağlı' : 'Bağlantı yok, yeniden deneniyor';
+    for (const id of ['ping', 'sonar', 'temp', 'gpsChip']) $(id).hidden = !on;
+    if (!on) { S.hello = null; setView(); }
+  }
+
+  /* Ön ya da arka görüntü; park modunda arka kamera + çizgiler */
+  function setView() {
+    const H = S.hello, park = S.park && !!H;
+    const front = $('video'), rear = $('rear'), nv = $('novideo');
+    const want = !H ? null : park ? (H.rearCamera ? 'rear' : null) : (H.camera ? 'front' : null);
+    if (want === 'front' && front.hidden) { front.src = `/stream.mjpg?t=${Date.now()}`; front.hidden = false; }
+    if (want !== 'front' && !front.hidden) { front.hidden = true; front.removeAttribute('src'); }
+    if (want === 'rear' && rear.hidden) { rear.src = `/stream.mjpg?cam=rear&t=${Date.now()}`; rear.hidden = false; }
+    if (want !== 'rear' && !rear.hidden) { rear.hidden = true; rear.removeAttribute('src'); }
+    $('guides').toggleAttribute('hidden', !park);   // SVG'de .hidden özelliği yok
+    nv.hidden = !!want || park;
+    if (!H) { $('nvTitle').textContent = 'Araca bağlanılıyor…'; $('nvText').textContent = 'Pi açık ve aynı Wi-Fi ağındaysa birkaç saniye içinde bağlanır.'; }
+    else if (!want && !park) {
+      $('nvTitle').textContent = H.sim ? 'Simülasyon: kamera yok' : 'Ön kamera bulunamadı';
+      $('nvText').textContent = 'Sürüş ve panel yine çalışır. Kamerayı bağlayıp servisi yeniden başlatınca görüntü gelir.';
+    }
+    $('parkNote').textContent = H && !H.rearCamera ? 'park kamerası yok · sensörlerden' : 'gövdeye · park sensörlerinden';
+  }
+  for (const img of [$('video'), $('rear')]) img.onerror = () => {
+    img.hidden = true; $('novideo').hidden = false;
+    $('nvTitle').textContent = 'Görüntü kesildi'; $('nvText').textContent = 'Sürüş devam ediyor. Kamera kablosunu kontrol et.';
+  };
+
+  function buildModes(names) {
+    $('modes').innerHTML = names.map((n, i) => `<button data-i="${i}" data-text="${n}" aria-pressed="false"><span>${n}</span></button>`).join('');
+  }
+  $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) send({ type: 'mode', index: +b.dataset.i }); });
+
+  let lastDraw = 0;
+  const opt = (ad) => !!S.hello?.opsiyon?.[ad];          // takılı opsiyon mu (config.json → opsiyon)
+
+  /* --- Bölge kartları (CAN) --- */
+  const BK = { sig: '', chip: '' };
+  const SEV = { K: ['sev-k', 'Kritik'], U: ['sev-u', 'Uyarı'], B: ['', 'Bilgi'] };
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  function zones(d) {
+    const z = d.zones;
+    $('zoneChip').hidden = !z;
+    if (!z) return;
+    const on = z.zones.filter((c) => c.online).length, n = z.dtc.length, crit = z.dtc.some((c) => c.sev === 'K');
+    const chip = `${on}/${z.zones.length}${n ? ` · ${n} arıza` : ''}|${on < z.zones.length || crit ? 'bad' : n || z.lock.length ? 'warn' : 'on'}`;
+    if (chip !== BK.chip) {
+      BK.chip = chip;
+      const [text, cls] = chip.split('|');
+      $('zoneV').textContent = text;
+      $('zoneChip').className = `chip num ${cls}`;
+      $('zoneChip').setAttribute('aria-label', `Bölge kartları: ${on}/${z.zones.length} çevrimiçi${n ? `, ${n} arıza kodu` : ''}`);
+    }
+    if (!$('zoneDlg').open) return;
+    const sig = JSON.stringify([z.zones, z.charge, z.dtc, z.lock, z.error, z.load, z.led_ceiling, d.service, d.chargeFlap]);
+    if (sig === BK.sig) return;
+    BK.sig = sig;
+    const st = $('zStat');
+    st.className = `lstat${z.lock.length ? ' hold' : ''}`;
+    st.replaceChildren(...(z.lock.length ? [el('b', '', 'Sürüş kilitli'), `: ${z.lock.join(', ')}`]
+      : [el('b', '', d.service ? 'Servis modu' : 'Sürüş serbest'), ` · veri yolu yükü %${z.load}${z.led_ceiling < 100 ? ` · ışık tavanı %${z.led_ceiling}` : ''}`]));
+    $('zFix').hidden = z.ok;
+    if (!z.ok) $('zFixText').textContent = z.kopru ? 'ANA KART USB’de görünmüyor: kabloyu ve beslemesini kontrol et.' : 'Pi’de CAN arayüzünü aç: sudo ip link set can0 up type can bitrate 500000';
+    $('zList').replaceChildren(...z.zones.map((c) => {
+      const li = el('li', c.online ? '' : 'off'), name = el('span', 'zn');
+      name.append(el('b', '', c.name), el('span', '', ` · ${c.online ? c.state : 'yanıt vermiyor'}`));
+      li.append(name, el('span', 'zt', c.online && c.temp != null ? `${Math.round(c.temp)} °C` : '—'),
+        el('span', 'zf', c.online && c.fan != null ? `fan %${c.fan}` : '—'));
+      const notes = [...c.lock.filter((t) => t !== c.state), ...(c.fan_fault ? ['fan dönmüyor'] : [])];
+      if (c.online && notes.length) li.append(el('small', '', notes.join(', ')));
+      if (c.online && c.missing?.length) li.append(el('small', 'info', `takılı değil: ${c.missing.join(', ')}`));
+      return li;
+    }));
+    const ch = z.charge;
+    $('zChargeFld').hidden = !ch;
+    if (ch) {
+      $('zCharge').textContent = ch.text + (ch.plugged && ch.pct != null ? ` · %${ch.pct}` : '');
+      const names = { 55: 'depolama', 80: 'günlük', 100: 'tam' };
+      $('zLimit').replaceChildren(...ch.limits.map((v) => {
+        const b = el('button', '', `%${v}${names[v] ? ` ${names[v]}` : ''}`);
+        b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', v === ch.limit); b.dataset.v = v;
+        return b;
+      }));
+      $('zPlug').hidden = !S.hello?.sim;
+      $('zPlug').textContent = ch.plugged ? 'Fişi çek (simülasyon)' : 'Fişi tak (simülasyon)';
+      $('zPlug').dataset.on = ch.plugged ? '' : '1';
+      $('zFlapRow').hidden = !opt('sarj_kapak_servo');
+      $('zFlap').setAttribute('aria-checked', !!d.chargeFlap);
+      $('zFlap').disabled = ch.plugged;
+      $('zFlapNote').textContent = ch.plugged ? 'Fiş takılı: kapak açık kalır' : 'Fiş takılıyken kapanmaz';
+    }
+    $('zDtc').replaceChildren(...z.dtc.map((c) => {
+      const li = el('li'), [cls, word] = SEV[c.sev] || SEV.U, where = z.zones.find((k) => k.id === c.zone);
+      li.append(el('code', '', c.code), el('span', '', c.text), el('span', `sev ${cls}`, where ? `${word} · ${where.name}` : word));
+      return li;
+    }));
+    $('zNone').hidden = n > 0;
+    $('zService').setAttribute('aria-checked', !!d.service);
+    $('zEstop').hidden = !z.lock.includes('acil durdurma');
+  }
+  $('zoneChip').addEventListener('click', () => { S.keys.clear(); BK.sig = ''; $('zoneDlg').showModal(); if (S.last) zones(S.last); });
+  $('zoneClose').addEventListener('click', () => $('zoneDlg').close());
+  $('zoneDlg').addEventListener('click', (e) => { if (e.target === $('zoneDlg')) $('zoneDlg').close(); });
+  $('zService').addEventListener('click', () => send({ type: 'service' }));
+  $('zFlap').addEventListener('click', () => send({ type: 'chargeFlap' }));
+  $('zPlug').addEventListener('click', (e) => send({ type: 'chargeSim', plugged: !!e.currentTarget.dataset.on }));
+  $('zLimit').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    for (const o of $('zLimit').children) o.setAttribute('aria-checked', o === b);     // iyimser: yanıt 200 ms içinde gelir
+    send({ type: 'chargeLimit', pct: +b.dataset.v });
+  });
+  $('chgRow').addEventListener('click', () => $('zoneChip').click());
+  $('zEstop').addEventListener('click', () => send({ type: 'estopClear' }));
+  $('zClear').addEventListener('click', (e) => {
+    send({ type: 'dtcClear' });
+    const b = e.currentTarget;
+    b.textContent = 'Silindi'; b.disabled = true;
+    setTimeout(() => { b.textContent = 'Kayıtlı kodları sil'; b.disabled = false; }, 1500);
+  });
+
+  function telemetry(d) {
+    zones(d);
+    L.amps = d.ledAmps || 0; L.lines = d.ledLines || []; if (L.head !== !!d.head) { L.head = !!d.head; if ($('ledDlg').open) syncLed(); } else if ($('ledDlg').open) ledStat();
+    S.last = d;
+    for (const b of $('modes').children) b.setAttribute('aria-pressed', +b.dataset.i === d.mode);
+    for (const [id, k] of [['headBtn', 'head'], ['assistBtn', 'assist'], ['soundBtn', 'sound'], ['lockBtn', 'locked'], ['parkBtn', 'park']]) $(id).setAttribute('aria-pressed', !!d[k]);
+    $('soundBtn').disabled = !d.soundAvailable;
+    // Başlat / Durdur: kapalıyken tek birincil eylem; durum metni üst şeritte
+    const pw = d.power || { state: 'on', action: 'Durdur', text: 'Açık' };
+    $('pwrBtn').disabled = false;
+    $('pwrBtn').dataset.st = pw.state;
+    $('pwrBtn').textContent = pw.action;
+    $('pwrChip').hidden = pw.state === 'on';
+    $('pwrChip').textContent = pw.text;
+    $('noteChip').hidden = !d.notice;
+    if (d.notice) $('noteChip').textContent = d.notice;
+    $('lockVeil').hidden = !d.locked;
+    if (d.park !== S.park) { S.park = d.park; setView(); }
+
+    // Hız ve vites
+    const kmh = Math.abs(d.speed) * 3.6, nav = d.nav || {};
+    $('spd').textContent = dec(kmh);
+    $('spdSrc').textContent = d.speedSrc === 'wheel' ? 'tekerlekten' : d.speedSrc === 'sim' ? 'simülasyon' : 'tahmin';
+    const odo = nav.odo == null ? '— m' : nav.odo >= 1000 ? `${dec(nav.odo / 1000, 2)} km` : `${Math.round(nav.odo)} m`;
+    $('spdScale').textContent = `1:8 ölçekte ${Math.round(kmh * 8)} km/sa · ${odo}`;
+    for (const g of ['R', 'N', 'D']) $('g' + g).classList.toggle('on', d.gear === g);
+
+    // Batarya ve tüketim
+    const b = d.battery || {};
+    $('battPct').textContent = b.pct == null ? '—' : `%${b.pct}`;
+    $('battV').textContent = b.v == null ? '— V' : `${dec(b.v, 2)} V`;
+    $('battBar').style.width = `${b.pct ?? 0}%`;
+    $('battCard').className = `batt card${b.state === 'cutoff' ? ' bad' : b.state === 'low' ? ' low' : ''}`;
+    const chg = d.charge && d.charge.plugged ? d.charge : null;
+    if (!chg && b.minLeft != null) $('battLeft').innerHTML = `≈ ${+b.minLeft} dk<i> kaldı</i>`;       // dar ekranda "kaldı" düşer
+    else $('battLeft').textContent = chg ? `sınır %${chg.limit}` : b.state === 'cutoff' ? 'güç sınırlı' : '—';
+    $('chgRow').hidden = !chg;
+    if (chg) {
+      $('chgRow').dataset.c = chg.state;
+      const t = chg.text.charAt(0).toLocaleUpperCase('tr') + chg.text.slice(1);
+      $('chgText').replaceChildren(...(chg.state === 'limit' ? [el('b', '', 'Sınıra ulaşıldı'), ', fişi çek'] : [t]),
+        ...(chg.state === 'charging' && chg.a != null ? [' · ', el('b', '', `${dec(chg.a)} A`)] : []));
+    }
+    $('pw').textContent = b.w == null ? '— W' : `${Math.round(b.w)} W`;
+    $('amp').textContent = b.a == null ? '— A' : `${dec(b.a)} A`;
+    $('mah').textContent = b.mah == null ? '— mAh' : `${b.mah} mAh`;
+    if (b.w != null) { S.power.push(b.w); if (S.power.length > 300) S.power.shift(); }
+
+    // Asistan
+    const STAGE = { free: 'serbest', warn: 'uyarı', slow: 'yavaşlıyor', brake: 'fren', stop: 'durdu', off: 'kapalı' };
+    const st = d.assist ? (d.sonarOk ? d.stage : 'off') : 'off';
+    const sw = d.sideWarn, blind = (d.blind || []).length;
+    $('sonarV').textContent = `${STAGE[st] || st}${d.pathDist != null && !['free', 'warn', 'off'].includes(st) ? ` · ${dec(d.pathDist, 2)} m` : ''}`
+      + (sw && st === 'warn' ? ` · ${sw.side === 'left' ? 'sol' : 'sağ'} yan ${Math.round(sw.d * 100)} cm` : '')
+      + (blind && st !== 'off' ? ' · sensör ölçmüyor, düşük hız' : '');
+    $('sonar').className = `chip num${st === 'brake' || st === 'stop' ? ' bad' : st === 'slow' || blind ? ' warn' : ''}`;
+    drawRadar(d);
+
+    // GPS ve eğim
+    $('gpsV').textContent = !nav.ok ? 'yok' : nav.fix ? `${nav.sats} uydu` : 'aranıyor';
+    $('gpsChip').className = `chip num${!nav.ok ? ' bad' : nav.fix ? '' : ' warn'}`;
+    if (nav.fix && nav.lat != null) {
+      const lp = S.track[S.track.length - 1];
+      if (!lp || Math.abs(lp[0] - nav.lat) + Math.abs(lp[1] - nav.lon) > 4e-6) { S.track.push([nav.lat, nav.lon]); if (S.track.length > 600) S.track.shift(); }
+    }
+    const pitch = nav.pitch ?? 0, roll = nav.roll ?? 0;
+    $('horizon').setAttribute('transform', `rotate(${-roll}) translate(0 ${Math.max(-40, Math.min(40, pitch * 1.4))})`);
+    const gx = Math.max(-40, Math.min(40, (nav.ay ?? 0) * 44)), gy = Math.max(-40, Math.min(40, -(nav.ax ?? 0) * 44));
+    $('gdot').setAttribute('cx', gx.toFixed(1)); $('gdot').setAttribute('cy', gy.toFixed(1));
+    $('attLbl').textContent = nav.ok && nav.pitch != null ? `${dec(Math.abs(pitch), 0)}° ${pitch >= 0 ? 'yokuş' : 'iniş'} · ${dec(Math.hypot(nav.ax ?? 0, nav.ay ?? 0), 2)} g` : 'IMU yok';
+
+    $('tempV').textContent = d.temp == null ? '—' : `${Math.round(d.temp)} °C`;
+    $('temp').className = `chip num${d.temp > 75 ? ' warn' : ''}`;
+
+    // Park
+    $('parkBox').hidden = !d.park;
+    if (d.park) {
+      const r = d.parkDist;
+      $('parkD').textContent = r == null ? 'açık' : r < 0.05 ? 'DUR' : `${Math.round(r * 100)} cm`;
+      $('parkBox').className = `park card${r != null && r < 0.1 ? ' stop' : r != null && r < 0.25 ? ' near' : ''}`;
+      drawGuides(d);
+    }
+    S.armed = d.armed;
+    const now = performance.now();
+    if (now - lastDraw > 400) { lastDraw = now; drawMap(nav); drawSpark(); }
+  }
+  function send(obj) { if (S.connected && S.ws.readyState === 1) S.ws.send(JSON.stringify(obj)); }
+  addEventListener('resize', () => { if (S.last?.park) drawGuides(S.last); drawSpark(); });
+
+  /* --- Girişler --- */
+  addEventListener('keydown', (e) => {
+    if ($('ledDlg').open || $('zoneDlg').open) return;   // ışık ya da bölge sayfası açıkken klavye sürmez
+    if (!e.repeat) {
+      if (e.code === 'KeyL') send({ type: 'head' });
+      if (e.code === 'KeyY') send({ type: 'assist' });
+      if (e.code === 'KeyM' && opt('ses')) send({ type: 'sound' });
+      if (e.code === 'KeyK') send({ type: 'lock' });
+      if (e.code === 'KeyP') send({ type: 'park' });
+      if (e.code === 'Enter' && !e.target.closest?.('button, input, select')) send({ type: 'power' });
+      const m = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code);
+      if (m >= 0) send({ type: 'mode', index: m });
+    }
+    S.keys.add(e.code);
+    if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+  });
+  addEventListener('keyup', (e) => S.keys.delete(e.code));
+  addEventListener('blur', () => S.keys.clear());
+  for (const [id, type] of [['headBtn', 'head'], ['assistBtn', 'assist'], ['soundBtn', 'sound'], ['lockBtn', 'lock'], ['parkBtn', 'park']])
+    $(id).addEventListener('click', () => send({ type }));
+  $('pwrBtn').addEventListener('click', () => send({ type: 'power' }));
+  const boostBtn = $('boostBtn');
+  const setBoost = (on) => { S.boostHeld = on; boostBtn.setAttribute('aria-pressed', on); };
+  boostBtn.addEventListener('pointerdown', (e) => { boostBtn.setPointerCapture(e.pointerId); setBoost(true); });
+  for (const ev of ['pointerup', 'pointercancel']) boostBtn.addEventListener(ev, () => setBoost(false));
+
+  function touchPad(el, axis) {
+    const knob = el.querySelector('.knob');
+    const move = (e) => {
+      const r = el.getBoundingClientRect(), R = r.width / 2 - 20;
+      let x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+      if (axis === 't') x = 0; else y = 0;
+      x = Math.max(-R, Math.min(R, x)); y = Math.max(-R, Math.min(R, y));
+      knob.style.transform = `translate(${x}px, ${y}px)`;
+      if (axis === 't') S.touch.t = -y / R; else S.touch.s = x / R;
+    };
+    const end = () => { el.classList.remove('active'); knob.style.transform = ''; S.touch[axis] = 0; };
+    el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); el.classList.add('active'); move(e); });
+    el.addEventListener('pointermove', (e) => { if (el.classList.contains('active')) move(e); });
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+  }
+  touchPad($('padL'), 't'); touchPad($('padR'), 's');
+
+  function edge(p, i) { const on = (p.buttons[i]?.value ?? 0) > 0.5, r = on && !S.prev[i]; S.prev[i] = on; return r; }
+  function readPad() {
+    if (!window.isSecureContext || !navigator.getGamepads) return null;
+    const pads = [...navigator.getGamepads()].filter(Boolean);
+    const p = pads.find((g) => g.mapping === 'standard') || pads[0];
+    if (!p) return null;
+    const dz = (v) => (Math.abs(v) < 0.12 ? 0 : (v - Math.sign(v) * 0.12) / 0.88);
+    const b = (i) => p.buttons[i]?.value ?? 0;
+    if (edge(p, 0)) send({ type: 'head' });
+    if (edge(p, 1)) send({ type: 'lock' });
+    if (edge(p, 2) && opt('ses')) send({ type: 'sound' });
+    if (edge(p, 3)) send({ type: 'assist' });
+    if (edge(p, 8)) send({ type: 'park' });
+    if (edge(p, 9)) send({ type: 'power' });
+    if (edge(p, 12)) send({ type: 'mode', delta: 1 });
+    if (edge(p, 13)) send({ type: 'mode', delta: -1 });
+    const trig = b(7) - b(6), stick = -dz(p.axes[1] ?? 0);
+    return { t: Math.abs(trig) > Math.abs(stick) ? trig : stick, s: dz(p.axes[0] ?? 0) || dz(p.axes[2] ?? 0), boost: b(5) > 0.5, name: p.id.replace(/\s*\(.*$/, '') };
+  }
+
+  /* --- Saniyede 20 komut --- */
+  setInterval(() => {
+    if (document.hidden) return; // sekme arka plandaysa komut kesilir, araç 0,5 sn içinde durur
+    const pad = readPad(), k = S.keys;
+    let t = 0, s = 0, boost = S.boostHeld, src;
+    const kt = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
+    const ks = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
+    if (pad && Math.abs(pad.t) + Math.abs(pad.s) > 0.02) { ({ t, s } = pad); boost ||= pad.boost; src = pad.name || 'Oyun kolu'; }
+    else if (S.touch.t || S.touch.s) { t = S.touch.t; s = S.touch.s; src = 'Dokunmatik'; }
+    else { t = kt; s = ks; boost ||= k.has('ShiftLeft') || k.has('ShiftRight'); src = pad ? pad.name || 'Oyun kolu' : document.body.classList.contains('touch') ? 'Dokunmatik' : 'Klavye'; }
+    $('srcChip').classList.toggle('warn', S.armed === false);
+    $('srcChip').textContent = S.armed === false ? 'ESC hazırlanıyor…' : `Giriş: ${src}`;
+    send({ type: 'drive', t: +t.toFixed(3), s: +s.toFixed(3), boost });
+  }, 50);
+  setInterval(() => send({ type: 'ping', id: performance.now() }), 1000);
+  connect();
+})();
+</script>
+</body>
+</html>

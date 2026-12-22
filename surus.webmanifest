@@ -1,0 +1,26 @@
+{
+ "name": "Zifyr’i sür",
+ "short_name": "Zifyr",
+ "lang": "tr",
+ "start_url": "surus.html",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#060708",
+ "theme_color": "#060708",
+ "icons": [
+  {
+   "src": "pi/static/gorsel/simge-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "pi/static/gorsel/simge-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

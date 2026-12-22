@@ -1,6 +1,5 @@
 // Zifyr 1:8 v3: parça listesi.
 // index.html (parça tablosu) ve 3d.html (3D model, bilgi kartı) bunu paylaşır.
-// Montaj adımları ayrı dosyada: assets/montaj.json (tools/montaj_kilavuz.py üretir; montaj.html ve 3d.html okur).
 /* `opsiyon`: başlangıçta takılmayan parça (mimari-tur3.md § 2b). price 0’dır, toplama girmez; ek maliyeti OPSIYON tablosunda.
    `kaldirildi`: artık kullanılmayan kalem (anahtar 3d.html için duruyor). */
 /* Fiyatlar 2026 sonu tahminidir (AliExpress / hobi mağazası düzeyi, USD), çoğu doğrulanmadı: fiyatlar.md */
@@ -180,7 +179,7 @@ export const PARTS = {
     connects: 'Pi’ye Bluetooth ile (ya da telefona/bilgisayara, tarayıcı düzeninde).',
     alt: 'Kol yoksa sürüş ekranındaki dokunmatik çubuklar.' },
 };
-// Parçanın ilk takıldığı montaj adımı (yedek değer: sayfalar numarayı assets/montaj.json'dan okur)
+// Parçanın ilk takıldığı montaj adımı
 const ADIM = {
   1: ['chassis'], 2: ['servo', 'motor', 'wheels'], 3: ['switch', 'esc', 'ina', 'nav'], 4: ['frame', 'kanal'],
   5: ['deck', 'pi', 'sd', 'power', 'buck', 'pca', 'canbus', 'audio'], 6: ['leds', 'cam', 'irgun', 'sonar', 'ledctl', 'pogo'],

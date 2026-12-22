@@ -30,8 +30,8 @@ Gövde ile şasi arasında tek bağlantı vardır: iskelet inerken kendiliğinde
 | Dosya | İçerik |
 |---|---|
 | [`index.html`](index.html) | Proje sayfası: parça listesi, bağlantı şeması, kurulum, ilk sürüş kontrolü |
-| [`3d.html`](3d.html) | 3D model, iç düzen, montaj animasyonu, 72 saniyelik fragman (`#film`) ve sürüş simülasyonu. Three.js internetten yüklenir |
-| [`montaj.html`](montaj.html) | Adım adım montaj ve söküm |
+| [`3d.html`](3d.html) | 3D model: gövde, iç düzen, parça bilgileri ve ışık denemesi. Three.js internetten yüklenir |
+| [`surus.html`](surus.html) | Tarayıcıda sürüş: telefondaki panel ve test alanı |
 | [`mimari-tur3.md`](mimari-tur3.md) | Geçerli mimari: modüller, fişler, montaj sırası, kabul ölçütleri |
 | [`elektrik/`](elektrik/) | Fişler, kartlar, güç ve şarj; `denetim.py` bağlantıları denetler |
 | [`park-sensorleri.md`](park-sensorleri.md) | 12 park sensörünün yeri, açısı ve ateşleme düzeni |
@@ -42,7 +42,7 @@ Gövde ile şasi arasında tek bağlantı vardır: iskelet inerken kendiliğinde
 | [`blender/v3/README.md`](blender/v3/README.md) | Blender modeli ve üretim betikleri |
 | [`kablo-demeti.md`](kablo-demeti.md) | Eski kablo düzeni, yalnız kayıt |
 
-`parts.js` parça listesidir; `index.html` ve `3d.html` ikisi de onu okur. `montaj.html` ve `assets/montaj.json` elle düzenlenmez, `tools/montaj_kilavuz.py` üretir.
+`parts.js` parça listesidir; `index.html` ve `3d.html` ikisi de onu okur.
 
 ## Bilgisayarda deneme
 
@@ -52,7 +52,7 @@ Araç gerekmez. Klasörü yerel bir sunucudan aç:
 python3 -m http.server 3140
 ```
 
-3D sayfa: `http://localhost:3140/3d.html`. Belirli bir yeri açmak için adresin sonuna `#govde`, `#ic`, `#montaj`, `#film`, `#montaj-adim-N`, `#sokum-adim-N`, `#sur-yol`, `#sur-magara`, `#sur-test` ya da `#parca-<id>` ekle.
+3D sayfa: `http://localhost:3140/3d.html`. Belirli bir yeri açmak için adresin sonuna `#govde`, `#ic` ya da `#parca-<id>` ekle. Sürüş: `http://localhost:3140/surus.html`.
 
 Araçtaki yazılımı donanımsız çalıştırmak için:
 
