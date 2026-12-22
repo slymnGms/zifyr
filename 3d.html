@@ -31,7 +31,7 @@
     position: absolute; left: var(--s3); bottom: var(--s3); right: var(--s3);
     font-size: var(--fs-xs); color: var(--text-2); pointer-events: none; text-wrap: pretty;
   }
-
+/*web-disi*/  .viewer[data-mode="assembly"] .hint { display: none; }/*/web-disi*/
   /* İç düzen: kat etiketleri, kat anahtarları ve kablo renk anahtarı */
   .layers { position: absolute; inset: 0; pointer-events: none; }
   .layers .lbl {
@@ -83,7 +83,43 @@
   .skbar i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform 200ms var(--ease-out); }
   @keyframes shimmer { to { background-position: -200% 0; } }
 
-
+/*web-disi*/  .stepper {
+    position: absolute; left: 50%; bottom: var(--s3); translate: -50% 0; width: min(620px, 100% - 2 * var(--s3));
+    display: grid; grid-template-columns: 44px 44px minmax(0, 1fr) 44px 44px; align-items: center; gap: var(--s2);
+    padding: 6px; border-radius: var(--r-m); border: 1px solid var(--border);
+  }
+  .stepper .btn { min-width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; }
+  .stepper .btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .stepper .btn:disabled { opacity: 0.35; cursor: default; }
+  .stepper #stepSpeed { font: 600 var(--fs-xs) / 1 var(--font); font-variant-numeric: tabular-nums; }
+  .stepinfo { display: grid; gap: 3px; text-align: center; font-size: var(--fs-s); min-width: 0; }
+  .stepinfo .num { font-size: var(--fs-xs); color: var(--text-3); }
+  .stepinfo #stepTitle { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stepinfo .substep { font-size: var(--fs-xs); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 1.3em; }
+  .progress { height: 3px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: var(--accent); transition: transform 240ms var(--ease-out); }
+  @media (max-width: 520px) {
+    .stepper { grid-template-columns: repeat(4, 1fr); }
+    .stepinfo { grid-column: 1 / -1; grid-row: 1; padding-inline: var(--s2); }
+    .stepper .btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .progress i { transition: none; } }
+  .sublist { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; gap: 2px; }
+  .sublist button {
+    width: 100%; min-height: 44px; display: grid; grid-template-columns: 24px 3.2em 1fr auto; align-items: center; gap: var(--s2);
+    padding: 6px 10px; border: 0; border-radius: var(--r-s); background: none; color: var(--text-2);
+    font: 400 var(--fs-s) / 1.3 var(--font); text-align: left; cursor: pointer;
+  }
+  .sublist button:hover { background: var(--surface-2); }
+  .sublist .k { font-size: var(--fs-xs); color: var(--text-3); }
+  .seqwhere { font-size: var(--fs-xs); color: var(--accent); margin-bottom: var(--s2); }
+  .sublist .n, .sublist .q { font-variant-numeric: tabular-nums; color: var(--text-3); font-size: var(--fs-xs); }
+  .sublist button.done { color: var(--text-3); }
+  .sublist button[aria-current="step"] { background: var(--accent-soft); color: var(--text); }
+  .sublist button[aria-current="step"] .n { color: var(--accent); font-weight: 700; }
+  .stepnote { margin-top: var(--s4); }
+  .seqlinks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); margin-top: var(--s4); font-size: var(--fs-s); }
+  .seqlinks a { display: inline-flex; align-items: center; min-height: 44px; }/*/web-disi*/
 
   .info { display: grid; align-content: start; gap: var(--s3); padding: var(--s2); }
   .info .eyebrow { font-size: var(--fs-xs); color: var(--text-3); }
@@ -91,9 +127,9 @@
   .info dl { margin: 0; display: grid; gap: var(--s3); }
   .info dt { font-size: var(--fs-xs); color: var(--text-3); }
   .info dd { margin: 2px 0 0; font-size: var(--fs-s); color: var(--text-2); }
-  .info .empty { color: var(--text-2); font-size: var(--fs-s); }
+  .info .empty/*web-disi*/, .info .steptext/*/web-disi*/ { color: var(--text-2); font-size: var(--fs-s); }
   .info .empty + .empty { margin-top: var(--s3); }
-
+/*web-disi*/  .partchips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }/*/web-disi*/
   .chipbtn {
     min-height: 36px; padding: 0 12px; border-radius: 999px; cursor: pointer;
     border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font: 500 var(--fs-xs) / 1 var(--font);
@@ -205,7 +241,7 @@
   <a class="back" href="index.html"><span aria-hidden="true">←</span> Zifyr</a>
   <h1>3D model</h1>
   <span class="sp"></span>
-  <a class="doc" href="index.html#parcalar">Parça listesi</a>
+  <a class="doc" href="index.html#parcalar">Parça listesi</a><a class="doc" href="montaj.html">Montaj kılavuzu</a>
 </header>
 <main>
   <section class="stage" aria-label="3D model">
@@ -215,7 +251,7 @@
         <div class="tabs glass" role="tablist" aria-label="Görünüm">
           <button class="tab" role="tab" data-mode="body" data-text="Gövde" aria-selected="true"><span>Gövde</span></button>
           <button class="tab" role="tab" data-mode="inside" data-text="İç düzen" aria-selected="false"><span>İç düzen</span></button>
-
+<!--web-disi-->          <button class="tab" role="tab" data-mode="assembly" data-text="Montaj" aria-selected="false"><span>Montaj</span></button><!--/web-disi-->
         </div>
         <a class="btn primary go" href="surus.html">Sür</a>
       </div>
@@ -235,7 +271,13 @@
         <ul id="wireLegend"></ul>
       </div>
       <div class="hint" id="hint">Döndürmek için sürükle, yakınlaştırmak için kaydır. Parçaya tıkla, ne işe yaradığını gör.</div>
-
+<!--web-disi-->      <div class="stepper glass" id="stepper" hidden>
+        <button class="btn" id="stepPrev" aria-label="Önceki adım"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="btn" id="stepPlay" aria-label="Oynat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+        <div class="stepinfo"><span class="num" id="stepNum">Montaj</span><span id="stepTitle"></span><span class="substep" id="stepSub"></span><span class="progress"><i id="stepBar"></i></span></div>
+        <button class="btn" id="stepSpeed" aria-label="Hız: 1 kat">1×</button>
+        <button class="btn" id="stepNext" aria-label="Sonraki adım"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div><!--/web-disi-->
     </div>
 
     <aside class="info">
@@ -247,7 +289,7 @@
       <div class="eyebrow" id="infoEyebrow">Parça</div>
       <h2 id="infoTitle">Bir parça seç</h2>
       <div id="infoBody">
-        <p class="empty">Modelde bir parçaya tıkla; görevi, özellikleri ve bağlantısı burada açılır. <strong>İç düzen</strong> aracı katlarına ayırır.</p>
+        <p class="empty">Modelde bir parçaya tıkla; görevi, özellikleri ve bağlantısı burada açılır. <strong>İç düzen</strong> aracı katlarına ayırır.<!--web-disi--> <strong>Montaj</strong> modülleri tezgâhta kurar, iskelete takar, panelleri en son giydirir.<!--/web-disi--></p>
         <p class="empty">Işıkları denemek için <strong>Işıklar</strong> sekmesini aç.</p>
       </div>
       </div>
@@ -483,7 +525,7 @@ function loadFail(err) {
 const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
 const gltfLoader = new GLTFLoader().setDRACOLoader(draco);
 let gltf, MD;
-
+/*web-disi*/let KL;   // montaj.json/*/web-disi*/
 // Geliştirme: ?model=<klasör> başka bir derlemeyi dener (yalnız bu sitedeki göreli yol)
 const _qs = new URLSearchParams(location.search), _rel = (v, d) => (v && /^[\w./-]+$/.test(v) && !v.includes('..') && !v.startsWith('/') ? v : d);
 const MODEL_DIR = _rel(_qs.get('model'), 'assets/model');
@@ -496,7 +538,7 @@ try {
       skPct.textContent = `%${Math.round(p * 100)}`;
     }),
     fetch(`${MODEL_DIR}/zifyr_v3.json`).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }),
-    
+    /*web-disi*/fetch(_rel(_qs.get('montaj'), 'assets/montaj.json')).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((d) => { KL = d; }),/*/web-disi*/
   ]);
 } catch (err) {
   loadFail(err);
@@ -801,10 +843,10 @@ function setHover(part) {
   if (part) shade(part);
 }
 const info = { eyebrow: document.getElementById('infoEyebrow'), title: document.getElementById('infoTitle'), body: document.getElementById('infoBody') };
-
+/*web-disi*/const INFO0 = [info.eyebrow.textContent, info.title.textContent, info.body.innerHTML];/*/web-disi*/
 function showPart(p) {
   info.eyebrow.textContent = `Parça · ${p.qty} adet${p.model ? '' : ' · modelde yok'}`;
-  
+  /*web-disi*/if (p.step) info.eyebrow.textContent += ` · montaj adımı ${p.step}`;/*/web-disi*/
   info.title.textContent = p.name;
   info.body.innerHTML = `<dl>
     <div><dt>Görevi</dt><dd>${p.role}</dd></div>
@@ -865,16 +907,16 @@ cv.addEventListener('pointerleave', () => { setHover(null); if (LEDUI.side === '
 let mode = 'body';
 let explodeTarget = 0, explode = 0, splitTarget = 0, split = 0;
 const hint = document.getElementById('hint');
-
+/*web-disi*/const stepper = document.getElementById('stepper');/*/web-disi*/
 const HINTS = {
   body: 'Döndürmek için sürükle, yakınlaştırmak için kaydır. Parçaya tıkla, ne işe yaradığını gör.',
   inside: 'Dört kat: şasi, elektronik, ışıklar ve gövde. Kablolar renkli; bir katı gizlemek için soldaki düğmelere bas.',
-  
+  /*web-disi*/assembly: '',/*/web-disi*/
 };
 const tabs = [...document.querySelectorAll('.viewer .tab[data-mode]')];
 function setMode(m) {
   if (m === mode) return;
-  
+  /*web-disi*/const wasAssembly = mode === 'assembly';/*/web-disi*/
   mode = m;
   viewer.dataset.mode = m;
   for (const t of tabs) {
@@ -886,7 +928,11 @@ function setMode(m) {
   splitTarget = m === 'inside' ? 1 : 0;
   hint.textContent = HINTS[m];
   setSide(LEDUI.side);
-  
+  /*web-disi*/
+  stepper.hidden = m !== 'assembly';
+  if (wasAssembly) { SEQ.leave(); [info.eyebrow.textContent, info.title.textContent, info.body.innerHTML] = INFO0; }   // adım metni panelde kalmasın
+  if (m === 'assembly') SEQ.enter();
+  /*/web-disi*/
   applyVisibility();
   applyLayers();
   writeHash();
@@ -905,11 +951,615 @@ for (const t of tabs) {
 tabs.forEach((t, i) => (t.tabIndex = i ? -1 : 0));
 
 function applyVisibility() {
-  // İç düzende kablolar ayrı düğmeyle gizlenir.
+  // İç düzende kablolar ayrı düğmeyle gizlenir./*web-disi*/ Montajda görünürlüğü sıralayıcı (SEQ) düğüm düzeyinde yönetir./*/web-disi*/
   const hideWires = mode === 'inside' && !layerOn.wires;
   for (const meshes of Object.values(partMeshes)) for (const m of meshes) m.visible = !(hideWires && m.userData.wire);
 }
+/*web-disi*/
+info.body.addEventListener('click', (e) => {
+  const b = e.target.closest('.chipbtn[data-part]');
+  if (b) { showPart(PARTS[b.dataset.part]); const prev = selected; selected = b.dataset.part; if (prev) shade(prev); shade(selected); }
+});
+let celebrateAt = -1;
+function celebrate() { celebrateAt = performance.now(); }
+const easeOut = (x) => 1 - (1 - x) ** 3;
 
+/* =====================================================================
+   Montaj sıralayıcı: assets/montaj.json (şema 2) adımlarını oynatır; montaj.html ile aynı sıra.
+   Gerçek kurulum gibi: her modül tezgâhta, kendi altlığında kurulur (sahnede yalnız o modül vardır);
+   bitince tek parça taşınır, takılış yolundan oturur, sonra vidaları tek tek girer, sonra fişi takılır.
+   Takılmamış kablo ucu park klipsinde bekler. Yalnız o an takılan parça sarı; öncekiler soluk.
+   ===================================================================== */
+const SEQ = (() => {
+  const B2G = (v) => new THREE.Vector3(v[0], v[2], -v[1]);            // model yönü (x, s, z) → glTF
+  let HLG = 28.8;                                                     // N kurulunca modelden düzeltilir: rig aracı dingil ortasına kaydırır (şimdi 2,5 mm)
+  const P2G = (p) => new THREE.Vector3(p[0], p[2], HLG - p[1]);      // model noktası → ROOT yerel
+  const UP = new THREE.Vector3(0, 1, 0), ZERO = new THREE.Vector3();
+  const seqG = new THREE.Group();                                     // vidalar, tornavida, tezgâh: yalnız Montaj'da görünür
+  seqG.visible = false;
+  ROOT.add(seqG);
+
+  // --- Vidalar: modelde düğümü varsa (tutucu.dugum) o girer; yoksa tutucu verisinden (nokta, eksen, ölçü) burada çizilir ---
+  const DRAWN = [];                                                   // burada çizilen vidalar: iki parçasıyla birlikte taşınır
+  const SCR = {};                                                     // tutucu kimliği → sahnedeki düğüm adı
+  const screwMat = new THREE.MeshStandardMaterial({ color: 0xa9afba, metalness: 0.85, roughness: 0.32 });
+  const SCREW_OUT = 3.4;                                              // vida, deliğinin bu kadar dışından gelir (cm)
+  for (const a of KL.adimlar) for (const it of a.alt) for (const t of it.tutucular || []) {
+    if (t.tur !== 'vida' || SCR[t.id]) continue;
+    if (t.dugum && nodes[t.dugum]) { SCR[t.id] = t.dugum; continue; }
+    if (!t.p) continue;
+    SCR[t.id] = `vida:${t.id}`;
+    DRAWN.push({ n: SCR[t.id], a: t.parca, b: t.karsi });
+    const m = /M(\d+(?:[.,]\d+)?)\s*×\s*(\d+)/.exec(t.olcu || '');
+    const d = (m ? parseFloat(m[1].replace(',', '.')) : 3) / 10, len = (m ? +m[2] : 8) / 10;
+    const g = new THREE.Group();
+    g.name = `vida:${t.id}`;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(d / 2, d / 2, len, 10), screwMat);
+    shaft.position.y = -len / 2;
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(d * 0.92, d * 0.92, d, 12), screwMat);
+    head.position.y = d / 2;
+    g.add(shaft, head);
+    g.position.copy(P2G(t.p));
+    g.userData.e = B2G(t.e || [0, 0, 1]).normalize();
+    g.userData.q0 = new THREE.Quaternion().setFromUnitVectors(UP, g.userData.e);
+    g.quaternion.copy(g.userData.q0);
+    g.visible = false;
+    seqG.add(g);
+    nodes[g.name] = g;
+  }
+  // Tornavida: o an giren vidanın ekseninde durur (alet erişimini gösterir)
+  const driver = new THREE.Group();
+  {
+    const steel = new THREE.MeshStandardMaterial({ color: 0xc9ced8, metalness: 0.9, roughness: 0.3 });
+    const grip = new THREE.MeshStandardMaterial({ color: ACCENT.clone().multiplyScalar(0.8), roughness: 0.6 });
+    const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 6, 8), steel);
+    blade.position.y = 3;
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.45, 5, 14), grip);
+    handle.position.y = 8.5;
+    driver.add(blade, handle);
+    driver.visible = false;
+    seqG.add(driver);
+  }
+  // X0 gibi kör geçme fişin yerini gösteren halka (yakın planda)
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.07, 8, 40), new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.9, depthTest: false }));
+  ring.rotation.x = Math.PI / 2;
+  ring.visible = false;
+  ring.renderOrder = 5;
+  seqG.add(ring);
+  const grip = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.13, 10, 40), new THREE.MeshBasicMaterial({ color: 0xf4f1ea, transparent: true, opacity: 0.95, depthTest: false }));      // elle tutulan yer (pilin çekme kayışı): parçayla birlikte gider
+  grip.visible = false; grip.renderOrder = 5;
+  seqG.add(grip);
+  const ZAX = new THREE.Vector3(0, 0, 1);
+
+  ROOT.updateMatrixWorld(true);
+  const rootInv = ROOT.matrixWorld.clone().invert();
+  const N = {};
+  const _m4 = new THREE.Matrix4(), _box = new THREE.Box3(), _o = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Quaternion();
+  for (const [name, node] of Object.entries(nodes)) {
+    _m4.copy(node.parent.matrixWorld).invert().multiply(ROOT.matrixWorld);
+    _box.setFromObject(node).applyMatrix4(rootInv);
+    const x = (N[name] = { node, home: node.position.clone(), lin: new THREE.Matrix3().setFromMatrix4(_m4), box: _box.clone(), c: _box.getCenter(new THREE.Vector3()), meshes: [],
+      q0: node.quaternion.clone(), org: node.getWorldPosition(new THREE.Vector3()).applyMatrix4(rootInv) });
+    node.traverse((m) => { if (m.isMesh) x.meshes.push(m); });
+  }
+  const names = Object.keys(N);
+  if (N.chassis_plate) HLG = 28.8 + N.chassis_plate.org.z;            // şasi plakasının orijini model orijinidir
+  const modOf = {};
+  for (const [m, d] of Object.entries(KL.moduller)) for (const n of d.dugum) modOf[n] = m;
+  const rootOf = (att, m) => { while (att[m]) m = att[m]; return m; };
+  const RIGHT = /_(R|FR|RR)(?:$|_)/, SIDE = /_(L|R|FL|FR|RL|RR)(?:$|_)/;
+  const DUR = { in: 0.9, kay: 0.9, teker: 1.25, kablo: 0.6, fis: 0.9, tasi: 2.6, vida: 0.75, ac: 0.9, cikar: 1.0 };
+  const easeIO = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+  const cl = (x) => Math.min(1, Math.max(0, x));
+  // Yol: yumuşak kalkış, yaklaşınca yavaşla, kısa dur, son milimetrede otur (fişte “tık” payı daha büyük)
+  function travel(t, a) {
+    if (t < 0.7) return a * easeIO(t / 0.7);
+    if (t < 0.8) return a;
+    return a + (1 - a) * easeIO((t - 0.8) / 0.2);
+  }
+  // Bir girdinin t anındaki ofseti (_o) ve ilerleme oranı
+  /* Dönmeli pozlar (montaj.json: kur.yol, ac.mentese): parça oturmuş hâline göre c noktası çevresinde ax ekseninde a kadar döner,
+     sonra d kadar ötelenir. Menteşeli kapak ve eğik çekilen pil bununla oynar; düz yol (yon) ayrıdır. */
+  const POSE0 = { d: ZERO, a: 0, ax: UP, c: ZERO };
+  const poseOf = (q) => ({ d: B2G(q.d || [0, 0, 0]), a: THREE.MathUtils.degToRad(q.aci || 0), ax: B2G(q.eksen || [1, 0, 0]).normalize(), c: P2G(q.merkez || q.p || [0, 0, 0]) });
+  const _pd = new THREE.Vector3(), _pq = new THREE.Quaternion(), _pose = { d: new THREE.Vector3(), a: 0, ax: UP, c: ZERO };
+  function poseAt(ps, u) {                                  // ps boyunca u ∈ [0, 1]: parça başına doğrusal ara poz
+    const k = Math.min(ps.length - 2, Math.floor(u * (ps.length - 1))), f = u * (ps.length - 1) - k, A = ps[k], Bp = ps[k + 1], ref = A.a ? A : Bp;
+    _pose.d.lerpVectors(A.d, Bp.d, f); _pose.a = A.a + (Bp.a - A.a) * f; _pose.ax = ref.ax; _pose.c = ref.c;
+    return _pose;
+  }
+  function swing(x, q) {                                    // düğümün yerine ve yönüne pozu ekler (konum önceden yazılmış olmalı)
+    _pd.copy(x.org).sub(q.c).applyAxisAngle(q.ax, q.a).add(q.c).sub(x.org).add(q.d);
+    x.node.position.add(_pd.applyMatrix3(x.lin));
+    x.node.quaternion.copy(x.node.userData.q0 || x.q0).premultiply(_pq.setFromAxisAngle(q.ax, q.a));
+  }
+  function along(e, tu) {
+    const P = e.pts;
+    let f;
+    if (e.prof === 'tasi') {
+      const a = e.split;                                   // taşıma | kısa duruş | takılış yolu
+      if (tu < a) { f = easeIO(tu / a) * 0.5; _o.lerpVectors(P[0], P[1], f * 2); }
+      else if (tu < a + 0.07) { f = 0.5; _o.copy(P[1]); }
+      else { f = 0.5 + 0.5 * easeIO((tu - a - 0.07) / (1 - a - 0.07)); _o.lerpVectors(P[1], P[2], f * 2 - 1); }
+      return f;
+    }
+    f = e.prof === 'kablo' ? easeOut(tu) : e.prof === 'in' ? travel(tu, 0.94) : e.prof === 'fis' ? travel(tu, 0.72) : easeIO(tu);
+    _o.lerpVectors(P[0], P[1], f);
+    return f;
+  }
+
+  const own = {};                                                     // düğüm → takıldığı modül (sahne kökü buradan bulunur)
+  function build(kind, init) {
+    const steps = KL.adimlar.filter((a) => a.bolum === kind);
+    const st = {}, att = init ? { ...init.att } : {};
+    for (const n of names) st[n] = init ? { vis: init.st[n].vis, off: init.st[n].off } : { vis: false, off: ZERO };
+    const vis0 = {}, off0 = {};
+    for (const n of names) { vis0[n] = st[n].vis; off0[n] = st[n].off; }
+    const att0 = { ...att };
+    steps.forEach((a, S) => {
+      a.yoff = {};
+      for (const [m, v] of Object.entries(a.yerlesim || {})) a.yoff[m] = B2G(v);
+      a.ops = a.alt.map((it, J) => {
+        const entries = [];
+        const ters = !!it.ters;
+        const vec = (n, v) => { if (it.yonler?.[n]) return B2G(it.yonler[n]); v = (v || [0, 0, 0]).slice(); if (it.ayna && RIGHT.test(n)) v[0] = -v[0]; return B2G(v); };
+        const add = (n, pts, o = {}) => {
+          if (!N[n]) return;
+          const s0 = st[n];
+          if (kind === 'sokum' && !s0.vis) return;
+          const e = { n, pts, delay: 0, dur: 0.9, prof: 'io', appear: kind === 'montaj' && !s0.vis, vanish: null, ...o };
+          entries.push(e);
+          s0.vis = !e.vanish;
+          s0.off = pts[pts.length - 1];
+          if (kind === 'montaj' && !own[n]) own[n] = a.sahne.includes(modOf[n]) ? modOf[n] : a.sahne[0];
+        };
+        const screws = (ts, t0) => {
+          const vs = (ts || []).filter((t) => t.tur === 'vida' && N[SCR[t.id]]);
+          const gap = vs.length > 1 ? Math.min(0.5, 3.6 / vs.length) : 0;
+          vs.forEach((t, i) => {
+            const se = B2G(t.e || [0, 0, 1]).normalize(), out = se.clone().multiplyScalar(SCREW_OUT), real = SCR[t.id] === t.dugum;
+            add(SCR[t.id], ters ? [ZERO, out] : [out, ZERO], { delay: t0 + i * gap, dur: DUR.vida, screw: true, real, se, sp: t.p ? P2G(t.p) : null, vanish: ters ? 'item' : null });
+          });
+        };
+        const ns = (it.dugum || []).filter((n) => N[n]);
+        if ((it.tur === 'tasi' || ters) && it.tur !== 'vida' && it.tur !== 'fis') {      // çizilen vidalar parçasıyla gider
+          const set = new Set(ns);
+          for (const d of DRAWN) if (st[d.n].vis && (ters ? set.has(d.a) || set.has(d.b) : set.has(d.a) && set.has(d.b))) ns.push(d.n);
+        }
+        if (it.tur === 'kur' && !ters) {
+          const unitKey = (n) => (it.ayna ? n.match(SIDE)?.[1] || n : n);
+          const units = [...new Set(ns.map(unitKey))];
+          const gap = units.length > 1 ? Math.min(0.32, 2.6 / units.length) : 0;
+          const dur = DUR[it.hareket] || 0.9;
+          const yol = it.yol?.length ? [...it.yol.map(poseOf), POSE0] : null;
+          for (const n of ns) {
+            if (yol) add(n, [ZERO, ZERO], { dur: 3.2, poses: yol, poseEnd: null });
+            else add(n, [vec(n, it.yon), ZERO], { delay: units.indexOf(unitKey(n)) * gap, dur, prof: 'in', spin: it.hareket === 'teker' ? n.match(SIDE)?.[1] : null });
+          }
+          screws(it.tutucular, (units.length - 1) * gap + dur + 0.2);
+        } else if (it.tur === 'tasi' && !ters) {
+          const yon = B2G(it.yon), far = yon.clone().add(B2G(it.tasima || [0, 0, 8]));
+          const near = !!it.yakin;
+          for (const n of ns) { const r = st[n].off; add(n, [r.clone().add(far), r.clone().add(yon), r], { dur: near ? 5.2 : DUR.tasi, prof: 'tasi', split: near ? 0.3 : 0.52, appear: true }); }
+          // modül eldeyken takılan fişler: klipsten modülün altına gelir, sonra modülle birlikte oturur
+          for (const u of it.yolda || []) for (const n of u.dugum || []) if (N[n]) add(n, [B2G(u.park || [0, 0, 1.4]), yon.clone(), ZERO], { dur: DUR.tasi, prof: 'tasi', split: 0.52 });
+          att[it.modul] = it.hedef;
+        } else if (it.tur === 'vida') {
+          screws(it.tutucular, 0);
+        } else if (it.tur === 'kablo') {
+          it.kablolar.forEach((k, i) => {
+            const plug = {};
+            for (const u of Object.values(k.uclar)) for (const n of u.dugum || []) plug[n] = u.durum === 'park' ? B2G(u.park) : ZERO;
+            const drop = B2G(it.yon || [0, 0, 3]);
+            for (const n of k.dugum) { const to = plug[n] || ZERO; add(n, [to.clone().add(drop), to], { delay: i * 0.25, dur: DUR.kablo, prof: 'kablo' }); }
+          });
+        } else if (it.tur === 'fis') {
+          (it.uclar || []).forEach((u, i) => {                        // aynı karta giden fişler sırayla
+            const park = B2G(u.park || [0, 0, 1.4]);
+            for (const n of u.dugum || []) add(n, ters ? [ZERO, park] : [park, ZERO], { delay: i * 0.5, dur: DUR.fis, prof: ters ? 'io' : 'fis' });
+          });
+        } else if (it.tur === 'ac') {
+          if (it.mentese) {                                           // menteşesinde döner, açık kalır; 'kapat' geri çevirir
+            const open = poseOf(it.mentese), ps = it.kapat ? [open, POSE0] : [POSE0, open];
+            for (const n of ns) add(n, [st[n].off, st[n].off], { dur: 1.3, poses: ps, poseEnd: it.kapat ? null : open });
+          } else for (const n of ns) add(n, [st[n].off, st[n].off.clone().add(vec(n, it.yon))], { dur: DUR.ac });
+        } else if (ters && it.yol?.length) {                          // söküm: dönmeli yolundan geri çıkar
+          const yol = [POSE0, ...it.yol.map(poseOf).reverse()];
+          for (const n of ns) add(n, [st[n].off, st[n].off], { dur: 3.2, poses: yol, poseEnd: null, vanish: 'step' });
+        } else if (ters) {                                            // söküm: parça ya da modül yolundan geri çıkar
+          for (const n of ns) add(n, [st[n].off, st[n].off.clone().add(vec(n, it.yon))], { dur: it.tur === 'tasi' ? 2.0 : DUR.cikar, vanish: 'step' });
+        }
+        const moving = entries.filter((e) => !e.screw);
+        let focus = null, rad = 0;
+        const act = it.tur === 'kablo' ? entries.filter((e) => /^fis_/.test(e.n)) : it.tur === 'vida' ? entries : moving;
+        if (it.tur !== 'tasi' && (act.length || entries.length)) {
+          _box.makeEmpty();
+          for (const e of act.length ? act : entries) _box.expandByPoint(_p.copy(N[e.n].c).add(e.pts[e.pts.length - 1]));
+          focus = _box.getCenter(new THREE.Vector3());
+          rad = _box.getSize(_p).length() / 2;
+          for (const e of act.length ? act : entries) rad = Math.max(rad, N[e.n].box.getSize(_p).length() / 2);
+        }
+        if (it.tur === 'fis' && !entries.length && it.uclar?.[0]?.p) { focus = P2G(it.uclar[0].p); rad = 2; }
+        const D = it.tur === 'dene' ? it.sure || 3 : entries.length ? Math.max(...entries.map((e) => e.delay + e.dur)) : 0.3;
+        return { S, J, it, entries, focus, rad, D };
+      });
+      // adımın sonunda sahnede görünenler: tezgâh ofseti, kadraj, altlık
+      const roots = new Set(a.sahne.map((m) => rootOf(att, m)));
+      a.noff = new Map();
+      const box = new THREE.Box3();
+      a.endVis = [];
+      for (const n of names) {
+        if (!st[n].vis || n.startsWith('vida:') || (kind === 'montaj' && !roots.has(rootOf(att, own[n])))) continue;
+        const yo = a.yoff[own[n]];
+        if (yo) a.noff.set(n, yo);
+        a.endVis.push(n);
+        _box.copy(N[n].box).translate(yo || ZERO);
+        box.union(_box);
+      }
+      if (kind === 'montaj') for (const n of names) if (n.startsWith('vida:') && st[n].vis && a.yoff[own[n]]) a.noff.set(n, a.yoff[own[n]]);
+      if (box.isEmpty()) box.set(new THREE.Vector3(-10, 0, -10), new THREE.Vector3(10, 5, 10));
+      a.box = box;
+      a.c = box.getCenter(new THREE.Vector3());
+      a.r = box.getSize(new THREE.Vector3()).length() / 2;
+    });
+    return { steps, vis0, off0, att0, end: { st, att } };
+  }
+  const BM = build('montaj'), BS = build('sokum', BM.end);
+  const SEQS = { montaj: BM, sokum: BS };
+  // Parça kartındaki “montaj adımı”: o parçanın geçtiği ilk adım
+  BM.steps.forEach((a, i) => { for (const p of a.part || []) if (PARTS[p] && !PARTS[p]._seq) { PARTS[p].step = i + 1; PARTS[p]._seq = true; } });
+
+  // --- Tezgâh ve altlık: sahnenin altında sade bir yüzey; kızak, sehpa, takoz ya da ped ---
+  const bench = new THREE.Group();
+  seqG.add(bench);
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x5a4636, roughness: 0.78 });
+  const jigMat = new THREE.MeshStandardMaterial({ color: 0x6b7690, roughness: 0.65 });
+  const padMat = new THREE.MeshStandardMaterial({ color: 0x2c3a52, roughness: 0.95 });
+  const unit = new THREE.BoxGeometry(1, 1, 1);
+  const mk = (mat) => { const m = new THREE.Mesh(unit, mat); m.receiveShadow = true; m.castShadow = mat !== woodMat; bench.add(m); return m; };
+  const plate = mk(woodMat), jigs = Array.from({ length: 4 }, () => mk(jigMat)), pad = mk(padMat);
+  const setBox = (m, x0, x1, y0, y1, z0, z1) => { m.visible = true; m.scale.set(Math.max(0.01, x1 - x0), Math.max(0.01, y1 - y0), Math.max(0.01, z1 - z0)); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); };
+  // aynı sahnenin adımlarında tezgâh yüksekliği sabit kalsın (modül takıldıkça zıplamasın)
+  const floorOf = {};
+  for (const B of [BM, BS]) for (const a of B.steps) { const k = a.sahne.join('+'); floorOf[k] = Math.min(floorOf[k] ?? 1e9, a.box.min.y); }
+  const railCache = {};
+  function railOf(m) {                                                // kızak: modülün en dış alt kenarı (eşik rayı) nerede?
+    if (railCache[m]) return railCache[m];
+    let xmax = 0;
+    const pts = [];
+    for (const n of KL.moduller[m]?.dugum || []) {
+      if (!N[n] || /^(kb|fis|klips|spiral)_/.test(n)) continue;
+      for (const mesh of N[n].meshes) {
+        const pos = mesh.geometry.attributes.position;
+        _m4.copy(rootInv).multiply(mesh.matrixWorld);
+        for (let i = 0; i < pos.count; i += 2) { _p.fromBufferAttribute(pos, i).applyMatrix4(_m4); pts.push(_p.x, _p.y, _p.z); xmax = Math.max(xmax, Math.abs(_p.x)); }
+      }
+    }
+    const x = Math.max(2, xmax - 1.2);
+    let y = 1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = 0; i < pts.length; i += 3) if (Math.abs(Math.abs(pts[i]) - x) < 1.2) { y = Math.min(y, pts[i + 1]); z0 = Math.min(z0, pts[i + 2]); z1 = Math.max(z1, pts[i + 2]); }
+    return (railCache[m] = { x, y, z0, z1 });
+  }
+  for (const B of [BM, BS]) for (const a of B.steps) if (a.altlik === 'kizak') railOf(a.sahne[0]);   // düğümler yerindeyken ölç (sonra oynarlar)
+  function setBench(a) {
+    for (const j of jigs) j.visible = false;
+    pad.visible = false;
+    const b = a.box, kind = a.altlik, key = a.sahne.join('+');
+    let top = floorOf[key] ?? b.min.y;
+    if (kind === 'kizak') {
+      const r = railOf(a.sahne[0]);
+      if (r.y < 1e8) {                                               // modülün modelde düğümü yoksa kızak çizilmez
+        top = Math.min(top, r.y - 2) - 1.5;
+        for (const s of [1, -1]) setBox(jigs[s > 0 ? 0 : 1], s * r.x - 1, s * r.x + 1, top, r.y, r.z0 + 2, r.z1 - 2);
+      }
+    } else if (kind === 'sehpa') {
+      top -= 2.5;
+      const t = N[KL.moduller[a.sahne[0]]?.taban]?.box || b;
+      const cx = (t.min.x + t.max.x) / 2, cz = (t.min.z + t.max.z) / 2, hx = (t.max.x - t.min.x) * 0.25, hz = (t.max.z - t.min.z) * 0.3;
+      setBox(jigs[0], cx - hx, cx + hx, top, t.min.y, cz - hz, cz + hz);
+    } else if (kind === 'takoz') {
+      top -= 8;
+      a.endVis.filter((n) => /^wheel_/.test(n)).slice(0, 4).forEach((n, i) => { const w = N[n].box; setBox(jigs[i], w.min.x - 0.6, w.max.x + 0.6, top, w.min.y, (w.min.z + w.max.z) / 2 - 3.2, (w.min.z + w.max.z) / 2 + 3.2); });
+    } else if (kind === 'duz') {
+      top = b.min.y - 0.4;
+      setBox(pad, b.min.x - 2, b.max.x + 2, top, b.min.y, b.min.z - 2, b.max.z + 2);
+    }
+    const hx = (b.max.x - b.min.x) / 2 + 9, hz = (b.max.z - b.min.z) / 2 + 9;      // kenarı kadrajda: tezgâh olduğu okunur
+    setBox(plate, a.c.x - hx, a.c.x + hx, top - 2.2, top, a.c.z - hz, a.c.z + hz);
+    a.top = top;
+  }
+
+  const cur = { kind: 'montaj', steps: BM.steps, B: BM, S: 0, J: 0, T: 0, playing: false, speed: 1, fresh: true };
+  const R = {};
+  for (const n of names) R[n] = { vis: false, off: ZERO, pose: null };
+  function place(n, vis, off, yo) {
+    const x = N[n];
+    x.node.visible = vis;
+    _o.copy(off);
+    if (yo) _o.add(yo);
+    x.node.position.copy(x.home).add(_o.applyMatrix3(x.lin));
+    x.node.quaternion.copy(x.node.userData.q0 || x.q0);
+    if (R[n].pose) swing(x, R[n].pose);
+  }
+  // --- Deneme adımı: LED'ler gerçekten yanar, servolar oynar ---
+  const pixMeshes = [...new Set(PIX.map((p) => p.mesh))];
+  const pixHome = pixMeshes.map((m) => m.position.clone());
+  let lit = null;
+  function setLit(op, step) {
+    lit = op?.it.isik ? new Set(op.it.isik) : null;
+    const yo = lit && step.yoff[op.it.modul];
+    pixMeshes.forEach((m, i) => { m.visible = !!lit; m.position.copy(pixHome[i]); if (yo && m.parent === G.lights) m.position.add(yo); });
+  }
+  const litOp = (step, J) => { for (let j = Math.min(J, step.ops.length - 1); j >= 0; j--) if (step.ops[j].it.tur === 'dene') return step.ops[j]; return null; };
+  function mech(op, T) {
+    const hs = op?.it.tur === 'dene' ? op.it.hareket || [] : [];
+    const w = hs.length ? Math.sin(Math.PI * cl(T / op.D)) ** 2 : 0;
+    CTRL.fin = hs.includes('fin') ? w : 0; CTRL.shield = hs.includes('shield') ? w : 0; CTRL.airbrake = hs.includes('airbrake') ? w : 0;
+    applyRig();
+  }
+
+  function applyState() {
+    const step = cur.steps[cur.S], B = cur.B, att = { ...B.att0 };
+    for (const n of names) { R[n].vis = B.vis0[n]; R[n].off = B.off0[n]; R[n].pose = null; }
+    for (const c of ['FL', 'FR', 'RL', 'RR']) rot('spin_' + c, 0);
+    outer: for (const a of cur.steps) for (const op of a.ops) {
+      if (op.S > cur.S || (op.S === cur.S && op.J >= cur.J)) break outer;
+      for (const e of op.entries) { R[e.n].vis = !(e.vanish === 'item' || (e.vanish === 'step' && op.S < cur.S)); R[e.n].off = e.pts[e.pts.length - 1]; if (e.poses) R[e.n].pose = e.poseEnd; }
+      if (op.it.tur === 'tasi' && !op.it.ters) att[op.it.modul] = op.it.hedef;
+    }
+    const roots = new Set(step.sahne.map((m) => rootOf(att, m)));
+    for (const n of names) place(n, R[n].vis && (cur.kind === 'sokum' || roots.has(rootOf(att, own[n]))), R[n].off, step.noff.get(n));
+    setBench(step);
+    driver.visible = ring.visible = grip.visible = false;
+    mech(null, 0);
+  }
+  function evalOp(op, T) {
+    const step = cur.steps[op.S];
+    let tool = null;
+    for (const e of op.entries) {
+      const tu = reduced ? 1 : cl((T - e.delay) / e.dur);
+      const f = along(e, tu);
+      const x = N[e.n];
+      x.node.visible = e.appear ? reduced || T >= e.delay : !(e.vanish === 'item' && tu >= 1);
+      const yo = step.noff.get(e.n) || (e.screw && step.yoff[own[e.n]]);
+      if (yo) _o.add(yo);
+      if (e.screw && e.sp && tu > 0 && tu < 1) { tool = e; driver.position.copy(e.sp).add(_o).addScaledVector(e.se, 0.3); }
+      x.node.position.copy(x.home).add(_o.applyMatrix3(x.lin));
+      if (e.poses) swing(x, poseAt(e.poses, f));
+      if (e.spin) rot('spin_' + e.spin, (1 - f) * Math.PI * 3);
+      if (e.screw && !e.real) x.node.quaternion.copy(x.node.userData.q0).multiply(_q.setFromAxisAngle(UP, (op.it.ters ? f : 1 - f) * Math.PI * 10));
+    }
+    driver.visible = !!tool && !reduced;
+    const tg = op.it.tut, ge = tg && op.entries.find((e) => e.poses);
+    grip.visible = !!ge && !reduced && T < op.D;
+    if (grip.visible) {
+      const q = poseAt(ge.poses, along(ge, cl((T - ge.delay) / ge.dur)));
+      grip.position.copy(P2G(tg.p)).sub(q.c).applyAxisAngle(q.ax, q.a).add(q.c).add(q.d);
+      grip.quaternion.setFromUnitVectors(ZAX, _pd.copy(B2G(tg.yon || [0, 0, 1])).normalize().applyAxisAngle(q.ax, q.a));
+      const s = 1 + 0.1 * Math.sin(T * 6); grip.scale.set(s, s, s);
+    }
+    if (tool) driver.quaternion.setFromUnitVectors(UP, tool.se).multiply(_q.setFromAxisAngle(UP, (cur.T || 0) * 14));
+    if (op.it.tur === 'dene') mech(op, T);
+    const y = op.it.yakin;
+    if (y) {
+      const on = !reduced && !!op.it.kor?.[0]?.p && T / op.D > (y.t ?? 0.5) && T < op.D + 0.6;   // kör geçme fişin yeri biliniyorsa yakın plan
+      if (on !== !!op.near) { op.near = on; aim(); }
+      const k = op.it.kor?.[0];
+      ring.visible = on && !!k?.p;
+      if (ring.visible) { ring.position.copy(P2G(k.p)); const s = 1 + 0.12 * Math.sin(T * 6); ring.scale.set(s, s, s); }
+    }
+  }
+
+  // --- Vurgu: malzeme kopyaları (parça malzemeleri ortak olduğu için düğüm başına takas) ---
+  const HL = new Map(), DIM = new Map();
+  const variant = (cache, mat, fn) => { let c = cache.get(mat); if (!c) { c = mat.clone(); fn(c); cache.set(mat, c); } return c; };
+  const mkHl = (c) => { if (c.color) c.color.lerp(ACCENT, 0.8); if (c.emissive) { c.emissive = ACCENT.clone(); c.emissiveIntensity = 0.55; } };
+  const mkDim = (c) => { if (c.color) c.color.multiplyScalar(0.55); if (c.emissive) c.emissiveIntensity *= 0.25; };
+  function paint() {
+    const step = cur.steps[cur.S], op = step.ops[cur.J];
+    const whole = op?.it.tur === 'dene' || (op?.it.tur === 'tasi' && op.entries.length > 14);   // büyük modül kendi renginde (içi okunur); küçük modül (yüzgeç, braket) vurgulanır
+    const act = new Set(op ? op.entries.map((e) => e.n) : []);
+    for (const n of names) {
+      const how = act.has(n) ? (whole ? 'base' : 'hl') : op && op.it.tur !== 'dene' ? 'dim' : 'base';
+      for (const m of N[n].meshes) {
+        const b = (m.userData.mat0 ||= m.material);
+        m.material = how === 'hl' ? variant(HL, b, mkHl) : how === 'dim' ? variant(DIM, b, mkDim) : b;
+        m.userData.seq = true;
+      }
+    }
+  }
+
+  // --- Kamera: adımın açısı; kadraj sahneden, yakınlık o an takılan parçadan. Yay üstünde döner ---
+  const goal = { tgt: new THREE.Vector3(), sph: new THREE.Spherical() };
+  const _sp = new THREE.Spherical(), _dir = new THREE.Vector3();
+  function aim() {
+    const step = cur.steps[cur.S], op = step.ops[cur.J], k = step.kamera;
+    const f = step.c.clone();
+    let dist = Math.max(30, step.r * 3.3) * (k.zum || 1), az = k.az, el = k.el;
+    if (op?.near) {
+      const y = op.it.yakin, kp = op.it.kor?.[0]?.p;
+      if (kp) f.copy(P2G(kp));
+      dist = y.mesafe || 30; az = y.az ?? az; el = y.el ?? el;
+    } else if (op?.focus) {
+      f.lerp(_p.copy(op.focus).add(step.noff.get(op.entries[0]?.n) || ZERO), 0.6);
+      dist = Math.max(dist * 0.5, Math.min(dist, op.rad * 5.5 + 16));
+    }
+    const a = az * D2R, e = Math.max(el, 4) * D2R;
+    _dir.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)).transformDirection(ROOT.matrixWorld);
+    goal.tgt.copy(f).applyMatrix4(ROOT.matrixWorld);
+    goal.sph.setFromVector3(_dir);
+    goal.sph.radius = dist * fit;
+  }
+  function follow(dt, snap) {
+    if (userMoved) return;
+    const a = reduced || snap ? 1 : 1 - Math.exp(-dt * 3.2);
+    controls.target.lerp(goal.tgt, a);
+    _sp.setFromVector3(_o.copy(camera.position).sub(controls.target));
+    let d = goal.sph.theta - _sp.theta;
+    d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
+    _sp.theta += d * a;
+    _sp.phi += (goal.sph.phi - _sp.phi) * a;
+    _sp.radius += (goal.sph.radius - _sp.radius) * a;
+    camera.position.setFromSpherical(_sp).add(controls.target);
+  }
+
+  // --- Arayüz ---
+  const $ = (id) => document.getElementById(id);
+  const ui = { num: $('stepNum'), title: $('stepTitle'), sub: $('stepSub'), bar: $('stepBar'), prev: $('stepPrev'), next: $('stepNext'), play: $('stepPlay'), speed: $('stepSpeed') };
+  const ICON = { play: '<path d="M8 5.5v13l11-6.5z"/>', pause: '<path d="M9 5v14M15 5v14"/>' };
+  const label = () => (cur.kind === 'sokum' ? 'Söküm' : 'Montaj');
+  const TUR = { kur: 'Tak', tasi: 'Oturt', vida: 'Vidala', kablo: 'Kablo', fis: 'Fiş', dene: 'Dene', ac: 'Aç' };
+  const TERS = { kur: 'Çıkar', tasi: 'Kaldır', vida: 'Sök', fis: 'Çek' };
+  const turOf = (it) => (it.ters && TERS[it.tur]) || TUR[it.tur] || '';
+  const where = (a) => (a.yer === 'tezgah' ? `tezgâhta: ${a.sahne.map((m) => KL.moduller[m]?.ad || m).join(', ').toLocaleLowerCase('tr')}` : 'araç üstünde');
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  function renderStep() {
+    const a = cur.steps[cur.S], n = cur.steps.length;
+    ui.num.textContent = `${label()} · adım ${cur.S + 1} / ${n} · ${a.yer === 'tezgah' ? 'tezgâhta' : 'araçta'}`;
+    ui.title.textContent = a.baslik;
+    ui.prev.disabled = cur.S === 0 && cur.J === 0;
+    ui.next.disabled = cur.S === n - 1;
+    info.eyebrow.textContent = `${label()} · adım ${cur.S + 1} / ${n}`;
+    info.title.textContent = a.baslik;
+    const note = [['Dikkat', a.dikkat], ['Kontrol', a.kontrol], ['Alet', a.alet.join(', ')]].filter((r) => r[1]);
+    info.body.innerHTML = `<p class="seqwhere">${esc(where(a)[0].toLocaleUpperCase('tr') + where(a).slice(1))}</p><p class="steptext">${esc(a.eylem)}</p>
+      <ol class="sublist">${a.alt.map((it, j) => `<li><button type="button" data-sub="${j}"><span class="n">${j + 1}</span><span class="k">${turOf(it)}</span><span>${esc(it.ad)}</span>${it.adet > 1 ? `<span class="q">× ${it.adet}</span>` : ''}</button></li>`).join('')}</ol>
+      <dl class="stepnote">${note.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <div class="partchips">${a.part.filter((p) => PARTS[p]).map((p) => `<button class="chipbtn" data-part="${p}">${esc(PARTS[p].name)}</button>`).join('')}</div>
+      <p class="seqlinks"><a href="montaj.html#${a.id}">Kılavuzda bu adım</a><button type="button" class="chipbtn" data-seq="${cur.kind === 'sokum' ? 'montaj' : 'sokum'}">${cur.kind === 'sokum' ? 'Montaj sırasına dön' : 'Söküm sırasını izle'}</button></p>`;
+    renderSub();
+    if (mode === 'assembly') writeHash();
+  }
+  function renderSub() {
+    const a = cur.steps[cur.S], op = a.ops[cur.J];
+    ui.sub.textContent = op ? `${cur.J + 1} / ${a.alt.length} · ${op.it.ad}` : a.kontrol ? `Kontrol: ${a.kontrol}` : 'Adım tamam';
+    ui.bar.style.transform = `scaleX(${(cur.S + cur.J / a.alt.length) / cur.steps.length})`;
+    ui.prev.disabled = cur.S === 0 && cur.J === 0;
+    for (const b of info.body.querySelectorAll('.sublist button')) {
+      const j = +b.dataset.sub;
+      if (j === cur.J) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      b.classList.toggle('done', j < cur.J);
+    }
+  }
+  function renderPlay() {
+    ui.play.querySelector('svg').innerHTML = cur.playing ? ICON.pause : ICON.play;
+    ui.play.setAttribute('aria-label', cur.playing ? 'Duraklat' : 'Oynat');
+    ui.speed.textContent = `${String(cur.speed).replace('.', ',')}×`;
+    ui.speed.setAttribute('aria-label', `Hız: ${String(cur.speed).replace('.', ',')} kat`);
+  }
+  function enterOp() {
+    const step = cur.steps[cur.S], op = step.ops[cur.J];
+    for (const o of step.ops) o.near = false;
+    driver.visible = ring.visible = grip.visible = false;
+    const was = lit;
+    setLit(litOp(step, cur.J), step);
+    if (lit && (!was || op?.it.tur === 'dene')) wakeLights();
+    if (op?.it.tur !== 'dene') mech(null, 0);
+    paint(); aim(); renderSub();
+  }
+  function go(S, J = 0, play = cur.playing) {
+    const stepChanged = S !== cur.S;
+    const stage = cur.steps[cur.S]?.sahne.join('+');
+    cur.S = Math.max(0, Math.min(cur.steps.length - 1, S));
+    cur.J = Math.max(0, Math.min(cur.steps[cur.S].ops.length, J));
+    cur.T = 0;
+    cur.playing = play;
+    if (stepChanged) userMoved = false;
+    applyState();
+    renderStep();
+    enterOp();
+    renderPlay();
+    if (stage !== cur.steps[cur.S].sahne.join('+')) follow(0, true);  // başka tezgâha geçiş: kamera uçmaz, kesme yapılır
+  }
+  function open(kind, S = 0, play = !reduced) {
+    if (!SEQS[kind]) return;
+    cur.kind = kind;
+    cur.B = SEQS[kind];
+    cur.steps = cur.B.steps;
+    cur.S = -1;
+    go(S, reduced ? cur.steps[Math.max(0, Math.min(cur.steps.length - 1, S))].ops.length : 0, play);
+  }
+  function enter() {
+    controls.minDistance = 10;
+    controls.maxPolarAngle = Math.PI * 0.62;
+    seqG.visible = true;
+    table.visible = false;
+    userMoved = false;
+    const S = cur.S;
+    cur.S = -1;
+    go(S, cur.fresh && reduced ? cur.steps[S].ops.length : cur.J, cur.fresh ? !reduced : false);
+    cur.fresh = false;
+  }
+  function leave() {
+    cur.playing = false;
+    for (const n of names) {
+      R[n].pose = null;                                               // açık kalan kapak / eğik pil: Montaj dışında her şey oturmuş hâlinde
+      place(n, !n.startsWith('vida:'), ZERO);
+      for (const m of N[n].meshes) { if (m.userData.mat0) m.material = m.userData.mat0; m.userData.seq = false; }
+    }
+    for (const c of ['FL', 'FR', 'RL', 'RR']) rot('spin_' + c, 0);
+    lit = null;
+    pixMeshes.forEach((m, i) => { m.visible = true; m.position.copy(pixHome[i]); });
+    mech(null, 0);
+    seqG.visible = false;
+    table.visible = true;
+    controls.minDistance = 34;
+    controls.maxPolarAngle = Math.PI * 0.485;
+    userMoved = false;
+    controls.target.copy(HOME_TARGET);
+    camera.position.copy(HOME_CAM);
+  }
+  function tick(dt) {
+    if (mode !== 'assembly') return;
+    const a = cur.steps[cur.S], op = a.ops[cur.J];
+    if (cur.playing) {
+      cur.T += dt * cur.speed;
+      if (op) {
+        evalOp(op, cur.T);
+        if (cur.T >= (reduced ? 0.9 : op.D + (op.it.yakin ? 0.9 : 0.25))) {
+          evalOp(op, 1e3);
+          cur.J++; cur.T = 0; enterOp();
+        }
+      } else if (cur.T >= 1.4) {
+        if (cur.S < cur.steps.length - 1) go(cur.S + 1, 0, true);
+        else { cur.playing = false; renderPlay(); if (cur.kind === 'montaj') celebrate(); }
+      }
+    }
+    follow(dt);
+  }
+  function toggle() {
+    if (!cur.playing && cur.S === cur.steps.length - 1 && cur.J >= cur.steps[cur.S].ops.length) return go(0, 0, true);
+    cur.playing = !cur.playing;
+    renderPlay();
+  }
+  const next = () => { if (cur.S < cur.steps.length - 1) go(cur.S + 1, reduced ? 1e3 : 0, !reduced); };
+  const prev = () => {
+    if (reduced) return go(Math.max(0, cur.S - 1), 1e3, false);
+    if (cur.J > 0 || cur.S === 0) go(cur.S, 0, true); else go(cur.S - 1, 0, true);
+  };
+  ui.prev.addEventListener('click', prev);
+  ui.next.addEventListener('click', next);
+  ui.play.addEventListener('click', toggle);
+  ui.speed.addEventListener('click', () => { cur.speed = cur.speed === 1 ? 2 : cur.speed === 2 ? 0.5 : 1; renderPlay(); });
+  info.body.addEventListener('click', (e) => {
+    const s = e.target.closest('[data-sub]');
+    if (s) return go(cur.S, +s.dataset.sub, true);
+    const q = e.target.closest('[data-seq]');
+    if (q) open(q.dataset.seq, 0);
+  });
+  addEventListener('keydown', (e) => {
+    if (mode !== 'assembly' || e.target.closest?.('input, textarea, select, button, a, [role=tab]')) return;
+    if (e.key === 'ArrowRight') next();
+    else if (e.key === 'ArrowLeft') prev();
+    else if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  });
+  // Montajda LED rengi: yalnız denenen bölgeler yanar
+  const led = (px, c) => (lit && lit.has(px.zone) ? c : [0, 0, 0]);
+  return { enter, leave, tick, open, go, cur, N, led, data: { BM, own, P2G, B2G, poseOf }, evalOp, hash: () => `${cur.kind}-adim-${cur.S + 1}`, stepOf: (S) => go(S, 0, !reduced),
+    counts: { montaj: BM.steps.length, sokum: BS.steps.length } };
+})();
+
+/*/web-disi*/
 
 /* Piksel efektleri: pi/zifyr.py LightShow.frame ile aynı kurallar (0..1 RGB, sonra bölge kazancıyla HDR).
    Uyanış: V bandı ortadan dışa, kaput yarıkları önden arkaya ve uçtan dışa, solungaçlar alttan, eşik önden arkaya,
@@ -990,7 +1640,8 @@ function lightFrame(now, p, inside = false) {
       }
     }
     if (fade && px.key !== LEDUI.hoverKey) c = fade(px, c);
-    
+    /*web-disi*/if (mode === 'assembly') c = SEQ.led(px, c);   // montajda yalnız denenen bölgeler yanar
+    /*/web-disi*/
     px.last = c;
     la[px.chain < 2 ? 0 : 1] += (Math.min(1, c[0]) ** 2.2 + Math.min(1, c[1]) ** 2.2 + Math.min(1, c[2]) ** 2.2) * 0.02;
     const g = ZGAIN[z];
@@ -1283,7 +1934,8 @@ const loop = (now) => {
   placeLabels(split);
   for (const w of wheels) w.g.position.x = w.out * e * 3.5;
   for (const m of shellMeshes) {
-    
+    /*web-disi*/if (m.userData.seq) continue;   // montajda malzemeyi sıralayıcı yönetir
+    /*/web-disi*/
     const o = m.material.userData.opacity * (1 - e * 0.85);
     m.material.opacity = o;
     const tr = o < 0.999;
@@ -1292,14 +1944,17 @@ const loop = (now) => {
     m.castShadow = o > 0.5 && m.material.userData.opacity >= 1;
   }
   gtao.enabled = e < 0.05;
-  
+  /*web-disi*/
+  SEQ.tick(dt);
+  if (celebrateAt > 0) { wakeLights(); celebrateAt = -1; }   // montaj bitti: araç uyanır
+  /*/web-disi*/
   stepLights(now);
   controls.update();
   // Görüntüleyici ekranda değilse kareyi çizme
   if (viewerVisible || !window.__viewerReady) composer.render(dt);
   if (!window.__viewerReady) {
     window.__bat = { composer, CTRL, applyRig, PIX, PIV, G, ROOT, partMeshes, renderer, scene, THREE, camera, controls, setMode, get mode() { return mode; } };
-    
+    /*web-disi*/window.__bat.SEQ = SEQ;/*/web-disi*/
     window.__viewerReady = true;
     document.getElementById('skeleton').hidden = true;
     fadeAt = performance.now() / 1000;   // ilk açılış: ışıklar yumuşakça yanar
@@ -1311,11 +1966,12 @@ document.addEventListener('visibilitychange', () => { renderer.setAnimationLoop(
 
 /* --- Adres: #govde #ic #parca-<id>. Eski #sur-* sürüş uygulamasına, #film gövdeye gider. --- */
 const MODE_HASH = { body: 'govde', inside: 'ic' };
-
+/*web-disi*/MODE_HASH.assembly = 'montaj';   // ayrıca #montaj-adim-N ve #sokum-adim-N
+/*/web-disi*/
 let routing = false;
 function writeHash() {
   let h = MODE_HASH[mode];
-  
+  /*web-disi*/if (mode === 'assembly') h = SEQ.hash();/*/web-disi*/
   if (!routing && location.hash.slice(1) !== h) history.replaceState(null, '', `#${h}`);
 }
 function readHash() {
@@ -1325,7 +1981,13 @@ function readHash() {
   const m = h === 'film' ? 'body' : Object.keys(MODE_HASH).find((k) => MODE_HASH[k] === h);
   if (m) setMode(m);
   else if (h.startsWith('parca-') && PARTS[h.slice(6)]) select(h.slice(6));
-  
+  /*web-disi*/
+  else if (/^(montaj|sokum)-adim-\d+$/.test(h)) {
+    const [kind, , n] = h.split('-');
+    setMode('assembly');
+    SEQ.open(kind, +n - 1);
+  }
+  /*/web-disi*/
   routing = false;
   if (h === 'film') writeHash();
 }

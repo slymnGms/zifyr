@@ -5,7 +5,7 @@ Zifyr henüz kâğıt ve ekran üstünde: araç yapılmadı. Her türlü yardım
 - **Elektrik incelemesi:** `elektrik/` altındaki güç, sigorta ve şarj tasarımına ikinci göz.
 - **Kart yazılımı denemesi:** `pi/bolge/` yazılımını gerçek bir ESP32-S3’te derleyip çalıştırmak.
 - **Baskı denemesi:** bir gövde parçasını basıp ölçüleri karşılaştırmak.
-- **Metin düzeltmesi:** anlaşılmayan adım, yazım hatası.
+- **Metin düzeltmesi:** anlaşılmayan montaj adımı, yazım hatası.
 
 Büyük bir değişiklikten önce konu açın. Göndermeden önce şu üçü geçmeli:
 
@@ -20,3 +20,5 @@ python3 elektrik/denetim.py
 ```bash
 python3 elektrik/test_denetim.py
 ```
+
+`montaj.html` ve `assets/montaj.json` elle düzenlenmez, `tools/montaj_kilavuz.py` üretir.

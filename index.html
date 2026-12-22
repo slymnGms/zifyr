@@ -143,7 +143,7 @@
       <p>Aracı döndür, katlarına ayır, parçaların ne işe yaradığını oku, ışıklarını dene. Sürüş ayrı uygulamada: test alanında, telefondaki panelle.</p>
       <a class="btn primary" href="3d.html">3D modeli aç</a>
       <nav class="jump" aria-label="Doğrudan aç">
-        <a href="3d.html#govde">Gövde</a><a href="3d.html#ic">İç düzen</a><a href="surus.html">Sür</a>
+        <a href="3d.html#govde">Gövde</a><a href="3d.html#ic">İç düzen</a><a href="3d.html#montaj">Montaj</a><a href="montaj.html">Montaj kılavuzu</a><a href="surus.html">Sür</a>
       </nav>
     </div>
   </section>
@@ -428,7 +428,7 @@
   <section class="block" id="kurulum">
     <header>
       <h2>Kurulum, adım adım</h2>
-      <p>Önce kartlar tek tek sınanır, sonra modüller tezgâhta tamamlanıp iskelete takılır, en son paneller gelir.</p>
+      <p>Önce kartlar tek tek sınanır, sonra modüller tezgâhta tamamlanıp iskelete takılır, en son paneller gelir. Vida vida anlatım ve çizimler <a href="montaj.html">montaj kılavuzunda</a>.</p>
     </header>
     <ol class="steps">
       <li><div><h3>Köprüyü siparişten önce dene</h3><p>Kart yazılımı gerçek ESP32’de henüz denenmedi. Ana kartı sipariş etmeden hazır bir ESP32-S3 ve SN65HVD230 modülüyle Pi bağlantısını masada kur. Kart sipariş sırası: güç kartı, ZONE_R, en son ana kart.</p></div></li>
@@ -522,7 +522,14 @@ $('bomTool').textContent = `≈ $${topla(true)}`;
 const ops = Object.values(OPSIYON);
 $('ops').innerHTML = ops.map((o) => `<tr><td>${o.name}</td><td>${o.zaman}</td><td class="price num">≈ $${o.price}</td></tr>`).join('');
 $('opsTotal').textContent = `≈ $${ops.reduce((t, o) => t + o.price, 0)}`;
-
+/*yerel*/
+// Adım numarası montaj kılavuzunun kendi verisinden: parçanın ilk geçtiği adım. Okunamazsa parts.js'teki numara kalır.
+fetch('assets/montaj.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((d) => {
+  const adim = {};
+  d.adimlar.forEach((a, i) => { for (const id of a.part || []) adim[id] ??= i + 1; });
+  tablo({ ...Object.fromEntries(Object.entries(PARTS).map(([id, p]) => [id, p.step])), ...adim });
+}).catch(() => {});
+/*/yerel*/
 </script>
 </body>
 </html>

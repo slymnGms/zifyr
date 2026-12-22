@@ -60,7 +60,7 @@ Her kablonun iki ucunda makaron etiketi: P (güç), M (motor), S (sonar), Q (I2C
 
 ## Söküm ve montaj sırası (v3)
 
-
+Adım adım, çizimli hâli: [`montaj.html`](montaj.html) (kaynağı `tools/montaj_kilavuz.py`), parça parça animasyonu `3d.html` → Montaj.
 2026-12-21’den beri gövde, şasiye vidalı bir **iç iskelete** panel panel takılır (aşağıdaki “Bölgesel mimari”).
 
 **Söküm (4 adım)**
