@@ -69,11 +69,24 @@ const EFEKT = ['auto', 'solid', 'breath', 'chase'];
 
 class Uygulama {
   constructor() {
-    this.saat = new Set(); this.tut = {}; this.tus = new Set(); this.dok = { g: 0, d: 0 }; this.yuva = {}; this.V = {};
+    this.saat = new Set(); this.tut = {}; this.tus = new Set(); this.dok = { g: 0, d: 0 }; this.yuva = {}; this.V = {}; this.iz = { d: 0, v: 0, is: 0 };
     this.state = { ekran: 'acilis', k: 0, duruk: true, ortu: 0, on: !DEMO, dur: false, mode: 1, g: 0, d: 0, far: true, isik: true, turbo: false, asistan: true, basi: 0, kam: 'on', pip: false, efekt: 0, zb: true, zk: true, parlak: 100, sarj: false, sinir: 2, sec: -1, rontgen: true, flas: null, olay: '', kamDurum: 'bos', kamOran: 0, saniye: 0 };
   }
   setState(x) { Object.assign(this.state, x); if (!this.q) { this.q = true; queueMicrotask(() => { this.q = false; this.ciz(); }); } }
-  ciz() { this.V = this.degerler(); if (this.dal) this.dal.yaz(this.V); }
+  /* Yol çizgisi parmağa sıçramaz: direksiyonu kritik sönümlü yayla izler ve her ekran karesinde çizilir. Yalnız çizim; araca giden komut gecikmez. */
+  yolIzle() {
+    const Z = this.iz; if (Z.is || (Math.abs(this.state.d - Z.d) < 0.002 && Math.abs(Z.v) < 0.01)) return;
+    let son = 0;
+    const tik = (t) => {
+      let dt = son ? Math.min(0.05, (t - son) / 1000) : 1 / 60; son = t; const h = this.state.ekran === 'kamera' ? this.state.d : null;
+      if (h === null) { Z.d = this.state.d; Z.v = 0; Z.is = 0; return; }
+      const w = 13, e = Math.exp(-w * dt), f = Z.d - h, k = (Z.v + w * f) * dt; Z.d = h + (f + k) * e; Z.v = (Z.v - w * k) * e;
+      if (Math.abs(Z.d - h) < 0.002 && Math.abs(Z.v) < 0.01) { Z.d = h; Z.v = 0; Z.is = 0; } else Z.is = requestAnimationFrame(tik);
+      this.setState({});
+    };
+    Z.is = requestAnimationFrame(tik);
+  }
+  ciz() { this.yolIzle(); this.V = this.degerler(); if (this.dal) this.dal.yaz(this.V); }
   yerles() {
     const y = YER.yatay; if (!olc()) return;
     if (!this.dal || y !== YER.yatay) { if (this.dal) this.dal.sil(); this.birak(); this.V = this.degerler(); this.dal = new Dal(PLAN[YER.yatay ? 'yatay' : 'dikey'], kok, null, this.V); } else this.ciz();
@@ -169,7 +182,7 @@ class Uygulama {
     const kamera = (y) => ({ on: s.kam === y, tap: () => { this.setState({ kam: y, pip: false }); this.arka.kamera?.(); }, c: s.kam === y ? '#fff' : '#c9ced6', b: s.kam === y ? '#b3221a' : 'rgb(5 6 8 / .78)' });
     const [GW, GH, DW, DH] = Y ? [112, 176, 150, 120] : [118, 196, 122, 128], gy = s.g * (GH / 2 - 20), dx = s.d * (DW / 2 - 16);
     const satir = (i) => { const q = A.tani[i]; return { tap: () => this.setState({ sec: this.state.sec === i ? -1 : i }), on: s.sec === i, nb: q.uy ? '#c4231a' : s.sec === i ? '#59616c' : '#20242a', nr: q.uy ? '#c4231a' : '#2a2f36', zemin: s.sec === i ? '#1b1f24' : 'transparent', ac: q.uy ? '#ff8a80' : '#a0a7b1', alt: q.alt, de: q.de }; };
-    const kamH = 462 + K, iz = e.kamera && !s.pip ? izler(s.kam, s.d, (Y ? YER.W : YER.W) / (Y ? YER.H : kamH)) : IZ0, kd = this.arka.kameraDurum?.() || {};
+    const kamH = 462 + K, iz = e.kamera && !s.pip ? izler(s.kam, this.iz.d, (Y ? YER.W : YER.W) / (Y ? YER.H : kamH)) : IZ0, kd = this.arka.kameraDurum?.() || {};
     const uy = A.tani.filter((q) => q.uy).length + (A.ekUyari || 0);
     return { e, deste, sayfa, m, L, pk, sn, K: K.toFixed(1), yan: Math.max(0, (YER.W - 390) / 2).toFixed(1), kamH: kamH.toFixed(1), katT, ustT: katT, katG: this.az() ? 'none' : 'transform .45s cubic-bezier(.2,.8,.2,1)', ekT: `width: ${YER.W.toFixed(1)}px; height: ${YER.H.toFixed(1)}px; transform: scale(${YER.z.toFixed(4)})`,
       solX: solX.toFixed(1), sagX: sagX.toFixed(1), sagY: sagY.toFixed(1), sagS: sag.toFixed(3), sagW: (390 * sag).toFixed(1), shX: deste ? (YER.W / 2 - 200).toFixed(1) : (solX - 5).toFixed(1), taniZ: Y ? 'none' : '#060708',
