@@ -83,8 +83,8 @@ GOR = {
     '46_kat_kartlar_ust': (lambda n, m: m == 'M-KAT', (0, 30, 120), (0, 30, 8), ('o', 40), {}, []),
     '47_sasi_ust': (lambda n, m: m in ('M-SASI', 'PIL'), (0, 29, 120), (0, 29, 3), ('o', 52), {}, []),
     '48_kablolar_govdesiz': (lambda n, m: ICI(n, m), (-40, -22, 52), (0, 29, 6), 44, {}, []),
-    # gunluk pil cikisi: kaput acik, pil kendi uclariyla 7 cm yukarida (agizdan cikarken); ustten ek isik
-    '49_pil_cikis': (lambda n, m: True, (-34, 4, 44), (-3, 27, 9), 42, {'hood_mid': 1.0}, [(r'^(battery_lipo|pil_kayis|kb_pil_.*|fis_pil_.*|klips_pil_.*)$', (0, 0, 7))]),
+    # gunluk pil cikisi: kaput acik, pil yerinde (cekme kayisi ustte); ustten ek isik
+    '49_pil_cikis': (lambda n, m: True, (-34, 4, 44), (-3, 27, 9), 42, {'hood_mid': 1.0}, []),
 }
 
 

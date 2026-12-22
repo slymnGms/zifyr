@@ -6,7 +6,7 @@
 
 1:8 ölçekli, kumandalı, sürücüsüz görünümlü bir araç: 57,6 × 32,5 × 15,7 cm, ≈ 5,2 kg. Hazır bir 1:8 GT şasinin üstüne iç iskelet, onun üstüne 21 parça PETG gövde gelir. Gövde, yapay zekâyla ürettiğimiz konsept görsellerden yola çıkılarak Blender’da sıfırdan modellendi.
 
-> **Durum (22 Aralık 2026): tasarım aşamasında, araç henüz yapılmadı.** Kartlar üretilmedi, kart yazılımı gerçek ESP32’de çalıştırılmadı. Fiyat, ağırlık, hız ve süre tahmindir. 3D model yenileniyor: `3d.html` önceki modeli gösterir, `montaj.html` çizimleri de ona göredir. Kablolamada bu çizimleri değil `elektrik/` belgelerini kullan.
+> **Durum (22 Aralık 2026): tasarım aşamasında, araç henüz yapılmadı.** Kartlar üretilmedi, kart yazılımı gerçek ESP32’de çalıştırılmadı. Fiyat, ağırlık, hız ve süre tahmindir. 3D model ve montaj çizimleri aynı sürümdür; bazı panellerin takılırken sürtündüğü yerler hâlâ düzeltiliyor. Kablolamada `elektrik/` belgelerini esas al.
 
 ## Nasıl çalışır
 
