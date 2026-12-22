@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zifyr: Raspberry Pi 5 ile 1:8 kumandalı araç</title>
+<link rel="stylesheet" href="assets/zifyr.css"><style>
+  [hidden] { display: none !important; }
+  .crumbs { padding-top: var(--s5); font-size: var(--fs-s); color: var(--text-3); }
+  .crumbs a { color: var(--text-2); }
+  .hero { padding-block: var(--s4) var(--s5); display: grid; gap: var(--s3); }
+  .hero p { max-width: 70ch; color: var(--text-2); text-wrap: pretty; }
+  .specs { display: flex; flex-wrap: wrap; gap: var(--s5) var(--s6); margin-top: var(--s3); }
+  .specs div { display: grid; gap: 2px; }
+  .specs b { font-size: var(--fs-l); font-variant-numeric: tabular-nums; font-weight: 700; }
+  .specs span { font-size: var(--fs-xs); color: var(--text-3); }
+
+  section.block { padding-block: var(--s8) 0; }
+  section.block > header { display: grid; gap: var(--s2); margin-bottom: var(--s5); }
+  section.block > header p { max-width: 70ch; color: var(--text-2); text-wrap: pretty; }
+  h3.sub { margin: var(--s6) 0 var(--s3); }
+
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
+  th { text-align: left; font-weight: 600; color: var(--text-3); font-size: var(--fs-xs); padding: 0 var(--s3) var(--s2); }
+  td { padding: var(--s3); border-top: 1px solid var(--border); vertical-align: top; color: var(--text-2); }
+  td:first-child, td.step + td { color: var(--text); }
+  td.step { color: var(--text-3); width: 3em; }
+  .table-wrap { overflow-x: auto; border-radius: var(--r-m); }
+  tbody tr[data-part] { transition: background-color 150ms var(--ease-out); }
+  tbody tr[data-part]:hover, tbody tr.lit { background: var(--accent-soft); }
+  tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  td.price, th.price { text-align: right; white-space: nowrap; }
+  tfoot td { color: var(--text); font-weight: 600; }
+
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--s5); }
+  .panel { padding: var(--s5); border-radius: var(--r-l); background: var(--surface); border: 1px solid var(--border); display: grid; gap: var(--s3); align-content: start; }
+  .panel.rec { border-color: oklch(0.85 0.16 90 / 0.45); }
+  .panel ol, .panel ul { margin: 0; padding-left: 1.2em; color: var(--text-2); display: grid; gap: var(--s2); }
+  .tag { font-size: var(--fs-xs); color: var(--accent); font-weight: 600; }
+
+  .stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s3); margin-top: var(--s5); }
+  .stages div { padding: var(--s4); border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--border); display: grid; gap: var(--s1); }
+  .stages b { font-size: var(--fs-s); }
+  .stages span { font-size: var(--fs-s); color: var(--text-2); }
+  .stages i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+  .diagram { padding: var(--s4); border-radius: var(--r-l); background: var(--surface); border: 1px solid var(--border); overflow-x: auto; }
+  .diagram svg { min-width: 820px; width: 100%; height: auto; display: block; }
+
+
+  .key { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin: var(--s3) 0 0; padding: 0; font-size: var(--fs-s); color: var(--text-2); }
+  .key li { display: flex; align-items: center; gap: var(--s2); }
+  .key i { width: 28px; border-top: 2px solid oklch(0.8 0.12 230); }
+  .key .vb { border-top: 5px solid oklch(0.68 0.19 28); } .key .v5 { border-top: 3px solid oklch(0.78 0.14 65); }
+  .key .ch { border-top: 3px dashed oklch(0.78 0.15 150); } .key .ct { border-top: 2px dotted var(--accent); }
+  .panel.danger { border-color: oklch(0.7 0.19 25 / 0.55); background: oklch(0.22 0.035 25); }
+  .panel.danger b { color: var(--text); }
+  .lead, .after { max-width: 70ch; color: var(--text-2); text-wrap: pretty; margin: 0 0 var(--s4); }
+  .after { margin: var(--s4) 0 0; font-size: var(--fs-s); }
+  .lead a, .after a, .steps a, .note a, header p a { text-underline-offset: .2em; }
+  .diagram:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s5); }
+  .steps > li { display: grid; grid-template-columns: 40px 1fr; gap: var(--s4); }
+  .steps > li::before {
+    counter-increment: step; content: counter(step);
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--surface-2); border: 1px solid var(--border-strong); font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .steps h3 { margin-bottom: var(--s1); padding-top: 9px; }
+  .steps p { color: var(--text-2); max-width: 70ch; }
+  pre {
+    margin: var(--s3) 0 0; padding: var(--s4); overflow-x: auto;
+    border-radius: var(--r-m); background: oklch(0.13 0.01 260); border: 1px solid var(--border);
+    color: var(--text); line-height: 1.6;
+  }
+  .steps > li > div, .panel, .two > * { min-width: 0; }
+  .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); color: var(--text-2); max-width: 80ch; }
+  .checks li { display: grid; grid-template-columns: 22px 1fr; gap: var(--s2); }
+  .checks li::before { content: ""; width: 16px; height: 16px; margin-top: 3px; border-radius: 4px; border: 1.5px solid var(--border-strong); }
+  .files { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s3); }
+  .file {
+    display: grid; gap: var(--s1); padding: var(--s4); border-radius: var(--r-m);
+    background: var(--surface); border: 1px solid var(--border); color: inherit; text-decoration: none;
+  }
+  .file:hover { border-color: var(--border-strong); }
+  .file .name { display: flex; min-width: 0; font-family: var(--mono); font-size: var(--fs-s); color: var(--text); }
+  .file .name .base { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file .name .ext { flex-shrink: 0; }
+  .file span.d { font-size: var(--fs-s); color: var(--text-2); }
+  .note { padding: var(--s4); border-radius: var(--r-m); background: var(--accent-soft); color: var(--text); font-size: var(--fs-s); max-width: 80ch; }
+  .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s4); margin-top: var(--s5); }
+  .figs.three { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .figs figure { margin: 0; display: grid; gap: var(--s2); }
+  .figs img { width: 100%; height: auto; border-radius: var(--r-m); border: 1px solid var(--border); background: var(--surface); }
+  .figs figcaption { font-size: var(--fs-s); color: var(--text-2); text-wrap: pretty; }
+  kbd { font: 600 11px/1 var(--mono); padding: 2px 5px; border-radius: 5px; border: 1px solid var(--border-strong); color: var(--text-2); }
+  /* 3D sayfasına geçiş: tek CTA */
+  .cta3d { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s5); align-items: center;
+    padding: var(--s4); border-radius: var(--r-l); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  @media (max-width: 860px) { .cta3d { grid-template-columns: 1fr; } }
+  .cta3d .shot { display: block; border-radius: calc(var(--r-l) - var(--s4)); overflow: hidden; background: #0c0d12; aspect-ratio: 1600 / 1000; }
+  .cta3d .shot img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 250ms var(--ease-out); }
+  .cta3d .shot:hover img { scale: 1.02; }
+  .cta3d .txt { display: grid; gap: var(--s3); align-content: center; padding-inline: var(--s2); }
+  .cta3d h2 { font-size: clamp(1.3rem, 1rem + 1.2vw, 1.75rem); text-wrap: balance; }
+  .cta3d p { color: var(--text-2); text-wrap: pretty; margin: 0; }
+  .cta3d .btn.primary { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; padding-inline: var(--s5); text-decoration: none; font-weight: 600; }
+  .jump { display: flex; flex-wrap: wrap; gap: 4px var(--s3); font-size: var(--fs-s); color: var(--text-3); }
+  .jump a { color: var(--text-2); text-underline-offset: .2em; min-height: 32px; display: inline-flex; align-items: center; }
+  .jump a:hover { color: var(--text); }
+  .figs a { display: block; border-radius: var(--r-m); }
+  @media (prefers-reduced-motion: reduce) { .cta3d .shot img { transition: none; } }
+
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumbs" aria-label="Konum">Açık kaynak hobi projesi</nav>
+
+  <div class="hero">
+    <h1>Zifyr: karanlıkta esen 1:8 araç</h1>
+    <p>Mat siyah, düz panelli, sürücüsüz görünümlü bir araç: burnunda V biçimli ışık bandı, arkasında kırmızı kenarlı yüzgeçler var. Oyun koluyla sürülür, önündeki engelde kendiliğinden kademeli frenler, kamera görüntüsünü telefona aktarır. Sürüşü Raspberry Pi 5 yönetir; direksiyonu, gazı ve sensörleri ESP32’li ana kart sürer, Pi susarsa araç durur. Altında hazır bir 1:8 GT şasi, üstünde iç iskelete takılan 21 parça PETG gövde var.</p>
+    <p>Gövde, kendi ürettiğimiz yapay zekâ konsept görsellerinden yola çıkılarak Blender’da sıfırdan modellendi. Araç henüz yapılmadı: ölçüler modelden, hız, ağırlık ve süre hesaptan gelir.</p>
+    <div class="specs">
+      <div><b>57,6 cm</b><span>uzunluk</span></div>
+      <div><b>32,5 cm</b><span>genişlik</span></div>
+      <div><b>15,7 cm</b><span>yükseklik</span></div>
+      <div><b>≈ 5,2 kg</b><span>yürür hâlde</span></div>
+      <div><b>≈ 16 km/sa</b><span>Zifiri modu, asistan kapalı</span></div>
+      <div><b>292 LED</b><span>4 zincir, her piksel ayrı</span></div>
+      <div><b>≈ 25 dk</b><span>3S 5000 mAh ile sürüş (tahmin)</span></div>
+    </div>
+  </div>
+
+  <section class="cta3d" aria-labelledby="ctaTitle">
+    <a class="shot" href="3d.html#govde" tabindex="-1" aria-hidden="true"><picture>
+      <source type="image/webp" srcset="assets/img/01_on_34-960.webp 960w, assets/img/01_on_34-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 640px">
+      <img src="assets/img/01_on_34-960.jpg" srcset="assets/img/01_on_34-960.jpg 960w, assets/img/01_on_34-1600.jpg 1600w" sizes="(max-width: 860px) 100vw, 640px" width="1600" height="1000" fetchpriority="high" decoding="async" alt="">
+    </picture></a>
+    <div class="txt">
+      <h2 id="ctaTitle">3D model, montaj ve sürüş</h2>
+      <p>Aracı döndür, katlarına ayır, parça parça kur; sonra yolda, mağarada ve test alanında gerçek asistanla sür, telefondaki uzak bağlantı ekranını gör. Ayrı sayfada açılır, bu sayfa hafif kalır.</p>
+      <a class="btn primary" href="3d.html">3D model ve sürüşü aç</a>
+      <nav class="jump" aria-label="3D sayfasında doğrudan">
+        <a href="3d.html#govde">Gövde</a><a href="3d.html#ic">İç düzen</a><a href="3d.html#montaj">Montaj</a><a href="montaj.html">Montaj kılavuzu</a><a href="3d.html#sur-yol">Sür: yol</a><a href="3d.html#sur-magara">mağara</a><a href="3d.html#sur-test">test alanı</a>
+      </nav>
+    </div>
+  </section>
+
+  <section class="block" id="parcalar">
+    <header>
+      <h2>Parça listesi</h2>
+      <p>Şasi, motor ve modüller hazır alınır, gövde 3D yazıcıda basılır; Raspberry Pi 5 elinde olduğu için toplama girmez. Güç kartı, ana kart ve iki bölge kartı özel PCB olarak sipariş edilir; lehim kartlarda ve LED uçlarındadır. Fiyatlar 2026 sonu için <strong>tahmindir</strong> (AliExpress ve hobi mağazası düzeyi, kargo ve vergi hariç); çoğu tek tek doğrulanmadı, ayrıntı <code>fiyatlar.md</code>’de. Parça adına tıklayınca 3D sayfası o parça seçili açılır.</p>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Adım</th><th>Parça</th><th>Adet</th><th>Görevi</th><th class="price">Tahmin</th></tr></thead>
+        <tbody id="bom"></tbody>
+        <tfoot>
+          <tr><td></td><td>Araç toplamı (Pi 5 ve oyun kolu hariç)</td><td></td><td></td><td class="price num" id="bomTotal"></td></tr>
+          <tr><td></td><td>Araç gereç (elinde yoksa)</td><td></td><td></td><td class="price num" id="bomTool"></td></tr>
+        </tfoot>
+      </table>
+    </div>
+    <h3 class="sub" id="sonradan">Sonradan eklenebilir</h3>
+    <p class="lead">Başlangıçta takılmaz ve toplama girmez. Bağlantı yerleri hazırdır: parçayı tak, <code>config.json</code> içindeki <code>opsiyon</code> anahtarını <code>true</code> yap.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parça</th><th>Ne zaman</th><th class="price">Ek maliyet</th></tr></thead>
+        <tbody id="ops"></tbody>
+        <tfoot><tr><td>Hepsi</td><td></td><td class="price num" id="opsTotal"></td></tr></tfoot>
+      </table>
+    </div>
+    <p class="note" style="margin-top: var(--s5)">Kamera: ucuz bir USB web kamerası yeter (UVC, MJPEG çıkışlı; Pi 5’e doğrudan takılır). Daha net görüntü için Camera Module 3 Wide + Pi 5 kamera kablosu kullan; <code>config.json</code> içinde <code>"camera"</code> değerini <code>"csi"</code> yap. Varsayılan <code>"auto"</code>: önce CSI kamerayı, yoksa USB kamerayı arar.</p>
+  </section>
+
+  <section class="block" id="baglanti">
+    <header>
+      <h2>Bağlantı şeması</h2>
+      <p>Araç iki yarıdan oluşur: güç kartının olduğu şasi ve geri kalan her şeyi taşıyan gövde. Aralarında kablo yoktur, yalnız iskelet inerken kendiliğinden oturan <b>X0</b> fişi vardır. Pi 5 tek USB kablosuyla ana karttaki ESP32’ye bağlanır; ana kart ön ve arka bölge kartlarıyla <abbr>CAN</abbr> hattından konuşur. Her kart kendi 5 V’unu yerinde üretir.</p>
+    </header>
+    <div class="diagram" tabindex="0" role="region" aria-label="Bağlantı şeması, yana kaydırılabilir">
+      <svg viewBox="0 0 1000 720" role="img" aria-labelledby="semaT semaD">
+        <title id="semaT">Başlangıç sürümünün bağlantı şeması</title>
+        <desc id="semaD">Şaside 3S pil güç kartına bağlıdır; güç kartı ESC’yi ve direksiyon servosunu besler. Güç kartı ile gövdedeki ana kart arasında tek fiş vardır: X0. Batarya gerilimi, şarj hatları ve sinyaller oradan geçer. Ana kart batarya gerilimini ön ve arka bölge kartına dağıtır, onlarla CAN üzerinden konuşur. Raspberry Pi 5 ana karta USB ile bağlıdır ve gücünü ayrı bir 5,2 volt modülünden alır. İki kamera Pi’ye, GPS ana karta bağlıdır. Yan modüller, kaput ışığı, fan ve şarj portu ana kartın fişlerine girer.</desc>
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+        <style>
+          .bx { fill: oklch(0.24 0.016 260); stroke: oklch(1 0 0 / .16); }
+          .bx.k { stroke: oklch(0.85 0.16 90 / .6); }
+          .t { fill: oklch(0.95 0.008 260); font: 600 15px system-ui, sans-serif; }
+          .s { fill: oklch(0.76 0.014 260); font: 400 12.5px system-ui, sans-serif; }
+          .w { fill: none; }
+          .w.vb { stroke: oklch(0.68 0.19 28); stroke-width: 5; }
+          .w.v5 { stroke: oklch(0.78 0.14 65); stroke-width: 3; }
+          .w.ch { stroke: oklch(0.78 0.15 150); stroke-width: 3; stroke-dasharray: 9 5; }
+          .w.da { stroke: oklch(0.8 0.12 230); stroke-width: 2; }
+          .lb { fill: oklch(0.86 0.02 260); font: 500 12px system-ui, sans-serif; }
+          .zone { fill: oklch(0.85 0.16 90); font: 600 12.5px system-ui, sans-serif; }
+          .cut { stroke: oklch(0.85 0.16 90); stroke-width: 1.5; stroke-dasharray: 4 6; }
+          .x0 { fill: oklch(0.85 0.16 90); } .x0t { fill: oklch(0.22 0.04 90); font: 700 15px system-ui, sans-serif; }
+        </style>
+
+        <!-- hatlar -->
+        <path class="w da" d="M240 65 H376" marker-end="url(#ah)"/><text class="lb" x="256" y="56">USB (U1, U2)</text>
+        <path class="w da" d="M440 104 V206" marker-start="url(#ah)" marker-end="url(#ah)"/><text class="lb" x="392" y="160">K_USB</text>
+        <path class="w v5" d="M570 206 V178" marker-end="url(#ah)"/>
+        <path class="w v5" d="M570 134 V108" marker-end="url(#ah)"/><text class="lb" x="582" y="126">USB-C güç</text>
+        <path class="w da" d="M860 104 V160 H650 V206" marker-end="url(#ah)"/><text class="lb" x="700" y="152">K_GPS</text>
+        <path class="w vb" d="M340 245 H248" marker-end="url(#ah)"/><text class="lb" x="282" y="234">X1</text>
+        <path class="w da" d="M336 300 H244" marker-start="url(#ah)" marker-end="url(#ah)"/><text class="lb" x="278" y="291"><tspan>CAN</tspan></text>
+        <path class="w vb" d="M660 245 H752" marker-end="url(#ah)"/><text class="lb" x="700" y="234">X2</text>
+        <path class="w da" d="M664 300 H756" marker-start="url(#ah)" marker-end="url(#ah)"/><text class="lb" x="696" y="291">CAN</text>
+        <path class="w v5" d="M370 340 V396" marker-end="url(#ah)"/>
+        <path class="w da" d="M400 344 V396" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <path class="w ch" d="M620 400 V346" marker-end="url(#ah)"/><text class="lb" x="632" y="376">X5</text>
+        <path class="w vb" d="M475 560 V348" marker-end="url(#ah)"/>
+        <path class="w ch" d="M500 340 V554" marker-end="url(#ah)"/>
+        <path class="w da" d="M525 344 V556" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <path class="w vb" d="M240 610 H332" marker-end="url(#ah)"/><text class="lb" x="256" y="598">XT60, denge</text>
+        <path class="w vb" d="M660 580 H752" marker-end="url(#ah)"/><text class="lb" x="682" y="568">XT60</text>
+        <path class="w da" d="M660 598 H756" marker-end="url(#ah)"/>
+        <path class="w v5" d="M660 650 H754" marker-end="url(#ah)"/><text class="lb" x="690" y="641">6 V</text>
+        <path class="w da" d="M660 668 H756" marker-end="url(#ah)"/>
+
+        <!-- X0 -->
+        <path class="cut" d="M20 508 H452 M548 508 H980"/>
+        <rect class="x0" x="452" y="492" width="96" height="32" rx="8"/><text class="x0t" x="500" y="513.5" text-anchor="middle">X0</text>
+        <text class="zone" x="20" y="498">Gövde: iskeletle birlikte kalkar</text><text class="zone" x="20" y="528">Şasi</text>
+        <text class="zone" x="980" y="498" text-anchor="end">Yalnız güç kapalıyken ayır ve tak</text>
+
+        <!-- gövde -->
+        <rect class="bx" x="40" y="30" width="200" height="74" rx="10"/><text class="t" x="56" y="60">2 USB kamera</text><text class="s" x="56" y="82">ön ve park</text>
+        <rect class="bx k" x="380" y="30" width="240" height="74" rx="10"/><text class="t" x="396" y="60">Raspberry Pi 5</text><text class="s" x="396" y="82">kol, asistan, görüntü, panel</text>
+        <rect class="bx" x="760" y="30" width="200" height="74" rx="10"/><text class="t" x="776" y="60">GPS modülü</text><text class="s" x="776" y="82">konum ve hız</text>
+        <rect class="bx" x="500" y="136" width="140" height="40" rx="8"/><text class="s" x="570" y="161" text-anchor="middle">5,2 V 6 A modül</text>
+        <rect class="bx" x="40" y="210" width="200" height="130" rx="10"/><text class="t" x="56" y="238">ZONE_F (ön)</text><text class="s" x="56" y="262">V bandı, hava girişi: 70 LED</text><text class="s" x="56" y="282">park sensörü F1–F4</text><text class="s" x="56" y="302">IR tabancası, nişan LED’i</text><text class="s" x="56" y="322">burun paneli (X9)</text>
+        <rect class="bx k" x="340" y="210" width="320" height="130" rx="10"/><text class="t" x="356" y="238">ANA KART (ESP32-S3)</text><text class="s" x="356" y="262">USB–CAN köprüsü ve orta bölge (ZONE_M)</text><text class="s" x="356" y="282">direksiyon ve ESC sinyali, IMU</text><text class="s" x="356" y="302">hız, pil ve sıcaklık ölçümü</text><text class="s" x="356" y="322">Pi susarsa gazı 0,3 sn’de keser</text>
+        <rect class="bx" x="760" y="210" width="200" height="130" rx="10"/><text class="t" x="776" y="238">ZONE_R (arka)</text><text class="s" x="776" y="262">stop bandı: 52 LED</text><text class="s" x="776" y="282">yüzgeçler (X4): 2 × 21 LED</text><text class="s" x="776" y="302">park sensörü R1–R4</text><text class="s" x="776" y="322">şarj portu halkası</text>
+        <rect class="bx" x="250" y="400" width="205" height="70" rx="10"/><text class="t" x="266" y="428">Yanlar, kaput, fan</text><text class="s" x="266" y="450">X3L, X3R, X7, X6 · 128 LED</text>
+        <rect class="bx" x="545" y="400" width="205" height="70" rx="10"/><text class="t" x="561" y="428">Manyetik şarj portu</text><text class="s" x="561" y="450">şarj ± ve denge uçları</text>
+        <!-- şasi -->
+        <rect class="bx" x="40" y="560" width="200" height="120" rx="10"/><text class="t" x="56" y="590">3S LiPo</text><text class="s" x="56" y="614">11,1 V · 5000 mAh</text><text class="s" x="56" y="634">üstünde sıcaklık ölçer (NTC)</text>
+        <rect class="bx k" x="340" y="560" width="320" height="120" rx="10"/><text class="t" x="356" y="590">GÜÇ KARTI</text><text class="s" x="356" y="614">60 A ana sigorta, akım ölçümü</text><text class="s" x="356" y="634">elektronik ve motor anahtarı</text><text class="s" x="356" y="654">şarj fişi takılıyken motor gücü kesik</text>
+        <rect class="bx" x="760" y="548" width="200" height="60" rx="10"/><text class="t" x="776" y="574">ESC ve motor</text><text class="s" x="776" y="594">4074 fırçasız, 4 çeker</text>
+        <rect class="bx" x="760" y="622" width="200" height="60" rx="10"/><text class="t" x="776" y="648">Direksiyon, hall</text><text class="s" x="776" y="668">araçtaki tek servo</text>
+      </svg>
+    </div>
+    <ul class="key" aria-label="Şemadaki çizgiler">
+      <li><i class="vb"></i>batarya gerilimi</li><li><i class="v5"></i>5–6 V besleme</li><li><i class="ch"></i>şarj ve denge</li><li><i class="da"></i>veri ve sinyal</li><li><i class="ct"></i>gövde ile şasi ayrımı</li>
+    </ul>
+
+    <div class="two warn" style="margin-top: var(--s6)">
+      <section class="panel danger" aria-labelledby="ilkPil">
+        <h3 id="ilkPil">Pili ilk kez bağlamadan önce</h3>
+        <ol>
+          <li>XT60 uçlarında artı ve eksiyi ölç. <b>ESC kolunda ters gerilim koruması yok:</b> ters bağlanan pil ESC’yi yakar.</li>
+          <li>ESC sinyal fişinin orta ucu (kırmızı, <abbr>BEC</abbr>) yalıtılmış olsun.</li>
+          <li>İlk gücü pilden değil, akım sınırlı bir güç kaynağından ver.</li>
+          <li>Pi’yi ve ana karttaki ESP32’yi takmadan üç hazır modülün çıkışını 5,2 V’a ayarla ve ölç.</li>
+          <li>X0’ı güç varken ayırma ve takma.</li>
+          <li>Tekerlekler havada. Denge fişini önce, XT60’ı en son tak.</li>
+        </ol>
+      </section>
+      <section class="panel danger" aria-labelledby="ilkSarj">
+        <h3 id="ilkSarj">İlk şarjdan önce</h3>
+        <ol>
+          <li>Şarj cihazı bağlı değilken porttaki denge uçlarını ölç: her hücre 3,0–4,2 V. Başka değer varsa dur.</li>
+          <li>Manyetik fiş 180° dönük oturuyorsa <b>kullanma</b>.</li>
+          <li>Aracı kapat, fişi oturt, şarj cihazını ondan <b>sonra</b> başlat.</li>
+          <li>3S LiPo denge programı, ilk beş şarj en çok 1 A. Sonrasında üst sınır 3 A.</li>
+          <li>LiPo torbasında ve başında durarak; pil 45 °C’yi geçerse ya da şişerse kes.</li>
+        </ol>
+      </section>
+    </div>
+
+    <h3 class="sub">Hangi fiş nereye</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fiş</th><th>Nereden</th><th>Nereye</th><th>Ne taşır</th></tr></thead>
+        <tbody>
+          <tr><td>X0</td><td>güç kartı</td><td>ana kart</td><td>batarya gerilimi, şarj ve denge, direksiyon ve ESC sinyali, hall, ölçüm, düğme. Kablosuz, 24 pim</td></tr>
+          <tr><td>X1, X2</td><td>ana kart</td><td>ZONE_F, ZONE_R</td><td>batarya gerilimi, <abbr>CAN</abbr>, düğme, sürüş izni. Pim düzenleri aynı, yer değişse zarar vermez</td></tr>
+          <tr><td>X3L, X3R</td><td>ana kart</td><td>yan modüller</td><td>5 V, 35 LED’in verisi, 2 park sensörü. Sol fiş siyah, sağ fiş doğal renk</td></tr>
+          <tr><td>X4L, X4R</td><td>ZONE_R</td><td>yüzgeçlerin kuyruk fişi</td><td>5 V, 21 LED’in verisi. Yüzgeç dıştan oturmadan hemen önce takılır. Servo pimleri boş</td></tr>
+          <tr><td>X5</td><td>ana kart</td><td>şarj portu</td><td>şarj +/−, denge uçları, “fiş takılı”</td></tr>
+          <tr><td>X6, X7</td><td>ana kart</td><td>fan, kaput</td><td>X6 batarya gerilimi ve devir; X7 5 V ve 58 LED’in verisi, menteşeden esnek kabloyla</td></tr>
+          <tr><td>X9</td><td>ZONE_F</td><td>burun paneli</td><td>ana düğme, teşhis ekranı, USB-C servis portu</td></tr>
+          <tr><td>U1, U2</td><td>Pi 5 USB</td><td>ön, park kamerası</td><td>görüntü</td></tr>
+          <tr><td>K_USB</td><td>Pi 5 USB</td><td>ana kart</td><td>veri. Kablonun 5 V teli <b>kesik</b> olmalı</td></tr>
+          <tr><td>K_USBC</td><td>5,2 V modül</td><td>Pi 5 USB-C</td><td>Pi’nin tek beslemesi, fişli kısa kablo. Pi’nin 40 pini boş kalır</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="after">Pim pim liste, kablo kesitleri ve boyları: <a href="elektrik/fisler.md">fisler.md</a>. Kartların içi: <a href="elektrik/kartlar.md">kartlar.md</a>. Sigortalar, akım bütçesi ve şarj: <a href="elektrik/guc-ve-sarj.md">guc-ve-sarj.md</a>. ESP32 pinleri: <a href="pi/bolge/pinler.h">pinler.h</a>.</p>
+
+    <h3 class="sub">Işık çıkışları</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Kart ve çıkış</th><th>Bölüm</th><th class="num">Piksel</th><th>Veri sırası</th></tr></thead>
+        <tbody>
+          <tr><td>ZONE_F LED0</td><td>V bandı, hava girişi</td><td class="num">70</td><td>V bandı sağ pah ucundan sola (52), sonra hava girişi soldan sağa (18)</td></tr>
+          <tr><td>ana kart LED0</td><td>kaput yarıkları</td><td class="num">58</td><td>arkadaki yarıktan öne; her yarıkta sol kol dıştan uca, sağ kol uçtan dışa</td></tr>
+          <tr><td>ana kart LED1, LED2</td><td>solungaç ve eşik, sol ve sağ</td><td class="num">35 + 35</td><td>LED1 önden arkaya; LED2 arkadan öne</td></tr>
+          <tr><td>ZONE_R LED0</td><td>stop bandı</td><td class="num">52</td><td>sol köşe, sol pah, orta bant, sağ pah, sağ köşe</td></tr>
+          <tr><td>ZONE_R LED1, LED2</td><td>yüzgeç kenarı, sol ve sağ</td><td class="num">21 + 21</td><td>kaide ve bıçak</td></tr>
+          <tr><td>ZONE_R LED3</td><td>şarj portu halkası</td><td class="num">8</td><td>292 pikselin dışında, ayrı zincir</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="after">Bütün pikseller tam beyazda ≈ 17,5 A çeker; yazılım akımı sınırlar. Park sensörleri de bu kartlara girer: F1–F4 ZONE_F’ye, dört yan sensör ana karta, R1–R4 ZONE_R’ye.</p>
+  </section>
+
+  <section class="block" id="surus">
+    <header>
+      <h2>Sürüş ve çarpışma asistanı</h2>
+      <p>Asistan bir engeli “görmekle” yetinmez: önce aracın direksiyon açısına göre gideceği yayı hesaplar, gidiş yönündeki park sensörlerinin (ileri F1–F4, geri R1–R4) yankısı bu koridorun (araç genişliği + iki yanda 5 cm) içindeyse tepki verir. Dört yan sensör fren yaptırmaz, dönüşte iç yan yaklaşınca yalnız uyarır. Böylece yandaki kaldırım ya da park etmiş araç fren yaptırmaz. Tepki dört kademelidir ve sarsıntısızdır. Aynı kurallar hem Pi’de hem <a href="3d.html#sur-test">3D simülasyonda</a> çalışır.</p>
+    </header>
+    <div class="stages">
+      <div><b><i style="background: oklch(0.72 0.1 250)"></i>Serbest</b><span>Yolda engel yok ya da uzakta. Asistan karışmaz.</span></div>
+      <div><b><i style="background: oklch(0.84 0.15 75)"></i>Yavaşla</b><span>Gaz tavanı, kalan mesafede 1,5 m/s² ile durulabilecek hıza saniyede %160 hızla iner. Fren yok, araç süzülür.</span></div>
+      <div><b><i style="background: oklch(0.7 0.19 25)"></i>Fren</b><span>Hız izin verilenin üstündeyse ESC freni ihtiyaca göre açılır, sarsıntı olmasın diye kademeli artar.</span></div>
+      <div><b><i style="background: oklch(0.55 0.19 25)"></i>Dur</b><span>25 cm durma payı. O yönde gaz kapalı; ters yöne gitmek serbest. Burundaki hava girişi ışığı hızlı yanıp söner.</span></div>
+    </div>
+    <div class="table-wrap" style="margin-top: var(--s5)">
+      <table>
+        <thead><tr><th>Özellik</th><th>Ne yapar</th><th>Kol</th></tr></thead>
+        <tbody>
+          <tr><td>Modlar</td><td>Garaj %15, Sokak %30, Zifiri %55 ileri güç. Geri vites her modda %45.</td><td>D-pad ↑ ↓</td></tr>
+          <tr><td>Turbo</td><td>Basılı tutulduğu sürece +%15 güç; kaput yarıklarında önden arkaya ok akışı, eşik ve yüzgeçlerde hızlı akan kırmızı çizgiler.</td><td><abbr>RB</abbr></td></tr>
+          <tr><td>Park sensörleri</td><td>12 sensör üç dilimde, 12,5 ms arayla ateşlenir; aynı dilimdekiler birbirinin yankısını duymaz. Çevrim 37,5 ms: her sensör saniyede ≈ 27 kez ölçer. Görüş ±35° yatay koni, 2–150 cm. Son üç ölçümden en az ikisi uyuşmalı.</td><td>—</td></tr>
+          <tr><td>Güvenli hız</td><td>Park sensörü 1,5 m görür. Asistan açıkken üst hız, bu mesafede güvenle durulabilecek ≈ 13 km/sa ile sınırlanır. Asistanı kapatırsan sınır kalkar.</td><td>Y</td></tr>
+          <tr><td>Kilit</td><td>Tüm çıkışları nötre alır, kol ve ekran komutlarını yok sayar. V bandında kırmızı tarayıcı gidip gelir.</td><td>B</td></tr>
+          <tr><td>Batarya</td><td>Hücre 3,5 V’ta uyarı, 3,3 V’ta güç Garaj moduna sınırlanır.</td><td>—</td></tr>
+          <tr><td>Geri vites</td><td>ESC ileri/fren/geri modunda: ileri giderken eksi sinyal frendir. Araç durunca 0,15 sn nötr verilir, sonra geri vites girer.</td><td><abbr>LT</abbr></td></tr>
+          <tr><td>Bağlantı</td><td>Komut 0,5 sn gelmezse ya da kol koparsa araç durur. Pi ya da USB susarsa ana kart gazı 0,3 sn’de nötre alır, 0,6 sn’de sürüş çıkışını kapatır. Açılışta ESC 2 sn nötr bekler.</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="two" style="margin-top: var(--s5)">
+      <div class="panel rec">
+        <span class="tag">Önerilen</span>
+        <h3>Kol doğrudan Pi 5’e bağlı</h3>
+        <ul>
+          <li>Kol Bluetooth ile Pi’ye eşleşir; telefon gerekmez, Wi-Fi koparsa bile sürüş sürer.</li>
+          <li>Görüntü ve telemetri isteğe bağlı: <code>http://zifyr.local:8080</code>.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <span class="tag">Alternatif</span>
+        <h3>Kol telefona veya bilgisayara bağlı</h3>
+        <ul>
+          <li>Sürüş ekranı kolu okur, saniyede 20 komut yollar; kol yoksa dokunmatik çubuklar.</li>
+          <li>Tarayıcılar oyun kolunu yalnız <code>https</code> sayfada okur: <code>./install.sh --https</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="eklentiler">
+    <header>
+      <h2>Hareketli parçalar: başlangıçta sabit, yeri hazır</h2>
+      <p>İlk araçta tek servo direksiyondadır. Aşağıdaki üç parça sonradan eklenir; gövde değişmez, kart yazılımı yeniden yüklenmez. Maliyet ve sıra: <a href="#sonradan">sonradan eklenebilir</a>.</p>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parça</th><th>Başlangıçta</th><th>Eklenince</th></tr></thead>
+        <tbody>
+          <tr><td>Yüzgeçler</td><td>park açısında pim ve vidayla sabit, kenar ışıkları yanar</td><td>arka kesim hızla 7°’den 14°’ye açılır</td></tr>
+          <tr><td>Hava freni</td><td>panel kapalı konumda vidalı</td><td>3 m/sn üstünde sert frende 50° kalkar</td></tr>
+          <tr><td>Burun kalkanı</td><td>yok, ön modülde kulağı var</td><td>parkta ve kilitliyken kamera camının önüne iner</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="after">IR tabancası ve nişan LED’i burunda sabittir ve başlangıçta takılıdır; kodlu atış yazılımı henüz yazılmadı. Araçta IR alıcı yok, vuruş algılanmaz. Ayrıntı: <a href="eklentiler.md">eklentiler.md</a>.</p>
+    <div class="figs three">
+      <figure><picture><source type="image/webp" srcset="assets/img/15_eklentiler_acik-960.webp"><img src="assets/img/15_eklentiler_acik-960.jpg" width="960" height="600" loading="lazy" decoding="async" alt="Zifyr v3 arka üç çeyrek: hava freni kalkık, yüzgeçler açık, burun kalkanı inik"></picture><figcaption>Üç parça da eklenmiş hâlde: hava freni, yüzgeçler, kalkan</figcaption></figure>
+      <figure><picture><source type="image/webp" srcset="assets/img/18_yuzgec_hiz-960.webp"><img src="assets/img/18_yuzgec_hiz-960.jpg" width="960" height="598" loading="lazy" decoding="async" alt="Yüzgecin arka kesimi: parkta 7 derece, en yüksek hızda 14 derece"></picture><figcaption>Servolu yüzgeç: park 7°, en yüksek hız 14°</figcaption></figure>
+      <figure><picture><source type="image/webp" srcset="assets/img/19_yuzgec_derz-960.webp"><img src="assets/img/19_yuzgec_derz-960.jpg" width="960" height="598" loading="lazy" decoding="async" alt="Yüzgeç ile gövdenin birleşim yeri yakından: solda park pozu, sağda sürüş pozu, LED kenarı kesintisiz"></picture><figcaption>Yüzgeç derzi: solda park, sağda sürüş</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="block" id="kablo">
+    <header>
+      <h2>Kablolar: modül önce vidalanır, sonra fişi takılır</h2>
+      <p>Işıklar, sensörler ve kameralar panellerde değil, iskelete vidalanan modüllerdedir. Panellerde elektrik yoktur, sökerken fiş çıkarılmaz. İki istisna var: orta kaputun ışığı X7, yüzgeçlerinki X4 fişiyle ayrılır.</p>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Grup</th><th>Kablolar</th><th>Sökerken</th></tr></thead>
+        <tbody>
+          <tr><td>Modül içi</td><td>LED, sensör ve kamera telleri; tezgâhta takılır, modülden çıkmaz</td><td>modülle birlikte çıkar</td></tr>
+          <tr><td>Saha</td><td>X1–X9, U1 ve U2: başlangıçta 12 kablo, toplam 210 cm. X1, X2, X5 ve U1 iskeletteki kapaklı kanalda</td><td>modülün kendi fişi çekilir, sonra vidaları sökülür</td></tr>
+          <tr><td>Kat içi</td><td>Pi ile ana kart arasındaki USB, Pi beslemesi, GPS</td><td>elektronik katıyla birlikte kalkar</td></tr>
+          <tr><td>Şasi</td><td>pil, denge, ESC, motor fazları, direksiyon, hall, pil sıcaklığı: 10 kablo (üç faz tek sayılırsa 8)</td><td>şaside kalır; gövde kalkınca X0 ayrılır</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="figs">
+      <figure><a href="3d.html#ic" title="3D sayfasında aç"><picture><source type="image/webp" srcset="assets/img/11_kablo_demeti-960.webp"><img src="assets/img/11_kablo_demeti-960.jpg" width="960" height="600" loading="lazy" decoding="async" alt="Elektronik katı üstünde renk kodlu kablo demeti"></picture></a><figcaption>Önceki kablo düzeni. Kablolamada kullanma: görsel yenilenecek</figcaption></figure>
+      <figure><picture><source type="image/webp" srcset="assets/img/12_sokum-960.webp"><img src="assets/img/12_sokum-960.jpg" width="960" height="600" loading="lazy" decoding="async" alt="Gövde, elektronik katı ve şasi ayrılmış hâlde"></picture><figcaption>Önceki söküm düzeni. Şimdi kat gövdeyle birlikte kalkar</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="block" id="govde">
+    <header>
+      <h2>PETG gövde: iskelete vidalanan 21 parça</h2>
+      <p>Gövde Blender v3 modelinden çıkan 3 mm kabuk, 21 parça: gerçek arabadaki gibi şasiye vidalı bir iç iskelete (iki karbon boru, dört enine kiriş, iki çember) tek tek takılır. Öndeki V ışık bandı ve arkadaki stop bandı ayrım çizgisidir: altı tampon, üstü kaput ve kuyruk. Beş kapak gizli menteşeli ve mıknatıs mandallı: burun kaputu (altında ana düğme, teşhis ekranı, USB-C servis portu), aynı menteşeden V biçiminde açılan orta kaput ile güverte, aşağı açılan arka servis kapağı ve hava freninin arkasında manyetik şarj portunun kapağı. Kapaklar başlangıçta elle açılır ve açık oldukları algılanmaz: sürmeden önce kapalı olduklarına bak. En büyük parça ön tampon (≈ 23 cm), 25 cm’lik tablaya sığar. Toplam ≈ 1 kg PETG + ≈ 0,2 kg iskelet, mat siyah.</p>
+    </header>
+    <div class="figs">
+      <figure><a href="3d.html#montaj" title="3D sayfasında aç"><picture><source type="image/webp" srcset="assets/img/05_govde_montaj_patlatma-960.webp"><img src="assets/img/05_govde_montaj_patlatma-960.jpg" width="960" height="600" loading="lazy" decoding="async" alt="Gövdenin 21 parçası iskeletin çevresinde patlatılmış görünümde"></picture></a><figcaption>Gövde parçaları ve bindirme flanşları</figcaption></figure>
+      <figure><picture><source type="image/webp" srcset="assets/img/01_on_34-960.webp"><img src="assets/img/01_on_34-960.jpg" width="960" height="600" loading="lazy" decoding="async" alt="Zifyr v3 ön üç çeyrek, mat siyah gövde, LED’ler yanık"></picture><figcaption>Ön üç çeyrek, mat siyah</figcaption></figure>
+      <figure><picture><source type="image/webp" srcset="assets/img/20_iskelet-960.webp"><img src="assets/img/20_iskelet-960.jpg" width="960" height="600" loading="lazy" decoding="async" alt="Gövde kaldırılmış: şasinin üstünde iki karbon borulu iç iskelet, üç bölge kartı ve omurga kablosu"></picture><figcaption>İç iskelet. Kart ve kablo yerleri önceki sürümden</figcaption></figure>
+      <figure><picture><source type="image/webp" srcset="assets/img/21_servis_v-960.webp"><img src="assets/img/21_servis_v-960.jpg" width="960" height="600" loading="lazy" decoding="async" alt="Orta kaput öne, güverte kapağı arkaya açılmış, ikisi ortak menteşeden V biçiminde duruyor"></picture><figcaption>V servis kapağı: orta kaput ve güverte aynı menteşeden</figcaption></figure>
+      <figure><picture><source type="image/webp" srcset="assets/img/22_burun_kaputu-960.webp"><img src="assets/img/22_burun_kaputu-960.jpg" width="960" height="600" loading="lazy" decoding="async" alt="Burun kaputu açık: altında yeşil ana düğme, küçük teşhis ekranı ve USB-C portu"></picture><figcaption>Burun kaputu: ana düğme, teşhis ekranı, USB-C</figcaption></figure>
+      <figure><picture><source type="image/webp" srcset="assets/img/23_arka_servis_sarj-960.webp"><img src="assets/img/23_arka_servis_sarj-960.jpg" width="960" height="600" loading="lazy" decoding="async" alt="Arka servis kapağı aşağı açılmış, kuyruk rafındaki küçük şarj kapağı kalkmış"></picture><figcaption>Arka servis kapağı ve şarj kapağı. Port artık manyetik</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="block" id="oyun">
+    <header>
+      <h2>Tarayıcıda sür: yol, mağara ve test alanı</h2>
+      <p>Sürüş, asistan ve ışık kuralları <code>pi/zifyr.py</code> ile aynı. IR hedef oyunu yalnız simülasyondadır. Telefon görünümü, Pi’nin telefona sunduğu panelin benzeri: <a href="3d.html#sur-yol">Yol</a>, <a href="3d.html#sur-magara">Mağara</a>, <a href="3d.html#sur-test">Test alanı</a>.</p>
+    </header>
+    <div class="figs three">
+      <figure><a href="3d.html#sur-yol" title="3D sayfasında aç"><picture><source type="image/webp" srcset="assets/img/oyun_yol_fren-960.webp"><img src="assets/img/oyun_yol_fren-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Sonsuz gece yolunda bariyer önünde fren asistanı"></picture></a><figcaption>Yol: araç yerinde, yol akar; engel gelince kademeli fren</figcaption></figure>
+      <figure><a href="3d.html#sur-magara" title="3D sayfasında aç"><picture><source type="image/webp" srcset="assets/img/oyun_magara-960.webp"><img src="assets/img/oyun_magara-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Mağaranda döner platform üstünde araç"></picture></a><figcaption>Mağara: döner platform, ışık ve mekanik denemesi</figcaption></figure>
+      <figure><a href="3d.html#sur-test" title="3D sayfasında aç"><picture><source type="image/webp" srcset="assets/img/oyun_test_ates-960.webp"><img src="assets/img/oyun_test_ates-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Test alanında IR atışı ve hedef kutusu"></picture></a><figcaption>Test alanı: slalom, rampa, dar geçit, IR hedefleri</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="block" id="kurulum">
+    <header>
+      <h2>Kurulum, adım adım</h2>
+      <p>Önce kartlar tek tek sınanır, sonra modüller tezgâhta tamamlanıp iskelete takılır, en son paneller gelir. Vida vida anlatım ve çizimler <a href="montaj.html">montaj kılavuzunda</a>.</p>
+    </header>
+    <ol class="steps">
+      <li><div><h3>Köprüyü siparişten önce dene</h3><p>Kart yazılımı gerçek ESP32’de henüz denenmedi. Ana kartı sipariş etmeden hazır bir ESP32-S3 ve SN65HVD230 modülüyle Pi bağlantısını masada kur. Kart sipariş sırası: güç kartı, ZONE_R, en son ana kart.</p></div></li>
+      <li><div><h3>Pi 5’i hazırla</h3><p>Raspberry Pi Imager ile <strong>Raspberry Pi OS Lite (64-bit, Bookworm)</strong> yaz; ana bilgisayar adı <code>zifyr</code>, Wi-Fi ve <abbr>SSH</abbr> açık. Aktif soğutucuyu tak. Sonra:</p>
+<pre>scp -r pi/ zifyr.local:~/zifyr
+ssh zifyr.local
+cd ~/zifyr &amp;&amp; ./install.sh --kart &amp;&amp; sudo reboot</pre><p><code>config.json</code> içinde <code>leds.transport</code> değerini <code>"can"</code> yap. Bu yapılmazsa Pi ana kartı kullanmaz.</p></div></li>
+      <li><div><h3>Üç karta yazılımı yükle</h3><p>Ön, orta (ana kart) ve arka karta aynı yazılım, farklı bölge seçeneğiyle yüklenir. Ana kartı araca takmadan, normal bir USB kablosuyla yükle.</p>
+<pre>cd pi/bolge
+pio run -e zone_f -t upload
+pio run -e zone_m -t upload
+pio run -e zone_r -t upload</pre></div></li>
+      <li><div><h3>Güç kartını tek başına sına</h3><p>Akım sınırlı kaynakla besle, sonra sırayla ölç: hazır modüllerde 5,2 V, bölge kartlarında 5,0–5,2 V, direksiyon çıkışında 5,9–6,1 V. Önce <a href="#ilkPil">pil uyarılarını</a> oku.</p></div></li>
+      <li><div><h3>Şasiyi kur</h3><p>Kit kılavuzunu izle; motoru, ESC’yi, direksiyon servosunu ve güç kartını tak. Servo kolunu şimdilik takma. Pil en son gelir.</p></div></li>
+      <li><div><h3>Gövdeyi bas, boya</h3><p>21 gövde parçasını ve iskelet düğümlerini PETG ile bas: 0,2 mm katman, 3 duvar, %15 dolgu. Parçaları kuru birleştirip derzleri dene, sonra astar, mat siyah sprey ve mat vernik. Mıknatısların kutuplarını yapıştırmadan karşı parçaya göre kontrol et.</p></div></li>
+      <li><div><h3>Modülleri tezgâhta tamamla</h3><p>Kat, ön, arka, iki yan, hava ve kaput modülünü, bir de iki yüzgeci ayrı ayrı kur. LED’ler, park sensörleri ve kameralar burada takılır. Birbirine benzeyen fişleri iki ucundan <a href="elektrik/fisler.md">etiketle</a>.</p></div></li>
+      <li><div><h3>Modülleri iskelete tak, panelsiz dene</h3><p>Her modülü önce vidala, sonra fişini tak. İskelet hâlâ kızaktayken 12 V, 5 A sınırlı kaynağı X0 deneme kablosuyla bağla ve çalıştır:</p>
+<pre>sudo systemctl stop zifyr
+python3 zifyr.py --check</pre><p>Ana kart, üç bölge, hücre gerilimleri ve 12 park sensörü ✓ olmalı. Ölçüm için pil ve GPS gereken satırlar bu aşamada ✗ kalabilir.</p></div></li>
+      <li><div><h3>İskeleti şasiye indir</h3><p>Güç kapalıyken dört direğe düz indir; X0 kendiliğinden oturur. Oturmuyorsa bastırma, kaldırıp kılavuz pimlere bak. Dört vidayla sabitle, sonra alt tabanı ve panelleri tak. Yüzgeçler panelden sonra gelir: X4 fişini panel ağzından uzatıp tak, yüzgeci dıştan oturt ve vidala. Kapaklar en son.</p></div></li>
+      <li><div><h3>Direksiyonu ortala, ESC’yi ayarla</h3><p>Pil takılı, tekerlekler havada. <code>python3 zifyr.py --center-servo</code> çalışırken servo kolunu tekerlekler düzken tak. ESC’nin çalışma modunu <strong>ileri/fren/geri</strong>, pil tipini 3S LiPo yap; <code>--calibrate-esc</code> ile nötr, tam ileri ve tam geri sinyallerini öğret.</p></div></li>
+      <li><div><h3>Oyun kolunu eşle</h3><p>Kolu eşleşme moduna al (DualShock/DualSense: <kbd>Share</kbd> + <kbd>PS</kbd>), Pi’de:</p>
+<pre>bluetoothctl
+scan on
+pair AA:BB:CC:DD:EE:FF
+trust AA:BB:CC:DD:EE:FF
+connect AA:BB:CC:DD:EE:FF</pre></div></li>
+      <li><div><h3>Tekerlekler havada ilk sürüş</h3><p><code>sudo systemctl start zifyr</code>, 2 sn bekle, Garaj modunda <abbr>RT</abbr>’ye hafifçe bas. Tekerlekler ileri dönmeli, sağa çevirince ön tekerlekler sağa bakmalı. Ters ise <code>esc_invert</code> / <code>steer_invert</code>. Gaz verirken <code>K_USB</code>’yi çek: tekerlekler bir saniye içinde durmalı.</p></div></li>
+      <li><div><h3>Yerde sür, asistanı dene</h3><p>Garaj modunda bir karton kutuya doğru git: araç önce süzülmeli, sonra yumuşakça frenleyip kutudan ≈ 25 cm önce durmalı. Kutuyu şeridin yanına koyunca düz geçmeli. Sonra Sokak ve Zifiri.</p></div></li>
+    </ol>
+
+    <h3 class="sub">İlk sürüş öncesi kontrol</h3>
+    <ul class="checks">
+      <li><span>LiPo dolu (hücre başı 4,1–4,2 V), denge ve XT60 fişleri tam oturmuş, şarj fişi çekili.</span></li>
+      <li><span><code>--check</code> çıktısında ana kart ve üç bölge ✓, 12 park sensörü de mesafe veriyor, pil sıcaklığı okunuyor.</span></li>
+      <li><span>X0 tam oturmuş, dört iskelet vidası sıkı. Yüzgeçler ve hava freni paneli oynamıyor, bütün kapaklar kapalı: açık kapağı yazılım görmez.</span></li>
+      <li><span>Pi açılınca ESC 2 saniye bekledi, sonra hazır sesi verdi.</span></li>
+      <li><span>Kol B ile kilitleniyor, ön V bandında kırmızı tarayıcı gidip geliyor; tekrar B ile açılınca ışıklar uyanış sırasıyla yanıyor.</span></li>
+      <li><span>Kol kapatılınca ve <code>K_USB</code> çekilince tekerlekler bir saniye içinde duruyor.</span></li>
+      <li><span>Tekerlekler havada, elini ön park sensörlerinin önüne tutunca ileri gaz kademeli kesiliyor, geri gidiyor.</span></li>
+      <li><span>Telefonda görüntü geliyor, batarya yüzdesi mantıklı, Pi sıcaklığı 70 °C’nin altında.</span></li>
+    </ul>
+    <p class="note" style="margin-top: var(--s5)">Şarj kuralları <a href="#ilkSarj">yukarıda</a>. Şişmiş ya da ezilmiş paketi kullanma. Araç uzun süre durunca paketi hücre başı 3,8 V depolama gerilimine getir. Kapalı gövde ısıyı tutar: burundaki filtreyi temiz tut, kuyruktaki hava çıkışını kapatma.</p>
+  </section>
+
+  <section class="block" id="dosyalar">
+    <header>
+      <h2>Araçta çalışan dosyalar</h2>
+      <p><code>pi/</code> klasörü olduğu gibi Pi’ye kopyalanır. Bilgisayarda denemek için <code>python3 pi/zifyr.py --sim</code>: donanım yerine çıkışları ekrana yazar, önünde yaklaşan sanal bir duvarla asistanı dener.</p>
+    </header>
+    <div class="files">
+      <a class="file" href="pi/zifyr.py"><span class="name"><span class="base">zifyr</span><span class="ext">.py</span></span><span class="d">Sunucu: kol, kademeli asistan, batarya, ışıklar, kamera, ana kart köprüsü</span></a>
+      <a class="file" href="pi/config.json"><span class="name"><span class="base">config</span><span class="ext">.json</span></span><span class="d">Modlar, opsiyon anahtarları, park sensörü konumları, asistan değerleri</span></a>
+      <a class="file" href="pi/static/index.html"><span class="name"><span class="base">static/index</span><span class="ext">.html</span></span><span class="d">Sürüş ekranı: görüntü, park radarı, asistan durumu, modlar, kilit</span></a>
+      <a class="file" href="pi/install.sh"><span class="name"><span class="base">install</span><span class="ext">.sh</span></span><span class="d">Pi 5 kurulumu: paketler, 5 A besleme, servis, kapanınca gücü kesme, isteğe bağlı https</span></a>
+      <a class="file" href="README.md"><span class="name"><span class="base">README</span><span class="ext">.md</span></span><span class="d">Özet, komutlar, kontroller ve sorun giderme</span></a>
+      <a class="file" href="eklentiler.md"><span class="name"><span class="base">eklentiler</span><span class="ext">.md</span></span><span class="d">Sonradan eklenecekler, sırası ve maliyeti</span></a>
+      <a class="file" href="pi/bolge/bolge.ino"><span class="name"><span class="base">bolge/bolge</span><span class="ext">.ino</span></span><span class="d">Ana kart ve iki bölge kartının ortak ESP32-S3 yazılımı</span></a>
+      <a class="file" href="pi/can_protokol.md"><span class="name"><span class="base">can_protokol</span><span class="ext">.md</span></span><span class="d">CAN kareleri, USB köprüsü, sürüş bekçisi, opsiyonlar, arıza kodları</span></a>
+      <a class="file" href="elektrik/fisler.md"><span class="name"><span class="base">elektrik/fisler</span><span class="ext">.md</span></span><span class="d">Her fişin pim listesi, kablo kesitleri ve boyları</span></a>
+      <a class="file" href="elektrik/kartlar.md"><span class="name"><span class="base">elektrik/kartlar</span><span class="ext">.md</span></span><span class="d">Dört kartın içeriği, seçenekler, siparişten önceki eksikler</span></a>
+      <a class="file" href="elektrik/guc-ve-sarj.md"><span class="name"><span class="base">elektrik/guc-ve-sarj</span><span class="ext">.md</span></span><span class="d">Akım bütçesi, sigortalar, şarj ve ölçüm sırası</span></a>
+      <a class="file" href="fiyatlar.md"><span class="name"><span class="base">fiyatlar</span><span class="ext">.md</span></span><span class="d">Parça fiyat tahminleri ve kaynakları</span></a>
+      <a class="file" href="blender/v3/README.md"><span class="name"><span class="base">blender/v3/README</span><span class="ext">.md</span></span><span class="d">1:8 v3 Blender modeli: modüller, kablo demeti, kontrol arayüzü</span></a>
+      <a class="file" href="assets/model/zifyr_v3.glb"><span class="name"><span class="base">assets/model/zifyr_v3</span><span class="ext">.glb</span></span><span class="d">3D sayfanın yüklediği model (Draco, ≈ 1 MB) ve yanındaki eksen/LED verisi</span></a>
+      <a class="file" href="tools/web_model.sh"><span class="name"><span class="base">tools/web_model</span><span class="ext">.sh</span></span><span class="d">Model değişince 3D sayfanın GLB ve JSON dosyalarını Blender’dan yeniden üretir</span></a>
+    </div>
+  </section>
+
+  <footer>Zifyr bağımsız bir hobi projesidir; hiçbir marka, film ya da oyunla bağlantısı yoktur. Ölçüler santimetre, 1:8 GT şasiye göre (Blender v3). Fiyatlar tahmindir.</footer>
+</main>
+
+<script type="module">
+// Parça tablosu: 3D sayfasıyla aynı veri (parts.js). Three.js bu sayfada yüklenmez.
+import { PARTS, OPSIYON } from './parts.js';
+const $ = (id) => document.getElementById(id);
+// Adedi 0 olanlar listede yok: başka kartın üstünde, kaldırılmış ya da opsiyonel
+const liste = Object.entries(PARTS).filter(([, p]) => String(p.qty) !== '0' && !p.kaldirildi && !p.opsiyon);
+function tablo(adim) {
+  const no = (id) => (adim ? adim[id] : PARTS[id].step) ?? 99;
+  $('bom').innerHTML = [...liste].sort((a, b) => no(a[0]) - no(b[0])).map(([id, p]) => {
+    const price = p.price === null ? 'elindeki' : `≈ $${p.price}`;
+    const name = p.model ? `<a href="3d.html#parca-${id}">${p.name}</a>` : p.name;
+    return `<tr data-part="${id}"><td class="num step">${no(id) === 99 ? '—' : no(id)}</td><td>${name}${p.tool ? ' <span class="muted">· araç gereç</span>' : ''}</td><td class="num">${p.qty}</td><td>${p.role}</td><td class="price num">${price}</td></tr>`;
+  }).join('');
+}
+const topla = (tool) => liste.reduce((t, [, p]) => t + (!!p.tool === tool ? p.price || 0 : 0), 0);
+tablo();
+$('bomTotal').textContent = `≈ $${topla(false)}`;
+$('bomTool').textContent = `≈ $${topla(true)}`;
+const ops = Object.values(OPSIYON);
+$('ops').innerHTML = ops.map((o) => `<tr><td>${o.name}</td><td>${o.zaman}</td><td class="price num">≈ $${o.price}</td></tr>`).join('');
+$('opsTotal').textContent = `≈ $${ops.reduce((t, o) => t + o.price, 0)}`;
+// Adım numarası montaj kılavuzunun kendi verisinden: parçanın ilk geçtiği adım. Okunamazsa parts.js'teki numara kalır.
+fetch('assets/montaj.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((d) => {
+  const adim = {};
+  d.adimlar.forEach((a, i) => { for (const id of a.part || []) adim[id] ??= i + 1; });
+  tablo({ ...Object.fromEntries(Object.entries(PARTS).map(([id, p]) => [id, p.step])), ...adim });
+}).catch(() => {});
+</script>
+</body>
+</html>

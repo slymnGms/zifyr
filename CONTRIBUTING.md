@@ -1,0 +1,24 @@
+# Katkı
+
+Zifyr henüz kâğıt ve ekran üstünde: araç yapılmadı. En çok işe yarayan katkılar:
+
+- **Elektrik incelemesi:** `elektrik/` altındaki güç, sigorta ve şarj tasarımına ikinci göz.
+- **Kart yazılımı denemesi:** `pi/bolge/` yazılımını gerçek bir ESP32-S3’te derleyip çalıştırmak.
+- **Baskı denemesi:** bir gövde parçasını basıp ölçüleri karşılaştırmak.
+- **Metin düzeltmesi:** anlaşılmayan montaj adımı, yazım hatası.
+
+Büyük bir değişiklikten önce konu açın. Göndermeden önce şu üçü geçmeli:
+
+```bash
+(cd pi && python3 -m unittest discover -s tests -t .)
+```
+
+```bash
+python3 elektrik/denetim.py
+```
+
+```bash
+python3 elektrik/test_denetim.py
+```
+
+`montaj.html` ve `assets/montaj.json` elle düzenlenmez, `tools/montaj_kilavuz.py` üretir.

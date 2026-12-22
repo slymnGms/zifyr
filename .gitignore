@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+.zifyr-kopya
+blender/v3/out/
+pi/leds_user.json

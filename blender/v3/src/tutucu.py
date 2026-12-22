@@ -1,0 +1,178 @@
+"""3. tur: gercek tutucular. Vida ayri nesne (vida_<parca>_<n>), iskelette pirinc insertli kulak, parcada pabuc.
+
+Temas duzlemi `p` noktasindan gecer, normali `e` (vidanin ilerledigi yon):
+  pabuc (parca)  : p - e*t .. p        (vida basi p - e*t'de oturur)
+  kulak (karsi)  : p .. p + e*L        (icinde pirinc insert)
+Iki parca p'de sifir boslukla degdigi icin § 8.1 (<= 0.3 mm) yapidan saglanir. Koordinatlar model (Blender) uzayi.
+"""
+from mathutils import Vector
+
+import moduller as M
+import ortak as o
+from ortak import G
+
+OLCU = {'M3': (.15, .275, .30, .23, .50), 'M2.5': (.125, .225, .25, .20, .40), 'M2': (.10, .19, .20, .16, .35)}   # govde r, bas r, bas h, insert r, insert L
+F = 'petg_frame'
+
+
+def _xsz(p):
+    return (p.x, o.s_of(p), p.z)
+
+
+import re as _re
+SIYAH = _re.compile(r'^(kanat|side|deck|tail|haunch|nose|bumper|airbrake|hood_nose|service|alt)_')
+
+
+def vida(coll, ad, p, e, olcu='M3x8', t=.25, havsa=False, mat='steel'):
+    """vida_<ad> nesnesi. havsa: bas yuzeyle ayni duzeyde (disaridan gorunen yerde mat siyah)."""
+    p, e = Vector(p), Vector(e).normalized()
+    cap, boy = olcu.split('x')
+    r, rb, hb, _ri, _li = OLCU[cap]
+    L = float(boy.split()[0].replace(',', '.')) / 10.0
+    if havsa or SIYAH.match(ad):                         # gorunen yerdeki vidalar siyah oksit
+        mat = 'vida_siyah'
+    g = G("vida_" + ad, coll)
+    if havsa:
+        g.cyl(p - e * (t - hb / 4), rb, hb / 2, mat, d=e, seg=12, r2=r)
+    else:
+        g.cyl(p - e * (t + hb / 2), rb, hb, mat, d=e, seg=12)
+        g.cyl(p - e * (t + hb + .01), rb * .5, .02, 'chip', d=e, seg=6)          # alyan yuvasi
+    g.rod(p - e * t, p + e * (L - t), r, mat, seg=8)
+    g.done()
+    return "vida_" + ad
+
+
+def kulak(g, p, e, kok=None, olcu='M3', L=.6, mat=F, w=.55, h=.4, r=None):
+    """Karsi parcadaki (iskelet) kulak: insertli gobek + koke giden kol."""
+    p, e = Vector(p), Vector(e).normalized()
+    _r, _rb, _hb, ri, li = OLCU[olcu]
+    g.cyl(p + e * (L / 2), r or ri + .2, L, mat, d=e, seg=14)
+    g.cyl(p + e * (li / 2 + .002), ri, li, 'brass', d=e, seg=10)
+    if kok is not None:
+        a = p + e * (L / 2)
+        if (Vector(kok) - a).length > .05:
+            g.bar(a, Vector(kok), w, h, mat)
+
+
+def pabuc(g, p, e, kok=None, olcu='M3', t=.25, mat='carrier', w=.55, h=None, r=None, yarik=0.0):
+    """Parcadaki pabuc: delikli pul + koke giden kol. yarik: ayar yarigi yonunde uzama (cm)."""
+    p, e = Vector(p), Vector(e).normalized()
+    _r, rb, _hb, _ri, _li = OLCU[olcu]
+    g.cyl(p - e * (t / 2), r or rb + .18, t, mat, d=e, seg=14)
+    if kok is not None:
+        a = p - e * (t / 2)
+        if (Vector(kok) - a).length > .05:
+            g.bar(a, Vector(kok), w, h or t, mat)
+
+
+def pim(g, p, e, L=.5, r=.15, mat='steel'):
+    """Konum pimi (karsi parcada sabit, e yonunde parcanin deligine girer)."""
+    p, e = Vector(p), Vector(e).normalized()
+    g.cyl(p - e * (L / 2 - .1), r, L, mat, d=e, seg=10, r2=r * .6)
+
+
+def kayit(id, tur, parca, karsi, p, e, olcu="M3x8", asama="arac", **ek):
+    p, e = Vector(p), Vector(e)
+    return M.tutucu(id, tur, parca, karsi, _xsz(p), (e.x, e.y, e.z), olcu, asama, **ek)
+
+
+def bagla(coll, id, parca, karsi, p, e, olcu='M3x8', asama='arac', t=.25, havsa=False, mat='steel', **ek):
+    """Vida nesnesi + kayit. id 'v_on_1' -> nesne 'vida_on_1'."""
+    ad = vida(coll, id[2:] if id.startswith('v_') else id, p, e, olcu, t=t, havsa=havsa, mat=mat)
+    return kayit(id, 'vida', parca, karsi, p, e, olcu, asama, vida=ad, t_cm=round(float(t), 3), **ek)
+
+
+# ----------------------------------------------------------------------------
+# 3. tur ortak olculer (x, s, z cm). Kartlar: elektrik/netlist.json -> kartlar
+# ----------------------------------------------------------------------------
+GUC = dict(x=(1.7, 7.7), s=(27.2, 36.7), z=7.06)               # GUC KARTI ust yuzu (95 x 60 mm), sasi braketinde
+X0 = dict(x=4.7, s=30.6, L=6.4, W=1.6, aralik=2.5)             # Mini-Fit BMI 2x12: uzun ekseni s boyunca; kart arasi 25 mm
+ANA = dict(x=(-1.5, 7.5), s=(22.2, 34.2), z=GUC['z'] + X0['aralik'] + .16)       # ANA KART ust yuzu (ESP32-S3 tasiyicisi, 120 x 90 mm) = 9.72
+PI_C = (-0.15, 40.6)                                           # Pi 5 merkezi: katin arka dilinde, ANA KART'in yaninda (USB sola / kanala bakar)
+KAT_Z = 7.4                                                    # kat levhasi ust yuzu (3 mm)
+KAPAK_PIL = dict(x=(-7.4, -1.70), s=(18.6, 34.3), cep_x=(-4.5, 1.3), cep_s=(33.1, 37.3))    # kat levhasindaki pil agzi + pil fisi cebi
+KAT_ASKI = [(10.9, 20.6), (-10.9, 20.6), (10.9, 35.9), (-10.9, 35.9), (10.3, 30.6), (-10.3, 30.6)]   # kat -> iskelet M3 (alttan)
+PORT_VIDA = [(1.45, -1.25), (-.65, -1.25)]                         # port karti vidalari (x, s - s0): sarj halkasindan (O19,6) tornavida payiyla >= 2 mm uzak, X5 soketinin disinda
+X0_DIREK = [(2.9, 30.6), (6.5, 30.6)]                          # X0'in iki yaninda (<= 12 mm) direkler: kuvvet karti bukmesin
+X0_PIM = [(0.7, 30.6), (8.7, 30.6)]                          # konik kilavuz pimler (O5 mm), fisten >= 8 mm once girer
+ON_YARIK = dict(x=(2.1, 8.1), s=(23.2, 26.9))                  # kat levhasinda GUC KARTI on kenar fislerinin kablolari icin yarik
+HAVA_VIDA = [(4.3, 16.2, 10.58), (-4.3, 16.2, 10.58)]          # hava modulu -> T1 kirisinin ust yuzu (ustten M3; insert kiriste)
+ZR = dict(x=(-3.0, 5.0), z=(4.35, 9.05), s=49.3)               # ZONE_R (80 x 50 mm): arka perdenin on yuzunde DIK; ust yuzu (bilesen) one bakar, s = kart on yuzu
+ARKA_KIRIS = dict(s=(49.2, 49.6), z=(9.1, 9.5), hx=7.35)        # arka tasiyici enine kirisi
+KANAL = dict(on=dict(x=(7.2, 8.3), z=(9.0, 9.95), s=(10.2, 17.2)), orta=dict(x=(7.2, 8.3), z=(9.0, 9.95), s=(20.9, 35.6)),
+             arka=dict(x=(7.2, 8.3), z=(9.0, 9.95), s=(36.2, 45.6)))         # sol boyuna kirisin altinda tek hat kablo teknesi (3 baski parcasi): taban + dis duvar + gecme kapak, ic yan acik
+
+
+# ----------------------------------------------------------------------------
+# Sabit panellerin tutuculari: (panel, tur, karsi, x, s, z, eksen, ek). Sol yan; '_S' ile bitenler aynalanir.
+#   z = ('ust', d): o noktada dis yuzeyin d kadar alti (kapak dudaginin altinda: kapak kapaliyken gorunmez)
+#   x = ('yan', d): o (s, z)'de yan duvarin ic yuzunden d kadar iceride
+# Vida ekseni = takma yonu. Panel pabucu vidanin bas tarafinda, karsi parcadaki insertli kulak uc tarafinda.
+# ----------------------------------------------------------------------------
+_U = ('dudak', .25)          # havsa basli vida panelin kendi dudagini sikar: bas dudagin ust yuzunde, kapak acikken tornavida dogrudan girer
+_P = ('ust', .85)            # konum pimi: dudagin altinda
+PANEL_TABLO = [
+    ('side_S', 'vida', 'frame', 7.3, 28.95, _U, (0, 0, -1), {}),               # pil agzi (s 20-28) bos kalir: iki vida da agzin arkasinda, onu cember pimi tutar
+    ('side_S', 'vida', 'frame', 7.3, 31.9, _U, (0, 0, -1), {}),
+    ('side_S', 'pim', 'frame_hoops', ('yan', .5), 20.2, 5.2, (-1, 0, 0), {}),
+    ('side_S', 'pim', 'frame_hoops', ('yan', .5), 35.9, 5.2, (-1, 0, 0), {}),
+    ('nose_S', 'vida', 'frame', 7.3, 16.7, _U, (0, 0, -1), {}),
+    ('nose_S', 'vida', 'frame', 9.95, 6.2, _U, (0, 0, -1), dict(koridor='body_nose')),            # teker zarfinin onunde (10.6'da tam kirma + sikismada tekere 3.5 mm giriyordu)
+    ('nose_S', 'pim', 'frame', 9.0, 18.2, _P, (0, 0, -1), {}),
+    ('haunch_S', 'vida', 'frame', 7.3, 38.5, _U, (0, 0, -1), {}),
+    ('haunch_S', 'vida', 'frame', 7.3, 45.2, _U, (0, 0, -1), {}),
+    ('haunch_S', 'pim', 'frame', 8.6, 41.3, ('ust', 1.2), (-1, 0, 0), {}),        # omuz yandan surulur: pim de yatay
+    ('tail_C', 'vida', 'carrier_rear', 4.3, 50.85, _U, (0, 0, -1), {}),
+    ('tail_C', 'vida', 'carrier_rear', -4.3, 50.85, _U, (0, 0, -1), {}),
+    ('tail_C', 'pim', 'carrier_rear', 4.9, 51.8, ('ust', .8), (0, 0, -1), {}),
+    ('tail_C', 'pim', 'carrier_rear', -4.9, 51.8, ('ust', .8), (0, 0, -1), {}),
+    ('tail_S', 'vida', 'carrier_rear', 6.6, 50.85, _U, (0, 0, -1), {}),
+    ('tail_S', 'vida', 'carrier_rear', 11.6, 51.7, ('ust', .3), (0, 0, -1), dict(havsa=True, neden='kuyruk kosesinin ustunde kapak yok: ikinci vida disaridan, mat siyah havsa basli')),
+    ('tail_S', 'pim', 'carrier_rear', 9.3, 51.8, ('ust', .8), (0, 0, -1), {}),
+    ('bumper_R', 'vida', 'carrier_rear', 3.6, 51.9, 4.25, (0, 0, -1), {}),
+    ('bumper_R', 'vida', 'carrier_rear', -3.6, 51.9, 4.25, (0, 0, -1), {}),
+    ('bumper_R', 'pim', 'carrier_rear', 0.0, 51.9, 3.9, (0, -1, 0), {}),          # arkadan surulur
+    ('bumper_RS', 'vida', 'carrier_rear', 10.0, 51.9, 9.0, (0, 0, -1), dict(koridor='body_haunch')),       # tornavida omuzun arka dudagindaki D7 delikten iner (kuyruk paneli sonra kapatir)
+    ('bumper_RS', 'vida', 'carrier_rear', 12.5, 51.9, 9.0, (0, 0, -1), dict(koridor='body_haunch')),
+    ('bumper_RS', 'pim', 'frame', 10.6, 50.6, 2.74, (-1, 0, 0), {}),               # yandan surulur
+    ('bumper_F', 'vida', 'carrier_front', 6.0, 3.9, 6.2, (0, 0, -1), {}),
+    ('bumper_F', 'vida', 'carrier_front', -6.0, 3.9, 6.2, (0, 0, -1), {}),
+    ('bumper_F', 'pim', 'carrier_front', 2.6, 4.75, 3.4, (0, 1, 0), {}),
+    ('bumper_F', 'pim', 'carrier_front', -2.6, 4.75, 3.4, (0, 1, 0), {}),
+    ('bumper_FS', 'vida', 'carrier_front', 11.5, 6.2, 6.6, (0, 0, -1), {}),      # tek vida + pim: V bandinin arkasinda dikey tornavidaya acik tek yer (13.9'da ustunde V bandi, arkasinda teker yuvasi)
+    ('bumper_FS', 'pim', 'carrier_front', 12.3, 5.5, 4.4, (-.8, .6, 0), {}),       # takma yonunde (8, -6)
+]
+
+
+def panel_noktalari(bvh):
+    """Tabloyu cozer (bvh: ham dis yuzey). Doner: [dict(id, tur, panel, karsi, p, e, olcu, ek)]"""
+    out, say = [], {}
+    tablo = list(PANEL_TABLO)
+    import moduller
+    if not moduller.OPSIYON['hava_freni']:           # sabit hava freni: on kenar mentese piminde, arka kenar sarj kapagi agzinin icinden 2 x M3
+        tablo += [('airbrake', 'vida', 'carrier_rear', 1.5, 51.6, ('ust', .90), (0, 0, -1), {}),
+                  ('airbrake', 'vida', 'carrier_rear', -1.5, 51.6, ('ust', .90), (0, 0, -1), {})]
+    for panel, tur, karsi, x, s, z, e, ek in tablo:
+        for sg in ((1, -1) if panel.endswith('S') else (1,)):
+            ad = panel if not panel.endswith('S') else panel[:-1] + ('L' if sg > 0 else 'R')
+            ev = Vector((e[0] * sg, e[1], e[2]))
+            zz = z if not isinstance(z, tuple) else 0.0
+            if isinstance(x, tuple):
+                hit = bvh.ray_cast(Vector((sg * 5.0, s - o.HL, zz)), Vector((sg, 0, 0)))[0]
+                xx = sg * (abs(hit.x) - o.SKIN - x[1])
+            else:
+                xx = sg * x if panel.endswith('S') else x
+            if isinstance(z, tuple):
+                hit, hn = bvh.ray_cast(Vector((xx, s - o.HL, 40.0)), Vector((0, 0, -1)))[:2]
+                if z[0] == 'dudak':                                          # bas, egik dudagin en alcak kenarinda da kapagin ic yuzunun altinda
+                    dz = [bvh.ray_cast(Vector((xx + .37 * a, s + .37 * b - o.HL, 40.0)), Vector((0, 0, -1)))[0].z for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (.71, .71), (-.71, .71), (.71, -.71), (-.71, -.71))]
+                    zz = min(dz + [hit.z]) - o.SKIN / max(.5, abs(hn.z)) - .03 - z[1]
+                    ek = dict(ek, dudak=True)
+                else:
+                    zz = hit.z - z[1]
+            k = (ad, tur)
+            say[k] = say.get(k, 0) + 1
+            kk = karsi if karsi != 'frame' else 'frame_kulak_' + ad
+            out.append(dict(id='%s_%s_%d' % ('v' if tur == 'vida' else 'p', ad, say[k]), tur=tur, panel=ad, karsi=kk,
+                            p=Vector((xx, s - o.HL, zz)), e=ev, olcu='M3x8' if tur == 'vida' else 'D3 konum pimi', ek=dict(ek)))
+    return out
