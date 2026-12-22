@@ -8,6 +8,8 @@
 
 > **Durum (22 Aralık 2026): tasarım aşamasında, araç henüz yapılmadı.** Kartlar üretilmedi, kart yazılımı gerçek ESP32’de çalıştırılmadı. Fiyat, ağırlık, hız ve süre tahmindir. 3D model ve montaj çizimleri aynı sürümdür; bazı panellerin takılırken sürtündüğü yerler hâlâ düzeltiliyor. Kablolamada `elektrik/` belgelerini esas al.
 
+**Fragman (72 sn):** [YouTube’da izle](https://www.youtube.com/watch?v=SyDGG6OF3po). Blender ile çizildi; nasıl üretildiği [`blender/render/`](blender/render/README.md) içinde.
+
 ## Nasıl çalışır
 
 | Bölüm | Görevi |

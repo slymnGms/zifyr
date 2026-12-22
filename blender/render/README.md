@@ -8,3 +8,14 @@ Web filmindeki kareyi (kamera, her parçanın yeri, LED renkleri) alıp Blender 
 4. `python3 parla.py <png>...` LED parıltısını ekler.
 
 İşlemciyle çizilir: 22 Aralık 2026'da Blender 5.3 ve M4'te ekran kartı derlemesi 11 dakikada bitmedi. Sahne verisi depoda değildir, filmden yeniden alınır.
+
+## Filmin tamamı
+
+1. 3D sayfanın Film sekmesinde `aktar.js` (`__aktar()`) plan verisini, `ses.js` (`__ses()`) 72 saniyelik ses kaydını `al.py`'ye yollar. Veri `out/film/veri` içinde durur (depoda değil).
+2. `VERI=out/film/veri bash film.sh <genişlik> <örnek> <kare klasörü> <çıktı.mp4>` planları (`film.py`), kapanış yazısını (`ad_film.py`, harfler `logo.py`), parıltıyı, yamaları ve sesi birleştirir. Yarıda kesilirse aynı komutla sürer.
+3. Işıklar `film_isik.json` içinde: `*` ortak, plan adı o plana özel.
+4. `pc/` Windows + NVIDIA için: `CIHAZ=NVIDIA` ekran kartını kullanır. Denenmedi.
+
+`yama/`: karelerin yerine geçen hazır klipler. `kart_0650_0706.mp4` (27. saniye, elektronik kart) Blender karesinden Higgsfield / Seedance 2.6 ile üretildi; üstündeki yollar ve parçalar gerçek kart tasarımı değildir, teknik görselde kullanılmaz.
+
+`use_persistent_data` kapalı kalmalı: açıkken arada bir karede ışık düşüyor.

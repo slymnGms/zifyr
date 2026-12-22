@@ -1,0 +1,128 @@
+{
+ "*": {
+  "ortam": 0.002,
+  "kuru": 0.6,
+  "dof": 1,
+  "rim": 0.8,
+  "ust": 0.4,
+  "dolgu": 1.2,
+  "sicak": 1,
+  "led": 1,
+  "kir": 0.35,
+  "yer": 1,
+  "fon": 0.7,
+  "poz": 0,
+  "kabuk": 0.32,
+  "on": 0
+ },
+ "hat": {
+  "rim": 1,
+  "kabuk": 0.8
+ },
+ "kahraman": {
+  "rim": 1,
+  "ust": 1,
+  "dolgu": 1,
+  "fon": 1,
+  "kabuk": 1
+ },
+ "sessiz": {
+  "fon": 0.9,
+  "kabuk": 1.6
+ },
+ "patinaj": {
+  "dolgu": 3,
+  "on": 1.6
+ },
+ "jant": {
+  "dolgu": 2.5
+ },
+ "alttan": {
+  "dolgu": 2,
+  "on": 8
+ },
+ "cekis": {
+  "duman": {
+   "p": [
+    -23,
+    4,
+    -11
+   ],
+   "r": [
+    19,
+    13,
+    15
+   ],
+   "olcek": 2.2,
+   "yog": 0.3,
+   "akis": 0.9,
+   "buyu": 1.0,
+   "isik": [
+    -60,
+    30,
+    20
+   ],
+   "guc": 5
+  }
+ },
+ "gecis": {
+  "duman": {
+   "p": [
+    -140,
+    26,
+    0
+   ],
+   "r": [
+    40,
+    60,
+    170
+   ],
+   "olcek": 3.2,
+   "yog": 0.05,
+   "akis": 0.5,
+   "buyu": 0.35,
+   "isik": [
+    -230,
+    90,
+    0
+   ],
+   "guc": 70,
+   "dolu": 0.3
+  }
+ },
+ "tepe": {
+  "on": 1.4
+ },
+ "sarmal": {
+  "on": 1.6
+ },
+ "jantisik": {
+  "on": 1.2
+ },
+ "yanpanel": {
+  "on": 1
+ },
+ "sagomuz": {
+  "on": 0.8
+ },
+ "yanal": {
+  "on": 1
+ },
+ "faz": {
+  "on": 1
+ },
+ "kapanis": {
+  "on": 0.7
+ },
+ "boyunca": {
+  "on": 0.8
+ },
+ "kent": {
+  "ust": 0.18,
+  "rim": 0.5,
+  "sicak": 0.6
+ },
+ "plaka": {
+  "ust": 0.28
+ }
+}

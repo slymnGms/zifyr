@@ -572,8 +572,7 @@
   .stage:has(.viewer[data-mode="film"]) .info, .viewer[data-mode="film"] .hint, .viewer[data-mode="film"] #padChip { display: none; }
   .viewer[data-mode="film"] { background: oklch(0.12 0.008 270); }
   .viewer[data-mode="film"] { background: oklch(0.07 0.004 270); }
-  .filmad { position: absolute; z-index: 1; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7em; pointer-events: none; color: oklch(0.93 0.006 270); font-size: clamp(20px, 2.3vw, 34px); font-weight: 600; letter-spacing: .2em; text-indent: .2em; }
-  .filmad::after { content: ''; width: min(9em, 56vw); height: 1px; background: oklch(0.93 0.006 270); opacity: .6; }
+  .filmad { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .filmad[hidden] { display: none; }
   .filmwait { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(max(var(--s3), env(safe-area-inset-bottom)) + 88px); margin: 0; text-align: center; pointer-events: none; color: oklch(0.93 0.006 270); }
   .viewer:not([data-mode="film"]) .filmwait { display: none; }
@@ -833,7 +832,7 @@
         <button class="btn" id="stepSpeed" aria-label="Hız: 1 kat">1×</button>
         <button class="btn" id="stepNext" aria-label="Sonraki adım"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
-      <p class="filmad" id="filmAd" hidden>Zifyr</p>
+      <canvas class="filmad" id="filmAd" role="img" aria-label="Zifyr" hidden></canvas>
       <p class="filmwait" id="filmWait" role="status"></p>
       <div class="filmend" id="filmStart" hidden>
         <button class="btn primary" id="filmLoud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>Sesli izle</button>
@@ -3392,8 +3391,9 @@ const FILM = (() => {
     const bek = cur.wait > 0 && cur.playing && performance.now() - cur.wait > 300;   // müzik hemen gelirse yazı hiç görünmez
     if (shown.w !== bek) { shown.w = bek; ui.wait.textContent = bek ? 'Ses hazırlanıyor' : ''; }
     if (shown.o !== cur.playing) { shown.o = cur.playing; viewer.classList.toggle('film-oynuyor', cur.playing); }
-    const ad = cur.t >= T_AD ? smooth((cur.t - T_AD - 0.2) / 0.5) : 0;            // siyahta yalnız araç adı
-    if (shown.ad !== ad) { shown.ad = ad; ui.ad.hidden = !ad; ui.ad.style.opacity = ad; }
+    const ad = cur.t >= T_AD ? (reduced ? 2 : Math.min(2, cur.t - T_AD)) + 1e-4 : 0;      // siyahta yalnız araç adı
+    const adK = ad ? ad + ui.ad.clientWidth * 10 : 0;
+    if (shown.ad !== adK) { shown.ad = adK; ui.ad.hidden = !ad; if (ad) logo(ui.ad, ad); }
     if (shown.c !== cur.free) { shown.c = cur.free; ui.cam.hidden = !cur.free; }
     const ask = !soundOn && !reduced && !cur.ended && cur.t < 7;      // ses kapalıyken film başında öneri; ses açılınca ya da film ilerleyince gider
     if (shown.a !== ask) { shown.a = ask; ui.start.hidden = !ask; }
@@ -3497,6 +3497,40 @@ const FILM = (() => {
     SFX.sort((a, b) => a.t - b.t);
   }
   let snd = null;
+  // Kapanış yazısı: aracın çizgisinden türeyen harfler; ışık çizgisi süpürerek yakar, iki an bozulur, en son i'nin noktası stop ışığı gibi yanar.
+  // Harfler ve zamanlama blender/render/logo.py ile aynıdır; birini değiştiren ötekini de değiştirir.
+  const LOGO = {
+    h: [[0, [[0,10,8,10,8,8.2,2.5,1.6,8,1.6,7,0,0,0,0,1.8,5.5,8.4,1,8.4]]], [10.4, [[0,0,1.7,0,1.7,6.2,.9,7,0,7]]],
+      [14.4, [[0,0,0,8.6,1.4,10,7.4,10,6.6,8.4,1.7,8.4,1.7,0], [2.6,4.2,5.7,4.2,6.5,5.8,2.6,5.8]]],
+      [23, [[0,10,2,10,4.35,5.9,6.7,10,8.7,10,5.2,4.1,5.2,0,3.5,0,3.5,4.1]]],
+      [33.6, [[0,0,0,10,6.1,10,7.5,8.6,7.5,5,6.1,3.6,5,3.6,7.5,0,5.5,0,2.9,3.6,2.6,3.6,2.6,5.2,5.3,5.2,5.8,5.7,5.8,7.9,5.3,8.4,1.7,8.4,1.7,0]]]],
+    n: [10.4, [0,8.3,1.7,8.3,1.7,10,.8,10,0,9.2]],
+    boz: [[.30,.36,[[1.2,3.1,2.6],[6.8,8,-1.8]],.7], [.44,.50,[[4,6.1,-3.2],[8.6,10,1.6]],1], [.62,.66,[[2.4,4.4,1.9]],.55], [.98,1.02,[[5.4,7.2,-1.1]],.35]],
+  };
+  function logo(cv, t) {
+    const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (!w || !h) return;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const g = cv.getContext('2d'), k = Math.min(w * 0.56, 760) / 43.1 * dpr, x0 = (cv.width - 43.1 * k) / 2, y0 = cv.height * 0.5 + 2 * k, uc = -3 + 49.1 * smooth((t - 0.1) / 0.46);
+    const yol = (o, p) => { g.beginPath(); for (let i = 0; i < p.length; i += 2) g[i ? 'lineTo' : 'moveTo'](o + p[i] + (p[i + 1] - 5) * 0.2, p[i + 1]); g.closePath(); g.fill(); };
+    const harf = (dx, renk) => { g.fillStyle = renk; for (const [o, ps] of LOGO.h) for (const p of ps) yol(o + dx, p); };
+    const b = LOGO.boz.find((q) => q[0] <= t && t < q[1]), ak = t >= 0.36 && t < 0.44 ? '#e2e2e6' : '#f4f4f7';
+    const kat = () => {
+      g.save(); g.beginPath(); g.moveTo(-20, 16); g.lineTo(uc + 2.2, 16); g.lineTo(uc - 2.2, -6); g.lineTo(-20, -6); g.clip();
+      let y = -1;
+      for (const [a, u, dx] of [...(b ? b[2] : []), [11, 11, 0]]) {      // bozulan dilimler kayar, araları yerinde kalır
+        for (const [p, q, s] of [[y, a === 11 ? 11 : a, 0], [a, u, dx]]) { if (q <= p) continue; g.save(); g.beginPath(); g.rect(-30, p, 110, q - p); g.clip(); if (b) harf(s - b[3], '#ff1a0a'); harf(s, ak); g.restore(); }
+        y = u;
+      }
+      g.restore();
+      if (t > 0.1 && t < 0.62) { g.fillStyle = '#fff'; yol(uc, [-.22,13,.22,13,.22,-1,-.22,-1]); }
+      const n = t < 0.72 ? 0 : t < 0.77 ? 1 : t < 0.82 ? 0.15 : 1;
+      if (n) { g.globalAlpha *= n; g.fillStyle = '#ff1408'; yol(LOGO.n[0], LOGO.n[1]); }
+    };
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    g.save(); g.setTransform(k, 0, 0, -k, x0, y0); g.shadowColor = 'rgb(190 205 255 / .35)'; g.shadowBlur = 1.6 * k; kat(); g.restore();
+    g.save(); g.globalAlpha = 0.34; g.filter = `blur(${(0.16 * k).toFixed(1)}px)`; g.setTransform(k, 0, 0, k, x0, y0 + 2.4 * k); kat(); g.restore();      // ıslak zemindeki yansıma
+    g.globalCompositeOperation = 'destination-in'; const m = g.createLinearGradient(0, y0 + 2 * k, 0, y0 + 11 * k); m.addColorStop(0, '#000'); m.addColorStop(1, 'transparent'); g.fillStyle = m; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over';
+  }
   const live = new Set();
   function sndInit() {
     const c = audio.ctx, out = c.createGain(), fx = c.createGain(), mus = c.createGain(), comp = c.createDynamicsCompressor();

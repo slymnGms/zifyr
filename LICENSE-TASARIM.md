@@ -11,4 +11,6 @@ Tam metin: <https://creativecommons.org/licenses/by-sa/4.0/legalcode.tr>
 
 `assets/ses/` altındaki müzik ve sesler bu lisansın dışındadır: fragman için Higgsfield üzerinden yapay zekâyla üretildi, ayrı bir eserde kullanmak için önce o hizmetin koşullarına bakın.
 
+`blender/render/yama/` altındaki klip de dışındadır: Blender karesinden Higgsfield / Seedance ile yapay zekâyla üretildi, gerçek kart tasarımını göstermez.
+
 Kaynak kod (`.py`, `.js`, `.h`, `.ino`, `.cpp`, `.sh` ve sayfaların betikleri) MIT lisanslıdır: [`LICENSE`](LICENSE).
