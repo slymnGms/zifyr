@@ -138,11 +138,14 @@ class Uygulama {
     const dug = (k, on = s[k], tap = cev(k)) => ({ on, tap, c: on ? '#fff' : '#a0a7b1', l: on ? RED : '#3a4049', f: on ? 'drop-shadow(0 0 5px rgb(255 59 47 / .6))' : 'none', tr: on ? RED : '#2a2f36', kn: on ? '#fff' : '#8b939e', x: on ? 20 : 0 });
     const uz = A.uz, m1 = (...i) => Math.min(...i.map((q) => uz[q] ?? 999)), onde = A.onde ?? m1(0, 1, 2, 3), arkada = A.arkada ?? m1(8, 9, 10, 11), yakin = geri ? arkada : onde;
     const cm = (n) => (n > 150 ? '150+' : String(Math.round(n))), ren = (c) => (c < 40 ? RED : c < 80 ? '#ff8a80' : '#c9ced6');
+    // Sensör çizgisi: 1,5 m menzilin tamamında yaklaştıkça grimsiden kırmızıya döner ve kalınlaşır (renk tek başına bilgi taşımaz)
+    const yakinlik = (c) => (c == null ? 0 : kis((150 - c) / 125, 0.06, 1));
+    const ton = (t) => { const [a, b, u] = t < 0.55 ? [[201, 206, 214], [255, 138, 128], t / 0.55] : [[255, 138, 128], [255, 59, 47], Math.min(1, (t - 0.55) / 0.3)]; return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * u)).join(' ')})`; };
     // park yayları
     const nokta = (a, r) => { const t = a * Math.PI / 180, c = Math.cos(t), q = Math.sin(t), p = 0.62; return [200 + Math.sign(q) * Math.abs(q) ** p * (80 + r), 152 - Math.sign(c) * Math.abs(c) ** p * (142 + r * 0.92)]; };
     const yay = (a, b, r) => [0, 1, 2, 3].map((i) => nokta(a + (b - a) * i / 3, r)).map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
-    const pk = e.park ? ACI.flatMap((a, i) => [0, 1, 2].map((n) => { const y = (uz[i] ?? 999) < [40, 80, 150][n]; return { d: yay(a[0], a[1], 14 + n * 13), r: y ? ren(uz[i]) : '#3a4049', o: uz[i] === null && A.bozuk[i] ? 0.25 : y ? 1 : 0.7 }; })) : BOS36;
-    const sn = SN.map((d, i) => ({ d, r: A.bozuk[i] ? '#22262c' : ren(uz[i] ?? 999), w: (uz[i] ?? 999) < 80 ? 26 : 14 }));
+    const pk = e.park ? ACI.flatMap((a, i) => [0, 1, 2].map((n) => { const y = (uz[i] ?? 999) < [40, 80, 150][n]; return { d: yay(a[0], a[1], 14 + n * 13), r: y ? ton(yakinlik(uz[i])) : '#3a4049', w: y ? (3 + 4.5 * yakinlik(uz[i])).toFixed(1) : 3, o: uz[i] === null && A.bozuk[i] ? 0.25 : y ? 1 : 0.7 }; })) : BOS36;
+    const sn = SN.map((d, i) => ({ d, r: A.bozuk[i] ? '#22262c' : uz[i] == null ? '#6b737e' : ton(yakinlik(uz[i])), w: Math.round(12 + 40 * yakinlik(uz[i])) }));
     // START / STOP halkası
     const T = 26, halka = (a, b) => { let q = ''; for (let i = a; i < b; i++) { const x = (i / T) * 2 * Math.PI, y = x + 0.13; q += `M${(80 * Math.sin(x)).toFixed(1)} ${(-80 * Math.cos(x)).toFixed(1)}L${(94 * Math.sin(y)).toFixed(1)} ${(-94 * Math.cos(y)).toFixed(1)}`; } return q || 'M0 0'; };
     const baslat = e.ortulu || s.dur, dolu = baslat && !s.aciliyor ? Math.round(s.basi * T) : T;
@@ -178,7 +181,7 @@ class Uygulama {
       sahneT: ST[E] || 'none', sahneO: e.acilis || e.kopuk || e.kamera ? 0 : 1, sahneG: e.surus && s.surur ? 'transform .12s ease-out, opacity .25s ease-out' : 'transform .45s cubic-bezier(.2,.8,.2,1), opacity .25s ease-out', ters: buyut ? 0.6 : 1, aracAd: e.ortulu && s.ortu < 17 ? 'Zifyr, kırmızı örtünün altında' : 'Zifyr',
       fx: { far: fxv(0), beyaz: fxv(0.25), kirmizi: fxv(0.5), stop: 'none' }, yolVar: e.surus && v > 0.2, yolO: (-(A.mesafe * 60) % 60).toFixed(1),
       mn: { far: s.on && s.far ? '#fff' : '#59616c', fin: L.kirmizi > 0 ? RED : '#4a1a16', stop: L.stop > 0.5 ? RED : '#7a241d' }, cv: [0, 1, 2, 3, 4].map((i) => (!kapali && oran * 5 > i + 0.05 ? (geri ? RED : '#fff') : '#3f464f')),
-      koni: s.kam === 'on' ? 'M120 60L-130 -260H805L555 60Z' : 'M90 1090L-130 1400H805L585 1090Z', kOn: kamera('on'), kArka: kamera('arka'), izVar: e.kamera && !s.pip && !kd.bekle, izG: s.kam === 'arka' ? 1 : 0.55, izR: s.kam === 'arka' ? RED : '#fff', izY: iz[0], izO: iz[1], izU: iz[2],
+      kOn: kamera('on'), kArka: kamera('arka'), izVar: e.kamera && !s.pip && !kd.bekle, izG: s.kam === 'arka' ? 1 : 0.55, izR: s.kam === 'arka' ? RED : '#fff', izY: iz[0], izO: iz[1], izU: iz[2],
       kamBekle: !!kd.bekle, kamYazi: kd.yazi || '', kamOran: kd.oran || '', kamTekrar: kd.tekrar, yayin: kd.yayin || '', yayin2: kd.yayin2 || '', yayinHata: kd.hata, kamAd: s.kam === 'on' ? 'Ön kamera' : 'Arka kamera', kartYayin: kd.kart || '', kartYok: !!kd.kartYok,
       pipVar: !!kd.pip && !kd.bekle, pipTap: () => this.arka.pipTap(), pipAd: DEMO ? (s.pip ? 'Araç kamerasını büyüt' : 'Aracın dışarıdan görüntüsünü büyüt') : 'Öteki kamerayı büyüt',
       cizgi: geri ? RED : '#fff', cizgiP: geri || s.mode === 2 ? 'rgb(255 59 47 / .9)' : 'rgb(205 222 255 / .6)', dolu: `0 ${50 - oran * 50} ${oran * 100} 100`, vites: geri ? 'R' : ileri ? 'D' : 'N', vR: geri ? '#ff7468' : '#7d8590', vN: !geri && !ileri ? '#fff' : '#7d8590', vD: ileri ? '#fff' : '#7d8590',
@@ -193,8 +196,8 @@ class Uygulama {
   }
 }
 const ACI = [[-34, -19], [-16, -1.5], [1.5, 16], [19, 34], [-80, -52], [-126, -98], [98, 126], [52, 80], [-161, -146], [-178.5, -164], [164, 178.5], [146, 161]];
-const BOS36 = Array.from({ length: 36 }, () => ({ d: 'M0 0', r: '#000', o: 0 })), IZ0 = ['M0 0', 'M0 0', 'M0 0'];
-const SN = ACI.map(([a, b]) => { const n = (t0) => { const t = t0 * Math.PI / 180, c = Math.cos(t), q = Math.sin(t), p = 0.62; return [200 + Math.sign(q) * Math.abs(q) ** p * 89, 152 - Math.sign(c) * Math.abs(c) ** p * 150.3]; }; return [0, 1, 2, 3].map((i) => n(a + (b - a) * i / 3)).map((q, i) => (i ? 'L' : 'M') + ((q[0] - 200) * 4.1 + 337).toFixed(0) + ' ' + ((q[1] - 152) * 4.05 + 590).toFixed(0)).join(''); });
+const BOS36 = Array.from({ length: 36 }, () => ({ d: 'M0 0', r: '#000', w: 3, o: 0 })), IZ0 = ['M0 0', 'M0 0', 'M0 0'];
+const SN = ACI.map(([a, b]) => { const n = (t0) => { const t = t0 * Math.PI / 180, c = Math.cos(t), q = Math.sin(t), p = 0.62; return [200 + Math.sign(q) * Math.abs(q) ** p * 92.5, 152 - Math.sign(c) * Math.abs(c) ** p * 153.8]; }; return [0, 1, 2, 3].map((i) => n(a + (b - a) * i / 3)).map((q, i) => (i ? 'L' : 'M') + ((q[0] - 200) * 4.1 + 337).toFixed(0) + ' ' + ((q[1] - 152) * 4.05 + 590).toFixed(0)).join(''); });
 
 /* Gidilecek yol çizgileri: direksiyonun verdiği yay, kameranın yüksekliği ve eğimiyle görüntüye düşürülür (surus-alan.js aynı kamerayı kullanır).
    Kaplama: 16:9 görüntü alanı doldurur (object-fit: cover). Arka görüntü ayna gibidir: direksiyon sağa, çizgi sağa. */
@@ -331,7 +334,7 @@ class GercekArac {
 
 /* ---------- Deneme: sayfadaki fizik ve test alanı ---------- */
 class DenemeArka {
-  constructor() { this.veri = Object.assign(bosVeri(), { pct: 93, volt: 12.33, huc: [4.11, 4.11, 4.11], durum: 'Deneme sürüşü', garaj: 'Deneme aracı', sarjDug: true, tani: [{ alt: '4 park sensörü, ön kamera', de: 'Tamam' }, { alt: '3 hücre dengede, 12,33 V', de: '%93' }, { alt: 'Akım ve sigortalar normal', de: 'Tamam' }, { alt: 'İşlemci sıcaklığı', de: '48 °C' }, { alt: 'C-071 Park sensörü R3 yanıt vermiyor', de: 'Uyarı', uy: true }] }); this.veri.bozuk[10] = true; }
+  constructor() { this.veri = Object.assign(bosVeri(), { pct: 93, volt: 12.33, huc: [4.11, 4.11, 4.11], durum: 'Deneme sürüşü', garaj: 'Deneme aracı', sarjDug: true, tani: [{ alt: '4 park sensörü, ön kamera', de: 'Tamam' }, { alt: '3 hücre dengede, 12,33 V', de: '%93' }, { alt: 'Akım ve sigortalar normal', de: 'Tamam' }, { alt: 'İşlemci sıcaklığı', de: '48 °C' }, { alt: '4 park sensörü, arka kamera', de: 'Tamam' }] }); }
   async basla() {
     const { DenemeAraci } = await import('./surus-demo.js'); this.arac = new DenemeAraci();
     uyg.sonra(uyg.az() ? 300 : 1500, () => uyg.setState({ ekran: 'ortulu' }));

@@ -4,7 +4,7 @@ export const ARAC = { dingil: 0.329, burun: 0.2905, kuyruk: 0.2485, en: 0.163, a
 export const SENSOR = [   // sıra: F1–F4, SFL, SRL, SRR, SFR, R1–R4 (f ileri, r sağ, arka akstan; a derece, + sağa)
   [0.408, -0.126, -35], [0.449, -0.049, -15], [0.449, 0.049, 15], [0.408, 0.126, 35], [0.233, -0.134, -82], [0.12, -0.133, -105],
   [0.12, 0.133, 105], [0.233, 0.134, 82], [-0.072, -0.132, -152.3], [-0.077, -0.07, -170], [-0.077, 0.07, 170], [-0.072, 0.132, 152.3]];
-const ARIZALI = 10, MENZIL = 1.5, D = Math.PI / 180;      // R3: tanılama sayfasındaki örnek arıza
+const MENZIL = 1.5, D = Math.PI / 180;
 
 /* --- Alan: 24 × 40 m otopark --- */
 export const ALAN = { x: 12, z: 20, engel: [], koni: [] };
@@ -53,10 +53,9 @@ export class DenemeAraci {
   olc() {
     const ax = this.x - Math.sin(this.yon) * ARAC.aks, az = this.z - Math.cos(this.yon) * ARAC.aks, s = Math.sin(this.yon), c = Math.cos(this.yon);
     for (let i = this.dilim++ % 3; i < 12; i += 3) {
-      if (i === ARIZALI) { this.uz[i] = null; continue; }
       const [f, r, a] = SENSOR[i], ox = ax + s * f - c * r, oz = az + c * f + s * r;
       let en = MENZIL;
-      for (let k = -5; k <= 5; k++) { const q = (a + k * 7) * D, i2 = Math.cos(q), sg = Math.sin(q); en = Math.min(en, isin(ox, oz, s * i2 - c * sg, c * i2 + s * sg)); }
+      for (let k = -10; k <= 10; k++) { const q = (a + k * 3.5) * D, i2 = Math.cos(q), sg = Math.sin(q); en = Math.min(en, isin(ox, oz, s * i2 - c * sg, c * i2 + s * sg)); }
       this.uz[i] = en >= MENZIL ? null : Math.max(2, Math.round(en * 100));
     }
   }
