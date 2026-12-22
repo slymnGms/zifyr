@@ -575,6 +575,8 @@
   .filmad { position: absolute; z-index: 1; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7em; pointer-events: none; color: oklch(0.93 0.006 270); font-size: clamp(20px, 2.3vw, 34px); font-weight: 600; letter-spacing: .2em; text-indent: .2em; }
   .filmad::after { content: ''; width: min(9em, 56vw); height: 1px; background: oklch(0.93 0.006 270); opacity: .6; }
   .filmad[hidden] { display: none; }
+  .filmwait { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(max(var(--s3), env(safe-area-inset-bottom)) + 88px); margin: 0; text-align: center; pointer-events: none; color: oklch(0.93 0.006 270); }
+  .viewer:not([data-mode="film"]) .filmwait { display: none; }
   .viewer.film-oynuyor .filmtrack > span { visibility: hidden; }
   .filmbar {
     position: absolute; z-index: 2; left: 50%; bottom: max(var(--s3), env(safe-area-inset-bottom)); translate: -50% 0; width: min(680px, 100% - 2 * var(--s3));
@@ -832,6 +834,7 @@
         <button class="btn" id="stepNext" aria-label="Sonraki adım"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <p class="filmad" id="filmAd" hidden>Zifyr</p>
+      <p class="filmwait" id="filmWait" role="status"></p>
       <div class="filmend" id="filmStart" hidden>
         <button class="btn primary" id="filmLoud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>Sesli izle</button>
       </div>
@@ -2600,8 +2603,8 @@ const FILM = (() => {
   const V = (a) => new THREE.Vector3(...a), UP = V([0, 1, 0]);
   const cl = (x) => Math.min(1, Math.max(0, x)), smooth = (x) => { x = cl(x); return x * x * (3 - 2 * x); }, out3 = (x) => 1 - (1 - cl(x)) ** 3;
 
-  /* Ritim: kesmeler, oturma anları ve sentez müzik bu ızgaradadır; planlar vuruş numarasıyla yazılır.
-     uyanis: müziğin sessizlikten sonraki büyük vuruşu. FILM_MUZIK'in 0. saniyesi filmin 0. saniyesidir; yalnız ses açılınca istenir. '' ya da yüklenemezse sentez alt yapı çalar. */
+  /* Ritim: kesmeler, oturma anları bu ızgaradadır; planlar vuruş numarasıyla yazılır.
+     uyanis: müziğin sessizlikten sonraki büyük vuruşu. FILM_MUZIK'in 0. saniyesi filmin 0. saniyesidir; yalnız ses açılınca istenir. Müzik hazır değilse film sessiz oynar, hazır olunca film saatinden girer. */
   const RITIM = { bpm: 100, ofset: 0.05, uyanis: 64.25 }, FILM_MUZIK = 'assets/ses/film.m4a', FILM_FINAL = 'assets/ses/final.m4a', DUR = 72;
   const BT = 60 / RITIM.bpm, B = (b) => RITIM.ofset + b * BT;
   // Aşamalar: düğüm hangi aşamada takılmış sayılır (ilk eşleşen kural)
@@ -3033,7 +3036,7 @@ const FILM = (() => {
     return o;
   }
 
-  const cur = { t: 0, playing: false, ended: false, fresh: true, free: false, held: false, backAt: 0, blend: 1, hold: 0, wake: 0 };
+  const cur = { t: 0, playing: false, ended: false, fresh: true, free: false, held: false, backAt: 0, blend: 1, hold: 0, wake: 0, wait: 0 };
   const from = { p: new THREE.Vector3(), t: new THREE.Vector3(), fov: 30 };
   function apply(t = cur.t) {
     const s = shotAt(t), T = t - s.t, c = s.car ? s.car(T, t) : null;
@@ -3374,7 +3377,7 @@ const FILM = (() => {
 
   // ===== Arayüz =====
   const $ = (id) => document.getElementById(id);
-  const ui = { bar: $('filmBar'), play: $('filmPlay'), seek: $('filmSeek'), time: $('filmTime'), name: $('filmName'), prev: $('filmPrev'), next: $('filmNext'), cam: $('filmCam'), full: $('filmFull'), end: $('filmEnd'), start: $('filmStart'), ad: $('filmAd') };
+  const ui = { bar: $('filmBar'), play: $('filmPlay'), seek: $('filmSeek'), time: $('filmTime'), name: $('filmName'), prev: $('filmPrev'), next: $('filmNext'), cam: $('filmCam'), full: $('filmFull'), end: $('filmEnd'), start: $('filmStart'), ad: $('filmAd'), wait: $('filmWait') };
   const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   ui.seek.max = DUR.toFixed(1);
   const shown = { s: '', n: '', p: null, e: null, c: null };
@@ -3386,6 +3389,8 @@ const FILM = (() => {
     if (shown.n !== s.ad) { shown.n = s.ad; ui.name.textContent = s.ad; }
     if (shown.p !== cur.playing) { shown.p = cur.playing; ui.play.querySelector('svg').innerHTML = cur.playing ? '<path d="M9 5v14M15 5v14"/>' : '<path d="M8 5.5v13l11-6.5z"/>'; ui.play.setAttribute('aria-label', cur.playing ? 'Duraklat' : 'Oynat'); }
     if (shown.e !== cur.ended) { shown.e = cur.ended; ui.end.hidden = !cur.ended; viewer.classList.toggle('film-ended', cur.ended); }
+    const bek = cur.wait > 0 && cur.playing && performance.now() - cur.wait > 300;   // müzik hemen gelirse yazı hiç görünmez
+    if (shown.w !== bek) { shown.w = bek; ui.wait.textContent = bek ? 'Ses hazırlanıyor' : ''; }
     if (shown.o !== cur.playing) { shown.o = cur.playing; viewer.classList.toggle('film-oynuyor', cur.playing); }
     const ad = cur.t >= T_AD ? smooth((cur.t - T_AD - 0.2) / 0.5) : 0;            // siyahta yalnız araç adı
     if (shown.ad !== ad) { shown.ad = ad; ui.ad.hidden = !ad; ui.ad.style.opacity = ad; }
@@ -3398,7 +3403,7 @@ const FILM = (() => {
   const stir = () => { cur.wake = performance.now(); };
   function seek(t, keep) {
     hush();
-    cur.t = clamp(+t || 0, 0, DUR); cur.ended = false; cur.hold = 0;
+    cur.t = clamp(+t || 0, 0, DUR); cur.ended = false; cur.hold = cur.wait = 0;
     if (!keep) cur.playing = false;
     if (mode === 'film') { apply(); sync(); }
     return cur.t;
@@ -3418,8 +3423,11 @@ const FILM = (() => {
   function tick() {
     if (mode !== 'film') return;
     const t0 = cur.t, n = performance.now(), dt = Math.min(0.25, (n - clk) / 1000);   // gerçek saat: yavaş makinede kare atlar, süre ve ses kaymaz
-    clk = n; olc(dt);
-    if (cur.playing) {
+    clk = n;
+    // “Sesli izle”: film müziği bekler; 8 sn'de gelmezse sessiz başlar, müzik hazır olunca film saatinden girer
+    if (cur.wait && (!cur.playing || !soundOn || (snd && (snd.elOk || !snd.el)) || n - cur.wait > 8000)) cur.wait = 0;
+    if (!cur.wait) olc(dt);
+    if (cur.playing && !cur.wait) {
       if (reduced) {                                                  // azaltılmış hareket: planların son karesi, kesmeyle
         cur.hold += dt;
         if (cur.hold > 2.8) { const i = kareNo(); if (i >= KARE.length - 1) { cur.playing = false; cur.ended = true; } else seek(still(i + 1), true); }
@@ -3453,7 +3461,7 @@ const FILM = (() => {
     if (d) { e.preventDefault(); stir(); seek(cur.t + d, true); }
   });
   $('filmAgain').addEventListener('click', () => { if (reduced) { seek(still(0)); ui.next.focus(); } else { seek(0); toggle(true); ui.play.focus({ preventScroll: true }); } });
-  $('filmLoud').addEventListener('click', () => { if (!soundOn) toggleSound(); seek(0); toggle(true); ui.play.focus({ preventScroll: true }); });
+  $('filmLoud').addEventListener('click', () => { if (!soundOn) toggleSound(); seek(0); toggle(true); if (soundOn && audio && !snd?.elOk) cur.wait = performance.now(); ui.play.focus({ preventScroll: true }); });
   $('filmDrive').addEventListener('click', () => setMode('drive'));
   if (reduced) { ui.prev.hidden = ui.next.hidden = false; }
   if (!viewer.requestFullscreen) ui.full.hidden = true;
@@ -3466,7 +3474,7 @@ const FILM = (() => {
     toggle();
   });
 
-  // ===== Ses: yalnız “Ses” açıkken; hepsi sentez. Vuruşlar parçaların oturma anından (ızgarada), esintiler hareketin süresinden gelir =====
+  // ===== Ses: yalnız “Ses” açıkken; müzik ve final kayıttan, mekanik sesler sentez. Vuruşlar parçaların oturma anından (ızgarada), esintiler hareketin süresinden gelir =====
   const SFX = [];                                                     // { t, k: tür, w: şiddet, z: boy (cm), p: yer, d: süre, r: küçük fark }
   const sfx = (t, k, w, o = {}) => SFX.push({ t, k, w, z: 12, p: null, r: rnd() * 2 - 1, d: 0, ...o });
   function score() {
@@ -3485,11 +3493,6 @@ const FILM = (() => {
     sfx(B(28), 'hizli', 0.7, { d: 1.1 }); sfx(B(30), 'hizli', 0.6, { d: 0.6 }); sfx(B(56), 'hizli', 0.9, { d: 2.9 }); sfx(B(89), 'hizli', 0.6, { d: 0.55 });
     sfx(B(69), 'inis', 1); sfx(B(69) + 0.03, 'yay', 0.9); sfx(B(93), 'hizli', 1, { d: 0.6 }); sfx(B(97.5), 'hizli', 0.8, { d: 0.9 });
     sfx(T_SHUT, 'kilit', 1); sfx(T_WAKE, 'uyan', 1);
-    // Sentez müziğin nabzı aynı ızgarada: iki vuruşta bir → her vuruş → yarım vuruş; kaput kapanınca susar
-    for (let i = 16; i < 206; i++) {
-      const q = (i - 16) / 190;
-      if (q < 0.3 ? i % 4 === 0 : q < 0.62 ? i % 2 === 0 : true) sfx(B(i / 2), 'nabiz', (0.35 + 0.45 * q) * (i % 2 ? 0.55 : 1), { r: i % 8 ? 0 : 1 });
-    }
     for (let i = SFX.length; i--;) if (SFX[i].t > T_WAKE + 0.01) SFX.splice(i, 1);      // finalin motoru, patinajı ve geçişi kayıttan (FILM_FINAL)
     SFX.sort((a, b) => a.t - b.t);
   }
@@ -3505,16 +3508,14 @@ const FILM = (() => {
     for (let ch = 0; ch < 2; ch++) { const q = ir.getChannelData(ch); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / q.length) ** 4 * 0.5; }
     const room = c.createConvolver(), wet = c.createGain();
     room.buffer = ir; wet.gain.value = 0.28; room.connect(wet).connect(comp);
-    const lane = (type, f, dst) => { const o = c.createOscillator(), k = c.createGain(); o.type = type; o.frequency.value = f; k.gain.value = 0; o.connect(k).connect(dst); o.start(); return { o, k }; };
-    const bedF = c.createBiquadFilter(), kis = c.createGain();
-    bedF.type = 'lowpass'; bedF.frequency.value = 180; bedF.Q.value = 2; bedF.connect(mus); kis.connect(mus);
-    snd = { c, out, fx, mus, room, noise, bedF, kis, fin: null, finSrc: null, finAt: 0, on: false, bed: [lane('sawtooth', 36.7, bedF), lane('sawtooth', 36.9, bedF), lane('triangle', 55, bedF)],
-      open: [73.4, 110, 146.8, 220, 277.2].map((f, i) => lane(i > 2 ? 'triangle' : 'sawtooth', f * (1 + (i % 2 ? 0.0015 : -0.0015)), bedF)), el: null, elOk: false };
+    const kis = c.createGain();
+    kis.connect(mus); fx.gain.value = 0.6;                            // müzikle mekanik sesler vurmalı çalgı gibi arkada durur
+    snd = { c, out, fx, mus, room, noise, kis, fin: null, finSrc: null, finAt: 0, on: false, el: null, elOk: false };
     if (FILM_MUZIK) {
       const el = new Audio();
       fetch(FILM_MUZIK).then((q) => (q.ok ? q.blob() : Promise.reject())).then((b) => { el.src = URL.createObjectURL(b); }).catch(() => { snd.el = null; });   // bütün dosya: sunucu aralık (Range) vermese de sarılabilir
-      el.addEventListener('canplay', () => { snd.elOk = true; fx.gain.value = 0.6; }, { once: true });   // müzikle mekanik sesler vurmalı çalgı gibi arkada durur
-      el.addEventListener('error', () => { snd.el = null; snd.elOk = false; fx.gain.value = 1; });
+      el.addEventListener('canplay', () => { snd.elOk = true; }, { once: true });
+      el.addEventListener('error', () => { snd.el = null; snd.elOk = false; });
       c.createMediaElementSource(el).connect(kis);
       snd.el = el;
     }
@@ -3567,8 +3568,7 @@ const FILM = (() => {
     yuvar(e, t, d) { hiss(d, 150 * (1 + 0.15 * e.r), 1.1, 0.5, t, e.d, 'bandpass', 0.2).exponentialRampToValueAtTime(70, t + e.d); },
     inis(e, t, d) { ping(d, 95, 30, 1.1 * e.w, t, 0.7); hiss(d, 340, 0.7, 0.9 * e.w, t, 0.2, 'lowpass'); PLAY.metal({ ...e, z: 46, w: 1 }, t + 0.01, d); },
     kilit(e, t, d) { hiss(d, 3200, 5, 0.9, t, 0.02); hiss(d, 520, 0.8, 1, t, 0.1, 'lowpass'); ping(d, 110, 36, 1.1, t, 0.4); ping(d, 760, 700, 0.14, t + 0.05, 0.1, 'triangle'); },
-    uyan(e, t, d) { ping(d, 82, 24, snd.elOk ? 0.7 : 1.5, t, 2.2); ping(d, 146.8, 73.4, 0.5, t, 1.4, 'triangle'); hiss(d, 700, 0.5, 0.7, t, 0.5, 'lowpass'); hiss(d, 6000, 0.8, 0.1, t, 1.2); },
-    nabiz(e, t) { if (snd.elOk) return; ping(snd.mus, e.r ? 98 : 82, 37, 0.55 * e.w, t, 0.22); hiss(snd.mus, 5200, 2, 0.03 * e.w, t, 0.03); },
+    uyan(e, t, d) { ping(d, 82, 24, 0.7, t, 2.2); ping(d, 146.8, 73.4, 0.5, t, 1.4, 'triangle'); hiss(d, 700, 0.5, 0.7, t, 0.5, 'lowpass'); hiss(d, 6000, 0.8, 0.1, t, 1.2); },
   };
   // Durdurma, sarma, sekme değişimi: çalan her şey kısa sönümle kesilir; sarılan yerden sesler yeniden başlar
   function hush() {
@@ -3586,13 +3586,8 @@ const FILM = (() => {
     if (!on) { if (snd.on) hush(); snd.on = false; return; }
     snd.on = true;
     snd.out.gain.setTargetAtTime(0.75, now, 0.03);
-    const run = t, set = (l, g, f) => { l.k.gain.setTargetAtTime(g, now, 0.05); if (f) l.o.frequency.setTargetAtTime(f, now, 0.05); };
-    if (snd.elOk && cur.playing) { if (snd.el.paused) snd.el.play().catch(() => {}); if (Math.abs(snd.el.currentTime - t) > 0.3 && !snd.el.seeking) snd.el.currentTime = Math.min(t + 0.04, DUR - 0.05); }
-    const q = cl(t / T_SHUT), syn = snd.elOk ? 0 : 1, bed = syn * (t < T_SHUT ? smooth(t / 3) * (0.16 + 0.12 * q) : 0), root = [1, 1, 0.891, 1.189][Math.floor((t - RITIM.ofset) / (BT * 16)) & 3];
-    snd.bed.forEach((l, i) => set(l, bed * [1, 0.8, 0.7][i], [36.7, 36.95, 55][i] * root));
-    const x = run - T_WAKE, op = syn * (x > 0 ? Math.min(1, x / 0.5) * (0.35 + 0.65 * Math.exp(-x * 0.35)) : 0) * (cur.ended ? 0.25 : 1);
-    snd.open.forEach((l, i) => set(l, op * [0.13, 0.1, 0.09, 0.08, 0.05][i]));
-    snd.bedF.frequency.setTargetAtTime(x > 0 ? 500 + 1500 * smooth(x / 3) : 130 + 420 * q * q, now, 0.08);
+    if (snd.elOk && cur.playing) { if (Math.abs(snd.el.currentTime - t) > 0.3 && !snd.el.seeking) snd.el.currentTime = Math.min(t + 0.04, DUR - 0.05); if (snd.el.paused) snd.el.play().catch(() => {}); }
+    const x = t - T_WAKE;
     // Final kaydı: 0. saniyesi uyanış; film saatine bağlanır, film saati kayarsa yeniden hizalanır
     snd.kis.gain.setTargetAtTime(1 - 0.44 * smooth((t - 68.025) / 0.15) * (1 - smooth((t - 70.125) / 0.15)), now, 0.02);   // patinaj ve geçişte müzik 5 dB geride
     if (snd.fin && cur.playing && x > -0.3 && x < snd.fin.duration - 0.05) {
@@ -3604,14 +3599,14 @@ const FILM = (() => {
         snd.finSrc = n; snd.finAt = t1 - off;
       }
     }
-    if (!cur.playing) return;
+    if (!cur.playing || !snd.elOk) return;                           // müzik yokken tek başına mekanik ses de çalmaz
     const n = {};
     for (const e of SFX) {
       if (e.t > t) break;
       if (e.t <= t0 && !(t0 === 0 && e.t === 0)) continue;
       if ((live.size > 60 && e.w < 0.6) || (n[e.k] = (n[e.k] || 0) + 1) > 2) continue;      // aynı anda aynı sesten en çok iki
-      PLAY[e.k](e, now + 0.005, e.k === 'nabiz' ? null : place(e, 0.8 + 0.12 * e.r));
-      if (e.w > 0.65 && e.k !== 'hava' && e.k !== 'nabiz') duck((e.k === 'inis' || e.k === 'kilit' ? 0.5 : 0.28) * (snd.elOk ? 0.5 : 1));
+      PLAY[e.k](e, now + 0.005, place(e, 0.8 + 0.12 * e.r));
+      if (e.w > 0.65 && e.k !== 'hava') duck((e.k === 'inis' || e.k === 'kilit' ? 0.5 : 0.28) * 0.5);
     }
   }
 
@@ -3647,6 +3642,16 @@ const FILM = (() => {
     camera.updateProjectionMatrix();
     efekt(true);
     apply(); sync();
+    // İlk kez film ortasında görünecek malzemeler ve duman şimdiden, arka planda derlenir: vuruş anında kare takılmaz
+    if (!keep.derli) {
+      keep.derli = true;
+      const vis = NODES.map((n) => N[n].node.visible), rt = renderer.getRenderTarget();
+      for (const n of NODES) N[n].node.visible = true;
+      renderer.setRenderTarget(composer.renderTarget1); renderer.compile(scene, camera);
+      renderer.setRenderTarget(DUM.rt); renderer.compile(DUM.sc, camera);
+      renderer.setRenderTarget(rt);
+      NODES.forEach((n, i) => { N[n].node.visible = vis[i]; });
+    }
   }
   // Gövde boyası filmde yarı mat: ışık şeridi yüzeylerden kayarak okunur. Çıkışta eski değer
   let _paint = null;
