@@ -2048,14 +2048,14 @@
   {
    "ad": "J_HALL",
    "sinif": "sasi",
-   "aile": "xh",
-   "pim": 3,
-   "dizilis": "1x3",
+   "aile": "ph",
+   "pim": 4,
+   "dizilis": "1x4",
    "anahtar": "",
    "takma": "tezgah",
    "canli_uc": "",
-   "not": "3,3 V’ta çalışan Hall anahtarı (A3144 değil: 4,5 V ister)",
-   "govde_mm": [9.9, 5.8, 9.8],
+   "not": "3,3 V’ta çalışan Hall anahtarı (A3144 değil: 4,5 V ister). 4 pimli PH: XH kartın önüne sığmıyor, 3 pimli olsa J_ESCS ile karışırdı",
+   "govde_mm": [9.9, 7.6, 4.8],
    "kablo": {"boy_cm": 14, "kanalda": false, "tur": "ince", "demet_cap_mm": 2.0, "bukulme_mm": 10.0, "temas": 2},
    "temas": 2,
    "a": {
@@ -2063,7 +2063,8 @@
     "pimler": [
      {"no": 1, "hat": "V3_ANA", "yon": "c", "i_max": 0.005, "i_tip": 0.003, "awg": 26},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.005, "i_tip": 0.003, "awg": 26},
-     {"no": 3, "hat": "HALL", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26}
+     {"no": 3, "hat": "HALL", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
+     {"no": 4, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 26}
     ]
    },
    "b": {
@@ -2071,7 +2072,8 @@
     "pimler": [
      {"no": 1, "hat": "V3_ANA", "yon": "g", "i_max": 0.005, "i_tip": 0.003, "awg": 26},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.005, "i_tip": 0.003, "awg": 26},
-     {"no": 3, "hat": "HALL", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26}
+     {"no": 3, "hat": "HALL", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
+     {"no": 4, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 26}
     ]
    }
   },

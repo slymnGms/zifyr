@@ -1,0 +1,104 @@
+(footprint "MINI_Keystone3549-2_yatik_VARSAYIM"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(uuid "c3e03907-816e-49fb-b563-dff613f731c4")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "MINI_Keystone3549-2_yatik_VARSAYIM"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "8d80d885-ddf6-41bd-99b4-0036b164e266")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "20373043-4094-4f41-af65-6fb8c09429d0")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d6b1ad44-000f-4aef-8cc4-58552a75bd6e")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -5.25 -6.5)
+		(end 14.85 6.5)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "0ccb26fe-4bdb-4447-84d3-66295781eb8b")
+	)
+	(fp_rect
+		(start -5 -6.25)
+		(end 14.6 6.25)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "ce71c3e5-73d0-4118-a367-5e9297aa59b2")
+	)
+	(pad "1" thru_hole circle
+		(at -3.5 -4.05)
+		(size 3.2 3.2)
+		(drill 1.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "04acadef-49c3-4a71-afa0-89121e38ba8b")
+	)
+	(pad "1" thru_hole circle
+		(at 3.5 -4.05)
+		(size 3.2 3.2)
+		(drill 1.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "d8efa413-8364-45d4-86f2-e387b029b820")
+	)
+	(pad "2" thru_hole circle
+		(at -3.5 4.05)
+		(size 3.2 3.2)
+		(drill 1.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "91ec6781-e10d-4986-8c01-8b1adfa040dd")
+	)
+	(pad "2" thru_hole circle
+		(at 3.5 4.05)
+		(size 3.2 3.2)
+		(drill 1.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "fbd442a4-539e-4309-89c8-bf443f6f2d4b")
+	)
+	(embedded_fonts no)
+)

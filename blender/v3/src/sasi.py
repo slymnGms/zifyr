@@ -10,7 +10,9 @@ shockr_*, ulink_*, dogbone_*, tierod_F*, wheel_*. Pivot olculeri bu dosyanin bas
 """
 import bpy
 import bmesh
+import json
 import math
+import os
 from mathutils import Vector, Matrix
 import ortak as o
 import demet
@@ -44,6 +46,7 @@ XT_X, XT_Z = 9.0, 6.5         # pil XT60 soketi (giris karti): agiz arkaya bakar
 P2_X = 7.15                   # anahtar -> dagitim guc yolu (sol yan korumanin ustu)
 DIST = dict(x=(3.5, 7.6), s=(15.9, 18.3), z=2.9, kat=(4.4, 17.0), q=(6.4, 16.6))   # dagitim karti (ust yuz z)
 HALL_Z = 3.75
+KART = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../elektrik/kicad/model.json')))      # guc kartinin gercek yerlesimi: elektrik/kicad/modele.py yazar (cm, x / s)
 SV1_Z = 3.6                   # direksiyon servosu kablo cikisi = sag yoldaki serit yuksekligi
 XT_S = 31.8                   # XT60 + anahtar braketi (sol kapagin arkasi)
 CORNERS = (('FL', 1, True), ('FR', -1, True), ('RL', 1, False), ('RR', -1, False))
@@ -529,10 +532,13 @@ def build(coll):
            (5.95, 27.35), (5.95, 27.25), (2.45, 27.25), (2.45, 28.2), (2.95, 28.2), (2.95, 32.2), (4.1, 32.2), (4.1, 33.2), (1.7, 33.2)]
     PEN = [(1.85, 2.55, 28.35, 30.3), (1.85, 2.55, 31.8, 32.2), (6.35, 7.5, 31.8, 32.35)]
     alt_taban.levha(g, [(x_, s_ - HLs) for x_, s_ in DIS], [alt_taban.daire(vx, vs - HLs, .34) for vx, vs in FV] + [alt_taban.dik(a_, b_, c_ - HLs, d_ - HLs) for a_, b_, c_, d_ in PEN], gz - .46, gz - .30, PB)
-    VG = [(2.1, 27.6), (7.38, 28.8), (5.75, 34.5), (7.2, 34.5), (3.6, 32.6), (6.1, 32.1)]              # arka iki vida fislerin ve ana sigortanin onunde: ustten acik
-    for vx, vs in VG:
-        g.cyl(Q(vx, vs, gz - .16 - .15), .3, .3, PB, seg=8)                                           # kart direkleri (alt bosluk 3 mm)
-        g.cyl(Q(vx, vs, gz - .16 - .2), .2, .4, 'brass', seg=8)
+    VG = [tuple(v) for v in KART['vida']]              # arka iki vida fislerin ve ana sigortanin onunde: ustten acik
+    for i, (vx, vs) in enumerate(VG):
+        g.cyl(Q(vx, vs, gz - .16 - .15), min(.3, gx1 - vx), .3, PB, seg=8)                                           # kart direkleri (alt bosluk 3 mm)
+        if i == KART['pim']:                                                                           # kopru telinin alti: vida yerine konumlama pimi (kart deligi O3,2)
+            g.cyl(Q(vx, vs, gz - .09), .145, .28, PB, seg=12)
+        else:
+            g.cyl(Q(vx, vs, gz - .16 - .2), .2, .4, 'brass', seg=8)
     for px, ps in tt.X0_PIM:                                                                           # iki konik kilavuz pim (O5 mm), ucu tt.X0_PIM_UC
         xa = gx0 if px < gx0 else gx1
         g.box(Q((xa + px) / 2, ps, gz - (.21 if px < gx0 else .38)), (abs(px - xa) + .6, .9, .10 if px < gx0 else .14), PB)        # sol dil orta diferansiyelin ust plakasinin (z 6.78) ustunden gecer
@@ -542,38 +548,24 @@ def build(coll):
     for i, (vx, vs) in enumerate(FV):
         tt.bagla(coll, 'v_gucb_%d' % (i + 1), 'guc_braket', 'chassis_plate', Q(vx, vs, o.TUB_TOP + .3), -Z, 'M3x8', 'tezgah', t=.3)
     g = G("guc_karti", coll)
-    g.box(Q((gx0 + gx1) / 2, (gs0 + gs1) / 2, gz - .08), (gx1 - gx0, gs1 - gs0, .16), 'pcb_black')
+    alt_taban.levha(g, [(gx0, gs0 - HLs), (gx1, gs0 - HLs), (gx1, gs1 - HLs), (gx0, gs1 - HLs)], [alt_taban.daire(vx, vs - HLs, .165) for vx, vs in VG], gz - .16, gz, 'pcb_black')
     def kp(x, s_, w, l, h, m='chip'):
         g.box(Q(x, s_, gz + h / 2), (w, l, h), m)
-    kp(5.62, 36.45, 4.1, 1.2, 1.0, 'fuse')                                   # F0: MIDI 60 A sigorta (M5 saplamali)
-    # elektrik/yerlesim denemesinin 3 mm'den buyuk parcalari: (ad, x, s, en, boy, yukseklik, yuz 0 ust / 1 alt, malzeme)
-    PAR = [('CB3', 2.96, 34.17, 0.84, 1.8, 0.82, 0, 'cap'), ('CB1', 6.3, 35.31, 1.8, 0.84, 0.82, 0, 'cap'), ('CB2', 4.4, 34.56, 1.8, 0.84, 0.82, 0, 'cap'),
-           ('J_ESCSW', 5.84, 33.5, 0.59, 0.45, 0.5, 0, 'jst'), ('RS1', 5.61, 36.44, 1.02, 0.68, 0.1, 1, 'silver'), ('D1', 4.88, 35.46, 0.81, 0.62, 0.26, 0, 'chip'),
-           ('Q22', 5.58, 30.56, 0.54, 0.62, 0.11, 1, 'chip'), ('Q11', 3.36, 30.4, 0.62, 0.54, 0.11, 1, 'chip'), ('Q12', 3.36, 31.1, 0.62, 0.54, 0.11, 1, 'chip'),
-           ('Q24', 5.58, 31.34, 0.54, 0.62, 0.11, 1, 'chip'), ('Q21', 6.88, 29.61, 0.54, 0.62, 0.11, 1, 'chip'), ('Q23', 5.91, 32.8, 0.62, 0.54, 0.11, 0, 'chip'),
-           ('L1', 2.83, 32.23, 0.75, 0.77, 0.7, 0, 'chip'), ('Q31', 5.58, 28.79, 0.62, 0.54, 0.11, 1, 'chip'), ('Q33', 3.85, 31.76, 0.62, 0.54, 0.11, 1, 'chip'),
-           ('Q32', 6.5, 33.54, 0.62, 0.54, 0.11, 1, 'chip'), ('U9', 4.7, 34.2, 0.66, 0.51, 0.12, 1, 'chip'), ('K1', 4.7, 34.76, 0.7, 0.44, 0.23, 1, 'chip'),
-           ('FB4', 2.7, 34.45, 0.32, 0.7, 0.27, 1, 'fuse'), ('RPD2', 6.3, 28.61, 0.7, 0.34, 0.08, 0, 'chip'), ('F4', 3.95, 31.02, 0.32, 0.7, 0.27, 1, 'fuse'),
-           ('FB1', 3.1, 34.45, 0.32, 0.7, 0.27, 1, 'fuse'), ('FB2', 2.15, 33.0, 0.7, 0.32, 0.27, 0, 'fuse'), ('RPD1', 6.33, 28.61, 0.7, 0.34, 0.08, 1, 'chip'),
-           ('FB3', 2.1, 32.4, 0.32, 0.7, 0.27, 0, 'fuse'), ('PTC1', 7.33, 28.15, 0.35, 0.5, 0.1, 0, 'chip'), ('U6', 2.85, 33.02, 0.51, 0.31, 0.11, 0, 'chip'),
-           ('DC', 3.26, 31.77, 0.39, 0.56, 0.25, 1, 'chip'), ('DV', 2.2, 30.04, 0.56, 0.39, 0.25, 1, 'chip'), ('U8', 3.3, 33.42, 0.51, 0.31, 0.11, 1, 'chip'),
-           ('CO1', 3.49, 32.06, 0.38, 0.28, 0.27, 0, 'chip'), ('U1', 5.6, 35.83, 0.51, 0.31, 0.11, 1, 'chip'), ('CV', 3.94, 30.39, 0.28, 0.38, 0.27, 1, 'chip'),
-           ('CE2', 5.26, 27.84, 0.38, 0.28, 0.27, 1, 'chip'), ('CO3', 3.61, 33.19, 0.28, 0.38, 0.27, 0, 'chip'), ('U5', 2.81, 32.21, 0.29, 0.39, 0.1, 1, 'chip'),
-           ('CE1', 7.34, 27.66, 0.38, 0.28, 0.27, 0, 'chip'), ('U2', 5.4, 31.93, 0.3, 0.3, 0.11, 1, 'chip'), ('U3', 2.76, 30.41, 0.33, 0.33, 0.08, 1, 'chip'),
-           ('CO2', 2.34, 29.56, 0.28, 0.38, 0.27, 1, 'chip'), ('CI2', 3.24, 33.81, 0.38, 0.28, 0.27, 1, 'chip'), ('CP1', 6.39, 36.44, 0.28, 0.38, 0.27, 1, 'chip'),
-           ('CO4', 2.34, 29.09, 0.28, 0.38, 0.27, 1, 'chip'), ('CP2', 6.14, 35.84, 0.38, 0.28, 0.27, 1, 'chip'), ('D2', 6.21, 33.96, 0.53, 0.29, 0.24, 0, 'chip'),
-           ('U4', 5.7, 28.8, 0.3, 0.3, 0.11, 0, 'chip'), ('CI1', 3.61, 33.66, 0.28, 0.38, 0.27, 0, 'chip')]
-    for _n, x_, s_, w_, l_, h_, yuz_, m_ in PAR:
-        if _n[:2] == 'CB':                                                 # 470 uF yatik kapasitor
-            g.cyl(Q(x_, s_, gz + .41), .4, max(w_, l_) - .3, m_, d=X if w_ > l_ else Y, seg=14)
+    kp(KART['f0'][0], KART['f0'][1], 4.1, 1.2, 1.0, 'fuse')                                   # F0: MIDI 60 A sigorta (M5 saplamali)
+    # KiCad yerlesimindeki 6 mm2'den buyuk parcalar: (ad, x, s, en, boy, yukseklik, yuz 0 ust / 1 alt, malzeme)
+    for _n, x_, s_, w_, l_, h_, yuz_, m_ in KART['parca']:
+        if m_ == 'cap':                                                    # 470 uF dik kapasitor
+            g.cyl(Q(x_, s_, gz + h_ / 2), .4, h_, m_, d=Z, seg=16)
         else:
             g.box(Q(x_, s_, gz + h_ / 2 if not yuz_ else gz - .16 - h_ / 2), (w_, l_, h_), m_)
     def yatik(x0_, x1_, sc, en, gov, kal, yon):                            # yatik bicak sigorta: yuva (yalitkan kapakli) + karta paralel govde
         g.box(Q((x0_ + x1_) / 2, sc, gz + .35), (x1_ - x0_, en, .7), 'plastic2')
         xg = x0_ if yon < 0 else x1_
         g.box(Q(xg + yon * gov / 2, sc, gz + .31), (gov, en - .16, kal), 'fuse')
-    yatik(2.90, 3.90, 29.22, 2.07, 1.18, .51, -1)                          # F1: ATO 20 A + Keystone 3550 (6,2 mm) + kapak; govde ayrikken sola cekilir
-    yatik(5.52, 6.52, 29.64, 1.25, .98, .38, 1)                            # F3: mini 5 A + Keystone 3549-2 (olcusu varsayim: 12,5 x 10 x 7 mm); saga cekilir
+    f1x, f1s = KART['f1']
+    yatik(f1x - .475, f1x + .525, f1s, 2.07, 1.18, .51, -1)                          # F1: ATO 20 A + Keystone 3550 (6,2 mm) + kapak; govde ayrikken sola cekilir
+    f3x, f3s = KART['f3']
+    yatik(f3x - .5, f3x + .5, f3s, 1.25, .98, .38, 1)                            # F3: mini 5 A + Keystone 3549-2 (olcusu varsayim: 12,5 x 10 x 7 mm); saga cekilir
     x0c = Q(tt.X0['x'], tt.X0['s'], gz)
     fl, hd, dl, dw = tt.X0['flans'], tt.X0['h_disi'], tt.X0['disi_L'], tt.X0['disi_W']      # X0 disi yari (pil tarafi: korumali; erkek govde karta 1,4 mm yaklasir: ayak izinde, 59 x 15 mm, baska parca olmaz): flans + iki pim kanalli govde
     g.box(x0c + Z * (fl / 2), (.96, 5.76, fl), 'jst')
@@ -582,15 +574,22 @@ def build(coll):
     for i in range(13):                                                    # devre aralari (4,2 mm adim)
         for dx in (-.225, .225):
             g.box(x0c + X * dx + Y * (.42 * (i - 6)) + Z * ((fl + hd) / 2), (.35, .08, hd - fl), 'jst')
-    soket(g, 'GUC_JBAT', 'xt60', Q(gx0, 36.35, gz + .42), -X, Z)
-    soket(g, 'GUC_JBAL', 'xh4', Q(gx0, 34.45, gz + .30), -X, Z)
-    soket(g, 'GUC_JNTC', 'ph2', Q(gx0, 33.5, gz + .21), -X, Z)
-    soket(g, 'GUC_JESC', 'xt60', Q(6.3, gs0, gz + .42), -Y, Z)
-    soket(g, 'GUC_JESCS', 'ph3', Q(4.75, gs0, gz + .21), -Y, Z)
-    soket(g, 'GUC_JHALL', 'xh3', Q(3.85, gs0, gz + .30), -Y, Z)
-    soket(g, 'GUC_JSTEER', 'servo', Q(2.92, gs0 + .03, gz + .22), -Y, Z)
+    # motor donusunun kopru teli (W1 - W2, 12 AWG silikon): kart ustunde, parcalara >= 0,4 mm
+    tel = [Q(x_, s_, gz + z_) for x_, s_, z_ in KART['tel']]
+    for a_, b_ in zip(tel, tel[1:]):
+        lo = min(a_.z, b_.z) - gz
+        ek = (b_ - a_).normalized() * .04                                  # parcalar ust uste biner: bukumde aralik kalmaz
+        g.rod(a_ - ek * (lo >= .12), b_ + ek, .125 if lo < .12 else .225, 'silver' if lo < .12 else 'w_black', seg=12)
+    F_ = KART['fis']                                                       # agizlar kart kenarinda, yer KiCad'den
+    soket(g, 'GUC_JBAT', 'xt60', Q(gx0, F_['J_BAT'][1], gz + .42), -X, Z)
+    soket(g, 'GUC_JBAL', 'xh4', Q(gx0, F_['J_BAL'][1], gz + .30), -X, Z)
+    soket(g, 'GUC_JNTC', 'ph2', Q(gx0, F_['J_NTC'][1], gz + .21), -X, Z)
+    soket(g, 'GUC_JESC', 'xt60', Q(F_['J_ESC'][0], gs0, gz + .42), -Y, Z)
+    soket(g, 'GUC_JESCS', 'ph3', Q(F_['J_ESCS'][0], gs0, gz + .21), -Y, Z)
+    soket(g, 'GUC_JHALL', 'ph4', Q(F_['J_HALL'][0], gs0, gz + .21), -Y, Z)
+    soket(g, 'GUC_JSTEER', 'servo', Q(F_['J_STEER'][0], gs0 + .03, gz + .22), -Y, Z)
     g.done()
-    for i, (vx, vs) in enumerate(VG):
+    for i, (vx, vs) in enumerate([v for k, v in enumerate(VG) if k != KART['pim']]):
         tt.bagla(coll, 'v_guc_%d' % (i + 1), 'guc_karti', 'guc_braket', Q(vx, vs, gz), -Z, 'M3x6', 'tezgah', t=.16)
     for i in range(4):                                                     # 4 govde diregi: iskelet buraya vidalanir (kayit iskelet.py'de)
         pass

@@ -250,8 +250,8 @@ U10 TPS70933DBVR [K12]: 1 IN = P_AO + 1 µF, 2 GND, 3 EN = boş (açık), 4 NC, 
 | J_BAL XH-4 | 1 CELL_BN, 2 CELL_B1, 3 CELL_B2, 4 CELL_BP |
 | J_ESC XT60PW-F | ESC_P, ESC_N |
 | J_ESCS PH-3 | 1 ESC_SG (10 Ω → GND), 2 BEC: netlist’te bağlı değil, yalnız P6 ölçümüne bağlanması önerildi (6.1), 3 ESC_PWM ← 100 Ω ← X0-7; 10 kΩ GND’ye |
-| J_HALL XH-3 | 1 V3_ANA, 2 GND, 3 HALL → X0-6 |
-| J_NTC PH-2 | 1 NTC_PIL, 2 GND |
+| J_HALL PH-4 | 1 V3_ANA, 2 GND, 3 HALL → X0-6, 4 boş (J_ESCS ile karışmasın diye 4 pimli) |
+| J_NTC PH-2 | 1 NTC_PIL, 2 SGND (netlist’te GND; J_BAT eksisinde birleşir) |
 
 X0: 1, 2, 13, 14 VBAT · 3, 9, 15, 21 GND · 4 SGND · 5 SDA · 6 HALL · 7 ESC_PWM · 8 PWR_KILL_N · 10 BAL_BN · 11 BAL_B1 · 12 CHG_P · 16 V3_ANA · 17 SCL · 18 STEER_PWM · 19 PWR_BTN · 20 CHG_PRESENT_N · 22 CHG_N · 23 BAL_B2 · 24 BAL_BP. Netlist’le birebir aynı.
 
@@ -405,14 +405,15 @@ Fiyatlar ABD doları, en küçük adet. **LCSC** = lcsc.com ürün araması, 23 
 | D3, V33C_G diyodu | Diodes BAT54-7-F | SOT-23 | 2 | 0,04 | 29.820 | LCSC C106920 |
 | 10 µF 50 V X7R | Murata GRM32ER71H106KA12L | 1210 | 7 | 0,28 | 14.175 | LCSC C77102 |
 | 47 µF 16 V X5R | Murata GRM32ER61C476KE15L | 1210 | 4 | 0,25 | 39.085 | LCSC C77101 |
-| 470 µF 25 V | Panasonic EEUFR1E471Y | Ø 8 × 15 | 3 | 0,28 | 220 | LCSC C264062 |
+| 470 µF 25 V **[?]** | seçilmedi: dik, Ø 8 × 11,5 (6.2.2). EEUFR1E471Y Ø 8 × 15’tir, 12 mm sınırına sığmaz | Ø 8 × 11,5 | 3 | – | – | – |
 | J_BAT | Amass XT60PW-M | yatık | 1 | 0,59 | 81.559 | LCSC C98732 |
 | J_ESC | Amass XT60PW-F | yatık | 1 | 0,65 | 81.509 | LCSC C428722 |
+| Köprü teli W1–W2 | 12 AWG silikon, ≈ 60 mm (6.2.2) | elle lehim | 1 | – | – | – |
 | X0 (kalay) | Molex 15-24-7240 | 2×12 | 1 | 4,87 | **30** | LCSC C586540; ANA KART eşi 15-24-6242, bkz. 6.2 |
-| J_BAL | JST B4B-XH-A(LF)(SN) | XH | 1 | 0,05 | 345.020 | LCSC C144395 |
-| J_HALL | JST B3B-XH-A(LF)(SN) | XH | 1 | 0,05 | 283.140 | LCSC C144394 |
-| J_ESCS | JST B3B-PH-K-S(LF)(SN) | PH | 1 | 0,04 | 302.410 | LCSC C131339 |
-| J_NTC | JST B2B-PH-K-S(LF)(SN) | PH | 1 | 0,03 | 304.780 | LCSC C131337 |
+| J_BAL | JST S4B-XH-A (yandan takılan) | XH | 1 | bakılmadı | bakılmadı | önceki satırdaki B4B üstten takılıyordu |
+| J_HALL | JST S4B-PH-K-S (yandan) | PH | 1 | bakılmadı | bakılmadı | |
+| J_ESCS | JST S3B-PH-K-S (yandan) | PH | 1 | bakılmadı | bakılmadı | |
+| J_NTC | JST S2B-PH-K-S (yandan) | PH | 1 | bakılmadı | bakılmadı | |
 | Pil NTC’si | TDK B57861S0103F040 | telli | 1 | 0,48 | 10.237 | LCSC C209896 (4) |
 | D2, 2 × 47 Ω 2512, ESD, J_STEER | seçilmedi | – | – | bulunamadı | bulunamadı | değer ve sınıf şemada |
 | Küçük R ve C (0603) | değerler şemada | 0603 | – | bakılmadı | bakılmadı | – |
@@ -484,7 +485,7 @@ Altın ile kalay çiftlenmez: Molex açıkça yasaklıyor [K28]. **Karar: kalay 
 | Kat levhasının iki dili (X0’ın iki yanı, s 30,3–31,7) ve arka sağdaki dil | 0,4 mm: **parça yok** |
 | ANA KART’ın arkasında kalan son 25 mm | kat levhası ve ANA KART yok; sınırı kablolar belirler |
 
-470 µF kapasitörler (Ø 8 × 15) yatık konur.
+470 µF kapasitörler dik konur (Ø 8 × 11,5; 6.2.2).
 
 **F1 ve F3: yatık bıçak sigorta.**
 
@@ -521,6 +522,58 @@ Altın ile kalay çiftlenmez: Molex açıkça yasaklıyor [K28]. **Karar: kalay 
 - **Sınanmayan:** yolların çizilebilirliği, ısı ve düşürücünün gürültüsü. Bazı parçalar ideal yerinden uzak düşebilir. Kesin cevap KiCad çiziminde.
 - XT60 fişlerinin karta oturan boyu modeldeki 12 mm’dir (T); gerçeği daha uzunsa yer daralır.
 - Çizimler: [60 × 99](yerlesim/yerlesim_60x99.png), [60 × 95](yerlesim/yerlesim_60x95.png).
+
+#### 6.2.2 KiCad kartı: gerçek kılıflarla
+
+Kaynak: [`kicad/guc_devre.py`](kicad/guc_devre.py) (219 öğe, 124 ağ, bacak bacak). Sıra: `kilif.py` → `yerlestir.py` → `yol.py` → `elle.py` → `kart.py` → `sina_kart.py` → `modele.py` (3D model için parça listesi); çıktı [`kicad/guc.kicad_pcb`](kicad/guc.kicad_pcb), [görünüm](kicad/kart.png), [dört bakır katı](kicad/katlar.png). KiCad şema sayfası (`.kicad_sch`) yok. Yolları kendi yazdığımız çizici (`yol.c`) çizdi; bir devre kartı uzmanı bakmadı.
+
+**4 kat, hepsi 2 oz. Bütün bağlantılar çizili, KiCad denetiminde hata yok.** En dar yol ve boşluk 0,2 mm, geçiş deliği 0,6 / 0,3 mm.
+
+| Kat | İçinde |
+|---|---|
+| Üst, alt | parçalar, sinyal, güç adaları, boş yerlerde toprak |
+| İç 1 | solda GND, sağda ESC_N (motor dönüşü) |
+| İç 2 | sağda P (pil artı), arkada ESC_N şeridi, solda GND ve küçük güç adaları |
+
+- **Motorun gidişi ve dönüşü** sağ şeritte üst üstedir; halka alanı küçük kalır.
+- **Üç 470 µF da dik** (Ø 8 × 11,5): yatık sığmıyor.
+- **Dört Q2 elle sabitlendi:** J_ESC’in dibinde, iki yüzde simetrik. Serbest bırakılınca 45 mm dağılıyorlardı; akım eşit bölünmezdi. Kapı yolları 2–24 mm; Q2 sürekli açık bir anahtar, PWM yapmaz.
+- **6 V düşürücü elle dizildi:** anahtarlama ağları kısa (U5_CB 8, U5_RB 2, U5_SW 14 mm). Test uzamalarını yakalar.
+- **Dar aralıklı kılıfların padleri inceltildi** (VSSOP, SOT-23-8): 2 oz bakırda padler arası en az 0,2 mm kalsın diye.
+- **XT60:** KiCad kılıfında pad 1 **eksi**. Eşleme `kilif.py`’de çevrilir, `test_kicad_kart.py` kılıftaki + işaretine bakarak sınar.
+- **X0:** delikler Molex SDA-42385 s. 1’den (4,20 / 5,50 mm, Ø 1,40; iki Ø 3,00 sabitleme deliği, 55,60 mm). Mini-Fit Jr. kılıfı kullanılamaz: ikinci sıra ters tarafta kalır.
+- **U5** gövdesi 3,5 × 4,5 mm (TI RPH0016); 6.2.1’de 3,9 × 2,9 sayılmıştı.
+- **Küçük fişler yandan takılan `S…` serisi.** Listedeki `B…` serisi üstten takılır, 3D modeldeki kablo yollarına uymaz.
+
+Direnç, çizilen gerçek bakırdan hesaplandı (`guc_yolu.py`; oda sıcaklığı, 80 °C’de %24 artar):
+
+| 60 A yolu | mΩ | 60 A’de kayıp |
+|---|---|---|
+| Pil artı: J_BAT → F0 → RS1 | 0,15 | 0,5 W |
+| P: RS1 → Q2 | 0,82 | 3,0 W |
+| ESC_P: Q2 → J_ESC | 0,15 | 0,5 W |
+| ESC_N: J_ESC → J_BAT, köprü teliyle | 1,25 | 4,5 W |
+| **Toplam** | **2,38** | **8,6 W** (40 A’de 3,8 W, 30 A’de 2,1 W) |
+
+**Köprü teli (W1–W2):** motorun eksi dönüşüne paralel 12 AWG silikon tel, kartın üstünde.
+
+- W1 J_ESC_SW’nin sağında, W2 J_BAT ile F0 arasında; delik 2,8 mm, boy ≈ 60 mm.
+- Güzergâh: W2’den NT1’in üstünden sağa, D1’in önünden, H3’ün üstünden W1’e. Tel ekseni 53 mm, en dar büküm yarıçapı 8,6 mm, en üst nokta karttan 11,6 mm (sınır 12), parçalara en az 0,38 mm (C101). `modele.py` hesaplar, testi `test_kicad_kart.py`’de.
+- **H3 vida değil, konumlama pimi:** tel üstünden geçtiği için tornavida inemiyor. Braketten çıkan Ø 2,9 mm pim karttaki Ø 3,2 deliğe girer; kart 5 vidayla tutulur, delik ve bakır aynı kaldı. Vidayı kaydırmak denendi, RS1 direğe değiyor.
+- **Tel takılmadan yüksek akım verilmez:** akımın %82’si telden geçer; telsiz direnç 1,21 yerine 2,54 mΩ’dur.
+- Daha öne uzatılamaz: braketin kirişi kartın üstünü y 54–69 arasında kapatıyor.
+- Hesap: tel 5,2 mΩ/m ve 60 mm; lehim noktaları hesapta yok. Güzergâh 3D modelde denendi, gerçek parçayla denenmedi.
+
+**Isı benzetimi yok**, bu yüzden sürekli 60 A’e uygun sayılmaz.
+
+**Güç delikleri:** 3–4 A’lik hatlarda ana akım en az iki delikten geçer (en yüklüsü 1,8 A). Çizici eş deliği yolun parçası sayar; Q3_S’nin iki eşi `elle.py` ile eklendi, yerleşim değişirse yeniden bakılır.
+
+**Sipariş öncesi kalan:**
+
+- Q1 ve Q2 padlerindeki delikler dolgulu ve kapaklı istenecek; yoksa lehim deliğe akar.
+- 76 uyarının hepsi baskı yazılarında.
+- **3D modele işlendi:** parçalar, fiş ağızları, vidalar ve köprü teli `yerles.json`’dan gelir. Yerleşim değişince `python3 kicad/modele.py` çalıştırılır, 3D model yeniden üretilir; test bayat kalanı yakalar.
+- **[?] kılıflar:** F3 yuvası (varsayım), F1’in küçük deliği, F0 cıvata aralığı, RS1 ve U3 padleri, Q3 padi, K1.
 
 ### 6.3 Şarj fişi adayı: Adafruit 5470
 
@@ -583,7 +636,7 @@ Gerekenler: 0–15 V akım sınırlı kaynak, multimetre, osiloskop, 10 kΩ pota
 8. D2, 47 Ω 2512 ve ESD parçalarının numarası.
 9. Şarj fişi: kısa PRESENT pimi, ısı ve denge gerilim farkı (6.3, çelişki 14).
 
-10. Kart 60 × 99 mm, 4 kat: 3D modele işlendi; yolların çizilebilirliği KiCad’de görülecek (6.2.1).
+10. Kart 60 × 99 mm, 4 kat: 3D modele işlendi; yollar KiCad’de çizildi (6.2.2).
 
 ## Kaynaklar
 

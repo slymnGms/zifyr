@@ -94,7 +94,6 @@
     "klips_sasi_14",
     "klips_sasi_15",
     "klips_sasi_16",
-    "klips_sasi_17",
     "klips_sasi_2",
     "klips_sasi_3",
     "klips_sasi_4",
@@ -137,7 +136,6 @@
     "vida_guc_3",
     "vida_guc_4",
     "vida_guc_5",
-    "vida_guc_6",
     "vida_gucb_1",
     "vida_gucb_2",
     "vida_gucb_3",
@@ -1272,8 +1270,8 @@
    "parca": "guc_karti",
    "karsi": "guc_braket",
    "nokta": [
-    7.38,
-    28.8,
+    7.41,
+    28.63,
     7.22
    ],
    "eksen": [
@@ -1286,8 +1284,8 @@
    "vida": "vida_guc_2",
    "t_cm": 0.16,
    "arayuz": [
-    7.38,
-    28.8,
+    7.41,
+    28.63,
     7.06
    ]
   },
@@ -1297,7 +1295,7 @@
    "parca": "guc_karti",
    "karsi": "guc_braket",
    "nokta": [
-    5.75,
+    7.2,
     34.5,
     7.22
    ],
@@ -1311,7 +1309,7 @@
    "vida": "vida_guc_3",
    "t_cm": 0.16,
    "arayuz": [
-    5.75,
+    7.2,
     34.5,
     7.06
    ]
@@ -1322,8 +1320,8 @@
    "parca": "guc_karti",
    "karsi": "guc_braket",
    "nokta": [
-    7.2,
-    34.5,
+    3.6,
+    32.6,
     7.22
    ],
    "eksen": [
@@ -1336,38 +1334,13 @@
    "vida": "vida_guc_4",
    "t_cm": 0.16,
    "arayuz": [
-    7.2,
-    34.5,
+    3.6,
+    32.6,
     7.06
    ]
   },
   {
    "id": "v_guc_5",
-   "tur": "vida",
-   "parca": "guc_karti",
-   "karsi": "guc_braket",
-   "nokta": [
-    3.6,
-    32.6,
-    7.22
-   ],
-   "eksen": [
-    -0.0,
-    -0.0,
-    -1.0
-   ],
-   "olcu": "M3x6",
-   "asama": "tezgah",
-   "vida": "vida_guc_5",
-   "t_cm": 0.16,
-   "arayuz": [
-    3.6,
-    32.6,
-    7.06
-   ]
-  },
-  {
-   "id": "v_guc_6",
    "tur": "vida",
    "parca": "guc_karti",
    "karsi": "guc_braket",
@@ -1383,7 +1356,7 @@
    ],
    "olcu": "M3x6",
    "asama": "tezgah",
-   "vida": "vida_guc_6",
+   "vida": "vida_guc_5",
    "t_cm": 0.16,
    "arayuz": [
     6.1,
@@ -4570,21 +4543,21 @@
    "parca": "klips_pil_1",
    "karsi": "chassis_plate",
    "nokta": [
-    -1.97,
-    36.96,
+    -1.94,
+    37.02,
     1.5
    ],
    "eksen": [
-    0.337,
-    0.344,
-    -0.876
+    0.34,
+    0.347,
+    -0.874
    ],
-   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 44 mm, egik kok)",
+   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 45 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -2.043,
-    37.034,
+    -2.005,
+    37.09,
     1.5
    ]
   },
@@ -4607,7 +4580,7 @@
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    6.335,
+    6.336,
     19.301,
     1.5
    ]
@@ -4858,55 +4831,31 @@
    "parca": "klips_sasi_12",
    "karsi": "guc_braket",
    "nokta": [
-    2.79,
+    3.16,
     26.4,
-    6.54
+    6.61
    ],
    "eksen": [
-    0.377,
-    0.909,
-    0.179
+    0.387,
+    0.883,
+    0.267
    ],
-   "olcu": "tek baski: guc_braket parcasinin kendi kablo eyeri (direk 15 mm, egik kok)",
+   "olcu": "tek baski: guc_braket parcasinin kendi kablo eyeri (direk 19 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    2.827,
-    26.4,
-    6.447
+    3.325,
+    26.644,
+    6.6
    ]
   },
   {
    "id": "k_klips_sasi_13",
    "tur": "yapistirma",
    "parca": "klips_sasi_13",
-   "karsi": "guc_braket",
-   "nokta": [
-    2.94,
-    26.4,
-    6.63
-   ],
-   "eksen": [
-    -0.636,
-    0.74,
-    -0.219
-   ],
-   "olcu": "tek baski: guc_braket parcasinin kendi kablo eyeri (direk 24 mm, egik kok)",
-   "asama": "tezgah",
-   "butunlesik": true,
-   "arayuz": [
-    2.9,
-    26.486,
-    6.511
-   ]
-  },
-  {
-   "id": "k_klips_sasi_14",
-   "tur": "yapistirma",
-   "parca": "klips_sasi_14",
    "karsi": "chassis_plate",
    "nokta": [
-    -0.27,
+    -0.28,
     23.1,
     1.5
    ],
@@ -4919,81 +4868,81 @@
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -0.198,
-    23.024,
+    -0.203,
+    23.025,
     1.5
+   ]
+  },
+  {
+   "id": "k_klips_sasi_14",
+   "tur": "yapistirma",
+   "parca": "klips_sasi_14",
+   "karsi": "guc_braket",
+   "nokta": [
+    1.7,
+    26.81,
+    6.67
+   ],
+   "eksen": [
+    0.878,
+    0.438,
+    0.192
+   ],
+   "olcu": "tek baski: guc_braket parcasinin kendi kablo eyeri (direk 4 mm, egik kok)",
+   "asama": "tezgah",
+   "butunlesik": true,
+   "arayuz": [
+    1.848,
+    26.87,
+    6.6
    ]
   },
   {
    "id": "k_klips_sasi_15",
    "tur": "yapistirma",
    "parca": "klips_sasi_15",
-   "karsi": "guc_braket",
+   "karsi": "chassis_plate",
    "nokta": [
-    1.7,
-    26.8,
-    6.63
+    -1.9,
+    32.72,
+    1.5
    ],
    "eksen": [
-    0.809,
-    0.392,
-    0.438
+    -0.024,
+    -0.107,
+    -0.994
    ],
-   "olcu": "tek baski: guc_braket parcasinin kendi kablo eyeri (direk 6 mm, egik kok)",
+   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 45 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    1.849,
-    26.866,
-    6.6
+    -1.993,
+    32.68,
+    1.5
    ]
   },
   {
    "id": "k_klips_sasi_16",
    "tur": "yapistirma",
    "parca": "klips_sasi_16",
-   "karsi": "chassis_plate",
-   "nokta": [
-    -5.84,
-    33.86,
-    1.5
-   ],
-   "eksen": [
-    -0.702,
-    -0.35,
-    -0.62
-   ],
-   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 45 mm, egik kok)",
-   "asama": "tezgah",
-   "butunlesik": true,
-   "arayuz": [
-    -5.95,
-    33.909,
-    1.5
-   ]
-  },
-  {
-   "id": "k_klips_sasi_17",
-   "tur": "yapistirma",
-   "parca": "klips_sasi_17",
    "karsi": "guc_braket",
    "nokta": [
-    2.77,
+    3.66,
     26.4,
-    6.72
+    6.75
    ],
    "eksen": [
-    -0.157,
-    0.979,
-    -0.127
+    -0.028,
+    0.982,
+    -0.187
    ],
    "olcu": "tek baski: guc_braket parcasinin kendi kablo eyeri (direk 21 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    2.816,
+    3.669,
     26.4,
-    6.632
+    6.651
    ]
   },
   {
@@ -6628,14 +6577,14 @@
    "parca": "park_klips_U2_B",
    "karsi": "frame_nodes",
    "nokta": [
-    0.0,
+    -0.0,
     44.8,
     10.556
    ],
    "eksen": [
     -0.0,
-    -1.0,
-    -0.0
+    -0.0,
+    1.0
    ],
    "olcu": "boruya gecen park klipsi",
    "asama": "tezgah"
@@ -6688,8 +6637,8 @@
    ],
    "eksen": [
     -0.0,
-    -0.0,
-    1.0
+    -1.0,
+    -0.0
    ],
    "olcu": "boruya gecen park klipsi",
    "asama": "tezgah"
@@ -6814,8 +6763,8 @@
    ],
    "eksen": [
     -0.0,
-    -0.0,
-    1.0
+    -1.0,
+    -0.0
    ],
    "olcu": "boruya gecen park klipsi",
    "asama": "tezgah"
@@ -8945,7 +8894,7 @@
    "karsi": "guc_karti",
    "nokta": [
     1.7,
-    37.07,
+    36.99,
     7.13
    ],
    "eksen": [
@@ -8963,7 +8912,7 @@
    "karsi": "guc_karti",
    "nokta": [
     1.7,
-    35.05,
+    35.04,
     7.58
    ],
    "eksen": [
@@ -8981,7 +8930,7 @@
    "karsi": "guc_karti",
    "nokta": [
     1.7,
-    33.27,
+    33.6,
     7.14
    ],
    "eksen": [
@@ -9016,7 +8965,7 @@
    "parca": "fis_sasi_J_ESC_B",
    "karsi": "guc_karti",
    "nokta": [
-    7.02,
+    5.6,
     27.2,
     7.13
    ],
@@ -9142,7 +9091,7 @@
    "parca": "fis_sasi_J_ESCS_A",
    "karsi": "guc_karti",
    "nokta": [
-    4.43,
+    4.11,
     27.2,
     7.14
    ],
@@ -9178,7 +9127,7 @@
    "parca": "fis_sasi_J_STEER_A",
    "karsi": "guc_karti",
    "nokta": [
-    2.95,
+    2.86,
     27.84,
     7.25
    ],
@@ -9214,7 +9163,7 @@
    "parca": "fis_sasi_J_HALL_A",
    "karsi": "guc_karti",
    "nokta": [
-    3.38,
+    5.19,
     27.2,
     7.14
    ],
@@ -9223,7 +9172,7 @@
     1.0,
     -0.0
    ],
-   "olcu": "fis kilidi (xh)",
+   "olcu": "fis kilidi (ph)",
    "asama": "tezgah"
   },
   {
@@ -9241,7 +9190,7 @@
     -0.0,
     -0.0
    ],
-   "olcu": "fis kilidi (xh)",
+   "olcu": "fis kilidi (ph)",
    "asama": "tezgah"
   },
   {
@@ -10331,8 +10280,8 @@
    "karsi": "fis_pil_J_BAT_B",
    "nokta": [
     -0.4,
-    36.43,
-    7.52
+    36.19,
+    7.44
    ],
    "eksen": [
     0,
@@ -10456,7 +10405,7 @@
    "parca": "kb_sasi_J_ESCS",
    "karsi": "fis_sasi_J_ESCS_A",
    "nokta": [
-    4.75,
+    3.79,
     26.55,
     7.17
    ],
@@ -10474,7 +10423,7 @@
    "parca": "kb_sasi_J_STEER",
    "karsi": "fis_sasi_J_STEER_A",
    "nokta": [
-    2.83,
+    2.81,
     26.3,
     7.19
    ],
@@ -10492,9 +10441,9 @@
    "parca": "kb_sasi_J_HALL",
    "karsi": "fis_sasi_J_HALL_A",
    "nokta": [
-    3.92,
-    26.29,
-    7.43
+    4.87,
+    26.55,
+    7.34
    ],
    "eksen": [
     0,
@@ -12987,7 +12936,7 @@
     "parca": "guc_karti",
     "nokta": [
      1.7,
-     36.35,
+     36.27,
      7.48
     ],
     "yon": [
@@ -13025,7 +12974,7 @@
     "parca": "guc_karti",
     "nokta": [
      1.7,
-     34.45,
+     34.44,
      7.36
     ],
     "yon": [
@@ -13068,7 +13017,7 @@
     "parca": "guc_karti",
     "nokta": [
      1.7,
-     33.5,
+     33.38,
      7.27
     ],
     "yon": [
@@ -13108,7 +13057,7 @@
    "b": {
     "parca": "guc_karti",
     "nokta": [
-     6.3,
+     6.32,
      27.2,
      7.48
     ],
@@ -13256,7 +13205,7 @@
    "a": {
     "parca": "guc_karti",
     "nokta": [
-     4.75,
+     3.79,
      27.2,
      7.27
     ],
@@ -13297,7 +13246,7 @@
    "a": {
     "parca": "guc_karti",
     "nokta": [
-     2.92,
+     2.9,
      27.23,
      7.28
     ],
@@ -13338,9 +13287,9 @@
    "a": {
     "parca": "guc_karti",
     "nokta": [
-     3.85,
+     4.8,
      27.2,
-     7.36
+     7.27
     ],
     "yon": [
      0.0,
@@ -13367,8 +13316,8 @@
      "^fis_sasi_J_HALL_B$"
     ]
    },
-   "aile": "xh",
-   "pim": 3,
+   "aile": "ph",
+   "pim": 4,
    "asama": "tezgah",
    "sinif": "sasi",
    "fis_a": "fis_sasi_J_HALL_A",
@@ -13614,7 +13563,7 @@
      -1.0
     ],
     "park": [
-     0.0,
+     -0.0,
      44.8,
      10.56
     ],
@@ -14950,9 +14899,9 @@
    "b": "guc_karti",
    "cap_mm": 10.5,
    "park": [
-    -2.89,
-    36.12,
-    7.11
+    -2.81,
+    36.08,
+    7.14
    ]
   },
   {
@@ -14969,16 +14918,16 @@
    "b": "guc_karti",
    "cap_mm": 2.9,
    "park": [
-    -2.03,
+    -2.04,
     35.42,
-    6.7
+    6.69
    ]
   },
   {
    "ad": "J_NTC",
    "sinif": "sasi",
    "kanalda": false,
-   "boy_cm": 7.0,
+   "boy_cm": 7.1,
    "dugum": [
     "^kb_pil_J_NTC(_\\d+)?(__\\w+)?$",
     "^fis_pil_J_NTC_[AB](__\\w+)?$"
@@ -14988,9 +14937,9 @@
    "b": "guc_karti",
    "cap_mm": 1.6,
    "park": [
-    -2.21,
-    34.6,
-    6.43
+    -2.15,
+    34.16,
+    6.67
    ]
   },
   {
@@ -15007,7 +14956,7 @@
    "b": "guc_karti",
    "cap_mm": 10.5,
    "park": [
-    6.29,
+    6.31,
     19.01,
     7.01
    ]
@@ -15073,7 +15022,7 @@
    "ad": "J_ESCS",
    "sinif": "sasi",
    "kanalda": false,
-   "boy_cm": 8.2,
+   "boy_cm": 7.0,
    "dugum": [
     "^kb_sasi_J_ESCS(_\\d+)?(__\\w+)?$",
     "^fis_sasi_J_ESCS_[AB](__\\w+)?$"
@@ -15083,9 +15032,9 @@
    "b": "esc_uclar",
    "cap_mm": 2.0,
    "park": [
-    1.41,
-    25.46,
-    5.94
+    2.48,
+    24.68,
+    6.14
    ]
   },
   {
@@ -15111,7 +15060,7 @@
    "ad": "J_HALL",
    "sinif": "sasi",
    "kanalda": false,
-   "boy_cm": 18.4,
+   "boy_cm": 19.1,
    "dugum": [
     "^kb_sasi_J_HALL(_\\d+)?(__\\w+)?$",
     "^fis_sasi_J_HALL_[AB](__\\w+)?$"
@@ -15121,9 +15070,9 @@
    "b": "hall_sensor",
    "cap_mm": 2.0,
    "park": [
-    -2.44,
+    -2.45,
     35.73,
-    3.98
+    3.97
    ]
   },
   {

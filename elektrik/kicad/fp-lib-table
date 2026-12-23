@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "guc")(type "KiCad")(uri "${KIPRJMOD}/guc.pretty")(options "")(descr ""))
+)

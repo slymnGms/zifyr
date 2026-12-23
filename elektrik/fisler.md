@@ -98,9 +98,9 @@ X1 / X2 Micro-Fit 2×4 (aynı pin düzeni; ANA KART’taki Nano-Fit’lere fizik
 | **M_B** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.4 | 20.00 A / 70 A (%29) |
 | **M_C** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.5 | 20.00 A / 70 A (%29) |
 | **J_STEER** | GUC → SRV_DIREKSIYON | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 10.5 | 2.35 A / 3 A (%78) |
-| **J_ESCS** | GUC → ESC | ph 1x3 | 7.9 × 4.5 × 8 | 10 | 2.0 | 10.0 | 8.2 | 0.01 A / 2 A (%0) |
-| **J_HALL** | GUC → HALL_SENS | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 18.4 | 0.01 A / 3 A (%0) |
-| **J_NTC** | GUC → PIL_NTC | ph 1x2 | 5.9 × 4.5 × 8 | 10 | 1.6 | 8.0 | 7 | 0.00 A / 2 A (%0) |
+| **J_ESCS** | GUC → ESC | ph 1x3 | 7.9 × 4.5 × 8 | 10 | 2.0 | 10.0 | 7 | 0.01 A / 2 A (%0) |
+| **J_HALL** | GUC → HALL_SENS | ph 1x4 | 9.9 × 7.6 × 4.8 | 10 | 2.0 | 10.0 | 19.1 | 0.01 A / 2 A (%0) |
+| **J_NTC** | GUC → PIL_NTC | ph 1x2 | 5.9 × 4.5 × 8 | 10 | 1.6 | 8.0 | 7.1 | 0.00 A / 2 A (%0) |
 | **PORT_FIS** | PORT → SARJ_CIHAZI | manyetik 1x8 | 26 × 8 × 8 | 5 | – | – | – | 3.00 A / 5 A (%60) |
 | **F_L1** | ZONE_F → LED_ON | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 3.2 | 16.0 | 12.5 | 2.10 A / 5 A (%42) |
 | **R_L4** | ZONE_R → LED_ARKA | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 3.2 | 16.0 | 11.2 | 1.50 A / 5 A (%30) |
@@ -191,7 +191,7 @@ Aynı kartta birbirine takılabilen fişler. Metin kablonun **iki ucuna** ve kar
 | M_C | 1 `FAZ_C` (12, 20 A) |
 | J_STEER | 1 `GND` (22, 2.35 A) · 2 `V6_S` (22, 2.35 A) · 3 `STEER_PWM` |
 | J_ESCS | 1 `ESC_SG` · 2 `ESC_BEC` · 3 `ESC_PWM` |
-| J_HALL | 1 `V3_ANA` · 2 `GND` · 3 `HALL` |
+| J_HALL | 1 `V3_ANA` · 2 `GND` · 3 `HALL` · 4 `BOS` |
 | J_NTC | 1 `NTC_PIL` · 2 `GND` |
 | PORT_FIS | 1 `CHG_P` · 2 `BAL_BP` · 3 `BAL_B2` · 4 `BAL_B1` · 5 `BAL_BN` · 6 `CHG_N` · 7 `BOS` · 8 `CHG_PRESENT_N` |
 

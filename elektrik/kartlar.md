@@ -5,7 +5,7 @@
 | Kart | Ölçü (mm) | Katman / bakır | Isı (en kötü, T) |
 |---|---|---|---|
 | ANA KART | 120 × 90 | **2 kat, 2 oz** | ≈ 6 W, çoğu iki hazır düşürücü modülünde |
-| GÜÇ KARTI | 99 × 60 | **4 kat, 2 oz** (iki yüzlü dizgi; [yerleşim denemesi](guc-karti-sema.md)) | ≈ 3,5 W: şönt 0,8 (40 A), 6 V düşürücü 1,5, MOSFET’ler 1 |
+| GÜÇ KARTI | 99 × 60 | **4 kat, 2 oz** (iki yüzlü dizgi; [yerleşim denemesi](guc-karti-sema.md)) | ≈ 7 W: kart bakırı 3,8 (40 A, köprü teliyle), şönt 0,8 (40 A), 6 V düşürücü 1,5, MOSFET’ler 1 |
 | ZONE_F | 70 × 45 | 4 kat, 1 oz | ≈ 3 W |
 | ZONE_R (iki yüzlü) | 80 × 50 | 4 kat, 2 oz dış | ≈ 4 W (6 V düşürücü dizilince ≈ 6,5) |
 
