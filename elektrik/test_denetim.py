@@ -60,7 +60,7 @@ class Bozuk(unittest.TestCase):
         kisa, uzun = dn.denetle(self.n, {"X4L": 3.1}), dn.denetle(self.n, {"X4L": 30})
         self.assertEqual([u[1] for u in kisa.uyari if u[0] == "U06"], ["X4L"])
         self.assertFalse([u for u in uzun.uyari if u[0] == "U06"])
-        self.assertLess(kisa.dusum["Yüzgeç LED L, 21 px"][0], uzun.dusum["Yüzgeç LED L, 21 px"][0])
+        self.assertLess(kisa.dusum["Yüzgeç LED L, 20 px"][0], uzun.dusum["Yüzgeç LED L, 20 px"][0])
         self.bekle("E04", "Yüzgeç LED L", boy={"X4L": 90})
 
     def test_etiket(self):
@@ -191,6 +191,12 @@ class Bozuk(unittest.TestCase):
             p = self.fis("X5")[uc]["pimler"]
             p[1]["hat"], p[4]["hat"] = p[4]["hat"], p[1]["hat"]                  # B− şarj + ’nın yanında: 3 hücre
         self.bekle("E12", "X5")
+
+    def test_port_fisi_komsulugu(self):
+        for uc in "ab":
+            p = self.fis("PORT_FIS")[uc]["pimler"]
+            p[1]["hat"], p[5]["hat"] = p[5]["hat"], p[1]["hat"]                  # şarj − şarj + ’nın yanında: 3 hücre
+        self.bekle("E12", "PORT_FIS")
 
     def test_sont_sarji_gormuyor(self):
         self.el("F3")["a"] = "BAT_F"

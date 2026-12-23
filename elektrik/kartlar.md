@@ -15,7 +15,7 @@
 |---|---|---|
 | Ek parça | USB kablosu ≈ 2 USD (T) | MCP2515 + alıcı-verici 4, PCA9685 4, 40 pin kablo / başlık 3 = ≈ 11 USD (T); IMU, GPS, hall Pi’ye ayrıca bağlanır |
 | Gecikme (gaz) | USB 1 ms sınıfı + kart çevrimi; hedef < 5 ms (**ölçülmedi**) | I2C ≈ 0,5 ms; benzer |
-| LED bandı | Orta bölgenin 128 pikseli USB’de kalır. Benzetimde CAN yükü: turbo %44 → **%16**, bekleme %22 → %10; en kötü sahne 14,5 → **26 kare/sn** | 292 pikselin hepsi 500 kbit/s CAN’dan; MCP2515’in 3 arabelleği ≈ 1 650 kare/sn’yi kaldırmayabilir |
+| LED bandı | Orta bölgenin 128 pikseli USB’de kalır. Benzetimde CAN yükü: turbo %44 → **%16**, bekleme %22 → %10; en kötü sahne 14,5 → **26 kare/sn** | 288 pikselin hepsi 500 kbit/s CAN’dan; MCP2515’in 3 arabelleği ≈ 1 650 kare/sn’yi kaldırmayabilir |
 | Pi çökerse | ESP32 300 ms’de gazı nötre alır, 600 ms’de `DRIVE_EN`’i kapatır; IMU, pil ve sıcaklık bilgisi kartta yaşar | PCA9685 son gazı üretmeyi sürdürür; yalnız dışarıdan `OE` keser |
 | ESP32 çökerse | **Tek arıza noktası:** CAN, sürüş, ölçüm birlikte gider. Araç güvenli durur: 500 ms bekçi zamanlayıcı kartı sıfırlar, hatlar dirençle kapalıdır | CAN yaşar, orta bölge gider |
 | Yazılım | Köprü yazıldı ve masaüstünde sınandı | hazır; kodda kaldı (`can.interface: "socketcan"`, `install.sh --kart-b`) |
@@ -65,7 +65,7 @@ flowchart TB
 |---|---|---|
 | Çekirdek | ESP32-S3-MINI-1, SN65HVD230 + 120 Ω | aynı |
 | Güç | LM61480: 5 V 8 A | LM61495: 5 V 10 A. LM62460 6 V 6 A: **boş yer** |
-| Çıkışlar | LED 70, IR verici, nişan | LED 52 + 8, yüzgeç LED’leri 21 + 21 |
+| Çıkışlar | LED 70, IR verici, nişan | LED 50 + 8, yüzgeç LED’leri 20 + 20 |
 | Girişler | F1–F4, X9 | R1–R4 |
 | Boş yer | kalkan servosu, burun kaputu algılayıcısı | 4 servo fişi, 6 V düşürücü + 470 µF, 2 kapak algılayıcısı, SHT40 |
 

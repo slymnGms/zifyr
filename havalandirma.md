@@ -73,7 +73,7 @@ sınama `tools/alt_taban_test.py`.
 - Kapalı kutularda basınç dengeleme membranı (ePTFE) hem basıncı eşitler hem yoğuşmayı azaltır; vidalı M12 tipler
   IP65–IP67 sınanmıştır. ([Gore PolyVent Screw-In veri sayfası](https://kr.gore.com/system/files/2025-04/gore-ptv-screwin-datasheet-en.pdf))
   Bizim kuru kat fanla havalandığı için membran yalnız tam kapalı kutulara gerekir: şarj modülü kutusu.
-- Seçilen fan sınıfı: Sunon MF50151V1-1000U-A99, 50 × 50 × 15 mm, 12 V (çalışma aralığı 4,5–13,8 V), 17 CFM (28,9 m³/h),
+- Seçilen fan sınıfı: Sunon MF50151V1 (alınacak kod 1000U-**G99**, 3 telli; değerler A99 sayfasından), 50 × 50 × 15 mm, 12 V (çalışma aralığı 4,5–13,8 V), 17 CFM (28,9 m³/h),
   0,23 inH₂O (57 Pa), 33 dB(A). ([DigiKey ürün sayfası](https://www.digikey.com/en/products/detail/sunon-fans/MF50151V1-1000U-A99/7652225))
   3S pil 9,9–12,6 V verdiği için fan doğrudan pil hattından beslenebilir; başka gerilimdeki değerler fan yasalarıyla
   ölçeklendi (Q ∝ V, p ∝ V²), ölçüm değildir.
@@ -139,7 +139,7 @@ bölgede çukuru olduğundan sonuçlar ± % 15 okunmalı.
 | Aynı fan, %50 PWM (yaklaşık 6 V eşdeğeri) | 1 | 14,4 | 14,2 | 20,0 | 0,25 | 7,2 m³/h · 26,3 °C | 8,7 m³/h · 19,4 °C | 11,2 m³/h · 19,6 °C | 7,2 m³/h · 6,3 °C |
 | Noctua NF-A4x10 5V PWM (40 mm, adaptörle tek) | 1 | 8,9 | 19,1 | 19,6 | 0,25 | 6,3 m³/h · 29,2 °C | 7,5 m³/h · 21,8 °C | 9,6 m³/h · 22,2 °C | 6,3 m³/h · 7,0 °C |
 
-**Seçim: 1 × 50 × 50 × 15 mm, 12 V, 3 telli (Sunon MF50151V1-1000U-A99 sınıfı).** Nominal pilde seyir 12,9 °C,
+**Seçim: 1 × 50 × 50 × 15 mm, 12 V, 3 telli (Sunon MF50151V1-1000U-G99; A99 iki tellidir, devir ölçmez).** Nominal pilde seyir 12,9 °C,
 sert sürüş 14,7 °C, şarj 3,7 °C. "Park + tam beyaz" 15,6 °C ile hedefin yarım derece üstünde; orada LED kısma devreye
 girer. Boş pilde (9,9 V) park 17,2 °C. Tam devirde 33 dB(A): sessiz değil, bu yüzden eğri çoğu zaman % 50'nin altında
 tutar; % 50'de seyir 19,4 °C'ye çıkar, yani sıcak günde fan duyulur.

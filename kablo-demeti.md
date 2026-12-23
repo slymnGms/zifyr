@@ -116,27 +116,27 @@ fişi çıkar. Model: `blender/v3/src/iskelet.py` (kartlar, soketler), `kablolar
 > 2026-12-22: fiş / soket sütunları 2. turda değişti (kartta kablo fişi yok, yükler ray kartı + panel kontağından). Kanal atamaları aynı; farklar: fan + giriş SHT40 `ZONE_M`’de, park sensörleri eklendi, şarj halkası `ZONE_R LED3`. Güncel bağlantı için aşağıdaki “2. tur” bölümüne bakın.
 
 MCU üçünde de aynı: **ESP32-S3-MINI-1** (TWAI = CAN 2.0B, 4 RMT çıkışı = 4 LED hattı, LEDC = servo/fan PWM, yerleşik USB =
-teşhis konsolu; projedeki öbür kartlarla aynı araç zinciri). Piksel sırası **değişmedi**: 292 piksel, zincir 0–3,
+teşhis konsolu; projedeki öbür kartlarla aynı araç zinciri). Piksel sayısı 2026-12-23’te gerçek şeride göre değişti: 288 piksel, zincir 0–3,
 `chain` / `chain_index` / `idx` öznitelikleri ve sözleşme aynı; bölgeler bu sıranın alt aralıklarını sürer.
-Düz indeks = zincir başlangıcı + `chain_index` (zincir başlangıçları 0, 70, 128, 240).
+Düz indeks = zincir başlangıcı + `chain_index` (zincir başlangıçları 0, 70, 126, 238).
 
 | Kart | CAN düğüm no | Yer (iskelet) | 5 V düşürücü | En kötü LED akımı |
 |---|---|---|---|---|
 | `ZONE_F` | 1 | burun, ön kaputun altı | 5 V / 6 A | 70 px × 60 mA = 4,2 A (% 70) |
 | `ZONE_M` | 2 | orta, güverte kapağının altı | 5 V / 10 A | 128 px = 7,68 A (% 77) |
-| `ZONE_R` | 3 | arka, güverte kapağının arka ucu | 5 V / 8 A + servo 6 V / 5 A | 94 px = 5,64 A (% 71) |
+| `ZONE_R` | 3 | arka, güverte kapağının arka ucu | 5 V / 8 A + servo 6 V / 5 A | 90 px = 5,40 A (% 68) |
 
 LED çıkışları (`rev` = 1: şerit fiziksel olarak aralığın **sonundan** beslenir, kart indeksi ters çevirir):
 
 | Kart | Çıkış | Zincir | `chain_index` | Düz indeks | Piksel | `rev` | Bölüm | Kablo |
 |---|---|---|---|---|---|---|---|---|
 | `ZONE_F` | `LED0` | 0 | 0–69 | 0–69 | 70 | 0 | V bandı 0–51 (sağ uçtan sola), hava girişi 52–69 | L1 |
-| `ZONE_M` | `LED0` | 1 | 0–57 | 70–127 | 58 | 0 | kaput V yarıkları (orta kaputta; kablo menteşe ekseninden geçer) | L2 |
-| `ZONE_M` | `LED1` | 2 | 0–34 | 128–162 | 35 | 0 | sol solungaç 0–14, sol etek 15–34 | L3L |
-| `ZONE_M` | `LED2` | 2 | 77–111 | 205–239 | 35 | 1 | sağ etek 77–96, sağ solungaç 97–111 | L3R |
-| `ZONE_R` | `LED0` | 3 | 0–51 | 240–291 | 52 | 0 | stop bandı (sol köşeden sağa) | L4 |
-| `ZONE_R` | `LED1` | 2 | 35–55 | 163–183 | 21 | 0 | sol yüzgeç: sabit ön 35–40, bıçak 41–55 | FL |
-| `ZONE_R` | `LED2` | 2 | 56–76 | 184–204 | 21 | 1 | sağ yüzgeç: bıçak 56–70, sabit ön 71–76 | FR |
+| `ZONE_M` | `LED0` | 1 | 0–55 | 70–125 | 56 | 0 | kaput V yarıkları (orta kaputta; kablo menteşe ekseninden geçer) | L2 |
+| `ZONE_M` | `LED1` | 2 | 0–35 | 126–161 | 36 | 0 | sol solungaç 0–17, sol etek 18–35 | L3L |
+| `ZONE_M` | `LED2` | 2 | 76–111 | 202–237 | 36 | 1 | sağ etek 76–93, sağ solungaç 94–111 | L3R |
+| `ZONE_R` | `LED0` | 3 | 0–49 | 238–287 | 50 | 0 | stop bandı (sol köşeden sağa) | L4 |
+| `ZONE_R` | `LED1` | 2 | 36–55 | 162–181 | 20 | 0 | sol yüzgeç: sabit ön 36–41, bıçak 42–55 | FL |
+| `ZONE_R` | `LED2` | 2 | 56–75 | 182–201 | 20 | 1 | sağ yüzgeç: bıçak 56–69, sabit ön 70–75 | FR |
 
 Servo, giriş ve öbür kanallar:
 
@@ -169,7 +169,7 @@ taşıyıcı kart → Pi GPIO): böylece gövde–şasi arasında ikinci bir fi�
 
 Eski gövde kartının (ESP32-S3, 4 zincir + eklenti portları) yerini kattaki **omurga kulesi** aldı (yalnız B0 kör geçme fişi,
 15 A sonrası batarya klemensi ve CAN saplaması); ESP32-S3 LED denetleyicisi kalktı, işi üç bölge kartına dağıldı. UBEC-A, UBEC-B ve servo BEC kattan kalktı
-(bölge kartlarındaki düşürücüler). 500 kbit/s’de 292 pikselin ham karesi sığmaz (876 bayt ≈ 126 CAN çerçevesi): **Pi tek kaynak
+(bölge kartlarındaki düşürücüler). 500 kbit/s’de 288 pikselin ham karesi sığmaz (864 bayt ≈ 124 CAN çerçevesi): **Pi tek kaynak
 olarak kalır** (`encode()` + hat başına akım sınırı), bölgelere yalnız değişen pikselleri koşu-uzunluğu ile yollar, `LED_SYNC` ile
 üç kartta aynı anda gösterilir; bant bütçesi % 50’yi aşarsa kare atlanır. Kart yalnız Pi 600 ms sustuğunda yerel güvenli desen
 üretir. Ayrıntı: [`pi/can_protokol.md`](pi/can_protokol.md).
@@ -228,21 +228,21 @@ deliğe girer: panel ± 1 mm kaçık otursa da pimler pede denk gelir. Kule boyu
 
 | Kontak | Taşıdığı hatlar | Pim | Kart / kanal | En yüksek akım | Panel |
 |---|---|---|---|---|---|
-| `K_L2` | LED kaput zinciri (58 px): 2 x 5 V, 2 x GND, veri | 5 | ZONE_M LED0 | 3,5 A | `body_hood` |
-| `K_L3L` | yan panel L: LED yan zinciri (35 px) 5 V, 2 x GND, veri + iki yan park sensoru IO x 2 | 6 | ZONE_M LED1 + PARK0..1 | 2,2 A | `body_side_L` |
-| `K_FL` | yuzgec L (21 px): 5 V, 2 x GND, veri, veri donusu | 5 | ZONE_R LED1 | 1,3 A | `body_haunch_L` |
+| `K_L2` | LED kaput zinciri (56 px): 2 x 5 V, 2 x GND, veri | 5 | ZONE_M LED0 | 3,4 A | `body_hood` |
+| `K_L3L` | yan panel L: LED yan zinciri (36 px) 5 V, 2 x GND, veri + iki yan park sensoru IO x 2 | 6 | ZONE_M LED1 + PARK0..1 | 2,2 A | `body_side_L` |
+| `K_FL` | yuzgec L (20 px): 5 V, 2 x GND, veri, veri donusu | 5 | ZONE_R LED1 | 1,3 A | `body_haunch_L` |
 | `K_PFL` | on tampon takimi sol: LED on zinciri (70 px) 3 x 5 V, 3 x GND, veri | 7 | ZONE_F LED0 | 4,2 A | `body_bumper_F` |
 | `K_RL` | arka tampon L: park sensorleri 5 V, GND, IO x 2, yedek | 5 | ZONE_R PARK0..1 | 0,1 A | `body_bumper_RL` |
-| `K_L3R` | yan panel R: LED yan zinciri (35 px) 5 V, 2 x GND, veri + iki yan park sensoru IO x 2 | 6 | ZONE_M LED2 + PARK2..3 | 2,2 A | `body_side_R` |
-| `K_FR` | yuzgec R (21 px): 5 V, 2 x GND, veri, veri donusu | 5 | ZONE_R LED2 | 1,3 A | `body_haunch_R` |
+| `K_L3R` | yan panel R: LED yan zinciri (36 px) 5 V, 2 x GND, veri + iki yan park sensoru IO x 2 | 6 | ZONE_M LED2 + PARK2..3 | 2,2 A | `body_side_R` |
+| `K_FR` | yuzgec R (20 px): 5 V, 2 x GND, veri, veri donusu | 5 | ZONE_R LED2 | 1,3 A | `body_haunch_R` |
 | `K_PFR` | on tampon takimi sag: park sensorleri 5 V, GND, IO x 4 (F1..F4), yedek | 7 | ZONE_F PARK0..3 | 0,3 A | `body_bumper_F` |
 | `K_RR` | arka tampon R: park sensorleri 5 V, GND, IO x 2, yedek | 5 | ZONE_R PARK2..3 | 0,1 A | `body_bumper_RR` |
-| `K_L4` | LED arka zinciri (52 px) 2 x 5 V, 2 x GND, veri + sarj portu halkasi verisi | 6 | ZONE_R LED0 + LED3 | 3,3 A | `carrier_rear` |
+| `K_L4` | LED arka zinciri (50 px) 2 x 5 V, 2 x GND, veri + sarj portu halkasi verisi | 6 | ZONE_R LED0 + LED3 | 3,2 A | `carrier_rear` |
 | `K_FAN` | emis fani (12 V, PWM, takometre) + giris SHT40 (3V3, GND, SDA, SCL) | 7 | ZONE_M FAN0 + I2C0 | 0,3 A | `kopru_kanali` |
 
 Toplam 11 kontak, 64 pim. `K_FAN` emiş fanı + giriş SHT40’ı köprü kanalındaki ara karttan alır (fan başlığı `ZONE_F`’ten
 `ZONE_M FAN0`’a taşındı: yazılımda fan ve giriş sıcaklığı düğüm 2’ye geçer). Şarj portu ışık halkası `K_L4`’ün 6. piminden ayrı küçük
-zincirdir (`ZONE_R LED3`, 8 piksel; 292 piksellik mantıksal sıra **değişmedi**).
+zincirdir (`ZONE_R LED3`, 8 piksel; 288 piksellik mantıksal sıra **değişmedi**).
 
 **Gövdede kalan 12 kablo** (hepsi cihazın kendi kuyruğu ya da hareketli parça demeti):
 
@@ -390,8 +390,8 @@ v2'deki **kuyruk besleme kartı ve ikinci besleme (LP) kalktı**: her LED hattı
 
 | Hat | Düşürücü | Yük | Sigorta (pil tarafı, 9,9 V giriş akımına göre) |
 |---|---|---|---|
-| Ön + kaput zinciri, 128 piksel | UBEC-A 5 V / 10 A | 7,68 A (% 77) | 7,5 A (giriş 4,4 A) |
-| Yan + arka zinciri, 164 piksel | UBEC-B 5 V / 15 A, soğutuculu | 9,84 A (% 66) | 10 A (giriş 5,6 A) |
+| Ön + kaput zinciri, 126 piksel | UBEC-A 5 V / 10 A | 7,56 A (% 76) | 7,5 A (giriş 4,4 A) |
+| Yan + arka zinciri, 162 piksel | UBEC-B 5 V / 15 A, soğutuculu | 9,72 A (% 65) | 10 A (giriş 5,6 A) |
 | Pi 5 | 5 V / 5 A düşürücü | — | 5 A (giriş 2,9 A) |
 | Eklenti servoları | servo BEC 6 V / 8 A | — | 7,5 A (giriş 5,5 A) |
 
@@ -399,7 +399,7 @@ Yazılım akım sınırı (parlaklık tavanı) ayrıca.
 
 **Yollar:** şaside sol yan koruma üstü güç + motor, sağ yan koruma üstü sinyal. Katta üç güç hattı baştan sona tek doğru (sigorta, düşürücü ve gövde kartı klemensi aynı x'te). Gövde kabloları: fişin üstünde dik kuyruk → kartın üstünde enine köprü → iniş → tavana askılı **iki kablo merdiveni** (sol / sağ, |x| 6,7–9,3 cm) → hedefte dik iniş. Kartta her sırada bir yana en çok bir kablo var, dış şerit öne yakın sıranın; hiçbir kablo başkasının enine kolunu kesmez.
 
-**Yüzgeç LED'leri** (zincir 2: sol solungaç → etek → sabit ön kısım 6 piksel → bıçak 15 piksel → sağ bıçak uçtan köke → sabit → etek → solungaç): FL / FR gövde kartından merdivenle kuyruk boşluğuna iner, yüzgeç kaidesinin altındaki delikten **kaide kanalına** girer ve bıçak burnunun içindeki kök pedine lehimlenir (2 × 22 AWG besleme + 26 AWG veri, gevşek bükümlü). Pedden çıkan esnek demet (DL / DR, 4 × 28 AWG) bıçakla döner; menteşe eksenine 2,4 mm uzakta geçtiği için 7° dönüşte kök ucu yalnız 0,4 mm oynar. Sol bıçağın ucundan dönen veri teli FL ile gövde kartına gelir, tamponlanıp FR ile sağ bıçağın ucuna gider. Şerit parçaları arasındaki kısa köprü telleri kabuk içine yapışık şerit montajının parçasıdır, demete dahil değildir.
+**Yüzgeç LED'leri** (zincir 2: sol solungaç → etek → sabit ön kısım 6 piksel → bıçak 14 piksel → sağ bıçak uçtan köke → sabit → etek → solungaç): FL / FR gövde kartından merdivenle kuyruk boşluğuna iner, yüzgeç kaidesinin altındaki delikten **kaide kanalına** girer ve bıçak burnunun içindeki kök pedine lehimlenir (2 × 22 AWG besleme + 26 AWG veri, gevşek bükümlü). Pedden çıkan esnek demet (DL / DR, 4 × 28 AWG) bıçakla döner; menteşe eksenine 2,4 mm uzakta geçtiği için 7° dönüşte kök ucu yalnız 0,4 mm oynar. Sol bıçağın ucundan dönen veri teli FL ile gövde kartına gelir, tamponlanıp FR ile sağ bıçağın ucuna gider. Şerit parçaları arasındaki kısa köprü telleri kabuk içine yapışık şerit montajının parçasıdır, demete dahil değildir.
 
 ## 3. tur (2026-12-22): güncel sayılar
 

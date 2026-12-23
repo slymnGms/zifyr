@@ -21,7 +21,7 @@
 
 Gövde ile şasi arasında tek bağlantı vardır: iskelet inerken kendiliğinden oturan **X0** fişi. Işıklar, sensörler ve kameralar panellerde değil, iskelete vidalanan modüllerdedir.
 
-**Başlangıçta takılı:** 12 park sensörü, ön kamera ve park kamerası, GPS, IMU, tekerlek hız sensörü, 292 adreslenebilir LED, IR tabancası ve nişan LED’i, burun paneli, fan, manyetik şarj portu.
+**Başlangıçta takılı:** 12 park sensörü, ön kamera ve park kamerası, GPS, IMU, tekerlek hız sensörü, 288 adreslenebilir LED, IR tabancası ve nişan LED’i, burun paneli, fan, manyetik şarj portu.
 
 **Sonradan eklenebilir, şimdi kapalı:** hareketli yüzgeç, hava freni, burun kalkanı, şarj kapağı servosu, kapak algılayıcıları, sıcaklık/nem sensörü, su sensörü, ses. Anahtarları `pi/config.json` içindeki `opsiyon` bölümündedir; maliyet ve sıra [`eklentiler.md`](eklentiler.md) dosyasında.
 
@@ -124,7 +124,7 @@ Park sensörleri 1,5 m görür. Bu yüzden asistan açıkken hız ≈ 13 km/sa i
 
 ## Işıklar
 
-292 LED’in her biri ayrı yönetilir. Panelde **Işıklar** ekranından hazır mod, bölge başına renk ve efekt ya da tek tek piksel seçilir. Stop, geri vites, sinyal ve uyarı ışıkları bu ayarları geçer; yalnız ana anahtar hepsini kapatır. Seçimler `pi/leds_user.json` dosyasında saklanır. Pi susarsa kartlar 0,6 sn sonra güvenli desene geçer.
+288 LED’in her biri ayrı yönetilir. Panelde **Işıklar** ekranından hazır mod, bölge başına renk ve efekt ya da tek tek piksel seçilir. Stop, geri vites, sinyal ve uyarı ışıkları bu ayarları geçer; yalnız ana anahtar hepsini kapatır. Seçimler `pi/leds_user.json` dosyasında saklanır. Pi susarsa kartlar 0,6 sn sonra güvenli desene geçer.
 
 ## Sorun giderme
 

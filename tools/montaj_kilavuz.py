@@ -373,12 +373,12 @@ AD = [(r'^chassis_plate$', 'Şasi plakası'), (r'^side_guards$', 'Yan korumalar'
       (r'^kaput_karti$', 'Kaput kartı'), (r'^burun_karti$', 'Burun paneli kartı'),
       (r'^carrier_', 'Taşıyıcı'), (r'^cob_', 'LED şeridi'), (r'^led_v$', 'V bandı difüzörü'), (r'^led_intake$', 'Hava girişi difüzörü'),
       (r'^led_tail$', 'Stop bandı difüzörü'), (r'^led_hood$', 'Kaput yarığı difüzörü'), (r'^led_(gill|sill)_', 'Solungaç ve eşik difüzörü'), (r'^led_fin', 'Yüzgeç difüzörü'),
-      (r'^led_', 'LED difüzörü'), (r'^camera_front$', 'Ön kamera'), (r'^camera_rear$', 'Park kamerası'), (r'^ir_gun$', 'IR tabancası'), (r'^ir_rx_', 'IR alıcı'),
+      (r'^led_', 'LED difüzörü'), (r'^camera_front$', 'Ön kamera'), (r'^kam_braket_', 'Kamera braketi'), (r'^camera_rear$', 'Park kamerası'), (r'^ir_gun$', 'IR tabancası'), (r'^ir_rx_', 'IR alıcı'),
       (r'^shield_servo$', 'Kalkan servosu'), (r'^shield_', 'Burun kalkanı'), (r'^park_', 'Park sensörü'), (r'^nose_panel', 'Burun paneli'), (r'^side_rail_', 'Yan ray'),
       (r'^(tof|sidecam)_', 'Boş sensör yeri'),
       (r'^fin_servo_', 'Yüzgeç servosu'), (r'^fin_(horn|rod)_', 'Servo kolu ve itme çubuğu'), (r'^(finbase|fincore)_', 'Yüzgeç kaidesi'), (r'^(finaxle|finpin)_', 'Yüzgeç mili'),
       (r'^fin_[LR]$', 'Yüzgeç bıçağı'), (r'^airbrake_servo$', 'Hava freni servosu'), (r'^airbrake_', 'Hava freni kolu'), (r'^charge_flap_arm$', 'Şarj kapağı kolu'),
-      (r'^charge_port$', 'Şarj portu'), (r'^sarj_halka$', 'Şarj halkası'),
+      (r'^charge_port$', 'Şarj portu'), (r'^sarj_halka$', 'Şarj portu ışık çerçevesi'),
       (r'^fan_', 'Fan'), (r'^filtre_', 'Filtre kaseti'), (r'^kopru_kanali$', 'Köprü kanalı'), (r'^sensor_T_', 'Sıcaklık sensörü (SHT40)'), (r'^sensor_su_', 'Su sensörü'),
       (r'^(giris_labirenti|cikis_panjuru|on_perde|hava_conta|rakor_)', 'Hava yolu parçası'),
       (r'^alt_panel_', 'Alt taban paneli'), (r'^alt_conta$', 'Conta'), (r'^alt_drenaj$', 'Drenaj tapası'), (r'^alt_', 'Alt taban parçası'),
@@ -857,15 +857,15 @@ U.dene('Tezgâh güç kaynağıyla (12 V, 1 A sınır) besle: Pi açılır, ana 
 
 # ---------------- 4. M-ÖN ----------------
 U.adim('m06', 'Ön modül: V bandı, kamera, park sensörleri',
-       'Ön taşıyıcıyı altlığa koy. LED şeridini ve difüzörleri taşıyıcının oluğuna yapıştır; kamerayı, IR tabancasını ve dört park sensörünü yuvalarına tak. ZONE_F kartını taşıyıcının arkasına vidala; kısa kabloları karta tak ve klipsle.',
-       (28, 28), 'tezgah', ON, [('Ön taşıyıcı (PETG baskı)', 1), ('V bandı + hava girişi LED’i', 1), ('USB kamera', 1), ('IR tabancası', 1), ('Park sensörü F1–F4', 4), ('ZONE_F kartı', 1)],
+       'Ön taşıyıcıyı altlığa koy. LED şeridini ve difüzörleri taşıyıcının oluğuna yapıştır; kamerayı braketine dört M2 ile bağlayıp arkadan perdedeki ağza sok, IR tabancasını ve dört park sensörünü yuvalarına tak. ZONE_F kartını taşıyıcının arkasına vidala; kısa kabloları karta tak ve klipsle.',
+       (28, 28), 'tezgah', ON, [('Ön taşıyıcı (PETG baskı)', 1), ('V bandı + hava girişi LED’i', 1), ('USB kamera (25 × 25 mm, delik 21 mm) ve braketi', 1), ('IR tabancası', 1), ('Park sensörü F1–F4', 4), ('ZONE_F kartı', 1)],
        ['1,5 mm alyan', '2 mm alyan', 'Çift taraflı bant (LED)'], dikkat='Park sensörlerinin yüzü taşıyıcının ön yüzünden 0,5 mm içeride kalmalı: panel sonra önüne gelecek.',
        kontrol='Modülü elinde çevir: hiçbir kablo 8 cm’den uzun sarkmıyor, hepsi klipsli.', part=['leds', 'cam', 'irgun', 'sonar', 'ledctl'])
 tezgah([ON], [
     G('Ön taşıyıcı', '^carrier_front$', (0, 0, 6)),
     G('LED şeridi (V bandı + hava girişi)', '^cob_front$', (0, -5, 0), hareket='kay'),
     G('V bandı ve hava girişi difüzörleri', ['^led_v$', '^led_intake$'], (0, -6, 0), hareket='kay', adet=2),
-    G('Ön kamera', ['^camera_front$', '^vida_kamon_'], (0, -6, 0), hareket='kay'),
+    G('Ön kamera, braketiyle: arkadan', ['^camera_front$', '^kam_braket_on$', '^vida_kamon_'], (0, 6, 0.55), hareket='kay'),
     G('IR tabancası: yuvasına alttan', ['^ir_gun$', '^ir_rx_F$'], (0, 0, -5)),
     G('Park sensörleri F1–F4', '^park_F', (0, -6, 0), hareket='kay', adet=4),
     G('Burun kalkanı (opsiyon)', '^shield_', (0, 5, 3)),
@@ -876,23 +876,23 @@ U.dene('Tezgâh güç kaynağı + CAN deneme kablosu: V bandı ve hava girişi b
 
 # ---------------- 5. M-ARKA ----------------
 U.adim('m07', 'Arka modül: stop bandı, park kamerası, şarj portu',
-       'Arka taşıyıcıyı altlığa koy. Stop bandının LED şeridini ve difüzörünü tak; park kamerasını ve dört park sensörünü yuvalarına vidala. Manyetik şarj portunu, port kartını ve ışık halkasını taşıyıcının tepesine, ZONE_R kartını arkasına vidala; kısa kabloları karta tak.',
-       (150, 28), 'tezgah', ARKA, [('Arka taşıyıcı (PETG baskı)', 1), ('Stop bandı LED’i', 1), ('USB kamera', 1), ('Park sensörü R1–R4', 4), ('Manyetik şarj portu, port kartı, ışık halkası', 1), ('ZONE_R kartı', 1)],
+       'Arka taşıyıcıyı altlığa koy. Stop bandının LED şeridini ve difüzörünü tak; park kamerasını ve dört park sensörünü yuvalarına vidala. Manyetik şarj portunu, port kartını ve ışık çerçevesini taşıyıcının tepesine, ZONE_R kartını arkasına vidala; kısa kabloları karta tak.',
+       (150, 28), 'tezgah', ARKA, [('Arka taşıyıcı (PETG baskı)', 1), ('Stop bandı LED’i', 1), ('USB kamera (25 × 25 mm, delik 21 mm) ve braketi', 1), ('Park sensörü R1–R4', 4), ('Manyetik şarj portu, port kartı, ışık çerçevesi', 1), ('ZONE_R kartı', 1)],
        ['1,5 mm alyan', '2 mm alyan', 'Çift taraflı bant (LED)'], dikkat='Şarj portunun akım ve denge hatları port kartındaki sigortalardan geçer (şarj +, B1, B2): sigortaları şimdi tak.',
-       kontrol='Şarj portunun yüzü yukarı bakıyor, mıknatıs halkası temiz. Kablolar klipsli.', part=['leds', 'rearcam', 'sonar', 'pdcharge', 'ledctl'])
+       kontrol='Şarj portunun yüzü yukarı bakıyor, temasları temiz. Kablolar klipsli.', part=['leds', 'rearcam', 'sonar', 'pdcharge', 'ledctl'])
 tezgah([ARKA], [
     G('Arka taşıyıcı', '^carrier_rear$', (0, 0, 6)),
     G('Stop bandı LED şeridi', '^cob_rear$', (0, 5, 0), hareket='kay'),
     G('Stop bandı difüzörü', '^led_tail$', (0, 6, 0), hareket='kay'),
-    G('Park kamerası', ['^camera_rear$', '^ir_rx_B$', '^vida_kamarka_'], (0, 5, -5), hareket='kay'),
+    G('Park kamerası, braketiyle', ['^camera_rear$', '^kam_braket_arka$', '^ir_rx_B$', '^vida_kamarka_'], (0, 5, -5), hareket='kay'),
     G('Park sensörleri R1–R4', '^park_R', (0, 6, 0), hareket='kay', adet=4),
     G('Hava freni servosu (opsiyon)', '^airbrake_', (0, 0, 6)),
-    G('Manyetik şarj portu, port kartı ve ışık halkası', ['^charge_port$', '^port_karti$', '^sarj_halka$', '^vida_port_'], (0, 0, 7), adet=3),
+    G('Manyetik şarj portu, port kartı ve ışık çerçevesi', ['^charge_port$', '^port_karti$', '^sarj_halka$', '^vida_port_'], (0, 0, 7), adet=3),
     G('Çıkış havası sensörü (opsiyon)', '^sensor_T_cikis$', (0, 0, 5)),
     G('ZONE_R kartı', ['^zone_R$', '^vida_zoner_'], (0, -6, 0), hareket='kay'),
     G('Kablo klipsleri', '^klips_', (0, 0, 3), eksen=3),
 ])
-U.dene('Tezgâh güç kaynağıyla: stop bandı kırmızı yanar, şarj halkası beyaz', isik=['tail'])
+U.dene('Tezgâh güç kaynağıyla: stop bandı kırmızı yanar, port çerçevesi beyaz', isik=['tail'])
 
 # ---------------- 6. Yüzgeç takımı L / R: tezgâhta kurulur, panellerden SONRA dıştan takılır ----------------
 KANAT = mod('KANAT')
@@ -1071,7 +1071,7 @@ if KANAT:
 
 # ---------------- 16. kapaklar, X7 ----------------
 U.adim('m23', 'Kapaklar: kaput, güverte, hava freni, burun kaputu, arka servis, şarj',
-       'Orta kaputun menteşe dilini T2 kirişindeki yanağa geçir, milini it; kaputun esnek X7 kablosunu menteşenin yanından geçirip tak. Güverte kapağını aynı eksene tak; hava freni panelini kapalı konumda yerine vidala (sabit, servosu sonradan eklenebilir). Burun kaputunu, arka servis kapağını ve şarj kapağını kendi menteşelerine tak. Kapaklar elle açılır, mıknatıs mandalla kapanır.',
+       'Orta kaputun menteşe dilini T2 kirişindeki yanağa geçir, milini it; kaputun esnek X7 kablosunu menteşenin yanından geçirip tak. Güverte kapağını aynı eksene tak; hava freni panelini kapalı konumda yerine oturt ve kulağını arkadan, servis kapağının açıklığından tek M3 ile vidala (sabit, servosu sonradan eklenebilir). Burun kaputunu, arka servis kapağını ve şarj kapağını kendi menteşelerine tak. Kapaklar elle açılır, mıknatıs mandalla kapanır.',
        (36, 34), 'arac', SASI, [('Orta kaput modülü (LED’li)', 1), ('Güverte kapağı', 1), ('Hava freni paneli', 1), ('Burun kaputu', 1), ('Arka servis kapağı', 1), ('Şarj kapağı', 1), ('Ø2 menteşe mili', 6), ('Ø6 × 2 mıknatıs çifti', 6)],
        ['İnce uçlu pense', 'Siyanoakrilat (mıknatıs yuvaları)'], dikkat='X7’yi taktıktan sonra kaputu sonuna kadar aç: kablo gerilmemeli, kapatınca menteşe ile kiriş arasına sıkışmamalı. Mıknatısların kutbunu yapıştırmadan önce karşısıyla dene.',
        kontrol='Kapaklar dışarıdan vida, menteşe ya da mıknatıs göstermeden kapanıyor; derzler 1 mm’den dar. Kaput açıkken de LED’i yanıyor.', part=['body', 'leds', 'airbrake', 'connectors'])
@@ -1092,7 +1092,7 @@ if KAPAKLAR:
 
 # ---------------- 16. pil, deneme ----------------
 U.adim('m24', 'Pili tak, aracı dene',
-       'Kaputu aç: pil her gün buradan, panel sökmeden girip çıkar; menteşe yerinde kalır. Pili sarı çekme kayışından tut; arkası önce, eğik tutarak ağızdan sok, önünü tablasına indir ve kayışı pilin üstüne yatır. Pilin denge fişini, sonra XT60’ını güç kartına tak. Kaputu kapat, burun kaputunu kaldırıp ana düğmeye bas. Şarj kapağını aç: port halkası beyaz yanar; manyetik fişi yaklaştır, kendiliğinden oturur.',
+       'Kaputu aç: pil her gün buradan, panel sökmeden girip çıkar; menteşe yerinde kalır. Pili sarı çekme kayışından tut; arkası önce, eğik tutarak ağızdan sok, önünü tablasına indir ve kayışı pilin üstüne yatır. Pilin denge fişini, sonra XT60’ını güç kartına tak. Kaputu kapat, burun kaputunu kaldırıp ana düğmeye bas. Şarj kapağını aç: port çerçevesi beyaz yanar; manyetik fişi yaklaştır, kendiliğinden oturur.',
        (32, 36), 'arac', SASI, [('3S LiPo 5000 mAh (kendi uçlarıyla)', 1), ('Pil kayışı', 1)], ['3S denge şarj cihazı + manyetik fişli kablo'],
        dikkat='XT60’ı en son tak; takınca güç kartı gerilim altındadır. Şarj takılıyken araç sürüşe geçmez. Pil şişmişse ya da 45 °C’yi geçtiyse takma.',
        kontrol='Ekranda “F M R” ve pil gerilimi; V bandı ortadan açılıyor, bütün ışık bölgeleri sırayla yanıyor, direksiyon sağa sola dönüyor. Araç hazır.', part=['battery', 'body'])

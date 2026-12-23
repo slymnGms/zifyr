@@ -1,10 +1,10 @@
 // Zifyr ışık denetleyicisi: ESP32-S3 SuperMini
-//   4 zincir adreslenebilir 5 V COB şerit (WS2812B uyumlu, her piksel ayrı IC), toplam 292 piksel (Blender v3 ile aynı)
+//   4 zincir adreslenebilir 5 V COB şerit (WS2812B uyumlu, her piksel ayrı IC), toplam 288 piksel (Blender v3 ile aynı)
 //     zincir 0 ön    : GPIO 4 → V bandı 2 × 26 (sağ uçtan ortaya, ortadan sol uca) + hava girişi 18 (70)
-//     zincir 1 kaput : GPIO 5 → 5 V yarığı, kolları 7-6-6-5-5 piksel (58)
-//     zincir 2 yanlar: GPIO 6 → sol solungaç 3 × 5 → eşik 20 → yüzgeç sabit kısım 6 → bıçak 15,
-//                      sağda bıçak uçtan köke 15 → sabit 6 → eşik → solungaç (112)
-//     zincir 3 arka  : GPIO 7 → sol köşe 3 + pah 3, stop 2 × 21, sağ pah 3 + köşe 1 (52)
+//     zincir 1 kaput : GPIO 5 → 5 V yarığı, kolları 6-6-6-6-4 piksel (56)
+//     zincir 2 yanlar: GPIO 6 → sol solungaç 3 × 6 → eşik 18 → yüzgeç sabit kısım 6 → bıçak 14,
+//                      sağda bıçak uçtan köke 14 → sabit 6 → eşik → solungaç (112)
+//     zincir 3 arka  : GPIO 7 → sol pah 4, stop 2 × 21, sağ pah 4 (50)
 //   Veri hatları 74AHCT125 (5 V ile beslenir) üzerinden 3,3 V → 5 V çevrilir, her hatta 330 Ω seri direnç.
 //   Şeritler ayrı 5 V 5 A UBEC'ten beslenir; ESP32, UBEC ve Pi'nin toprağı ortak.
 //
@@ -26,7 +26,7 @@ const uint32_t MAX_MA = 20000;            // iki hattın toplamı (A 8 A + B 12 
 
 CRGB px0[80], px1[64], px2[128], px3[60];
 CRGB *chains[NCH] = {px0, px1, px2, px3};
-uint16_t lens[NCH] = {70, 58, 112, 52};
+uint16_t lens[NCH] = {70, 56, 112, 50};
 
 uint32_t lastFrame = 0, lastHello = 0;
 bool blackout = false, everFrame = false;

@@ -30,7 +30,7 @@ class KareTasima(unittest.TestCase):
             for adim in range(40):                                       # sahne başına 1,3 sn, 30 kare/sn
                 now = k.saat.t
                 kare = k.show.encode(surus(bm, k.show, now, **sahne))
-                self.assertEqual(len(kare), 876)
+                self.assertEqual(len(kare), 864)
                 k.link.show(kare)
                 k.ilerle(1 / 30)
                 if k.link.z["F"]["shadow"] is not None and k.link.map.join({z: k.link.z[z]["shadow"] for z in "FMR"}) == kare:
@@ -50,7 +50,7 @@ class KareTasima(unittest.TestCase):
         k = Kurulum()
         k.ilerle(1.0)
         rnd = random.Random(11)
-        kare = bytes(rnd.randrange(256) for _ in range(876))
+        kare = bytes(rnd.randrange(256) for _ in range(864))
         k.link.show(kare)
         k.ilerle(0.3)
         self.assertEqual(k.bolge_kare(), kare)
@@ -58,13 +58,13 @@ class KareTasima(unittest.TestCase):
         on = k.map.ports("F", k.zones["F"].shown)[0]
         self.assertEqual(on, kare[:210])                                 # zincir 0 olduğu gibi
         orta = k.map.ports("M", k.zones["M"].shown)
-        self.assertEqual(orta[0], kare[210:384])                         # zincir 1 (kaput)
-        self.assertEqual(orta[1], kare[3 * 128:3 * 163])                 # zincir 2'nin sol başı
-        self.assertEqual(orta[2], b"".join(px(i) for i in range(239, 204, -1)))   # sağ etek + solungaç: aralığın sonundan beslenir
+        self.assertEqual(orta[0], kare[210:378])                         # zincir 1 (kaput)
+        self.assertEqual(orta[1], kare[3 * 126:3 * 162])                 # zincir 2'nin sol başı
+        self.assertEqual(orta[2], b"".join(px(i) for i in range(237, 201, -1)))   # sağ etek + solungaç: aralığın sonundan beslenir
         arka = k.map.ports("R", k.zones["R"].shown)
-        self.assertEqual(arka[0], kare[3 * 240:])                        # LED0: zincir 3 (stop)
-        self.assertEqual(arka[1], kare[3 * 163:3 * 184])                 # LED1: sol yüzgeç
-        self.assertEqual(arka[2], b"".join(px(i) for i in range(204, 183, -1)))   # LED2: sağ yüzgeç, sondan beslenir
+        self.assertEqual(arka[0], kare[3 * 238:])                        # LED0: zincir 3 (stop)
+        self.assertEqual(arka[1], kare[3 * 162:3 * 182])                 # LED1: sol yüzgeç
+        self.assertEqual(arka[2], b"".join(px(i) for i in range(201, 181, -1)))   # LED2: sağ yüzgeç, sondan beslenir
 
     def test_kayip_karede_toparlanir(self):
         """Hatta kaybolan veri, BEGIN ya da SYNC karesi görüntüyü bozmaz; en geç bir sonraki anahtar karede düzelir."""
@@ -83,7 +83,7 @@ class KareTasima(unittest.TestCase):
             k.bus.drop = dusur
             kare = None
             for adim in range(60):
-                kare = bytes(rnd.randrange(256) for _ in range(876)) if adim % 2 == 0 else kare
+                kare = bytes(rnd.randrange(256) for _ in range(864)) if adim % 2 == 0 else kare
                 k.link.show(kare)
                 k.ilerle(1 / 30)
                 for z in k.zones.values():                               # bozuk kare hiç gösterilmez: ya eski ya yeni
@@ -98,7 +98,7 @@ class KareTasima(unittest.TestCase):
         """Son SYNC kaybolur ve sahne artık değişmezse: Pi kalp atışındaki kare numarasından anlar, yeniden yollar."""
         k = Kurulum(keyframe_s=30.0)
         k.ilerle(1.0)
-        a, b = bytes([10, 20, 30]) * 292, bytes([40, 50, 60]) * 292
+        a, b = bytes([10, 20, 30]) * 288, bytes([40, 50, 60]) * 288
         k.link.show(a)
         k.ilerle(0.2)
         self.assertEqual(k.bolge_kare(), a)
@@ -113,11 +113,11 @@ class KareTasima(unittest.TestCase):
     def test_degismeyen_bolgeye_kare_gitmez(self):
         k = Kurulum(keyframe_s=30.0)
         k.ilerle(1.0)
-        kare = bytearray(876)
+        kare = bytearray(864)
         k.link.show(bytes(kare))
         k.ilerle(0.3)
         k.bus.keep = True
-        kare[3 * 250:3 * 250 + 3] = b"\xff\x00\x00"                      # yalnız stop bandında bir piksel
+        kare[3 * 248:3 * 248 + 3] = b"\xff\x00\x00"                      # yalnız stop bandında bir piksel
         k.link.show(bytes(kare))
         k.ilerle(0.2)
         led = [(cid, d) for cid, d in k.bus.sent if cid & 0x700 == 0x300]
@@ -134,14 +134,14 @@ class KareTasima(unittest.TestCase):
         t0 = k.saat.t
         kare = None
         for _ in range(250):                                             # 5 sn, Pilot döngüsü gibi 50 Hz kare üretir
-            kare = bytes(rnd.randrange(256) for _ in range(876))
+            kare = bytes(rnd.randrange(256) for _ in range(864))
             k.link.show(kare)
             k.ilerle(0.02)
         sure = k.saat.t - t0
         bit = k.link.stats["bits"] - s0["bits"]
         fps = (k.link.stats["frames"] - s0["frames"]) / sure
         self.assertLess(bit / sure, 0.5 * 500000 * 1.06)                 # bütçe + kalp atışı vb.
-        self.assertGreater(fps, 12)                                      # 126 veri karesi: 500 kbit/s'nin yarısıyla ≈ 14 kare/sn
+        self.assertGreater(fps, 12)                                      # 124 veri karesi: 500 kbit/s'nin yarısıyla ≈ 14 kare/sn
         self.assertLess(fps, 17)
         self.assertGreater(k.link.stats["skipped"], 0)
         k.ilerle(0.5)
@@ -169,20 +169,20 @@ class AkimSiniri(unittest.TestCase):
         _, cfg_esp = ayar()
         cfg_esp["leds"]["transport"] = "esp32"
         a, b = bm.LightShow(cfg_can), bm.LightShow(cfg_esp)
-        beyaz = [(1.0, 1.0, 1.0)] * 292
+        beyaz = [(1.0, 1.0, 1.0)] * 288
         self.assertEqual(a.encode(beyaz), b.encode(beyaz))
         self.assertEqual(a.line_amps, b.line_amps)
 
     def test_tam_beyazda_varsayilan_sinirlar(self):
         k = Kurulum()
         k.ilerle(1.0)
-        beyaz = [(1.0, 1.0, 1.0)] * 292
+        beyaz = [(1.0, 1.0, 1.0)] * 288
         kare = k.show.encode(beyaz)
         hat = {h["name"]: h for h in k.show.line_amps}
-        self.assertAlmostEqual(hat["A"]["amps"], 7.68, places=2)         # 128 piksel × 60 mA < 8 A
-        self.assertAlmostEqual(hat["B"]["amps"], 9.84, places=2)         # 164 piksel × 60 mA < 12 A
+        self.assertAlmostEqual(hat["A"]["amps"], 7.56, places=2)         # 126 piksel × 60 mA < 8 A
+        self.assertAlmostEqual(hat["B"]["amps"], 9.72, places=2)         # 162 piksel × 60 mA < 12 A
         self.assertFalse(hat["A"]["limited"] or hat["B"]["limited"])
-        self.assertEqual(kare, b"\xff" * 876)
+        self.assertEqual(kare, b"\xff" * 864)
         k.link.show(kare)
         k.ilerle(0.3)
         self.assertEqual(k.bolge_kare(), kare)
@@ -195,7 +195,7 @@ class AkimSiniri(unittest.TestCase):
         k.cfg["leds"]["lines"] = cfg["leds"]["lines"]
         k.show = bm.LightShow(k.cfg)
         k.ilerle(1.0)
-        kare = k.show.encode([(1.0, 1.0, 1.0)] * 292)
+        kare = k.show.encode([(1.0, 1.0, 1.0)] * 288)
         k.link.show(kare)
         k.ilerle(0.3)
         amp = lambda b: sum(x / 255 * 0.02 for x in b)                   # noqa: E731  (kanal başına 20 mA, doğrusal bayt)

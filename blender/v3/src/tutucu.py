@@ -92,7 +92,8 @@ PI_C = (-0.15, 40.6)                                           # Pi 5 merkezi: k
 KAT_Z = 7.4                                                    # kat levhasi ust yuzu (3 mm)
 KAPAK_PIL = dict(x=(-7.4, -1.70), s=(18.6, 34.3), cep_x=(-4.5, 1.3), cep_s=(33.1, 37.3))    # kat levhasindaki pil agzi + pil fisi cebi
 KAT_ASKI = [(10.9, 20.6), (-10.9, 20.6), (10.9, 35.9), (-10.9, 35.9), (10.3, 30.6), (-10.3, 30.6)]   # kat -> iskelet M3 (alttan)
-PORT_VIDA = [(1.45, -1.25), (-.65, -1.25)]                         # port karti vidalari (x, s - s0): sarj halkasindan (O19,6) tornavida payiyla >= 2 mm uzak, X5 soketinin disinda
+PORT_VIDA = [(1.55, -1.2), (-1.55, -1.2)]                          # port karti vidalari (x, s - s0): isik cercevesinin 6 mm onunde, X5 soketi (x >= 1,8) ile kamera (|x| <= 1,25) arasinda
+FREN_VIDA = (-3.5, 49.62, 9.30)                                   # sabit hava freni vidasi (x, s, z), eksen -s; O6 tornavida yolu z 9,0-9,6'da arkaya bos kalir
 X0_DIREK = [(2.9, 30.6), (6.5, 30.6)]                          # X0'in iki yaninda (<= 12 mm) direkler: kuvvet karti bukmesin
 X0_PIM = [(0.7, 30.6), (8.7, 30.6)]                          # konik kilavuz pimler (O5 mm), fisten >= 8 mm once girer
 ON_YARIK = dict(x=(2.1, 8.1), s=(23.2, 26.9))                  # kat levhasinda GUC KARTI on kenar fislerinin kablolari icin yarik
@@ -148,9 +149,8 @@ def panel_noktalari(bvh):
     out, say = [], {}
     tablo = list(PANEL_TABLO)
     import moduller
-    if not moduller.OPSIYON['hava_freni']:           # sabit hava freni: on kenar mentese piminde, arka kenar sarj kapagi agzinin icinden 2 x M3
-        tablo += [('airbrake', 'vida', 'carrier_rear', 1.3, 51.6, ('ust', .90), (0, 0, -1), {}),
-                  ('airbrake', 'vida', 'carrier_rear', -1.3, 51.6, ('ust', .90), (0, 0, -1), {})]
+    if not moduller.OPSIYON['hava_freni']:           # sabit hava freni: on kenar mentese piminde; panelden inen kulak arka kirise 1 x M3 (yatay).
+        tablo += [('airbrake', 'vida', 'carrier_rear') + FREN_VIDA + ((0, -1, 0), {})]      # tornavida arka servis kapagi acikken ARKADAN girer: sarj agzini port doldurur
     for panel, tur, karsi, x, s, z, e, ek in tablo:
         for sg in ((1, -1) if panel.endswith('S') else (1,)):
             ad = panel if not panel.endswith('S') else panel[:-1] + ('L' if sg > 0 else 'R')

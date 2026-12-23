@@ -63,10 +63,11 @@ KIT = dict(
     shock_len=8.3,        # goz-goz amortisor boyu, yatik GT amortisoru
     shock_bore=1.6,       # 16 mm govde
     diff_z=3.6,           # on/arka diferansiyel ve orta saft ekseni yuksekligi
-    motor=(4.0, 7.4),     # 4074 fircasiz (cap, boy)
-    esc=(5.5, 4.8, 3.7),  # 150 A ESC (en, boy, yukseklik; fan haric)
-    lipo=(4.7, 13.9, 3.7),  # 3S 5000 mAh sert kasa
-    servo=(4.05, 2.0, 3.8),
+    # Hazir parcalarin uretici olculeri (2026-12-23, alisveris-listesi.md):
+    motor=(4.2, 7.49),    # 4074 fircasiz O42 x 74,9 (cap, boy)
+    esc=(6.0, 4.8, 4.04),  # 60 x 48 x 40,4 (en, boy, yukseklik). Cizim 40,4'un fani icerip icermedigini yazmiyor: fan dahil cizildi (sasi.py)
+    lipo=(4.7, 13.8, 3.5),  # 3S 5000 mAh sert kasa 138 x 47 x 35
+    servo=(4.0, 2.0, 4.05),  # 40 x 20 x 40,5
 )
 
 # ----------------------------------------------------------------------------
@@ -107,6 +108,7 @@ LINER = {'F': dict(s0=6.6, s1=19.45, xin=8.55, zc=8.7), 'R': dict(s0=39.75, s1=5
 # LED: 8 mm COB adreslenebilir serit, 160 piksel/m (6.25 mm adim). Piksel sayilari isiklar.py'de serit
 # uzunluklarindan hesaplanir ve anchors.json'a yazilir.
 PX_PER_CM = 1.6
+LED_ADIM = 1 / PX_PER_CM      # 6,25 mm: seridin gercek piksel adimi (esnetilmez)
 # kablo renkleri ve yaricaplari (cm): index.html WIRE tablosunun renkleri, gercek kablo kalinliklari
 WIRE = {'power': (0xe5484d, 0.17), 'motor': (0xf59e0b, 0.25), 'pwm': (0xfacc15, 0.10), 'i2c': (0x34d399, 0.09),
         'sonar': (0x60a5fa, 0.09), 'usb': (0xc084fc, 0.15), 'led': (0x22d3ee, 0.10),
@@ -788,6 +790,14 @@ def fin_led_quads(side):
     return out
 
 
+def fin_serit(q, mov):
+    """Yuzgec ust kenarinda DIK duran seridin ekseni: (a, b, yan yon). q: fin_led_quads dortgeni."""
+    a, b, _w = slot_axis(q)
+    d, h = (b - a).normalized(), LED_PX['fin'][mov] * LED_ADIM
+    a = a + d * (.02 if mov else ((b - a).length - h) / 2)
+    return a, a + d * h, qnormal(q, UP).cross(d).normalized()
+
+
 HINGE_UP = 0.12
 
 
@@ -800,7 +810,10 @@ def airbrake_pivot():
 # Isik yariklari, camlar, sensor gozleri, servis acikliklari: govde bunlari keser, isiklar doldurur
 # ----------------------------------------------------------------------------
 TRAY_DEPTH = 1.05      # LED cebi derinligi (dis yuzeyden); arkasi kapak = serit tasiyici
-COB_W = 0.8            # COB serit genisligi (8 mm)
+COB_W = 0.27           # COB serit genisligi (RGB-27-5V-160D: 2,7 mm, 160 px/m)
+# Serit yalniz 12,5 mm'de bir (2 piksel) kesilir: her parca CIFT piksel. seg -> piksel (hood_arm: onden arkaya kol basina).
+# tail_center tek kollu 21: iki kol tek 42 piksellik serittir. ZONE_M karti en cok 128 piksel surer: kaput 56 + yanlar 2 x (3 x 6 + 18).
+LED_PX = dict(v_center=8, v_wing=14, v_chamfer=8, intake=6, hood_arm=(4, 6, 6, 6, 6), gill=6, sill=18, fin=(6, 14), tail_center=21, tail_chamfer=4)
 F_CENTER_LOW = [mx(NOSE_MI[1]), NOSE_MI[1], NOSE_SP[1], mx(NOSE_SP[1])]
 F_WING_LOW = [NOSE_MI[1], NOSE_MI[3], NOSE_SP[3], NOSE_SP[1]]
 F_GLASS = [mx(NOSE_BD[1]), NOSE_BD[1], NOSE_MI[1], mx(NOSE_MI[1])]
@@ -814,7 +827,7 @@ LIDAR = dict(s=30.4, r=1.9)                                         # D2 LiDAR y
 
 def led_slots():
     """Her yarik: name (nesne), quad (dis yuzeyde gorunen ince cizgi), n, mat, chain, kind, depth, bias, seg.
-    kind 'face': 8 mm serit kabuga paralel, yarigin arkasinda daralan kanalli cepte (ic 9 mm, dis gorunen 3-4.5 mm).
+    kind 'face': 2,7 mm serit kabuga paralel, yarigin arkasindaki cepte (ic genislik yarik + 2 mm, dis gorunen 3-4.5 mm).
     kind 'top' : yarigin arkasinda cep icin yer yok (burun ucu, kuyruk rafi); serit ust kabugun ic yuzune yapisir,
                  L kesitli opal isik kilavuzu isigi yariga tasir.
     bias: cebin yariga gore hangi yana buyuyecegi (+1 yukari, -1 asagi, 0 ortali).
@@ -825,8 +838,9 @@ def led_slots():
     def add(name, quad, hint, m, chain, mirror=None, n=None, depth=TRAY_DEPTH, kind='face', bias=0, seg='', idx=0,
             side=0, gizli=False):
         nn = n if n is not None else qnormal(quad, hint)
+        px = LED_PX[seg][idx] if isinstance(LED_PX[seg], tuple) else LED_PX[seg]
         d = dict(name=name, quad=list(quad), n=nn, mat=m, chain=chain, strip=COB_W, depth=depth, kind=kind, bias=bias,
-                 seg=seg, idx=idx, side=side if not mirror else -1, gizli=gizli)
+                 seg=seg, idx=idx, side=side if not mirror else -1, gizli=gizli, px=px)
         out.append(d)
         if mirror:
             out.append(dict(d, name=mirror, quad=mxq(quad), n=mx(nn), side=1))
@@ -860,7 +874,7 @@ def led_slots():
     q = [P(g_[0], SILL['s'][0], g_[1]), P(g_[0], SILL['s'][1], g_[1]), P(u_[0], SILL['s'][1], FLOOR_Z),
          P(u_[0], SILL['s'][0], FLOOR_Z)]
     add('led_sill_L', sub(q, 0, 1, .36, .60), OUTX, 'red', 2, mirror='led_sill_R', seg='sill')
-    # zincir 3 (arka): stop bandi orta + pahlar ('top': serit kuyruk rafinin altinda) + kose ucgenleri
+    # zincir 3 (arka): stop bandi orta + pahlar ('top': serit kuyruk rafinin altinda) 
     T2, BD2 = TAIL_T, TAIL_BD
     for c in range(3):
         u1 = 0.99 if c == 2 else 1.0
@@ -868,16 +882,12 @@ def led_slots():
             mirror='led_tail', n=BACK.copy(), kind='top', seg='tail_center', idx=c)
     add('led_tail', sub([T2[4], T2[3], BD2[3], BD2[4]], .45, 1.0, .28, .76), BACK + OUTX, 'red', 3, mirror='led_tail',
         kind='top', seg='tail_chamfer')
-    Fa, Ba = ring(S_END)[3], ring(S_END)[4]
-    tri = [Fa, Ba, T2[3]]
-    cen = (tri[0] + tri[1] + tri[2]) / 3.0
-    add('led_tail', [cen + (p - cen) * 0.50 + BACK * 0.05 for p in tri], UP + BACK, 'red', 3, mirror='led_tail',
-        depth=0.5, seg='tail_tri', gizli=True)       # kose ucgeni: kabukta yarik YOK, gorunen isik serit ucunda biter; pikseller zincirde kalir (sira degismez), kabugun altinda
+    # kose ucgeninin kabugun altinda kalan 4 pikseli 2026-12-23'te kalkti (tail_tri [0, 0]): 1'er piksellik parca kesilemiyor
     return out
 
 
 def tray_geom(slot):
-    """'face' cebi: inner = difuzor tablasi / serit boslugu (9 mm), outer = cep duvari disi, strip = COB PCB'si."""
+    """'face' cebi: inner = difuzor tablasi / serit boslugu (yarik + 2 mm), outer = cep duvari disi, strip = COB PCB'si."""
     q, n, sw = slot['quad'], slot['n'], slot['strip']
     k = len(q)
     if k == 4:
@@ -893,8 +903,13 @@ def tray_geom(slot):
             for i in longs:
                 up = (i == hi)
                 g[i] = (total - 0.05) if up == (slot['bias'] > 0) else 0.05
-        d_in = [g.get(i, 0.12) for i in range(4)]
-        d_st = [g[i] - 0.05 if i in g else 0.05 for i in range(4)]
+        # serit cift piksellik parca: yariktan uzunsa cep iki uctan kabugun altina uzar (disaridan gorunmez)
+        boy = slot_axis(q)
+        tas = (slot['px'] * LED_ADIM - (boy[1] - boy[0]).length) / 2
+        uc = max(0.12, tas + 0.07)
+        d_in = [g.get(i, uc) for i in range(4)]
+        yan = {i: g[i] - (width + sum(g.values()) - sw) / 2 for i in longs}            # serit cebin ortasinda, gercek genisliginde
+        d_st = [yan.get(i, tas) for i in range(4)]
     else:
         width = 0.5
         d_in = [0.12] * k
@@ -917,8 +932,14 @@ def slot_axis(q):
 
 
 def top_strip(slot, bvh):
-    """'top' yarigi icin serit dortgeni: yarigin arkasinda, ust kabugun ic yuzune yapisik 8 mm."""
+    """'top' yarigi icin serit dortgeni: yarigin arkasinda, ust kabugun ic yuzune yapisik 2,7 mm."""
     q, n = slot['quad'], slot['n']
+    if slot['seg'] != 'tail_center':                 # serit cift piksel boyunda, yarigin ortasinda (orta stop bandi tek serit: bolunmez)
+        a, b, _w = slot_axis(q)
+        k = slot['px'] * LED_ADIM / (b - a).length
+        m = (a + b) / 2
+        d_ = (b - a).normalized()
+        q = [p + d_ * ((p - m).dot(d_) * (k - 1)) for p in q]
     hi = sorted(range(4), key=lambda i: -q[i].z)[:2]
     pts = []
     for d in (0.45, 0.45 + COB_W):
@@ -931,11 +952,11 @@ def top_strip(slot, bvh):
 
 
 def windows():
-    """Kamera camlari: quad (acilan pencere), n."""
+    """Kamera camlari: quad (acilan pencere), n, kal = cam kalinligi, mercek = mercek ucunun dis yuzeyden derinligi."""
     hw = 1.75 / (2 * TAIL_ST[2].x)
     return {
-        'cam_glass_front': dict(quad=sub(F_GLASS, .27, .73, .30, .88), n=qnormal(F_GLASS, FWD), off=(.3, .3, .45, .3)),
-        'cam_glass_rear': dict(quad=sub(T_PLANE, .5 - hw, .5 + hw, .03, .27), n=qnormal(T_PLANE, BACK), off=(.3, 1, .45, 1)),
+        'cam_glass_front': dict(quad=sub(F_GLASS, .27, .73, .30, .88), n=qnormal(F_GLASS, FWD), off=(.3, .3, .45, .3), kal=.1, mercek=.43),     # on cam 1 mm: mercek pencereye yanassin, dusey goruse cerceve girmesin
+        'cam_glass_rear': dict(quad=sub(T_PLANE, .5 - hw, .5 + hw, .03, .27), n=qnormal(T_PLANE, BACK), off=(.3, 1, .45, 1), kal=.2, mercek=.60),
     }
 
 
@@ -1003,14 +1024,15 @@ def sonar_slats():
 
 def intake_bars():
     """Hava girisi isik cizgisi: on sonar yariklarinin ust kenarinda gorunen 1.1 mm opal cubuk.
-    Cubuk, tunel tavanina yapisik 8 mm COB seridin altindaki isik kilavuzunun on kenaridir."""
+    Cubuk, tunel tavanina yapisik 2,7 mm COB seridin altindaki isik kilavuzunun on kenaridir."""
     out = []
     for sid in ('FC', 'FL', 'FR'):
         s = sonar_slots()[sid]
         a, top = SLOT_HW - SLOT_CH - 0.03, SLOT_HH
         mk = lambda y0, y1: [s['c'] + s['u'] * x + s['w'] * y for x, y in ((-a, y1), (a, y1), (a, y0), (-a, y0))]
         out.append(dict(sid=sid, n=s['n'], w=s['w'], bar=mk(top - .11, top), guide=mk(top - .11, top + .005),
-                        strip=mk(top + .01, top + .055)))
+                        strip=[s['c'] + s['u'] * x + s['w'] * y for h in (LED_PX['intake'] * LED_ADIM / 2,)
+                               for x, y in ((-h, top + .055), (h, top + .055), (h, top + .01), (-h, top + .01))]))
     return out
 
 

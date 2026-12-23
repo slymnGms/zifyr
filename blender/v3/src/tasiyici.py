@@ -54,7 +54,7 @@ def kam_cerceve(win, up=0.0):
 
 
 def engelli(a, b, pay=.45):
-    """a-b cubugu bir park sensorunun govdesinden (O15.2 x 12 mm + pay) ya da yasak bir kutudan geciyor mu?"""
+    """a-b cubugu bir park sensorunun govdesinden (O15.9 x 12 mm + pay) ya da yasak bir kutudan geciyor mu?"""
     for lo, hi in KUTU:
         k = max(2, int((b - a).length / .15))
         for i in range(k + 1):
@@ -68,7 +68,7 @@ def engelli(a, b, pay=.45):
         for i in range(k + 1):
             q = a + (b - a) * (i / k)
             ax = (p - q).dot(n)
-            if -.2 - pay < ax < 1.3 + pay and ((q - p) + n * ax).length < .78 + pay:
+            if -.2 - pay < ax < 1.3 + pay and ((q - p) + n * ax).length < .80 + pay:
                 return True
     return False
 
@@ -206,27 +206,38 @@ def on(g, coll, slots, bars):
             g.cyl(Q(sg * (ZF['hw'] - .3), s_, zt + .2), .13, .3, 'brass', seg=6)
     PS = 4.9
     zb1 = 6.9
-    # dik perde: kamera bolgesi (|x| < 1,9, z > 3,6) 3 mm ONE basamakli. Kamera vidalari arkadan gelir; basamak, vida basini karta <= 9,5 mm'de tutar.
+    # dik perde: ortasi acik (34 mm). Kamera kendi braketiyle (kam_braket_on) bu agizdan ARKADAN girer, 2 x M2.5 ile perdeye vidalanir:
+    # baska kamera denenecekse yalniz braket basilir. Kablo agzin altindan gecer.
     for sg in (1, -1):
-        g.box(Q(sg * 2.7, PS, (zt - .16 + zb1) / 2), (2.2, .3, zb1 - zt + .16), C)
-    g.box(Q(0, PS, (zt - .16 + 3.6) / 2), (3.2, .3, 3.6 - zt + .16), C)
-    g.box(Q(0, PS - .3, (3.6 + zb1) / 2), (3.8, .3, zb1 - 3.6), C)
+        g.box(Q(sg * 2.76, PS, (zt - .16 + zb1) / 2), (2.08, .3, zb1 - zt + .16), C)
+        g.box(Q(sg * 1.95, PS, zb1 + .1), (.46, .3, .9), C)
+    g.box(Q(0, PS, (zt - .16 + 3.6) / 2), (3.6, .3, 3.6 - zt + .16), C)
+    g.box(Q(0, PS, 7.35), (4.36, .3, .4), C)                              # ust kopru: kamera cikis yolunun ustunde
     for sg in (1, -1):
         g.bar(Q(sg * 3.65, PS + .15, 5.2), Q(sg * 3.65, 7.6, zt), .3, .3, C)   # kosebent: ZONE_F kose vidasinin (x 3,2) tornavida ekseninin disinda
     wins = o.windows()
     Mc = kam_cerceve(wins['cam_glass_front'])                              # kameranin KENDI ekseni (cam normaline egik): direkler kart deliklerine tam gelir
     kc_ = Mc.translation                                                   # kamera vidalarinin tornavida koridoru (kartin onu, 80 mm): agac kollari buradan gecmez
-    KUTU_ON = [(Vector((-1.2, Q(0, .6, 0).y, kc_.z - 1.2)), Vector((1.2, Q(0, PS - .3, 0).y, kc_.z + 1.2))),       # kamera onden girer: kartin onu da bos
-               (Vector((-1.45, Q(0, PS - .1, 0).y, kc_.z - 1.55)), Vector((1.45, Q(0, PS + 8.4, 0).y, kc_.z + 1.55)))]       # perdenin ARKASI
-    for i, (sx, sz) in enumerate(((-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0))):
-        # onde LED kollari 20 mm'de: tornavida onden giremez. Vida ARKADAN: perdenin arka yuzunden delikli direkten gecer, kartin onunde M2 somun.
-        p = Mc @ Vector((sx, 3.78, sz))
-        ek_ = (Mc.to_3x3() @ Y).normalized()
-        q_ = p + ek_ * ((Q(0, PS - .15, 0).y - p.y) / ek_.y)
-        g.rod(p, q_, .22, C, seg=8)
-        g.cyl(Mc @ Vector((sx, 3.78 - .16 - .08, sz)), .2, .16, 'steel', d=ek_, seg=6)       # M2 somun (kartin on yuzunde)
-        tt.bagla(coll, 'v_kamon_%d' % (i + 1), 'camera_front', 'carrier_front', p, -ek_, 'M2x14', 'tezgah', t=round((q_ - p).length, 3),
+    KUTU_ON = [(Vector((-1.3, Q(0, .5, 0).y, kc_.z - 1.0)), Vector((1.3, Q(0, 5.0, 0).y, kc_.z + 1.45))),
+               (Vector((-1.45, Q(0, 5.0, 0).y, kc_.z - 1.0)), Vector((1.45, Q(0, PS + 8.4, 0).y, kc_.z + 1.8)))]          # perdenin ARKASI: tornavida + takma yolu
+    kb = G("kam_braket_on", coll, Mc)
+    ya = wins['cam_glass_front']['mercek'] + 2.21                          # kameranin arka yuzu
+    kb.box((0, ya + .15, 0), (3.24, .3, 2.5), C)
+    for sg in (1, -1):
+        kb.box((sg * 1.51, (ya + 5.0) / 2, 0), (.22, 5.0 - ya, 1.6), C)
+        fl = Mc.inverted() @ Q(sg * 2.02, PS + .30, kc_.z + .42)
+        kb.box(fl, (1.24, .3, 1.5), C, rot=Mc.to_3x3().inverted())         # kulak: perdenin arka yuzune duz oturur
+        p = Q(sg * 2.2, PS + .15, kc_.z + .42)
+        tt.kulak(g, p, -Y, None, olcu='M2.5', L=.5, mat=C)
+        tt.bagla(coll, 'v_kamon_%d' % (5 if sg > 0 else 6), 'kam_braket_on', 'carrier_front', p, -Y, 'M2.5x6', 'tezgah', t=.3)
+    ek_ = (Mc.to_3x3() @ Y).normalized()
+    for i, (sx, sz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        # vida ARKADAN (braket tabani acik): braket + kameranin arka kapagi + kart, on yuzde M2 somun
+        p = Mc @ Vector((sx * 1.05, ya, sz * 1.05))
+        kb.cyl((sx * 1.05, ya - .75 - .08, sz * 1.05), .2, .16, 'steel', d=Y, seg=6)
+        tt.bagla(coll, 'v_kamon_%d' % (i + 1), 'camera_front', 'kam_braket_on', p, -ek_, 'M2x12', 'tezgah', t=.3,
                  somun='M2 somun kartin on yuzunde; tornavida arkadan')
+    kb.done()
     # iskelet pabuclari: altta burun besigi ayaklarina (alttan), ustte T0 koprusunun on yuzune (onden). Ayar yarigi +-1 mm.
     for i, sg in enumerate((1, -1)):
         p = Q(sg * 4.45, 9.3, zt)
@@ -237,17 +248,17 @@ def on(g, coll, slots, bars):
         g.box(Q(sg * 4.1, 8.6, zt - .15), (1.2, .6, .3), C)
         tt.pabuc(g, pt, Y, kok=pt - Y * .15 - Z * .5, t=.3, mat=C)
         tt.bagla(coll, 'v_on_%d' % (i + 3), 'carrier_front', 'frame_kulak_on', pt, Y, 'M3x8', 'tezgah', t=.3, ayar='yarik +-1 mm (z)')
-    kok = [Q(sg * 3.4, PS, z_) for sg in (1, -1) for z_ in (6.7, 3.9)] + [Q(0, PS, zb1)]
+    kok = [Q(sg * 3.4, PS, z_) for sg in (1, -1) for z_ in (6.7, 3.9)] + [Q(sg * 1.95, PS, 7.35) for sg in (1, -1)]
     uc = led_uclari(slots, lambda s: s['chain'] == 0)
     for ib in bars:
         q, n = ib['guide'], ib['n']
         c = sum(q, Vector()) / len(q)
         if ib['sid'] == 'FC':                                              # orta hava girisi rafi: kol kameranin ALTINDAN sag perdeye gider (V bandina baglanan kol seridin ve kameranin takma yolunu kesiyordu)
-            a_ = c - n * 1.0 - X * 1.4
+            a_ = c - n * .46 - X * 1.6
             a_.z -= .16
-            g.bar(a_, Q(-1.75, PS, a_.z), .6, .35, C)
+            g.bar(a_, Q(-2.0, PS, a_.z), .36, .35, C)
             continue
-        uc.append((c - n * 1.2,))
+        uc.append((c - n * .66,))
     KUTU[:] = KUTU_ON
     gw_ = o.small_windows()['gun']
     sensor_pedleri(g, 'carrier_front', agac(g, kok, uc), ek=[('ir_gun', sum(gw_['quad'], Vector()) / 4, gw_['n'])])
@@ -294,26 +305,41 @@ def arka(g, coll, slots):
         g.box(Q(xk, PS, z0 + .3), (.6, .3, .6), C)
     wins = o.windows()
     Mc = kam_cerceve(wins['cam_glass_rear'])
-    k = 0
-    for sx in (-1.4, 1.4):
-        for sz in (-1.4, 1.4):
-            p = Mc @ Vector((sx, 2.38, sz))
-            if p.z < kz0:
-                g.rod(p, Vector((p.x, Q(0, PS + .15, 0).y, p.z)), .16, C, seg=6)
-                k += 1
-                tt.bagla(coll, 'v_kamarka_%d' % k, 'camera_rear', 'carrier_rear', Mc @ Vector((sx, 2.38 - .16, sz)), (Mc.to_3x3() @ Y), 'M2x6', 'tezgah', t=.16)
+    # park kamerasi kendi braketinde (kam_braket_arka): baska kamera denenecekse yalniz braket basilir. Braket perdeye arkadan 2 x M2;
+    # kamera brakete altta 2 x M2 (arkadan), ustteki iki deligi braketin O1,8 pimlerine gecer (ustte tornavidaya yer yok: port karti)
+    ya = wins['cam_glass_rear']['mercek'] + 2.21
+    yb = (Mc @ Vector((0, ya, 0))).y                                       # kameranin arka yuzu
+    y0 = Q(0, PS + .15, 0).y                                               # perdenin arka yuzu
+    ek = (Mc.to_3x3() @ Y).normalized()
+    kb = G("kam_braket_arka", coll)
+    kb.box(Vector((0, (yb + y0) / 2, (5.95 + 9.62) / 2)), (2.5, yb - y0, 9.62 - 5.95), C)
+    for k, sx in enumerate((-1, 1)):
+        p = Mc @ Vector((sx * 1.05, ya, -1.05))
+        kb.cyl(p + ek * .18, .16, .35, 'brass', d=ek, seg=8)
+        tt.bagla(coll, 'v_kamarka_%d' % (k + 1), 'camera_rear', 'kam_braket_arka', p, ek, 'M2x10', 'tezgah', t=.75)
+        pu = Mc @ Vector((sx * 1.05, ya, 1.05))
+        kb.cyl(pu - ek * .3, .09, .62, 'steel', d=ek, seg=8)
+        tt.kayit('p_kamarka_%d' % (k + 1), 'pim', 'camera_rear', 'kam_braket_arka', pu, ek, 'D1,8 pim', 'tezgah')
+        pa = Vector((sx * .95, y0, 6.4))
+        tt.kulak(g, pa, -Y, None, olcu='M2', L=.35, mat=C)
+        tt.bagla(coll, 'v_kamarka_%d' % (k + 3), 'kam_braket_arka', 'carrier_rear', pa, -Y, 'M2x8', 'tezgah', t=round(yb - y0, 3))
+    kb.done()
     # sarj portu koprusu: kiristen arkaya, port kartinin iki vida gobegi
     el = o.anchors_load().get('elektronik', {})
     s0p, zkp = el.get('port_karti', [51.7, 9.9])
-    g.cyl(Q(1.2, s0p + .85, zkp - .16) - Z * .25, .22, .5, C, seg=8)        # arka dayama gobegi (vidasiz): stop bandinin altinda tornavida girmez
-    g.bar(Q(1.2, s0p + .85, zkp - .16) - Z * .4, Q(.9, sm, kz1 - .1), .4, .25, C)
-    for (dx_, ds_), xk_ in zip(tt.PORT_VIDA, (1.45, -.65)):                  # kollar X5 soketinin (kart alti, x 1,7..2,6) disindan kirise gider
-        pb = Q(dx_, s0p + ds_, zkp - .16)
+    for dx_, ds_ in tt.PORT_VIDA:                                          # iki ray: kameranin iki yanindan kirise; arka uclar kartin vidasiz dayanagi
+        pb, pr_ = Q(dx_, s0p + ds_, zkp - .16), Q(dx_, s0p + .5, zkp - .16)
         g.cyl(pb - Z * .25, .22, .5, C, seg=8)
-        g.bar(pb - Z * .4, Q(xk_, sm, kz1 - .1), .4, .25, C)
-    kok = [Q(x_, sm, kz1 - .1) for x_ in (-hx + .2, -4.0, 4.0, hx - .2)]
+        g.cyl(pr_ - Z * .25, .2, .5, C, seg=8)
+        g.bar(pr_ - Z * .37, pb - Z * .37, .36, .25, C)
+        g.bar(pb - Z * .37, Q(dx_, sm, kz1 - .1), .36, .25, C)
+    kok = [Q(x_, sm, kz1 - .1) for x_ in (-hx + .2, -4.7, 4.7, hx - .2)]
     # stop bandi kollari port kartinin, sarj portunun ve X5 fisinin hacminden gecmez
-    KUTU[:] = [(Q(-1.3, s0p - 1.95, zkp - 1.0), Q(4.6, s0p + 1.45, zkp + 1.3))]
+    fx, fs, fz = tt.FREN_VIDA
+    kose_ = [(Q(sg * 12.0, 52.3, 6.9), Q(sg * 13.8, 54.5, 9.0)) for sg in (1, -1)]      # stop bandi ucu ile R1 / R4 pedi arasi: dogrudan inen kol kabuktan disari cikar
+    kose_ += [(Q(sg * 5.0, 52.4, 6.9), Q(sg * 8.0, 54.5, 9.0)) for sg in (1, -1)]         # stop bandi kolu ile R2 / R3 pedi arasi: ayni neden
+    KUTU[:] = kose_ + [(Q(-2.0, s0p - 1.95, zkp - 1.0), Q(4.6, s0p + .75, zkp + 1.3)), (Q(fx - .3, fs, fz - .3), Q(fx + .3, 58.0, fz + .3)),
+               (Q(fx - .3, fs, fz - .3), Q(fx + .3, fs + .3, 11.0))]         # hava freni kulagi + tornavida yolu
     sensor_pedleri(g, 'carrier_rear', agac(g, kok, led_uclari(slots, lambda s: s['chain'] == 3)))
     KUTU[:] = []
     # ZONE_R (80 x 50 mm): perdenin on yuzunde dik; yerel X = +x, Y = z, ust yuz one (-s) bakar

@@ -72,7 +72,7 @@ class Kurulum:
             self.bus.tick(self.saat.t)
 
     def bolge_kare(self):
-        """Bölgelerin gösterdiği pikseller mantıksal 292 piksel sırasına geri dizilmiş hâlde."""
+        """Bölgelerin gösterdiği pikseller mantıksal 288 piksel sırasına geri dizilmiş hâlde."""
         return self.map.join({z: self.zones[z].shown for z in self.zones})
 
 

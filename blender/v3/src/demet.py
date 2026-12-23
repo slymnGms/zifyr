@@ -592,7 +592,7 @@ class Demet:
         if cift:                                         # denetimde zarf: iki telin dis cizgisi; bukulme kurali tek tel capina
             tel, r = r, r + cift
         self.kablolar.append(dict(kod=kod, kind=kind, r=r, Rlim=Rlim or 2 * YARICAP_ORAN * (tel or r), pts=dense, kose=[p.copy() for p in pts], L=uzunluk(dense), rmin=rmin, ad=ad or kod, R=R,
-                                  duz=(d0, d1), fisli=tuple(fisli), dar=list(bilgi['dar']), muaf=muaf,
+                                  duz=(d0, d1), kuy=tuple(kuy), fisli=tuple(fisli), dar=list(bilgi['dar']), muaf=muaf,
                                   uclar=(uc0[0] if isinstance(uc0[0], str) else None,
                                          uc1[0] if isinstance(uc1[0], str) else None)))
         if tel:
@@ -617,7 +617,7 @@ class Demet:
         self.baglar.append(dict(ob=nm, A=[round(c, 4) for c in A], B=[round(c, 4) for c in B], pa=pa, pb=pb, esnek=esnek))
         A, B = Vector(A), Vector(B)
         self.kablolar.append(dict(kod=kod, kind=kind, r=rc + r, pts=[A, B], L=uzunluk(pts), rmin=99.0, ad=ad or kod, R=0,
-                                  duz=(9, 9), fisli=(False, False), dar=[], muaf='sarmal', uclar=(None, None),
+                                  duz=(9, 9), kuy=(None, None), fisli=(False, False), dar=[], muaf='sarmal', uclar=(None, None),
                                   tel=r, eksen=(A, B)))
         return ob
 
@@ -787,7 +787,8 @@ class Demet:
             if k['muaf'] is None and oran is not None and k['rmin'] < k['Rlim'] - .005:      # sinir: elektrik/fisler.md 'Bukulme' (kablo basina)
                 rapor['yaricap'].append(dict(kablo=k['kod'], oran=round(oran, 2), yaricap_cm=round(k['rmin'], 2), sinir_cm=round(k['Rlim'], 2), kose=k['dar']))
             for i in (0, 1):
-                if k['fisli'][i] and k['duz'][i] < KUYRUK_MIN - .005 and not k.get('duzhat'):       # duz hat (donus yok): kuyruk kurali anlamsiz
+                en_az = min(KUYRUK_MIN, k['kuy'][i]) if k['kuy'][i] is not None else KUYRUK_MIN       # kisa kuyruk yalniz kablolar.KISA_KUYRUK'ta yazili uclarda
+                if k['fisli'][i] and k['duz'][i] < en_az - .005 and not k.get('duzhat'):       # duz hat (donus yok): kuyruk kurali anlamsiz
                     rapor['kuyruk'].append(dict(kablo=k['kod'], uc='AB'[i], kuyruk_cm=round(k['duz'][i], 2)))
             rapor['kablo'].append(dict(kod=k['kod'], tur=k['kind'], uzunluk_cm=round(k['L'], 1), cap_mm=round(cap * 10, 1),
                                        en_kucuk_yaricap_cm=(round(k['rmin'], 2) if k['rmin'] < 90 else None),

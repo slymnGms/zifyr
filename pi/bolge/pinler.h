@@ -50,7 +50,7 @@
   #define PIN_PNL1 -1
 #elif defined(ZONE_M)        // orta, CAN düğüm 2
   #define ZONE_ID bm::N_M
-  #define PIN_LED0 4         // LED0: zincir 1, kaput V yarıkları 58 piksel, kablo L2
+  #define PIN_LED0 4         // LED0: zincir 1, kaput V yarıkları 56 piksel, kablo L2
   #define PIN_LED1 5         // LED1: zincir 2 baş, sol solungaç + etek 35 piksel, kablo L3L
   #define PIN_LED2 6         // LED2: zincir 2 son, sağ etek + solungaç 35 piksel (rev: aralığın sonundan beslenir), kablo L3R
   #define PIN_SERVO0 -1
@@ -84,7 +84,7 @@
                              // donanımda da kapalı
 #elif defined(ZONE_R)        // arka, CAN düğüm 3
   #define ZONE_ID bm::N_R
-  #define PIN_LED0 4         // LED0: zincir 3, stop bandı 52 piksel, kablo L4
+  #define PIN_LED0 4         // LED0: zincir 3, stop bandı 50 piksel, kablo L4
   #define PIN_LED1 5         // LED1: sol yüzgeç 21 piksel, kablo FL
   #define PIN_LED2 6         // LED2: sağ yüzgeç 21 piksel (rev), kablo FR
   #define PIN_SERVO0 11      // SRV0: hava freni (6 V), kablo E2
@@ -99,7 +99,7 @@
   #define FAN_TACH 0
   #define HAVA_SHT40 1
   #define PIN_SERVO3 10      // SRV3: şarj kapağı mikro servosu (6 V)
-  #define PIN_LED3 21        // LED3: şarj portu ışık halkası, 8 piksel (292'lik sıranın dışında ayrı zincir)
+  #define PIN_LED3 21        // LED3: şarj portu ışık halkası, 8 piksel (288'lik sıranın dışında ayrı zincir)
   #define PIN_PARK0 38       // PARK0…3: R1, R2 (modül içi), R3, R4 (modül içi)
   #define PIN_PARK1 39
   #define PIN_PARK2 40

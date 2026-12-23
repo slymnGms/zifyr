@@ -1,4 +1,4 @@
-// Bölge haritası: mantıksal 292 piksel sırasının (pi/zifyr.py led_layout) hangi bölge kartının hangi veri
+// Bölge haritası: mantıksal 288 piksel sırasının (pi/zifyr.py led_layout) hangi bölge kartının hangi veri
 // çıkışından sürüldüğü, bölge başına servo ve giriş tabloları. Pi'deki eşi CAN_SEGMENTS (zifyr.py);
 // tests/test_can_protokol.py bu dosyayı okuyup satır satır karşılaştırır. Modeldeki tablo değişirse ikisi birlikte değişir.
 #pragma once
@@ -12,7 +12,7 @@ struct Segment {
   uint8_t zone;       // N_F / N_M / N_R
   uint8_t port;       // kartın LED veri çıkışı (0…)
   uint16_t port_off;  // çıkıştaki ilk pikselin sırası
-  uint16_t global;    // mantıksal sıradaki ilk piksel (0…291)
+  uint16_t global;    // mantıksal sıradaki ilk piksel (0…287)
   uint16_t n;         // piksel sayısı
   bool rev;           // true: şerit mantıksal sıranın tersinden besleniyor
   Role role;          // Pi'siz desenler için
@@ -24,15 +24,15 @@ struct Segment {
 constexpr Segment SEGMENTS[] = {
   {N_F, 0, 0, 0, 52, false, R_V},         // V bandı: sağ uçtan ortaya, ortadan sol uca
   {N_F, 0, 52, 52, 18, false, R_INTAKE},  // hava girişi (aynı şeridin devamı)
-  {N_M, 0, 0, 70, 58, false, R_HOOD},     // kaput yarıkları
-  {N_M, 1, 0, 128, 35, false, R_SIDE},    // sol solungaç 3 × 5 + eşik 20
-  {N_M, 2, 0, 205, 35, true, R_SIDE},     // sağ eşik 20 + solungaç 3 × 5: şerit aralığın sonundan (solungaçtan) beslenir
-  {N_R, 0, 0, 240, 52, false, R_TAIL},    // stop bandı (sol köşeden sağa)
-  {N_R, 1, 0, 163, 21, false, R_FIN},     // sol yüzgeç: sabit ön 6 + bıçak 15
-  {N_R, 2, 0, 184, 21, true, R_FIN},      // sağ yüzgeç: bıçak 15 + sabit ön 6, şerit aralığın sonundan beslenir
+  {N_M, 0, 0, 70, 56, false, R_HOOD},     // kaput yarıkları
+  {N_M, 1, 0, 126, 36, false, R_SIDE},    // sol solungaç 3 × 6 + eşik 18
+  {N_M, 2, 0, 202, 36, true, R_SIDE},     // sağ eşik 18 + solungaç 3 × 6: şerit aralığın sonundan (solungaçtan) beslenir
+  {N_R, 0, 0, 238, 50, false, R_TAIL},    // stop bandı (sol köşeden sağa)
+  {N_R, 1, 0, 162, 20, false, R_FIN},     // sol yüzgeç: sabit ön 6 + bıçak 14
+  {N_R, 2, 0, 182, 20, true, R_FIN},      // sağ yüzgeç: bıçak 14 + sabit ön 6, şerit aralığın sonundan beslenir
 };
 constexpr int SEGMENT_COUNT = sizeof(SEGMENTS) / sizeof(SEGMENTS[0]);
-constexpr int TOTAL_PX = 292;
+constexpr int TOTAL_PX = 288;
 constexpr int MAX_ZONE_PX = 128;
 constexpr int MAX_PORTS = 3;
 

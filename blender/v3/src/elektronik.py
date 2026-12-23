@@ -16,6 +16,7 @@ import ortak as o
 from ortak import Q, X, Y, Z, G
 import demet
 import moduller
+import tasiyici
 import tutucu as tt
 from demet import soket
 
@@ -121,62 +122,91 @@ def audio(coll):
         tt.bagla(coll, 'v_hoparlor_%d' % (i + 1), 'speaker_5w', 'deck_plate', Q(dx, ds, KZ + .12), -Z, 'M2.5x6', 'tezgah', t=.12)
 
 
-def camera(coll, name, win, size, depth, key, up=0.0, jz=-1, yan=False):
-    q, n = win['quad'], win['n']
-    c = sum(q, Vector()) / 4 + (q[0] - q[3]).normalized() * up
-    u = (q[1] - q[0]).normalized()
-    if u.cross(-n).z < 0:
-        u = -u
-    M = o.frame(c, u, -n)
+# Waveshare OV4689 USB Camera (A), uretici cizimi (cm): kart 25 x 25, delikler 21 x 21 O2, toplam boy 22,1; mercek ucundan kart on yuzune 16,0.
+KAM = dict(w=2.5, delik=1.05, on=1.60, kart=.16, arka=2.21)
+
+
+def camera(coll, name, win, key):
+    """Kamera modulu. Yerel Y = 0 pencerenin dis yuzu, Y iceri. Kart karsisinda delikleri tutan braket tasiyici.py'de (kam_braket_*)."""
+    M = tasiyici.kam_cerceve(win)
+    u0 = win['mercek']
     g = G(name, coll, M)
-    g.box((0, depth, 0), (size, .16, size), 'pcb_green')
-    g.box((0, depth - .45, 0), (1.4, .75, 1.4), 'chip')                  # mercek yuvasi
-    g.cyl((0, (depth - .8 + .62) / 2, 0), .5, depth - .8 - .62, 'chip', d=Y, seg=24)   # M12 mercek
-    g.cyl((0, .6, 0), .36, .04, 'lens', d=Y, seg=20)
-    if yan:                                                              # USB basligi sol kenarda (+x, kanal tarafi): ustte / altta fise yer yok
-        sx = 1 if (M.to_3x3() @ X).x > 0 else -1
-        A[key] = g.w((sx * (size / 2 - .3), depth + .08, 0))
-        soket(g, key, 'ph4', (sx * (size / 2 - .1), depth + .08 + .21, 0), Vector((sx, 0, 0)), Y)
-    else:
-        A[key] = g.w((0, depth + .08, jz * (size / 2 - .3)))
-        soket(g, key, 'ph4', (0, depth + .08 + .21, jz * (size / 2 - .1)), Vector((0, 0, jz)), Y)      # USB basligi: kart kenarinda, kenardan disari
+    w, yk = KAM['w'], u0 + KAM['on']
+    g.box((0, yk + KAM['kart'] / 2, 0), (w, KAM['kart'], w), 'pcb_black')
+    g.box((0, u0 + (KAM['on'] + KAM['kart'] + KAM['arka']) / 2, 0), (w, KAM['arka'] - KAM['on'] - KAM['kart'], w), 'chip')      # arka kapak
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            g.cyl((sx * KAM['delik'], yk - .07, sz * KAM['delik']), .2, .14, 'steel', d=Y, seg=12)                       # delik burclari
+    g.box((0, yk - .185, 0), (1.53, .37, 1.53), 'chip')                    # mercek yuvasi
+    for y0, y1, r in ((.41, .73, .56), (.73, 1.23, .62), (0, .41, .70)):  # M12 mercek
+        g.cyl((0, u0 + (y0 + y1) / 2, 0), r, y1 - y0, 'chip', d=Y, seg=28)
+    g.cyl((0, u0 - .004, 0), .28, .012, 'lens', d=Y, seg=20)
+    # SH1.0 4 pin soket: kartin ON yuzunde, alt kenarda, asagi bakar (cizimdeki 'capture direction' yukari)
+    p = Vector((0, yk - .15, -w / 2))
+    A[key] = g.w(p)
+    soket(g, key, 'sh4', p, -Z, Y)
     g.done()
     return M
 
 
+# Adafruit 5470 (MG09xxF): 9 pin manyetik port, uretici cizimi (cm). z ler burun ucundan asagi.
+PORT = dict(flans=(3.60, .80), govde=(3.40, .60), burun=(2.06, .30), z_govde=.10, z_flans=(.22, .32), z_alt=.58, pin=.15, adim=.22, n=9)
+CERCEVE = (4.00, 1.20)                                          # isik cercevesinin disi: kapak agzi 43,8 x 13,6 mm
+
+
+def stadyum(w, h, k=10):
+    """w x h, uclari yarim daire cevre noktalari (x, s ofsetleri)."""
+    r, a = h / 2, (w - h) / 2
+    return [(a + r * math.cos(t), r * math.sin(t)) for t in (-math.pi / 2 + math.pi * i / k for i in range(k + 1))] + \
+           [(-a + r * math.cos(t), r * math.sin(t)) for t in (math.pi / 2 + math.pi * i / k for i in range(k + 1))]
+
+
 def charger(coll):
-    """Sarj portu (M-ARKA): kuyruk rafindaki sarj kapaginin altinda yukari bakan manyetik 8 pinli yayli pim portu + 8 piksel halka.
-    Port karti (34 x 24 mm) arka tasiyicinin sarj kopusune 2 x M2 ile vidali; X5 (Nano-Fit 1x8) kanaldan ANA KART'a gider."""
+    """Sarj portu (M-ARKA): kuyruk rafindaki sarj kapaginin altinda yukari bakan 9 pinli manyetik port (36 x 8 mm) + cevresinde 8 piksellik
+    opal isik cercevesi (40 x 12 mm). Port karti arka tasiyicinin iki rayina 2 x M2 ile vidali; X5 (Nano-Fit 1x8) kanaldan ANA KART'a gider."""
     cf = o.MECH['charge_flap']
-    s0 = (cf['s'][0] + cf['s'][1]) / 2 - .2
-    zt = o.hood_z(0, s0) - o.SKIN - .3
+    s0 = (cf['s'][0] + cf['s'][1]) / 2
+    zt = o.hood_z(0, s0) - o.SKIN - .3                                   # burun ucu
+    zk = zt - PORT['z_alt']                                              # port karti ust yuzu: govde karta oturur, pinler delikten lehimli
+
+    def blok(g, wh, z0, z1, m):
+        c = stadyum(*wh)
+        g.loft([Q(x, s0 + y, z0) for x, y in c], [Q(x, s0 + y, z1) for x, y in c], m)
     g = G("charge_port", coll)
-    g.cyl(Q(0, s0, zt - .33), .8, .66, 'plastic', seg=24)                 # manyetik konnektor govdesi
-    g.cyl(Q(0, s0, zt - .02), .72, .04, 'steel', seg=24)
-    g.cyl(Q(0, s0, zt + .002), .5, .01, 'chip', seg=20)
-    for i in range(8):
-        g.cyl(Q(-.45 + .3 * (i % 4), s0 - .13 + .26 * (i // 4), zt + .012), .09 if i % 4 in (1, 2) else .06, .012, 'gold', seg=10)
+    blok(g, PORT['govde'], zk, zt - PORT['z_govde'], 'plastic')
+    blok(g, PORT['flans'], zt - PORT['z_flans'][1], zt - PORT['z_flans'][0], 'plastic')
+    blok(g, PORT['burun'], zt - PORT['z_govde'], zt, 'chip')
+    for i in range(PORT['n']):
+        x = (i - (PORT['n'] - 1) / 2) * PORT['adim']
+        g.cyl(Q(x, s0, zt + .004), .075, .012, 'gold', seg=12)
+        g.cyl(Q(x, s0, zk - PORT['pin'] / 2), .05, PORT['pin'], 'gold', seg=6)
     g.done()
-    g = G("sarj_halka", coll)
-    g.cyl(Q(0, s0, zt - .09), .98, .1, 'chip', seg=24)
-    for i in range(8):
-        a_ = math.radians(22.5 + 45 * i)
-        g.box(Q(.9 * math.cos(a_), s0 + .9 * math.sin(a_), zt - .03), (.15, .15, .04), 'led_green')
+    g = G("sarj_halka", coll)                                            # isik cercevesi: portun cevresinde 2 mm opal serit; LED'ler (2 x 2 mm) kartta, altinda
+    di = stadyum(*CERCEVE)
+    ic = stadyum(PORT['govde'][0] + .04, PORT['govde'][1] + .04)
+    ic2 = stadyum(PORT['flans'][0] + .04, PORT['flans'][1] + .04)
+    zu, zf, za = zt - PORT['z_flans'][0], zt - PORT['z_flans'][1] - .02, zk + .10
+    for i in range(len(di)):
+        j = (i + 1) % len(di)
+        for k_, z0, z1 in ((ic, za, zf), (ic2, zf, zu)):
+            q = [k_[i], k_[j], di[j], di[i]]
+            g.loft([Q(x, s0 + y, z0) for x, y in q], [Q(x, s0 + y, z1) for x, y in q], 'opal')
+    for x, y in [(sx * 1.0, sy * .46) for sy in (-1, 1) for sx in (-1, 0, 1)] + [(-1.86, 0), (1.86, 0)]:
+        g.box(Q(x, s0 + y, zk + .04), (.2, .2, .08), 'led_green')
     g.done()
-    zk = zt - .66                                                        # port karti ust yuzu
     g = G("port_karti", coll)
-    # on kenar 3,3 mm uzadi (X5 soketi one kaydi). Hava freni kulagi (x 1,3, s 51,6) kartin 10 x 10 mm agzindan gecer: kart ustten iner
-    k0, k1, hs = s0 - 1.63, s0 + 1.1, 51.6
-    for (x0_, x1_), (a_, b_) in (((-.8, .79), (k0, k1)), ((1.81, 2.7), (k0, k1)), ((.79, 1.81), (k0, hs - .51)), ((.79, 1.81), (hs + .51, k1))):
-        g.box(Q((x0_ + x1_) / 2, (a_ + b_) / 2, zk - .08), (x1_ - x0_, b_ - a_, .16), 'pcb_black')
-    # X5 soketi kartin ALTINDA yatik, sol kenarda +x'e bakar (ustte panel, altta kamera). Ekseni s0 - 0,8'de: tam ortadayken (s0 - 0,1) fisin
-    # onundeki stop bandi arkaligi (alt yuzu z 9,55) kablonun duz kuyruguna 0,5 mm giriyordu; 7 mm onde arkaligin onunden 2,7 mm bosla gecer
+    k0, k1 = s0 - 1.62, s0 + .72
+    g.box(Q(.325, (k0 + k1) / 2, zk - .08), (4.75, k1 - k0, .16), 'pcb_black')
+    pr = Q(-.6, s0 - 1.45, zk)                                           # R_RING lehim pedleri: kartin on kenarinda
+    g.box(pr + Z * .01, (.6, .2, .02), 'gold')
+    # X5 soketi kartin ALTINDA yatik, sol kenarda +x'e bakar (ustte panel, altta kamera)
     soket(g, 'PORT_X5', 'nf8', Q(2.7, s0 - .8, zk - .16 - .31), X, Z)
     g.done()
-    for i, (dx_, ds_) in enumerate(tt.PORT_VIDA):                           # ustten (sarj kapagi agzindan): bas kartin ust yuzunde
+    for i, (dx_, ds_) in enumerate(tt.PORT_VIDA):                           # ustten: bas kartin ust yuzunde, isik cercevesinin onunde
         tt.bagla(coll, 'v_port_%d' % (i + 1), 'port_karti', 'carrier_rear', Q(dx_, s0 + ds_, zk), -Z, 'M2x5', 'tezgah', t=.16)
     A['chg_port'] = [0.0, round(s0, 3), round(zt, 3)]
     A['port_karti'] = [round(s0, 3), round(zk, 3)]
+    A['port_led'] = list(pr + Z * .02)
 
 
 def build(coll):
@@ -335,8 +365,8 @@ def build(coll):
 
     # ---------------- kameralar (M-ON / M-ARKA) + sarj portu (M-ARKA) ----------------
     wins = o.windows()
-    camera(coll, "camera_front", wins['cam_glass_front'], 2.3, 3.7, 'cam_front_usb', jz=1, yan=True)
-    camera(coll, "camera_rear", wins['cam_glass_rear'], 3.2, 2.3, 'cam_rear_usb', up=0.0, jz=1, yan=True)
+    camera(coll, "camera_front", wins['cam_glass_front'], 'cam_front_usb')
+    camera(coll, "camera_rear", wins['cam_glass_rear'], 'cam_rear_usb')
     charger(coll)
     A['spk'] = Q(SPK_C[0], SPK_C[1], KZ)
     bant = bant[:]

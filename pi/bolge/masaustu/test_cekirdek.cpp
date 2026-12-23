@@ -93,36 +93,36 @@ static void testMap() {
   printf("harita\n");
   CHECK_EQ(zonePixels(N_F), 70);
   CHECK_EQ(zonePixels(N_M), 128);
-  CHECK_EQ(zonePixels(N_R), 94);
+  CHECK_EQ(zonePixels(N_R), 90);
   bool seen[TOTAL_PX] = {};
   int total = 0;
   for (const Segment& s : SEGMENTS)
     for (int k = 0; k < s.n; k++) { CHECK(!seen[s.global + k]); seen[s.global + k] = true; total++; }
   CHECK_EQ(total, TOTAL_PX);
   CHECK_EQ(portPixels(N_F, 0), 70);
-  CHECK_EQ(portPixels(N_M, 0), 58);
-  CHECK_EQ(portPixels(N_M, 1), 35);
-  CHECK_EQ(portPixels(N_M, 2), 35);
-  CHECK_EQ(portPixels(N_R, 0), 52);
-  CHECK_EQ(portPixels(N_R, 1), 21);
-  CHECK_EQ(portPixels(N_R, 2), 21);
+  CHECK_EQ(portPixels(N_M, 0), 56);
+  CHECK_EQ(portPixels(N_M, 1), 36);
+  CHECK_EQ(portPixels(N_M, 2), 36);
+  CHECK_EQ(portPixels(N_R, 0), 50);
+  CHECK_EQ(portPixels(N_R, 1), 20);
+  CHECK_EQ(portPixels(N_R, 2), 20);
   CHECK(mapCrc(N_F) != mapCrc(N_M) && mapCrc(N_M) != mapCrc(N_R));
-  // Arka kart: bölge içi sıra stop 0…51, sol yüzgeç 52…72, sağ yüzgeç 73…93 (ters beslenir: çıkışta 93…73)
+  // Arka kart: bölge içi sıra stop 0…49, sol yüzgeç 50…69, sağ yüzgeç 70…89 (ters beslenir: çıkışta 89…70)
   uint8_t local[3 * MAX_ZONE_PX], out[3 * MAX_ZONE_PX];
   for (int i = 0; i < 128; i++) { local[3 * i] = (uint8_t)i; local[3 * i + 1] = local[3 * i + 2] = 0; }
-  CHECK_EQ(fillPort(N_R, 0, local, out), 52);
+  CHECK_EQ(fillPort(N_R, 0, local, out), 50);
   CHECK_EQ(out[0], 0);
-  CHECK_EQ(fillPort(N_R, 1, local, out), 21);
-  CHECK_EQ(out[0], 52);
-  CHECK_EQ(fillPort(N_R, 2, local, out), 21);
-  CHECK_EQ(out[0], 93);
-  CHECK_EQ(out[3 * 20], 73);
-  // Orta kart: sağ etek + solungaç ters beslenir (bölge içi 93…127 → çıkışta 127…93)
-  CHECK_EQ(fillPort(N_M, 2, local, out), 35);
+  CHECK_EQ(fillPort(N_R, 1, local, out), 20);
+  CHECK_EQ(out[0], 50);
+  CHECK_EQ(fillPort(N_R, 2, local, out), 20);
+  CHECK_EQ(out[0], 89);
+  CHECK_EQ(out[3 * 19], 70);
+  // Orta kart: sağ etek + solungaç ters beslenir (bölge içi 92…127 → çıkışta 127…92)
+  CHECK_EQ(fillPort(N_M, 2, local, out), 36);
   CHECK_EQ(out[0], 127);
-  CHECK_EQ(out[3 * 34], 93);
-  CHECK_EQ(fillPort(N_M, 1, local, out), 35);
-  CHECK_EQ(out[0], 58);
+  CHECK_EQ(out[3 * 35], 92);
+  CHECK_EQ(fillPort(N_M, 1, local, out), 36);
+  CHECK_EQ(out[0], 56);
   // Fan çıkışları ve girişler tabloyla aynı
   CHECK_EQ(zoneFans(N_F), 0);                              // 2. tur: emiş fanı + giriş SHT40 orta kartta
   CHECK_EQ(zoneFans(N_M), 1);
@@ -234,7 +234,7 @@ static void testSafeState() {
   CHECK_EQ(z.state(), ZS_RUN);
   CHECK(m.driveEnable());
   CHECK(!z.driveEnable());                                // yalnız orta bölge sürüş izni verir
-  sendLed(z, now, 1, true, 0, {0, 0x80 | 93, 200, 0, 0});
+  sendLed(z, now, 1, true, 0, {0, 0x80 | 89, 200, 0, 0});
   // Servolar: yüzgeç 800 ‰, hava freni 1000 ‰
   z.onCan(fr(ID_SERVO_CMD + N_R, {2, 800 & 0xFF, 800 >> 8, 0, (int)(now & 0xFF), (int)(now >> 8)}), now);
   z.onCan(fr(ID_SERVO_CMD + N_R, {0, 1000 & 0xFF, 1000 >> 8, 0, (int)(now & 0xFF), (int)(now >> 8)}), now);
@@ -254,7 +254,7 @@ static void testSafeState() {
   CHECK_EQ(z.ledMode(), LM_SAFE);
   CHECK(!m.driveEnable());
   CHECK_EQ(z.pixels()[0], 64);                       // stop bandı kırmızı %25
-  CHECK_EQ(z.pixels()[3 * 52], 0);                        // yüzgeçler sönük
+  CHECK_EQ(z.pixels()[3 * 50], 0);                        // yüzgeçler sönük
   CHECK(z.servo(2).pos() < 800);                          // güvenli konuma dönüyor
   run(z, now, silent + 3000, false);
   CHECK_EQ(z.servo(2).pos(), 0);
@@ -655,7 +655,7 @@ static void testEffects() {
   CHECK(px[3 * 25] > 40 && px[3 * 26] > 40);
   CHECK_EQ(px[3 * 24], 0);
   renderLocal(N_R, LM_BLACKOUT, 123, fx, px);
-  for (int i = 0; i < 3 * 94; i++) CHECK_EQ(px[i], 0);
+  for (int i = 0; i < 3 * 90; i++) CHECK_EQ(px[i], 0);
   // Güvenli desenin akımı küçük: bölge başına 1 A'nın altında (kanal başına 20 mA)
   for (uint8_t zn : {N_F, N_M, N_R})
     for (LedMode m : {LM_WAIT, LM_SAFE, LM_SERVICE, LM_ESTOP}) {
@@ -957,8 +957,8 @@ static void testRing() {
   r.onCan(fr(ID_OUTPUT_CMD + N_R, {OUT_CHG_RING, CR_FULL, 3000 & 0xFF, 3000 >> 8}), now);
   run(r, now, 4200, true);
   CHECK_EQ(r.ringState(), CR_FULL);
-  // Halka 292 piksellik sıranın dışında: bölge piksel sayısı ve harita özeti değişmedi
-  CHECK_EQ(r.pixelCount(), 94);
+  // Halka 288 piksellik sıranın dışında: bölge piksel sayısı ve harita özeti değişmedi
+  CHECK_EQ(r.pixelCount(), 90);
   CHECK_EQ(Zone(N_F).ringState(), CR_OFF);
 }
 

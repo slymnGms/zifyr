@@ -28,6 +28,9 @@ Kaynak: `blender/v3/src/park.py` (katman `10_Park`, nesneler `park_<AD>`). Büt�
     Blender -b -P build.py -- --only park --no-montaj        # modül + denetim (2 sn)
     Blender -b out/montaj.blend -P tools/park_render.py       # 33 / 34 / 35
 
+> **23 Aralık 2026: gerçek parça ölçüsü.** Gövde Ø14,0 yerine **Ø14,4 × 9 mm** (UTR-1440K-TT-R; en çok Ø14,7), silikonla Ø15,9. `F1` / `F4` 2 mm
+> içeri alındı (x ±12,60 → ±12,40): 0,2 mm kalan boşluk 0,8 mm oldu. En dar yer `R4`, 0,7 mm. Görünen delik ve halka değişmedi. Yerleşim, koni ve ped denetimi 0 hata.
+
 ## 1. Özet ve bilinen sınırlar
 
 | | |
@@ -38,20 +41,26 @@ Kaynak: `blender/v3/src/park.py` (katman `10_Park`, nesneler `park_<AD>`). Büt�
 | **Tam karşı (ön)** | Ön tamponun düz orta yüzü dolu (kamera camı, IR alıcı, eski orta yarık, IR tabancası). Dört ön sensör de V kanatlarında, **±27–28° dışa** bakıyor. ±35° koniyle burnun tam önündeki eksen ancak **39 cm’den sonra** iki koninin içine giriyor |
 | **Tam yan** | Köşe tamponlarında yana bakan yüz yok (ön köşede ≈ 5 mm’lik şerit, arkada hiç). Köşe sensörleri önde 27° , arkada 28° (araç eksenine göre 152°) dışa bakıyor: köşeyi görür, aracın tam yanını görmez. Tam yan için D1 yan ToF (`pt_tof_L/R`) duruyor |
 | **Kör bölge** | 2 cm gerçekçi değil. Kapalı dönüştürücüde çınlama yüzünden uzun darbede ≈ 12–15 cm, kısa darbede ≈ 6–8 cm beklenir (tezgâhta ölçülecek) |
-| Gövdede delik | `govde.py` henüz delik açmıyor; sensör şu an yüzeyin üstüne oturuyor. Delik listesi `park.delikler` (Ø14,4 mm) |
+| Gövdede delik | `govde.py` henüz delik açmıyor; sensör şu an yüzeyin üstüne oturuyor. Delik listesi `park.delikler` |
 
 ## 2. Sensör seçimi
 
-**Seçilen:** Ø14 mm kapalı tip (su geçirmez, alüminyum zarlı) 40 kHz ultrasonik dönüştürücü, tek dönüştürücü hem
+> **Aday parçalar (23 Aralık 2026, satın alınmadı, ölçülmedi):** [PUI UTR-1440K-TT-R](https://api.puiaudio.com/filename/UTR-1440K-TT-R.pdf)
+> (Ø14,4 ± 0,3 × 9 mm, 70° ± 15 koni, sönüm ≤ 1,2 ms, en çok 140 Vpp) + [TUSS4470](https://www.ti.com/lit/ds/symlink/tuss4470.pdf) + küçük MCU.
+> Besleme sigortalı pil hattından olmalı (≈ 18 Vpp; 5 V’tan ≈ 9 Vpp, hesap). Sensör başına ≈ 12,3 USD, MCU ve kart hariç.
+> PGA460 elendi: 5 V’ta çalışmaz, IO hattı pil geriliminde boşta durur ve komut süreleri (400 / 1010 µs) `park.h` ile uyuşmaz.
+> Yakın bölge için isteğe bağlı ek: öne ve arkaya birer VL53L4CD (0,1–120 cm, 18°). Önce 2 sensörlük masa denemesi: [`alisveris-listesi.md`](alisveris-listesi.md).
+
+**Seçilen:** Ø14,4 mm kapalı tip (su geçirmez, alüminyum zarlı) 40 kHz ultrasonik dönüştürücü, tek dönüştürücü hem
 verici hem alıcı; arkasında **Ø15 mm** sürücü kartı (TUSS4470 sınıfı doğrudan sürüşlü analog ön uç + 3 × 3 mm MCU).
-Dönüştürücü gövdesi Ø14 × 9 mm, silikon yüzük içinde (titreşim panelden yalıtılır); panelin dış yüzünden kartın
+Dönüştürücü gövdesi Ø14,4 × 9 mm, silikon yüzük içinde (dış Ø15,9) (titreşim panelden yalıtılır); panelin dış yüzünden kartın
 arkasına **11,6 mm**.
 
 | Ölçü | Değer |
 |---|---|
-| Görünen zar | Ø14 mm, çerçeve halkasından 0,25 mm geride |
+| Görünen zar | Ø14,4 mm, çerçeve halkasından 0,25 mm geride |
 | Çerçeve halkası | dış Ø17,2 mm, saten siyah, yüzeyden 0,45 mm taşar |
-| Gövde deliği | Ø14,4 mm |
+| Gövde deliği | Ø18,2 mm (`park.py → R_HOLE`; panel sensör sökülmeden çıkar) |
 | Sürücü kartı | Ø15 mm (önerilen Ø16, `F2`’de IR tabancasına 0,3 mm giriyordu) |
 | Panel içi boy | 11,6 mm (sınır 12 mm) |
 | Arayüz | 3 tel: **V+, GND, IO** (lehim pedi kartın arkasında, eksenel çıkış) |
@@ -72,7 +81,7 @@ Arayüz zamanlaması (öneri; kart yazılımıyla birlikte kesinleşir):
 
 | Adım | Hat | Süre |
 |---|---|---|
-| Tetik | bölge kartı hattı 0’a çeker | 100 µs = uzun darbe (8 periyot), 50 µs = kısa darbe (2 periyot) |
+| Tetik | bölge kartı hattı 0’a çeker | 200 µs = uzun darbe (8 periyot), 50 µs = kısa darbe (2 periyot) |
 | Çınlama | sensör hattı 0’da tutar | ateşlemeden zarın sönümüne kadar (≈ 0,7–1 ms). Süre teşhistir: kısa ise zar kopuk, uzun ise zara çamur / su / parmak değiyor |
 | Yankı | sensör her yankıda 0 darbesi verir | darbe başı = varış zamanı, darbe eni = yankı gücü (4 basamak). En çok 3 yankı |
 | Zaman aşımı | hat 1’de kalır | 9,5 ms içinde darbe yoksa “yankı yok” |
@@ -82,8 +91,7 @@ Doğrulanması gerekenler (tahmin, ölçülmedi):
 - **Besleme.** TUSS4470 köprüsü 5 V ile zarı ≈ 10 Vpp sürer; kapalı dönüştürücüyle 150 cm menzil sınırda olabilir.
   Yetmezse V+ teli 5 V yerine pil hattından (9,9–12,6 V, bölge kartında sigortalı ve süzgeçli) beslenir; tel sayısı
   değişmez, kartta 3,3 V düşürücü zaten gerekir. Karar tezgâh ölçümüne bağlı.
-- **Dönüştürücü parça numarası** seçilmedi. Ø14 × 9 mm ve 40 kHz varsayıldı (aynı gövdede 58 kHz olanlar da var;
-  zamanlama değişmez, kör bölge biraz kısalır). Parça seçilince `park.py` başındaki ölçüler güncellenir.
+- **Dönüştürücü** için aday UTR-1440K-TT-R (Ø14,4 × 9 mm, 40 kHz); satın alınmadı. Başka parça seçilirse `park.py` başındaki `R_DISC` / `R_SIL` güncellenir.
 - **Ø15 mm kart.** TUSS4470 (4 × 4 mm) + MCU (3 × 3 mm) + ≈ 12 pasif iki yüze sığar görünüyor; yerleşim çizilmedi.
 
 Değerlendirilip seçilmeyenler: VL53 sınıfı optik ToF (kör bölgesi yok, 5 mm pencere yeter; ama siyah mat yüzeyde ve
@@ -96,18 +104,18 @@ Koordinatlar cm; x sol +, s burundan uzaklık, z yerden. `yaw` Pi düzeniyle: 0�
 
 | Ad | Panel | x | s | z | yaw | tilt | kama | Bölge / kanal | Dilim | Panel arkasında en yakın parça | Alt koni kenarı yere değer |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `F1` | `body_bumper_FL` | +12,60 | 4,66 | 3,30 | −35,0° | +3,1° | 6,5° | `ZONE_F` / 0 | 0 | `body_bumper_F` 4,8 mm | 10,8 cm |
+| `F1` | `body_bumper_FL` | +12,40 | 4,55 | 3,30 | −35,0° | +3,1° | 6,5° | `ZONE_F` / 0 | 0 | `body_bumper_FL` 0,8 mm | 10,8 cm |
 | `F2` | `body_bumper_F` | +4,90 | 0,59 | 3,10 | −15,0° | +3,1° | 12,4° | `ZONE_F` / 1 | 2 | `ir_gun` 1,1 mm | 10,2 cm |
-| `F3` | `body_bumper_F` | −4,90 | 0,59 | 3,10 | +15,0° | +3,1° | 12,4° | `ZONE_F` / 2 | 1 | `body_bumper_F` 1,5 mm | 10,2 cm |
-| `F4` | `body_bumper_FR` | −12,60 | 4,66 | 3,30 | +35,0° | +3,1° | 6,5° | `ZONE_F` / 3 | 0 | `body_bumper_FR` 4,4 mm | 10,8 cm |
-| `SFL` | `body_side_L` | +13,37 | 22,20 | 6,50 | −82,0° | −6,7° | 7,9° | `ZONE_M` / 0 | 1 | `carrier_sides` 2,2 mm | 12,9 cm |
-| `SRL` | `body_side_L` | +13,30 | 33,50 | 6,50 | −105,0° | −5,1° | 14,6° | `ZONE_M` / 1 | 2 | `power_inlet` 4,9 mm | 13,9 cm |
-| `SRR` | `body_side_R` | −13,30 | 33,50 | 6,50 | +105,0° | −5,1° | 14,6° | `ZONE_M` / 2 | 1 | `deck_plate` 6,4 mm | 13,9 cm |
-| `SFR` | `body_side_R` | −13,37 | 22,20 | 6,50 | +82,0° | −6,7° | 7,9° | `ZONE_M` / 3 | 2 | `body_side_R` 2,2 mm | 12,9 cm |
-| `R1` | `body_bumper_RL` | +13,20 | 52,70 | 5,70 | −152,3° | +0,8° | 0,0° | `ZONE_R` / 0 | 0 | `liner_RL` 1,0 mm | 16,4 cm |
-| `R2` | `body_bumper_RL` | +7,00 | 53,17 | 5,70 | −170,0° | +0,9° | 10,0° | `ZONE_R` / 1 | 1 | `body_bumper_RL` 1,5 mm | 16,5 cm |
-| `R3` | `body_bumper_RR` | −7,00 | 53,17 | 5,70 | +170,0° | +0,9° | 10,0° | `ZONE_R` / 2 | 2 | `airbrake_servo` 0,9 mm | 16,5 cm |
-| `R4` | `body_bumper_RR` | −13,20 | 52,70 | 5,70 | +152,3° | +0,8° | 0,0° | `ZONE_R` / 3 | 0 | `liner_RR` 0,5 mm | 16,4 cm |
+| `F3` | `body_bumper_F` | −4,90 | 0,59 | 3,10 | +15,0° | +3,1° | 12,4° | `ZONE_F` / 2 | 1 | `body_bumper_F` 1,7 mm | 10,2 cm |
+| `F4` | `body_bumper_FR` | −12,40 | 4,55 | 3,30 | +35,0° | +3,1° | 6,5° | `ZONE_F` / 3 | 0 | `body_bumper_FR` 0,8 mm | 10,8 cm |
+| `SFL` | `body_side_L` | +13,37 | 22,20 | 6,50 | −82,0° | −6,7° | 7,9° | `ZONE_M` / 0 | 1 | `body_side_L` 1,7 mm | 12,9 cm |
+| `SRL` | `body_side_L` | +13,30 | 33,50 | 6,50 | −105,0° | −5,1° | 14,6° | `ZONE_M` / 1 | 2 | `body_side_L` 1,7 mm | 13,9 cm |
+| `SRR` | `body_side_R` | −13,30 | 33,50 | 6,50 | +105,0° | −5,1° | 14,6° | `ZONE_M` / 2 | 1 | `body_side_R` 1,7 mm | 13,9 cm |
+| `SFR` | `body_side_R` | −13,37 | 22,20 | 6,50 | +82,0° | −6,7° | 7,9° | `ZONE_M` / 3 | 2 | `body_side_R` 1,7 mm | 12,9 cm |
+| `R1` | `body_bumper_RL` | +13,20 | 52,70 | 5,70 | −152,3° | +0,8° | 0,0° | `ZONE_R` / 0 | 0 | `liner_RL` 1,2 mm | 16,4 cm |
+| `R2` | `body_bumper_RL` | +7,00 | 53,17 | 5,70 | −170,0° | +0,9° | 10,0° | `ZONE_R` / 1 | 1 | `body_bumper_RL` 1,4 mm | 16,5 cm |
+| `R3` | `body_bumper_RR` | −7,00 | 53,17 | 5,70 | +170,0° | +0,9° | 10,0° | `ZONE_R` / 2 | 2 | `body_bumper_RR` 1,4 mm | 16,5 cm |
+| `R4` | `body_bumper_RR` | −13,20 | 52,70 | 5,70 | +152,3° | +0,8° | 0,0° | `ZONE_R` / 3 | 0 | `liner_RR` 0,7 mm | 16,4 cm |
 
 Panel başına: `body_bumper_F` 2, `body_bumper_FL` / `FR` 1’er, `body_side_L` / `R` 2’şer, `body_bumper_RL` / `RR` 2’şer. Açılan kapaklarda
 (servis kapağı, burun kaputu) sensör yok: hiçbir sensör kablosu menteşe geçmez.
@@ -192,7 +200,7 @@ Süzgeçten sonra geçerli veri gecikmesi ≈ 75 ms.
 ## 6. Kör bölge
 
 Tek dönüştürücü ateşledikten sonra zarı sönene kadar dinleyemez. Beklenen değerler (benzer kapalı dönüştürücülerin
-tipik davranışı; **bu donanımda ölçülmedi**):
+tipik davranışı; **bu donanımda ölçülmedi**). Aday parçanın veri sayfasındaki en kötü sönüm (1,2 ms) uzun darbede ≈ 24 cm verir; aşağıdaki tablo iyimser olabilir:
 
 | Kip | Çınlama | En yakın ölçülebilir mesafe |
 |---|---|---|

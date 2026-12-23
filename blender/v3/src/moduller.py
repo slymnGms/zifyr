@@ -30,7 +30,7 @@ MODULLER = [
         r"^deck_plate$", r"^pi5$", r"^ana_kart$", r"^x0_kat$", r"^speaker_5w$", r"^gnss_modul$", r"^pi_5v$", r"^ses_modul$", r"^pi_ayak$",
         r"^vida_(kat|ana|pi|hoparlor|gps|pi5v|ses)_\d+$", r"^kb_kat_", r"^fis_kat_", r"^klips_kat_\d+$"]),
     ("M-ON", "Ön modül", "carrier_front", "M-ISKELET", [
-        r"^carrier_front$", r"^cob_front$", r"^led_(v|intake)$", r"^camera_front$", r"^ir_gun$",
+        r"^carrier_front$", r"^cob_front$", r"^led_(v|intake)$", r"^camera_front$", r"^kam_braket_on$", r"^ir_gun$",
         r"^shield_(plate|rails|arm|servo)$", r"^park_F[1-4]$", r"^zone_F$",
         r"^vida_(on|zonef|kamon|kalkan|irtabanca|park_F\d)_\d+$", r"^kb_on_", r"^fis_on_", r"^klips_on_\d+$"]),
     ("M-BURUN", "Burun paneli (teşhis)", "nose_panel", "M-ISKELET", [
@@ -50,7 +50,7 @@ MODULLER = [
     ("M-KANAT_R", "Yüzgeç takımı R (panelden sonra dıştan)", "finbase_R", "M-YUZGEC_R", [
         r"^fin(base|core|axle|pin)?_R$", r"^led_fin(base)?_R$", r"^fin_fis_R$", r"^vida_kanat_R_\d+$"]),
     ("M-ARKA", "Arka modül", "carrier_rear", "M-ISKELET", [
-        r"^carrier_rear$", r"^cob_rear$", r"^led_tail$", r"^camera_rear$", r"^park_R[1-4]$",
+        r"^carrier_rear$", r"^cob_rear$", r"^led_tail$", r"^camera_rear$", r"^kam_braket_arka$", r"^park_R[1-4]$",
         r"^airbrake_(servo|horn|clevis|rod)$", r"^charge_port$", r"^port_karti$", r"^sarj_halka$", r"^sensor_T_cikis$", r"^zone_R$",
         r"^vida_(arka|zoner|port|kamarka|frenservo|park_R\d)_\d+$", r"^kb_arka_", r"^fis_arka_", r"^klips_arka_\d+$"]),
     ("M-HAVA", "Hava modülü", "fan_govdesi", "M-ISKELET", [

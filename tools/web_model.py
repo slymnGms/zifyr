@@ -4,7 +4,7 @@
 
 Yazar:
   assets/model/zifyr_v3.glb   out/zifyr_v3.glb ile aynı seçim ve ayarlar, Draco sıkıştırmalı
-  assets/model/zifyr_v3.json  rig pivotları ve eksenleri, adlandırılmış noktalar, 292 LED pikselinin yeri,
+  assets/model/zifyr_v3.json  rig pivotları ve eksenleri, adlandırılmış noktalar, 288 LED pikselinin yeri,
                                   yönü, boyu ve zincir sırası (zone / side / idx / n / pos)
 
 Koordinatlar glTF çerçevesinde: Blender (x, y, z) → (x, z, −y). x sol, y yukarı, z burun yönü, birim cm.

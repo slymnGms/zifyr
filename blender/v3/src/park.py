@@ -3,7 +3,7 @@
 10_Park: 12 park sensoru (gercek araclardaki dizilim): 4 on (F1..F4, soldan saga), 4 arka (R1..R4), her kosede bir
 kose / yan sensoru (SFL, SFR, SRL, SRR).
 
-Sensor: tampona gomme, gorunen yuzu O14 mm kapali (su gecirmez) ultrasonik donusturucu + arkasinda O16 mm surucu karti
+Sensor: tampona gomme, gorunen yuzu O14,4 mm kapali (su gecirmez) ultrasonik donusturucu + arkasinda O16 mm surucu karti
 (TUSS4470 sinifi analog on uc + kucuk MCU). 3 telli tek hatli arayuz: V+, GND, IO (tetik + yanki ayni hatta; sureyi bolge
 karti olcer). Panel icindeki boy 11.6 mm. Belge: park-sensorleri.md.
 
@@ -32,11 +32,12 @@ o.MATDEF.update({
 })
 
 # ---------------------------------------------------------------------------- olculer (cm)
-R_DISC = 0.70          # gorunen zar O14 mm
+R_DISC = 0.72          # gorunen zar O14,4 mm (aday donusturucu PUI UTR-1440K-TT-R: O14,4 +-0,3 x 9)
+R_SIL = 0.795          # silikon yalik disi: en buyuk govde (O14,7) + cepecevre 0,6 mm. Bosluk denetimi bunu kullanir
 R_RING = 0.86          # cerceve halkasi dis O17.2 mm (1.6 mm genis ince halka)
 RING_UP = 0.045        # halka yuzeyden 0.45 mm tasar (boya kalinligi duzeyi: "ayni hizada")
 DISC_UP = 0.02         # zar halkadan 0.25 mm iceride
-CAN_L = 0.90           # donusturucu govdesi O14 x 9 mm
+CAN_L = 0.90           # donusturucu govdesi O14,4 x 9 mm
 R_PCB = 0.75           # surucu karti O15 mm (O16 onerisi F2'de IR tabancasina 0.3 mm giriyordu)
 DEPTH = 1.16           # panel dis yuzeyinden kartin arkasina (panel ici <= 12 mm)
 R_HOLE = 0.91          # govdede acilacak delik O18.2 mm: halka (O17.2) cepecevre 0.5 mm boslukla delikten gecer -> panel sensor sokulmeden cikar
@@ -50,7 +51,7 @@ KONI_H, KONI_V = 35.0, 20.0
 # 2026-12-22 (2. duzen): yanlar gercekten yana bakar, on / arka dortlu yelpaze. taraf 'yan' ise ikinci deger x degil s'dir
 # (isin yandan atilir). Yuzey normali istenen bakisi vermiyorsa BAKIS'taki yaw kullanilir: sensor acili cerceveye (kama) oturur.
 _SOL = {
-    'F1': ('body_bumper_FL', 12.60, 3.30, 'on'),        # dis: tampon egrisine dik (dogal -28.5 -> kama ile -35)
+    'F1': ('body_bumper_FL', 12.40, 3.30, 'on'),        # dis: tampon egrisine dik (dogal -28.5 -> kama ile -35)
     'F2': ('body_bumper_F', 4.90, 3.10, 'on'),          # ic: orta faset isik cizgisi + yarikla dolu, bu yuzden V yuzunde, kama ile -15 (-12'de govde tunel duvarina giriyor)
     'SFL': ('body_side_L', 22.20, 6.50, 'yan'),         # on yan: on tekerin arkasinda yan panelde; kama ile 8 derece one (-82; daha fazlasinda on camurluk kabartisi koniyi keser)
     'R1': ('body_bumper_RL', 13.20, 5.70, 'arka'),      # dis: pah yuzu (dogal 27.7 derece disari)
@@ -261,7 +262,7 @@ def yerlestir(govde, ad, panel, x, z, taraf, sgn=1, bakis=None):
 
 
 def arka_bosluk(kume, sv, kendi=None):
-    """Sensor govdesi (zar yaligi O15.2 x 9 mm + kart O15, toplam 11.6 mm) ile panel arkasindaki komsular arasindaki
+    """Sensor govdesi (zar yaligi O15.9 x 9 mm + kart O15, toplam 11.6 mm) ile panel arkasindaki komsular arasindaki
     en kucuk bosluk: (mm, ad). Silindir olarak olculur (eksenel + radyal). 'kendi' = kendi paneli: yalniz kabugun
     arkasindaki (eksenel > 4.2 mm) kisimlari (flans, tunel, LED cebi) sayilir."""
     best = (99.0, '-')
@@ -272,7 +273,7 @@ def arka_bosluk(kume, sv, kendi=None):
             rad = ((q - p) + n * ax).length
             if kendi and ad == kendi and ax < 0.42:
                 continue
-            R = (R_DISC + 0.06) if ax < CAN_L else R_PCB
+            R = R_SIL if ax < CAN_L else R_PCB
             dr = max(0.0, rad - R)
             da = max(0.0, ax - DEPTH, -0.02 - ax)
             bos = math.hypot(dr, da) if (dr > 0 or da > 0) else rad - R
@@ -386,9 +387,9 @@ def sensor(coll, ad, sv, TB=None):
     # cerceve halkasi: disaridan ince siyah halka; icinde zar 0.25 mm geride (halka golgesi okunur)
     g.cyl((0, 0, (RING_UP - 0.20) / 2), R_RING, RING_UP + 0.20, 'park_ring', seg=seg)
     g.cyl((0, 0, RING_UP + 0.004), R_RING - 0.035, 0.008, 'park_ring', seg=seg, r2=R_RING - 0.06)       # dis pah
-    g.cyl((0, 0, (DISC_UP - CAN_L) / 2 + 0.03), R_DISC + 0.06, CAN_L, 'park_sil', seg=seg)                # silikon yalik
-    g.cyl((0, 0, RING_UP + 0.002), R_DISC + 0.06, 0.006, 'park_sil', seg=seg)                           # zar cevresinde ince conta cizgisi
-    g.cyl((0, 0, RING_UP + 0.006 - 0.02), R_DISC, 0.05, 'park_disc', seg=seg)                           # gorunen zar O14
+    g.cyl((0, 0, (DISC_UP - CAN_L) / 2 + 0.03), R_SIL, CAN_L, 'park_sil', seg=seg)                # silikon yalik
+    g.cyl((0, 0, RING_UP + 0.002), R_SIL, 0.006, 'park_sil', seg=seg)                           # zar cevresinde ince conta cizgisi
+    g.cyl((0, 0, RING_UP + 0.006 - 0.02), R_DISC, 0.05, 'park_disc', seg=seg)                           # gorunen zar O14,4
     g.cyl((0, 0, DISC_UP - CAN_L / 2 - 0.04), R_DISC, CAN_L, 'alu', seg=seg)                            # donusturucu govdesi
     g.cyl((0, 0, -(CAN_L + 0.08)), R_PCB, 0.10, 'pcb_black', seg=seg)                                    # surucu karti O16
     g.box((0.12, 0.10, -(CAN_L + 0.17)), (0.40, 0.40, 0.08), 'chip')                                     # TUSS4470 (QFN 4x4)
@@ -398,7 +399,7 @@ def sensor(coll, ad, sv, TB=None):
     kp = Vector((0, 0.42, -DEPTH + 0.03))
     rec = demet.soket(g, 'park_' + ad, 'lehim', kp, -Z, Y)
     # tutucu: zar govdesini saran yaka + tasiyiciya giden kol (kokte 1 x M2)
-    g.cyl((0, 0, -0.55), R_DISC + 0.16, 0.5, 'carrier', seg=seg)
+    g.cyl((0, 0, -0.55), R_SIL + 0.08, 0.5, 'carrier', seg=seg)
     if TB is not None and tasiyici_adi(ad) in TB.bvh:
         ped = o.anchors_load().get('isiklar', {}).get('sensor_ped', {}).get(ad)
         if ped:                                                              # yakadan yana cikan kulak, tasiyicidaki pede disaridan 1 x M2 (tornavida govdenin 7 mm yaninda, eksene paralel)

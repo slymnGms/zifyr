@@ -14,14 +14,15 @@
 // bu dosya yalnız pinleri okur ve çekirdeğin sonuçlarını donanıma yazar. Protokol: ../can_protokol.md
 //
 // PlatformIO: pio run -e zone_f -t upload.  Arduino IDE: aşağıdaki satırlardan birini aç; kart "ESP32S3 Dev Module",
-// "USB CDC On Boot: Enabled"; kütüphaneler FastLED (3.7+), ön kart için U8g2.
-// Durum: bu dosya gerçek kartta DERLENMEDİ ve denenmedi (bu makinede ESP32 araç zinciri yok); çekirdek testlidir.
+// "USB CDC On Boot: Enabled"; çekirdek 3.3.x; kütüphaneler FastLED 3.10.3, ön kart için U8g2 2.36.18.
+// Durum: üç kart için de gerçek araç zinciriyle derlendi (2026-12-23), kartta DENENMEDİ; çekirdek testlidir. İlk deneme: masa-denemesi.md
 
 // #define ZONE_F
 // #define ZONE_M
 // #define ZONE_R
 
 #include <FastLED.h>
+#include "driver/gpio.h"
 #include "driver/twai.h"
 #include "src/anakart.h"
 #include "pinler.h"
@@ -35,6 +36,7 @@ bool oledOk = false;
 using namespace bm;
 
 #if defined(ZONE_M)
+#include "esp_log.h"
 #include "esp_task_wdt.h"
 AnaKart ana;
 Zone& zone = ana.zone;
@@ -47,7 +49,7 @@ CRGB port0[MAX_ZONE_PX], port1[MAX_ZONE_PX], port2[MAX_ZONE_PX];
 CRGB* PORT_BUF[MAX_PORTS] = {port0, port1, port2};
 int portLen[MAX_PORTS];
 #if PIN_LED3 >= 0
-CRGB ringBuf[RING_PX];                        // şarj portu halkası: 292 piksellik sıranın dışında ayrı zincir (LED3)
+CRGB ringBuf[RING_PX];                        // şarj portu halkası: 288 piksellik sıranın dışında ayrı zincir (LED3)
 #endif
 
 // --- Servo, fan (LEDC) -------------------------------------------------------
@@ -55,16 +57,25 @@ const int SERVO_PIN[MAX_SERVOS] = {PIN_SERVO0, PIN_SERVO1, PIN_SERVO2, PIN_SERVO
 const int SERVO_BITS = 14, SERVO_HZ = 50, FAN_HZ = 25000, FAN_BITS = 8;
 // Arduino-ESP32 çekirdeği 3.x pin, 2.x kanal ile çalışır
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
-void pwmAttach(int pin, int, int hz, int bits) { ledcAttach(pin, hz, bits); }
-void pwmWrite(int pin, int, uint32_t duty) { ledcWrite(pin, duty); }
+// Kanal açıkça verilir: ledcAttach boş kanalı kendi seçer ve ön kartta nişan LED'ini (1 kHz) servonun zamanlayıcısına (50 Hz) düşürür
+void pwmAttach(int pin, int ch, int hz, int bits) { ledcAttachChannel(pin, hz, bits, ch); }
+void pwmYaz(int pin, int, uint32_t duty) { ledcWrite(pin, duty); }
 #else
 void pwmAttach(int pin, int ch, int hz, int bits) { ledcSetup(ch, hz, bits); ledcAttachPin(pin, ch); }
-void pwmWrite(int, int ch, uint32_t duty) { ledcWrite(ch, duty); }
+void pwmYaz(int, int ch, uint32_t duty) { ledcWrite(ch, duty); }
 #endif
+// Yalnız değişince yazar: döngü saniyede binlerce kez döner, darbe donanımda kendiliğinden sürer
+void pwmWrite(int pin, int ch, uint32_t duty) {
+  static uint32_t son[8] = {~0u, ~0u, ~0u, ~0u, ~0u, ~0u, ~0u, ~0u};
+  if (son[ch] == duty) return;
+  son[ch] = duty;
+  pwmYaz(pin, ch, duty);
+}
 enum { CH_STEER = 0, CH_ESC = 1, CH_SERVO0 = 0, CH_FAN = 4, CH_LASER = 6 };   // 2.x'te kanal çiftleri (0-1, 2-3, 4-5, 6-7) aynı zamanlayıcıyı paylaşır: frekansı farklı olanlar ayrı çiftte
 
+// Kesme işlevleri static: PlatformIO static olmayanlara ön bildirim üretir, IRAM_ATTR iki kez yazılınca derleyici uyarır.
 volatile uint32_t tachPulses = 0;             // FAN0 (orta kart: emiş fanı)
-void IRAM_ATTR onTach0() { tachPulses = tachPulses + 1; }
+static void IRAM_ATTR onTach0() { tachPulses = tachPulses + 1; }
 
 // --- Park sensörleri (4 tek hatlı dönüştürücü) --------------------------------
 // YAPILACAK / DENENMEDİ: dönüştürücünün parça numarası ve hat protokolü tezgâhta doğrulanmadı (park-sensorleri.md § 12).
@@ -75,17 +86,17 @@ struct ParkCap { volatile uint32_t t0, ring, echo; volatile uint8_t st; };   // 
 ParkCap parkCap[PARK_CH];
 uint8_t parkBusy = 0;
 uint32_t parkT0 = 0, parkListen = 0, parkTrig = 0;
-void IRAM_ATTR parkEdge(int ch) {
+static void IRAM_ATTR parkEdge(int ch) {
   ParkCap& c = parkCap[ch];
   uint32_t t = micros();
   bool high = digitalRead(PARK_PIN[ch]);
   if (c.st == 1 && high) { c.ring = t - c.t0; c.st = 2; }
   else if (c.st == 2 && !high) { c.echo = t - c.t0; c.st = 3; }
 }
-void IRAM_ATTR onPark0() { parkEdge(0); }
-void IRAM_ATTR onPark1() { parkEdge(1); }
-void IRAM_ATTR onPark2() { parkEdge(2); }
-void IRAM_ATTR onPark3() { parkEdge(3); }
+static void IRAM_ATTR onPark0() { parkEdge(0); }
+static void IRAM_ATTR onPark1() { parkEdge(1); }
+static void IRAM_ATTR onPark2() { parkEdge(2); }
+static void IRAM_ATTR onPark3() { parkEdge(3); }
 void parkFire(uint8_t mask, bool shortPulse, uint16_t jitterUs, uint16_t listenUs) {
   if (jitterUs) delayMicroseconds(jitterUs);
   parkTrig = shortPulse ? 50 : 200;            // 2 periyot / 8 periyot (40 kHz)
@@ -125,13 +136,13 @@ void parkPoll() {
 const int PANEL_PIN[] = {PIN_PNL0, PIN_PNL1, PIN_PNL2, PIN_PNL3, PIN_PNL4};
 
 // --- Girişler ----------------------------------------------------------------
-struct Pin { int pin; uint8_t id; };          // hepsi toprağa çeken anahtar / açık kolektör, dahili yukarı çekme
-const Pin BUTTONS[] = {                       // etkin = pin düşük
+struct Giris { int pin; uint8_t id; };        // ("Pin" adı FastLED'in) hepsi toprağa çeken anahtar / açık kolektör, dahili yukarı çekme
+const Giris BUTTONS[] = {                       // etkin = pin düşük
 #if defined(ZONE_F)
   {PIN_MASTER, IN_MASTER},
 #endif
   {-1, 0}};
-const Pin COVERS[] = {                        // mıknatıs anahtarı kapak kapalıyken toprağa çeker: etkin (AÇIK) = pin yüksek
+const Giris COVERS[] = {                        // mıknatıs anahtarı kapak kapalıyken toprağa çeker: etkin (AÇIK) = pin yüksek
 #if defined(ZONE_F)
   {PIN_LID0, IN_NOSE_HOOD},
 #elif defined(ZONE_M)
@@ -243,7 +254,7 @@ void surusYaz() {
   if (acik) digitalWrite(PIN_DRIVE_EN, LOW);
 }
 volatile uint32_t hallN = 0, hallSon = 0, hallAra = 0;
-void IRAM_ATTR onHall() {
+static void IRAM_ATTR onHall() {
   uint32_t t = micros();
   if (hallN && t - hallSon < 1500) return;     // titreşim
   if (hallN) hallAra = t - hallSon;
@@ -344,10 +355,13 @@ void gpsYolla(uint32_t now) {
 }
 void anaKur() {
   // İlk iş: gaz kapalı. Sıfırlamadan buraya kadar hat zaten 10 kΩ ile yukarıda (kapalı).
-  digitalWrite(PIN_DRIVE_EN, HIGH);
+  // Düzey pinMode'dan ÖNCE yazılmalı. Çekirdek 3.x'te digitalWrite, pinMode görmemiş pini yok sayar: hatlar bir an düşük
+  // çıkardı (DRIVE_EN açık, PWR_KILL_N çekili). gpio_set_level her sürümde yazar.
+  gpio_set_level((gpio_num_t)PIN_DRIVE_EN, 1);
   pinMode(PIN_DRIVE_EN, OUTPUT);
-  digitalWrite(PIN_KILL, HIGH);
+  gpio_set_level((gpio_num_t)PIN_KILL, 1);
   pinMode(PIN_KILL, OUTPUT_OPEN_DRAIN);
+  esp_log_level_set("*", ESP_LOG_NONE);        // ESP-IDF günlüğü de bu USB'ye yazılır (ör. her I2C NACK'inde) ve paketleri bozar
   pinMode(PIN_CHG_PRESENT, INPUT_PULLUP);
   pinMode(PIN_HALL, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(PIN_HALL), onHall, FALLING);
@@ -413,13 +427,14 @@ void setup() {
   void (*const parkIsr[PARK_CH])() = {onPark0, onPark1, onPark2, onPark3};
   for (int c = 0; c < PARK_CH; c++) {
     if (PARK_PIN[c] < 0) continue;
-    pinMode(PARK_PIN[c], OUTPUT_OPEN_DRAIN);   // çıkış + giriş aynı pinde; hat 4,7 kΩ ile yukarı çekili
+    // Çıkış + giriş aynı pinde; hat 4,7 kΩ ile yukarı çekili. Dahili direnç boş kanalı yukarıda tutar (sahte kenar üretmesin)
+    pinMode(PARK_PIN[c], OUTPUT_OPEN_DRAIN | PULLUP);
     digitalWrite(PARK_PIN[c], HIGH);
     attachInterrupt(digitalPinToInterrupt(PARK_PIN[c]), parkIsr[c], CHANGE);
   }
   for (int pin : PANEL_PIN) if (pin >= 0) pinMode(pin, INPUT_PULLUP);
-  for (const Pin& b : BUTTONS) if (b.pin >= 0) pinMode(b.pin, INPUT_PULLUP);
-  for (const Pin& c : COVERS) if (c.pin >= 0) pinMode(c.pin, INPUT_PULLUP);
+  for (const Giris& b : BUTTONS) if (b.pin >= 0) pinMode(b.pin, INPUT_PULLUP);
+  for (const Giris& c : COVERS) if (c.pin >= 0) pinMode(c.pin, INPUT_PULLUP);
 #if defined(ZONE_F)
   pwmAttach(PIN_LASER, CH_LASER, 1000, 8);
   pinMode(PIN_IR_TX, OUTPUT);
@@ -457,8 +472,8 @@ void loop() {
   static uint32_t lastIn = 0;
   if (now - lastIn >= 2) {
     lastIn = now;
-    for (const Pin& b : BUTTONS) if (b.pin >= 0) zone.setInput(b.id, digitalRead(b.pin) == LOW, now);
-    for (const Pin& c : COVERS) if (c.pin >= 0) zone.setInput(c.id, digitalRead(c.pin) == HIGH, now);
+    for (const Giris& b : BUTTONS) if (b.pin >= 0) zone.setInput(b.id, digitalRead(b.pin) == LOW, now);
+    for (const Giris& c : COVERS) if (c.pin >= 0) zone.setInput(c.id, digitalRead(c.pin) == HIGH, now);
 #if defined(ZONE_M)
     zone.setInput(IN_WET_L, digitalRead(PIN_WET0) == LOW, now);
     zone.setInput(IN_WET_R, digitalRead(PIN_WET1) == LOW, now);
@@ -510,6 +525,11 @@ void loop() {
     if (!n) break;
     Serial.write(usb, (size_t)n);
   }
+  // Pi yokken USB tamponu dolar ve Serial.write hiç çağrılmaz; HWCDC bağlantıyı yalnız write içinde yeniden kurar.
+  // 250 ms yer açılmazsa eski baytları at: Pi sonradan takılınca akış başlar, bayat paket gitmez.
+  static uint32_t usbYer = 0;
+  if (Serial.availableForWrite() > 0) usbYer = now;
+  else if (now - usbYer >= 250) { usbYer = now; Serial.flush(); }
 #else
   zone.step(now);
 #endif

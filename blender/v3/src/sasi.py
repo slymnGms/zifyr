@@ -475,7 +475,7 @@ def build(coll):
     # ---------------- ESC ----------------
     g = G("esc", coll)
     ew, el, eh = K['esc']
-    eh -= 1.25                                                                # govde; sogutucu + fan ustunde
+    eh -= 1.77                                                                # govde; 40,4 mm toplam boy: sogutucu (6,8 mm acikta) + 10 mm fan ustunde
     ec = Q(ESC_C[0], ESC_C[1], o.TUB_TOP + .2 + eh / 2)
     g.box(ec, (ew, el, eh), 'plastic2')
     for ds in (-1, 1):

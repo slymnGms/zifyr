@@ -32,6 +32,7 @@ rig'i kurar ve tek başına taşınabilir: oyun sahneleri bu dosyadaki `zifyr` k
 | `src/kablolar.py` | 3_Kablolar: 37 kablo (2026-12-22, 2. tur; özet `anchors.json` → `kablolar.ozet`), üç söküm grubu (`kb_sasi_*`, `kb_kat_*`, `kb_govde_*`); denetim sonucu `out/anchors.json` → `kablolar.denetim` |
 | `src/rig.py` | `BAT_Kontrol`, sürücüler, `pt_*` noktaları, `LED_chain*` / `LED_fin_*`, fiziksel değerler |
 | `src/sahne.py` | montaj, GLB, renderlar, v2–v3 karşılaştırması |
+| `tools/kamera_gorus.py` | iki kameranın görüş alanını ışınla tarar: cam çerçevesi ya da başka parça görüntüye giriyor mu |
 | `tools/sozlesme_test.py` | kontrol sözleşmesi testi (yapı, işaretler, her özellik uçlarda çarpışma, kapalıyken taşma, kablo demeti) |
 | `tools/montaj_adimlari.sh` | montaj kılavuzu görselleri: `previews/montaj/adim_XX.jpg` (beyaz zemin, çizgi çizim; ok ve numaraları `montaj_gorsel.py` çizer). Adımlar `assets/montaj.json`dan (`tools/montaj_kilavuz.py`). `out/` içine yazmaz. |
 
@@ -60,8 +61,8 @@ yarıçapından küçük olduğu için dik adım atılamıyor).
 | `kat` | sigorta → UBEC-A / UBEC-B / servo BEC → gövde kartı, Pi USB-C, USB'ler, I2C, hoparlör, yan raylar | kat üstündeki kartlar arasında | katla birlikte kalkar, hiçbiri sökülmez |
 | `sasi` | pil → XT60 → anahtar → dağıtım → ESC, 3 motor fazı, ön/arka sensör braketi, servo, ESC sinyali, hall | taşıyıcı kartın 7 fişi katın **sağ kenar sütununda** alttan girer (`EDGE_X` −9,95; K1–K7); XT30 + INA fişi **güç kulesinde** (`klips_sasi_kule`) | 7 fiş sağ yandan aşağı çekilir; kule fişleri kat kalkarken kendiliğinden ayrılır |
 
-LED gücü üç ayrı hat (en kötü durum 60 mA/px, her hat ≤ % 80): UBEC-A 5 V / 10 A → ön + kaput zinciri 128 px = 7,68 A
-(% 77); UBEC-B 5 V / 15 A (soğutuculu) → yan + arka zinciri 164 px = 9,84 A (% 66); Pi ayrı 5 V / 5 A düşürücüde.
+LED gücü üç ayrı hat (en kötü durum 60 mA/px, her hat ≤ % 80): UBEC-A 5 V / 10 A → ön + kaput zinciri 126 px = 7,56 A
+(% 76); UBEC-B 5 V / 15 A (soğutuculu) → yan + arka zinciri 162 px = 9,72 A (% 65); Pi ayrı 5 V / 5 A düşürücüde.
 Sigortalar pil tarafında, 3S en düşük gerilimdeki (9,9 V, verim 0,88) giriş akımına göre: Pi 2,9 A → 5 A, UBEC-A 4,4 A
 → 7,5 A, UBEC-B 5,6 A → 10 A, servo BEC 5,5 A → 7,5 A.
 
@@ -70,7 +71,7 @@ Yollar: şaside sol yan koruma üstü güç + motor, sağ yan koruma üstü siny
 köprü → iniş → tavana askılı iki kablo merdiveni (sol / sağ, |x| 6,7–9,3) → hedefte dik iniş. Kartta her sırada bir
 yana en çok bir kablo var ve dış şerit öne yakın sıranındır; hiçbir kablo başkasının enine kolunu kesmez.
 
-Yüzgeç LED'leri (zincir sırası değişmedi: sol solungaç → etek → sabit ön kısım 6 px → bıçak 15 px → sağ bıçak → …):
+Yüzgeç LED'leri (zincir sırası değişmedi: sol solungaç → etek → sabit ön kısım 6 px → bıçak 14 px → sağ bıçak → …):
 FL / FR gövde kartından kuyruk boşluğuna iner, yüzgeç kaidesinin altındaki delikten kaide kanalına girer ve bıçak
 burnunun içindeki kök pedine lehimlenir (2 × 22 AWG besleme + 26 AWG veri, gevşek bükümlü; bükülme kuralı tel çapına
 uygulanır). Pedden çıkan esnek demet (DL / DR, 4 × 28 AWG) bıçakla döner; menteşe eksenine 2,4 mm uzaklıkta geçtiği

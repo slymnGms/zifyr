@@ -319,7 +319,14 @@ def build(coll):
         nk = [round(c_, 2) for c_ in (kok.x, o.s_of(kok), kok.z)]
         ana = next((n_ for n_ in ('frame_hoops', 'frame_nodes', 'frame_nose_cradle', 'frame_hinges') if n_ in deg), None)
         if ana:
-            moduller.tutucu('b_' + ad, 'yapistirma', ad, ana, nk, (0, 0, 1), 'kafesle tek baski', 'tezgah')
+            ob_, ara_ = bpy.data.objects[ad], None           # iki parcanin yuzeylerinin gercekten kesistigi nokta (kol ucu kafese 0,8 mm gomulu: uc noktasi yuzeyde degil)
+            for ed_ in ob_.data.edges:
+                a_, b_ = (ob_.matrix_world @ ob_.data.vertices[i_].co for i_ in ed_.vertices)
+                h_ = ANA_BV[ana].ray_cast(a_, (b_ - a_).normalized(), (b_ - a_).length) if (b_ - a_).length > 1e-4 else (None,)
+                if h_[0] is not None and (ara_ is None or (h_[0] - kok).length < (ara_ - kok).length):
+                    ara_ = h_[0].copy()
+            ek_ = dict(arayuz=[round(ara_.x, 3), round(o.s_of(ara_), 3), round(ara_.z, 3)]) if ara_ is not None else {}
+            moduller.tutucu('b_' + ad, 'yapistirma', ad, ana, nk, (0, 0, 1), 'kafesle tek baski', 'tezgah', **ek_)
         if 'frame_tubes' in deg or not ana:
             moduller.tutucu('b_boru_' + ad[12:], 'gecme', 'frame_tubes', ad, nk, (0, 1, 0), 'kovan: boru eksenel gecer + epoksi', 'tezgah')
     for a_, n_ in (('frame_nodes', (XL, S_T2, lon_z(S_T2))), ('frame_hoops', (XL + .35, HOOPS[0], lon_z(HOOPS[0]))), ('frame_hinges', (7.6, 30.1, lon_z(30.1) + .2))):

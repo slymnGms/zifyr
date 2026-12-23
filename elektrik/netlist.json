@@ -317,12 +317,12 @@
    "a": {
     "kart": "ANA",
     "pimler": [
-     {"no": 1, "hat": "V5_X3L", "yon": "c", "i_max": 1.1, "i_tip": 0.35, "awg": 22, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.1, "i_tip": 0.35, "awg": 22},
+     {"no": 1, "hat": "V5_X3L", "yon": "c", "i_max": 1.11, "i_tip": 0.35, "awg": 22, "islev": "V5"},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.11, "i_tip": 0.35, "awg": 22},
      {"no": 3, "hat": "LED_YL", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "LED"},
      {"no": 4, "hat": "PARK_SFL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_A"},
-     {"no": 5, "hat": "V5_X3L", "yon": "c", "i_max": 1.1, "i_tip": 0.35, "awg": 22, "islev": "V5"},
-     {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.1, "i_tip": 0.35, "awg": 22},
+     {"no": 5, "hat": "V5_X3L", "yon": "c", "i_max": 1.11, "i_tip": 0.35, "awg": 22, "islev": "V5"},
+     {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.11, "i_tip": 0.35, "awg": 22},
      {"no": 7, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 22},
      {"no": 8, "hat": "PARK_SRL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_B"}
     ]
@@ -330,12 +330,12 @@
    "b": {
     "kart": "YAN_L",
     "pimler": [
-     {"no": 1, "hat": "V5_X3L", "yon": "g", "i_max": 1.1, "i_tip": 0.35, "awg": 22, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.1, "i_tip": 0.35, "awg": 22},
+     {"no": 1, "hat": "V5_X3L", "yon": "g", "i_max": 1.11, "i_tip": 0.35, "awg": 22, "islev": "V5"},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.11, "i_tip": 0.35, "awg": 22},
      {"no": 3, "hat": "LED_YL", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "LED"},
      {"no": 4, "hat": "PARK_SFL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_A"},
-     {"no": 5, "hat": "V5_X3L", "yon": "g", "i_max": 1.1, "i_tip": 0.35, "awg": 22, "islev": "V5"},
-     {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.1, "i_tip": 0.35, "awg": 22},
+     {"no": 5, "hat": "V5_X3L", "yon": "g", "i_max": 1.11, "i_tip": 0.35, "awg": 22, "islev": "V5"},
+     {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.11, "i_tip": 0.35, "awg": 22},
      {"no": 7, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 22},
      {"no": 8, "hat": "PARK_SRL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_B"}
     ]
@@ -357,12 +357,12 @@
    "a": {
     "kart": "ANA",
     "pimler": [
-     {"no": 1, "hat": "V5_X3R", "yon": "c", "i_max": 1.1, "i_tip": 0.35, "awg": 22, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.1, "i_tip": 0.35, "awg": 22},
+     {"no": 1, "hat": "V5_X3R", "yon": "c", "i_max": 1.11, "i_tip": 0.35, "awg": 22, "islev": "V5"},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.11, "i_tip": 0.35, "awg": 22},
      {"no": 3, "hat": "LED_YR", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "LED"},
      {"no": 4, "hat": "PARK_SRR", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_A"},
-     {"no": 5, "hat": "V5_X3R", "yon": "c", "i_max": 1.1, "i_tip": 0.35, "awg": 22, "islev": "V5"},
-     {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.1, "i_tip": 0.35, "awg": 22},
+     {"no": 5, "hat": "V5_X3R", "yon": "c", "i_max": 1.11, "i_tip": 0.35, "awg": 22, "islev": "V5"},
+     {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.11, "i_tip": 0.35, "awg": 22},
      {"no": 7, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 22},
      {"no": 8, "hat": "PARK_SFR", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_B"}
     ]
@@ -370,12 +370,12 @@
    "b": {
     "kart": "YAN_R",
     "pimler": [
-     {"no": 1, "hat": "V5_X3R", "yon": "g", "i_max": 1.1, "i_tip": 0.35, "awg": 22, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.1, "i_tip": 0.35, "awg": 22},
+     {"no": 1, "hat": "V5_X3R", "yon": "g", "i_max": 1.11, "i_tip": 0.35, "awg": 22, "islev": "V5"},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.11, "i_tip": 0.35, "awg": 22},
      {"no": 3, "hat": "LED_YR", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "LED"},
      {"no": 4, "hat": "PARK_SRR", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_A"},
-     {"no": 5, "hat": "V5_X3R", "yon": "g", "i_max": 1.1, "i_tip": 0.35, "awg": 22, "islev": "V5"},
-     {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.1, "i_tip": 0.35, "awg": 22},
+     {"no": 5, "hat": "V5_X3R", "yon": "g", "i_max": 1.11, "i_tip": 0.35, "awg": 22, "islev": "V5"},
+     {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.11, "i_tip": 0.35, "awg": 22},
      {"no": 7, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 22},
      {"no": 8, "hat": "PARK_SFR", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_B"}
     ]
@@ -401,7 +401,7 @@
      {"no": 1, "hat": "V6_R", "yon": "c", "i_max": 0.8, "i_tip": 0.15, "awg": 22, "opsiyon": "yuzgec_servo"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.05, "i_tip": 0.3, "awg": 22},
      {"no": 3, "hat": "FIN_PWM_L", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PWM", "opsiyon": "yuzgec_servo"},
-     {"no": 4, "hat": "V5_X4L", "yon": "c", "i_max": 1.26, "i_tip": 0.4, "awg": 22, "islev": "V5"},
+     {"no": 4, "hat": "V5_X4L", "yon": "c", "i_max": 1.2, "i_tip": 0.4, "awg": 22, "islev": "V5"},
      {"no": 5, "hat": "GND", "yon": "p", "i_max": 1.05, "i_tip": 0.3, "awg": 22},
      {"no": 6, "hat": "LED_FL", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "LED"}
     ]
@@ -412,7 +412,7 @@
      {"no": 1, "hat": "V6_R", "yon": "g", "i_max": 0.8, "i_tip": 0.15, "awg": 22, "opsiyon": "yuzgec_servo"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.05, "i_tip": 0.3, "awg": 22},
      {"no": 3, "hat": "FIN_PWM_L", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PWM", "opsiyon": "yuzgec_servo"},
-     {"no": 4, "hat": "V5_X4L", "yon": "g", "i_max": 1.26, "i_tip": 0.4, "awg": 22, "islev": "V5"},
+     {"no": 4, "hat": "V5_X4L", "yon": "g", "i_max": 1.2, "i_tip": 0.4, "awg": 22, "islev": "V5"},
      {"no": 5, "hat": "GND", "yon": "p", "i_max": 1.05, "i_tip": 0.3, "awg": 22},
      {"no": 6, "hat": "LED_FL", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "LED"}
     ]
@@ -438,7 +438,7 @@
      {"no": 1, "hat": "V6_R", "yon": "c", "i_max": 0.8, "i_tip": 0.15, "awg": 22, "opsiyon": "yuzgec_servo"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.05, "i_tip": 0.3, "awg": 22},
      {"no": 3, "hat": "FIN_PWM_R", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PWM", "opsiyon": "yuzgec_servo"},
-     {"no": 4, "hat": "V5_X4R", "yon": "c", "i_max": 1.26, "i_tip": 0.4, "awg": 22, "islev": "V5"},
+     {"no": 4, "hat": "V5_X4R", "yon": "c", "i_max": 1.2, "i_tip": 0.4, "awg": 22, "islev": "V5"},
      {"no": 5, "hat": "GND", "yon": "p", "i_max": 1.05, "i_tip": 0.3, "awg": 22},
      {"no": 6, "hat": "LED_FR", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "LED"}
     ]
@@ -449,7 +449,7 @@
      {"no": 1, "hat": "V6_R", "yon": "g", "i_max": 0.8, "i_tip": 0.15, "awg": 22, "opsiyon": "yuzgec_servo"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.05, "i_tip": 0.3, "awg": 22},
      {"no": 3, "hat": "FIN_PWM_R", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PWM", "opsiyon": "yuzgec_servo"},
-     {"no": 4, "hat": "V5_X4R", "yon": "g", "i_max": 1.26, "i_tip": 0.4, "awg": 22, "islev": "V5"},
+     {"no": 4, "hat": "V5_X4R", "yon": "g", "i_max": 1.2, "i_tip": 0.4, "awg": 22, "islev": "V5"},
      {"no": 5, "hat": "GND", "yon": "p", "i_max": 1.05, "i_tip": 0.3, "awg": 22},
      {"no": 6, "hat": "LED_FR", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "LED"}
     ]
@@ -549,20 +549,20 @@
    "a": {
     "kart": "ANA",
     "pimler": [
-     {"no": 1, "hat": "V5_X7", "yon": "c", "i_max": 1.74, "i_tip": 0.5, "awg": 22},
-     {"no": 2, "hat": "V5_X7", "yon": "c", "i_max": 1.74, "i_tip": 0.5, "awg": 22},
-     {"no": 3, "hat": "GND", "yon": "p", "i_max": 1.74, "i_tip": 0.5, "awg": 22},
-     {"no": 4, "hat": "GND", "yon": "p", "i_max": 1.74, "i_tip": 0.5, "awg": 22},
+     {"no": 1, "hat": "V5_X7", "yon": "c", "i_max": 1.68, "i_tip": 0.5, "awg": 22},
+     {"no": 2, "hat": "V5_X7", "yon": "c", "i_max": 1.68, "i_tip": 0.5, "awg": 22},
+     {"no": 3, "hat": "GND", "yon": "p", "i_max": 1.68, "i_tip": 0.5, "awg": 22},
+     {"no": 4, "hat": "GND", "yon": "p", "i_max": 1.68, "i_tip": 0.5, "awg": 22},
      {"no": 5, "hat": "LED_K", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 22}
     ]
    },
    "b": {
     "kart": "KAPUT",
     "pimler": [
-     {"no": 1, "hat": "V5_X7", "yon": "g", "i_max": 1.74, "i_tip": 0.5, "awg": 22},
-     {"no": 2, "hat": "V5_X7", "yon": "g", "i_max": 1.74, "i_tip": 0.5, "awg": 22},
-     {"no": 3, "hat": "GND", "yon": "p", "i_max": 1.74, "i_tip": 0.5, "awg": 22},
-     {"no": 4, "hat": "GND", "yon": "p", "i_max": 1.74, "i_tip": 0.5, "awg": 22},
+     {"no": 1, "hat": "V5_X7", "yon": "g", "i_max": 1.68, "i_tip": 0.5, "awg": 22},
+     {"no": 2, "hat": "V5_X7", "yon": "g", "i_max": 1.68, "i_tip": 0.5, "awg": 22},
+     {"no": 3, "hat": "GND", "yon": "p", "i_max": 1.68, "i_tip": 0.5, "awg": 22},
+     {"no": 4, "hat": "GND", "yon": "p", "i_max": 1.68, "i_tip": 0.5, "awg": 22},
      {"no": 5, "hat": "LED_K", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 22}
     ]
    }
@@ -780,20 +780,20 @@
    "a": {
     "kart": "ZONE_R",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "c", "i_max": 1.56, "i_tip": 0.5, "awg": 22},
-     {"no": 2, "hat": "V5_R", "yon": "c", "i_max": 1.56, "i_tip": 0.5, "awg": 22},
-     {"no": 3, "hat": "GND", "yon": "p", "i_max": 1.56, "i_tip": 0.5, "awg": 22},
-     {"no": 4, "hat": "GND", "yon": "p", "i_max": 1.56, "i_tip": 0.5, "awg": 22},
+     {"no": 1, "hat": "V5_R", "yon": "c", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
+     {"no": 2, "hat": "V5_R", "yon": "c", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
+     {"no": 3, "hat": "GND", "yon": "p", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
+     {"no": 4, "hat": "GND", "yon": "p", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
      {"no": 5, "hat": "LED_S", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 22}
     ]
    },
    "b": {
     "kart": "LED_ARKA",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "g", "i_max": 1.56, "i_tip": 0.5, "awg": 22},
-     {"no": 2, "hat": "V5_R", "yon": "g", "i_max": 1.56, "i_tip": 0.5, "awg": 22},
-     {"no": 3, "hat": "GND", "yon": "p", "i_max": 1.56, "i_tip": 0.5, "awg": 22},
-     {"no": 4, "hat": "GND", "yon": "p", "i_max": 1.56, "i_tip": 0.5, "awg": 22},
+     {"no": 1, "hat": "V5_R", "yon": "g", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
+     {"no": 2, "hat": "V5_R", "yon": "g", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
+     {"no": 3, "hat": "GND", "yon": "p", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
+     {"no": 4, "hat": "GND", "yon": "p", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
      {"no": 5, "hat": "LED_S", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 22}
     ]
    }
@@ -1404,16 +1404,16 @@
    "a": {
     "kart": "YAN_L",
     "pimler": [
-     {"no": 1, "hat": "V5_X3L", "yon": "c", "i_max": 2.1, "i_tip": 0.65, "awg": 22, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 2.1, "i_tip": 0.65, "awg": 22},
+     {"no": 1, "hat": "V5_X3L", "yon": "c", "i_max": 2.16, "i_tip": 0.65, "awg": 22, "islev": "V5"},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 2.16, "i_tip": 0.65, "awg": 22},
      {"no": 3, "hat": "LED_YL", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 22, "islev": "IO"}
     ]
    },
    "b": {
     "kart": "LED_YAN_L",
     "pimler": [
-     {"no": 1, "hat": "V5_X3L", "yon": "g", "i_max": 2.1, "i_tip": 0.65, "awg": 22, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 2.1, "i_tip": 0.65, "awg": 22},
+     {"no": 1, "hat": "V5_X3L", "yon": "g", "i_max": 2.16, "i_tip": 0.65, "awg": 22, "islev": "V5"},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 2.16, "i_tip": 0.65, "awg": 22},
      {"no": 3, "hat": "LED_YL", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 22, "islev": "IO"}
     ]
    }
@@ -1434,16 +1434,16 @@
    "a": {
     "kart": "KAPUT",
     "pimler": [
-     {"no": 1, "hat": "V5_X7", "yon": "c", "i_max": 3.48, "i_tip": 1.0, "awg": 18, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 3.48, "i_tip": 1.0, "awg": 18},
+     {"no": 1, "hat": "V5_X7", "yon": "c", "i_max": 3.36, "i_tip": 1.0, "awg": 18, "islev": "V5"},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 3.36, "i_tip": 1.0, "awg": 18},
      {"no": 3, "hat": "LED_K", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 22, "islev": "IO"}
     ]
    },
    "b": {
     "kart": "LED_KAPUT",
     "pimler": [
-     {"no": 1, "hat": "V5_X7", "yon": "g", "i_max": 3.48, "i_tip": 1.0, "awg": 18, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 3.48, "i_tip": 1.0, "awg": 18},
+     {"no": 1, "hat": "V5_X7", "yon": "g", "i_max": 3.36, "i_tip": 1.0, "awg": 18, "islev": "V5"},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 3.36, "i_tip": 1.0, "awg": 18},
      {"no": 3, "hat": "LED_K", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 22, "islev": "IO"}
     ]
    }
@@ -1557,16 +1557,16 @@
    "a": {
     "kart": "YAN_R",
     "pimler": [
-     {"no": 1, "hat": "V5_X3R", "yon": "c", "i_max": 2.1, "i_tip": 0.65, "awg": 22, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 2.1, "i_tip": 0.65, "awg": 22},
+     {"no": 1, "hat": "V5_X3R", "yon": "c", "i_max": 2.16, "i_tip": 0.65, "awg": 22, "islev": "V5"},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 2.16, "i_tip": 0.65, "awg": 22},
      {"no": 3, "hat": "LED_YR", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 22, "islev": "IO"}
     ]
    },
    "b": {
     "kart": "LED_YAN_R",
     "pimler": [
-     {"no": 1, "hat": "V5_X3R", "yon": "g", "i_max": 2.1, "i_tip": 0.65, "awg": 22, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 2.1, "i_tip": 0.65, "awg": 22},
+     {"no": 1, "hat": "V5_X3R", "yon": "g", "i_max": 2.16, "i_tip": 0.65, "awg": 22, "islev": "V5"},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 2.16, "i_tip": 0.65, "awg": 22},
      {"no": 3, "hat": "LED_YR", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 22, "islev": "IO"}
     ]
    }
@@ -2120,26 +2120,26 @@
     "kart": "PORT",
     "pimler": [
      {"no": 1, "hat": "CHG_P", "yon": "g", "i_max": 3, "i_tip": 2, "awg": null},
-     {"no": 2, "hat": "CHG_N", "yon": "p", "i_max": 3, "i_tip": 2, "awg": null},
-     {"no": 3, "hat": "BAL_BP", "yon": "c", "i_max": 0.5, "i_tip": 0.1, "awg": null},
-     {"no": 4, "hat": "BAL_B2", "yon": "c", "i_max": 0.5, "i_tip": 0.1, "awg": null},
-     {"no": 5, "hat": "BAL_B1", "yon": "c", "i_max": 0.5, "i_tip": 0.1, "awg": null},
-     {"no": 6, "hat": "BAL_BN", "yon": "p", "i_max": 0.5, "i_tip": 0.1, "awg": null},
-     {"no": 7, "hat": "CHG_PRESENT_N", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": null},
-     {"no": 8, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": null}
+     {"no": 2, "hat": "BAL_BP", "yon": "c", "i_max": 0.5, "i_tip": 0.1, "awg": null},
+     {"no": 3, "hat": "BAL_B2", "yon": "c", "i_max": 0.5, "i_tip": 0.1, "awg": null},
+     {"no": 4, "hat": "BAL_B1", "yon": "c", "i_max": 0.5, "i_tip": 0.1, "awg": null},
+     {"no": 5, "hat": "BAL_BN", "yon": "p", "i_max": 0.5, "i_tip": 0.1, "awg": null},
+     {"no": 6, "hat": "CHG_N", "yon": "p", "i_max": 3, "i_tip": 2, "awg": null},
+     {"no": 7, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": null},
+     {"no": 8, "hat": "CHG_PRESENT_N", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": null}
     ]
    },
    "b": {
     "kart": "SARJ_CIHAZI",
     "pimler": [
      {"no": 1, "hat": "CHG_P", "yon": "c", "i_max": 3, "i_tip": 2, "awg": null},
-     {"no": 2, "hat": "CHG_N", "yon": "p", "i_max": 3, "i_tip": 2, "awg": null},
-     {"no": 3, "hat": "BAL_BP", "yon": "g", "i_max": 0.5, "i_tip": 0.1, "awg": null},
-     {"no": 4, "hat": "BAL_B2", "yon": "g", "i_max": 0.5, "i_tip": 0.1, "awg": null},
-     {"no": 5, "hat": "BAL_B1", "yon": "g", "i_max": 0.5, "i_tip": 0.1, "awg": null},
-     {"no": 6, "hat": "BAL_BN", "yon": "p", "i_max": 0.5, "i_tip": 0.1, "awg": null},
-     {"no": 7, "hat": "CHG_PRESENT_N", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": null},
-     {"no": 8, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": null}
+     {"no": 2, "hat": "BAL_BP", "yon": "g", "i_max": 0.5, "i_tip": 0.1, "awg": null},
+     {"no": 3, "hat": "BAL_B2", "yon": "g", "i_max": 0.5, "i_tip": 0.1, "awg": null},
+     {"no": 4, "hat": "BAL_B1", "yon": "g", "i_max": 0.5, "i_tip": 0.1, "awg": null},
+     {"no": 5, "hat": "BAL_BN", "yon": "p", "i_max": 0.5, "i_tip": 0.1, "awg": null},
+     {"no": 6, "hat": "CHG_N", "yon": "p", "i_max": 3, "i_tip": 2, "awg": null},
+     {"no": 7, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": null},
+     {"no": 8, "hat": "CHG_PRESENT_N", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": null}
     ]
    }
   }
@@ -2226,21 +2226,21 @@
   {"ad": "Teşhis ekranı + düğme LED’i", "ag": "V3_F", "i_max": 0.06, "i_tip": 0.04, "fis": "X9", "i_sur": 0.06},
   {"ad": "ZONE_R mantık", "ag": "V3_R", "i_max": 0.35, "i_tip": 0.12, "kart": "ZONE_R", "i_sur": 0.35},
   {"ad": "SHT40 çıkış", "ag": "V3_R", "i_max": 0.01, "i_tip": 0.005, "fis": "R_TC", "i_sur": 0.01, "opsiyon": "sht40"},
-  {"ad": "Stop bandı LED, 52 px", "ag": "V5_R", "i_max": 3.12, "i_tip": 1.0, "fis": "R_L4", "i_sur": 3.12},
+  {"ad": "Stop bandı LED, 50 px", "ag": "V5_R", "i_max": 3.0, "i_tip": 1.0, "fis": "R_L4", "i_sur": 3.0},
   {"ad": "Şarj halkası, 8 px", "ag": "V5_R", "i_max": 0.48, "i_tip": 0.1, "fis": "R_RING", "i_sur": 0.48},
   {"ad": "Hava freni servosu", "ag": "V6_R", "i_max": 2.0, "i_tip": 0.2, "fis": "R_E2", "i_sur": 0.6, "opsiyon": "hava_freni"},
   {"ad": "Şarj kapağı servosu", "ag": "V6_R", "i_max": 0.7, "i_tip": 0.05, "fis": "R_E8", "i_sur": 0.2, "opsiyon": "sarj_kapak_servo"},
   {"ad": "Yüzgeç servosu L", "ag": "V6_R", "i_max": 0.8, "i_tip": 0.15, "fis": "ZL_SRV", "i_sur": 0.25, "opsiyon": "yuzgec_servo"},
-  {"ad": "Yüzgeç LED L, 21 px", "ag": "V5_X4L", "i_max": 1.26, "i_tip": 0.4, "fis": "X4L", "i_sur": 1.26},
-  {"ad": "Yan LED L, 35 px", "ag": "V5_X3L", "i_max": 2.1, "i_tip": 0.65, "fis": "YL_LED", "i_sur": 2.1},
+  {"ad": "Yüzgeç LED L, 20 px", "ag": "V5_X4L", "i_max": 1.2, "i_tip": 0.4, "fis": "X4L", "i_sur": 1.2},
+  {"ad": "Yan LED L, 36 px", "ag": "V5_X3L", "i_max": 2.16, "i_tip": 0.65, "fis": "YL_LED", "i_sur": 2.16},
   {"ad": "Park SFL", "ag": "V5_X3L", "i_max": 0.025, "i_tip": 0.02, "fis": "YL_P1", "i_sur": 0.025},
   {"ad": "Park SRL", "ag": "V5_X3L", "i_max": 0.025, "i_tip": 0.02, "fis": "YL_P2", "i_sur": 0.025},
   {"ad": "Yüzgeç servosu R", "ag": "V6_R", "i_max": 0.8, "i_tip": 0.15, "fis": "ZR_SRV", "i_sur": 0.25, "opsiyon": "yuzgec_servo"},
-  {"ad": "Yüzgeç LED R, 21 px", "ag": "V5_X4R", "i_max": 1.26, "i_tip": 0.4, "fis": "X4R", "i_sur": 1.26},
-  {"ad": "Yan LED R, 35 px", "ag": "V5_X3R", "i_max": 2.1, "i_tip": 0.65, "fis": "YR_LED", "i_sur": 2.1},
+  {"ad": "Yüzgeç LED R, 20 px", "ag": "V5_X4R", "i_max": 1.2, "i_tip": 0.4, "fis": "X4R", "i_sur": 1.2},
+  {"ad": "Yan LED R, 36 px", "ag": "V5_X3R", "i_max": 2.16, "i_tip": 0.65, "fis": "YR_LED", "i_sur": 2.16},
   {"ad": "Park SRR", "ag": "V5_X3R", "i_max": 0.025, "i_tip": 0.02, "fis": "YR_P1", "i_sur": 0.025},
   {"ad": "Park SFR", "ag": "V5_X3R", "i_max": 0.025, "i_tip": 0.02, "fis": "YR_P2", "i_sur": 0.025},
-  {"ad": "Kaput LED, 58 px", "ag": "V5_X7", "i_max": 3.48, "i_tip": 1.0, "fis": "KP_LED", "i_sur": 3.48},
+  {"ad": "Kaput LED, 56 px", "ag": "V5_X7", "i_max": 3.36, "i_tip": 1.0, "fis": "KP_LED", "i_sur": 3.36},
   {"ad": "Ses amfisi (Pi’den)", "ag": "V5_PI40", "i_max": 0.8, "i_tip": 0.1, "fis": "K_SES", "i_sur": 0.8, "opsiyon": "ses"},
   {"ad": "ANA KART mantık (ESP32-S3, IMU, CAN)", "ag": "V3_ANA", "i_max": 0.38, "i_tip": 0.15, "kart": "ANA", "i_sur": 0.38},
   {"ad": "GNSS modülü", "ag": "V3_ANA", "i_max": 0.06, "i_tip": 0.04, "fis": "K_GPS", "i_sur": 0.06},

@@ -151,9 +151,9 @@ class GercekCekirdek(unittest.TestCase):
                     self.assertEqual(port[(zl, p)], veri, f"{zl} çıkış {p}")
         # ESP32 yoluyla aynı baytlar: zincir 0 = ön kartın çıkışı, zincir 1 = orta 0, zincir 3 = arka 2
         self.assertEqual(port[("F", 0)], kare[:210])
-        self.assertEqual(port[("M", 0)], kare[210:384])
-        self.assertEqual(port[("R", 0)], kare[720:])
-        self.assertEqual(port[("R", 2)], b"".join(kare[3 * i:3 * i + 3] for i in range(204, 183, -1)))   # sağ yüzgeç sondan beslenir
+        self.assertEqual(port[("M", 0)], kare[210:378])
+        self.assertEqual(port[("R", 0)], kare[714:])
+        self.assertEqual(port[("R", 2)], b"".join(kare[3 * i:3 * i + 3] for i in range(201, 181, -1)))   # sağ yüzgeç sondan beslenir
         d = self.bus.durum()
         self.assertTrue(all(not d[z]["flags"] & bm.ZF_NEED_KEY for z in "FMR"))
         self.assertTrue(all(self.link.z[z]["led"]["bad"] == 0 for z in "FMR"))
@@ -172,7 +172,7 @@ class GercekCekirdek(unittest.TestCase):
 
         self.bus.drop = dusur
         for _ in range(20):
-            kare = bytes(rnd.randrange(256) for _ in range(876))
+            kare = bytes(rnd.randrange(256) for _ in range(864))
             self.link.show(kare)
             self.ilerle(0.07)
         self.bus.drop = None
@@ -183,7 +183,7 @@ class GercekCekirdek(unittest.TestCase):
 
     def test_pi_susunca_guvenli_durum(self):
         self.ilerle(1.0)
-        self.link.show(bytes([200, 0, 0]) * 292)
+        self.link.show(bytes([200, 0, 0]) * 288)
         self.link.servo("fin", 0.8)
         self.link.servo("airbrake", 1.0)
         self.ilerle(1.0)
@@ -199,7 +199,7 @@ class GercekCekirdek(unittest.TestCase):
         px, _ = self.bus.pikseller()
         self.assertEqual(px["F"][:3], bytes([38, 34, 30]))               # V bandı beyaz %15
         self.assertEqual(px["M"], bytes(384))                            # kaput ve yanlar sönük
-        self.assertEqual(px["R"][156:], bytes(126))                      # yüzgeçler sönük
+        self.assertEqual(px["R"][150:], bytes(120))                      # yüzgeçler sönük
         self.assertEqual(px["R"][:3], bytes([64, 2, 0]))                 # stop kırmızı %25
         intake = {px["F"][156:159]}
         self.pi_sus(0.5)
@@ -217,7 +217,7 @@ class GercekCekirdek(unittest.TestCase):
         d = self.bus.durum()
         self.assertTrue(all(d[z]["state"] == bm.ZS_RUN for z in "FMR"))
         px, _ = self.bus.pikseller()
-        self.assertEqual(self.link.map.join(px), bytes([200, 0, 0]) * 292)
+        self.assertEqual(self.link.map.join(px), bytes([200, 0, 0]) * 288)
         self.assertEqual(self.bus.kodlar()[("F", "U-022")] & 1, 0)
         self.assertNotIn("U-022", {x["code"] for x in self.link.dtc_list()})
 
@@ -340,14 +340,14 @@ class GercekCekirdek(unittest.TestCase):
 
     def test_duzgun_kapanis(self):
         self.ilerle(1.0)
-        self.link.show(bytes([90, 90, 90]) * 292)
+        self.link.show(bytes([90, 90, 90]) * 288)
         self.ilerle(0.3)
         self.link.close()
         self.pi_sus(2.0)
         d = self.bus.durum()
         self.assertTrue(all(d[z]["state"] == bm.ZS_BLACKOUT for z in "FMR"))
         px, _ = self.bus.pikseller()
-        self.assertEqual(self.link.map.join(px), bytes(876))
+        self.assertEqual(self.link.map.join(px), bytes(864))
         self.assertFalse(d["M"]["drive_en"])
         self.assertNotIn(("F", "U-022"), {k for k, v in self.bus.kodlar().items() if v & 1})
 

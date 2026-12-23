@@ -72,7 +72,7 @@ STRIPS = [
     ('body_haunch_R', dict(s=(_AB['s'][0] - FO, _AB['s'][0] + .5), x=(-XS + FO, 0))),
     # kuyruk rafi: hava freninin arka dayama dudagi (ortasi sarj portuna acik), kalca arka kenari
     ('body_tail_C', dict(s=(S_T - FO, S_T + FI), x=(CFW + .2, XT), band=VT_UP)), ('body_tail_C', dict(s=(S_T - FO, S_T + FI), x=(-XT, -CFW - .2), band=VT_UP)),
-    ('body_tail_C', dict(s=(S_T + .3, 99), x=(CFW - .3, CFW + FO), band=VT_UP)), ('body_tail_C', dict(s=(S_T + .3, 99), x=(-CFW - FO, -CFW + .3), band=VT_UP)),                 # sarj kapaginin arka dayama dudagi
+    ('body_tail_C', dict(s=(S_T + .3, 99), x=(CFW - .12, CFW + FO), band=VT_UP)), ('body_tail_C', dict(s=(S_T + .3, 99), x=(-CFW - FO, -CFW + .12), band=VT_UP)),              # sarj kapaginin yan dayama dudagi: 1,2 mm (agiz 41,4 mm kalir, 40 mm'lik sarj ucu girer)
     ('body_tail_L', dict(s=(S_T - FO, S_T + FI), x=(XT, XS), band=VT_UP)), ('body_tail_R', dict(s=(S_T - FO, S_T + FI), x=(-XS, -XT), band=VT_UP)),
     ('body_haunch_L', dict(s=(S_T - FI, S_T + FO), x=(XS, 99))), ('body_haunch_R', dict(s=(S_T - FI, S_T + FO), x=(-99, -XS))),
     ('body_tail_C', dict(s=(S_T, 99), x=(XT - FI, XT + FO), band=VT_UP)), ('body_tail_C', dict(s=(S_T, 99), x=(-XT - FO, -XT + FI), band=VT_UP)),
@@ -383,7 +383,7 @@ def build(coll):
         q, n, k = w['quad'], w['n'], w['off']
         ex = extras[part_of(sum(q, Vector()) / 4)]
         of = lambda d: o.off_poly(q, n, [d * c for c in k])
-        ex.ring(of(.17), of(.30), n, -SKIN + 0.01, -0.52, 1)   # cam yatagi
+        ex.ring(of(.17), of(.30), n, -SKIN + 0.01, -SKIN - w['kal'] - .02, 1)   # cam yatagi
     # ---------------- panel tutuculari (3. tur): pabuc / pim gobegi panelde, insertli kulak iskelette ya da tasiyicida ----------------
     def mb_cyl(mb, c0, e, r, L, mi=1, k=12):
         u = e.orthogonal().normalized()
@@ -522,10 +522,10 @@ def build(coll):
         ob.data.validate()
         objs[name] = ob
 
-    # ---------------- kamera camlari (2 mm fume akrilik, icten yataga oturur) ----------------
+    # ---------------- kamera camlari (fume akrilik, on 1 mm, arka 2 mm; icten yataga oturur) ----------------
     for name, w in wins.items():
         gl = MB()
-        gl.prism(o.off_poly(w['quad'], w['n'], [.15 * c for c in w['off']]), w['n'], -SKIN - 0.005, -SKIN - 0.2)
+        gl.prism(o.off_poly(w['quad'], w['n'], [.15 * c for c in w['off']]), w['n'], -SKIN - 0.005, -SKIN - w['kal'])
         objs[name] = gl.to_object(name, ['glass'], coll)
 
     # ---------------- kucuk pencere camlari (IR alici, ToF, yan kamera): koyu, icten yapistirilir ----------------
@@ -584,8 +584,26 @@ def build(coll):
     # sabit dar bir kaide (fincore_*) durur: kabuk yukselince alttan icerisi gorunmez, mil ve itme cubugu icinde kalir.
     f = o.MECH['fin']
     fold = o.fin_fold_angle()
+
+    def oluklu(mb, o1, o2, i2, i1, q, mov):
+        """Yuzgecin ust yuzu (o1, o2, i2, i1) + icinde LED seridinin dik oturdugu 3,6 mm derin oluk."""
+        a, b, y = o.fin_serit(q, mov)
+        nu = o.qnormal([o1, o2, i2, i1], o.UP)
+        y = (y if y.dot(o1 - i1) > 0 else -y) * .06
+        d_ = (b - a).normalized() * .01
+        if (b - a).dot(o2 - o1) < 0:
+            a, b, d_ = b, a, -d_
+        r = [p - nu * (p - o1).dot(nu) for p in (a - d_ + y, b + d_ + y, b + d_ - y, a - d_ - y)]
+        t_ = [p - nu * .36 for p in r]
+        dis = [o1, o2, i2, i1]
+        for k in range(4):
+            j = (k + 1) % 4
+            mb.f(dis[k], dis[j], r[j], r[k])
+            mb.f(r[k], r[j], t_[j], t_[k])
+        mb.f(*t_)
     for side in ('L', 'R'):
         sgn = 1 if side == 'L' else -1
+        fq_ = {mov: q for q, _n, mov in o.fin_led_quads(side)}
 
         def zs(x, s):
             h = raw_bvh.ray_cast(Vector((sgn * x, s - o.HL, 40)), -Z)[0]
@@ -623,7 +641,7 @@ def build(coll):
             mb.f(ei[a_], ti[a_], ti[b_], ei[b_])
             if b_ < len(TS) - 1:                                               # taban, yakanin ic duvarina kadar
                 mb.f(*([A_b, ei[b_], eo[b_]] if a_ == 0 else [eo[a_], ei[a_], ei[b_], eo[b_]]))
-        mb.f(A_o, K_o, K_i, A_i)
+        oluklu(mb, A_o, K_o, K_i, A_i, fq_[False], False)
         mb.f(A_b, A_o, A_i)
         # arka agiz acik (yaka): bicagin burnu buraya girer. Ic duvar 3.5 mm geride; taban yalniz duvara kadar kapali.
         mb.f(eo[-2], ei[-2], K_i.lerp(A_i, tk), K_o.lerp(A_o, tk))
@@ -650,7 +668,7 @@ def build(coll):
         for Rg, loop in ((Ro, [Bo2, P_o, T_o, N, D, Mo]), (Ri, [Bi2, P_i, T_i, N, D, Mi])):
             for k in range(6):
                 mb.f(Rg, loop[k], loop[(k + 1) % 6])
-        mb.f(P_o, T_o, T_i, P_i)
+        oluklu(mb, P_o, T_o, T_i, P_i, fq_[True], True)
         mb.f(T_o, T_i, N)
         # burun yuzu yok: yakanin icinde kalir, LED kablosu buradan kaideye gecer
         objs['fin_' + side] = o.disari(mb.to_object('fin_' + side, ['body'], coll), 1000)

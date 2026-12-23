@@ -121,7 +121,7 @@ class Kopru(unittest.TestCase):
         self.gaz = 1500
         self.ilerle(1.0)
         for k in range(12):
-            self.link.show(bytes([20 * k, 40, 200 - k]) * 292)
+            self.link.show(bytes([20 * k, 40, 200 - k]) * 288)
             self.ilerle(0.05)
         s = self.link.summary()
         self.assertTrue(s["ok"] and s["kopru"])

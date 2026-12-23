@@ -230,7 +230,7 @@ class Zone {
   bool driveEnable() const { return zone_ == N_M && live() && drive_gate_; }   // DRIVE_EN durumu (Pi'ye bayrak olarak gider)
   uint8_t output(uint8_t o) const { return o < OUT_COUNT ? out_val_[o] : 0; }
   uint16_t popIrShot() { uint16_t s = ir_shot_; ir_shot_ = 0; return s; }                           // 0: yok; 0x100 | kod
-  // Şarj portu halkası (yalnız arka kart, LED3): 292 piksellik sıranın dışında, 8 piksel
+  // Şarj portu halkası (yalnız arka kart, LED3): 288 piksellik sıranın dışında, 8 piksel
   const uint8_t* ringPixels() const { return ring_px_; }
   bool ringDirty() { bool d = ring_dirty_; ring_dirty_ = false; return d; }
   uint8_t ringState() const {

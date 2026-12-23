@@ -76,7 +76,7 @@ Her modül **tezgâhta** tamamlanır, tek parça taşınır, vidayla bağlanır.
 | **M-BURUN PANELİ** | Ana düğme, teşhis ekranı, USB-C | iskelet T0 | X9 (`ZONE_F`’ye) |
 | **M-YAN L / R** | Yan ray, solungaç + eşik LED, 2 yan park sensörü, yan IR alıcı, ToF / yan kamera yeri | iskelet çemberleri + eşik (≥ 3 × M3) | X3L / X3R |
 | **M-YÜZGEÇ L / R** | Kaide, mil, bıçak, servo, kol, kaide + bıçak LED’i | iskelet arka kirişi (≥ 3 × M3) | X4L / X4R |
-| **M-ARKA** | Arka taşıyıcı, stop bandı LED, park kamerası, R1–R4, arka IR alıcı, hava freni servosu, şarj portu + halka, SHT40, `ZONE_R` | iskelet kuyruk (≥ 4 × M3, ayarlı) | X2, U2, X5 (şarj) |
+| **M-ARKA** | Arka taşıyıcı, stop bandı LED, park kamerası, R1–R4, arka IR alıcı, hava freni servosu, şarj portu + ışık çerçevesi, SHT40, `ZONE_R` | iskelet kuyruk (≥ 4 × M3, ayarlı) | X2, U2, X5 (şarj) |
 | **M-HAVA** | Fan, filtre, köprü kanalı, giriş SHT40 | iskelet T1 | X6 |
 | **M-KAPUT** | Orta kaput kabuğu + kaput LED’i | menteşe | X7 (esnek) |
 | **Paneller** | Yan L/R, omuz L/R, burun köşesi L/R, ön tampon + köşeler, kuyruk, arka tampon + köşeler, davlumbazlar | iskelet, her biri ≥ 3 nokta (≥ 2 vida + konum pimi) | **yok** |
@@ -144,7 +144,7 @@ Netlist: `elektrik/netlist.json` (pim → hat, akım, kesit). Fiş adları iki d
 5. **Kablo ucu:** hiçbir adımda boşta uç yok: iki ucu da takılı ya da park klipsinde.
 6. **Elektrik:** eş fişlerde pim sayısı, hat adı ve yön tutar; akım pim ve kesit sınırının altında; gerilim düşümü ≤ % 3; aynı bölgedeki farklı fişler karışmaz.
 7. **Hareket:** kapaklar, yüzgeç, hava freni, kalkan ve kaput kablosu bütün hareket aralığında çarpışmaz.
-8. Eski testler (kablo denetimi, `sozlesme_test`, `alt_taban_test`, park koni denetimi) geçer; 292 LED sırası ve `BAT_Kontrol` sözleşmesi değişmez. Dış görünüş değişmez.
+8. Eski testler (kablo denetimi, `sozlesme_test`, `alt_taban_test`, park koni denetimi) geçer; 288 LED sırası ve `BAT_Kontrol` sözleşmesi değişmez. Dış görünüş değişmez.
 
 ## Uygulama kararları (2026-12-22, model)
 
@@ -166,7 +166,12 @@ Her satırda iki seçenek ölçüyle tartıldı; seçilen modelde duruyor. Sayı
 | Vida kaydı `nokta` | İki parçanın arayüzü | Baş oturma yüzü (`arayuz` ayrıca yazılır) | B. Alet erişimi baştan ölçülür; arayüzden ölçünce vida kendi parçasına takılıyordu. |
 | Kayıtsız parçaların zinciri | En yakın parçaya bağla | Tabandan başlayıp en yakın TAKILI parçaya bağla, aralığı yaz | B. Zincir tabana ulaşır; aralık > 0,3 mm olanlar gizlenmez, `aralik_mm` ile raporlanır. |
 | Yüzgeç takımı | Taşıyıcıdan 11 cm konsol kol + teker üstünde göbek | Tekerin önünde iki göbek, iskelet kulağından 5 cm kol; arkada dil | B. Teker tam sıkışmada panele 1–3 mm kalıyor: teker üstündeki göbek ve vida tekere 0,5–6,3 mm giriyordu. Eksi: iki vida başı kaide üstünde görünür (mat siyah havşa). |
-| Sabit hava freni | Menteşede bırak | Şarj kapağı ağzından `carrier_rear`'a vidalı | B. Dışarıdan vida görünmez. |
+| Sabit hava freni | Şarj kapağı ağzından 2 × M3 | Arka servis kapağı açıkken arkadan 1 × M3 (x −3,5, z 9,3) + menteşe mili + mıknatıslar | B. 36 × 8 mm port ağzı doldurdu, eski vidalara tornavida girmiyor. Dışarıdan vida görünmez. |
+| Kamera yuvası | Taşıyıcının parçası | Ayrı braket: `kam_braket_on` (4 × M2 + 2 × M2,5), `kam_braket_arka` (2 × M2 + 2 pim, 2 × M2) | B. Başka kamera denenirse yalnız braket basılır. Ön kamera arkadan, perdedeki ağızdan girer. |
+| Ön kamera camı | 2 mm füme | 1 mm füme, mercek dış yüzden 4,3 mm geride | B. 84° × 54° görüşte çerçeve hiçbir ışını kesmiyor (`tools/kamera_gorus.py`); 2 mm camla köşeler kesiliyordu. |
+| Şarj ışığı | Ø19,6 yuvarlak halka | 40 × 12 mm çerçeve, 8 LED port kartında | B. Port 36 × 8 mm; çerçeve kapak ağzına (41,4 × 13,6 mm) 0,7 mm payla sığar. |
+| LED parça boyu | Yarık boyuna göre, tek sayı olabilir | Hep çift piksel (12,5 mm'de kesim), 6,25 mm sabit adım | B. Yarıklar değişmedi; şerit yarıktan uzunsa ucu kabuğun altında, kısaysa uçta ışıksız pay kalır (eşik iki uçta 6,7 mm, yüzgeç ucu 8 mm). |
+| Ön kamera fişinin kuyruğu | 15 mm düz | 10 mm (`KISA_KUYRUK`, yalnız bu uç) | B. SH1.0 fiş aşağı bakıyor, alt panele 25 mm var; 15 mm + 11,5 mm yay sığmıyor. Kamera kablosu gelince ölçülecek. |
 | Hava modülü vidaları | x = ± 5,0 | x = ± 4,3 | B. ± 5,0'da burun kaputu menteşe dili 0,25 açıklıkta ayağa 1,0 mm giriyordu. |
 | Burun paneli 2. vidası | s = 10,6 | s = 6,2 (teker zarfının önü) | B. 10,6'da tam kırma + sıkışmada tekere 3,5 mm giriyordu. |
 | Yan difüzör | Panelde | Taşıyıcının uç tırnaklarında | B. Panel çıkınca difüzör modülde kalır. Eşik difüzöründe tırnak alt panele çarptığı için yok (bilinen kusur). |
@@ -184,7 +189,7 @@ Her satırda iki seçenek ölçüyle tartıldı; seçilen modelde duruyor. Sayı
 | Kanal kapağı | Üstten geçme | Boyuna (s) sürülür | B. Ana kart kenarı ve askı kulakları üstten yolu kapatıyor. |
 | Arka servis ve şarj kapağı menteşesi | Menteşe kaydı yok | Derzin altında, iki iç yüze yapışık TPU film | B. Dışarıdan görünmez. Filmin yorulma ömrü denenmedi. |
 | X4 geçişi | Davlumbazı alttan dolaş | Davlumbaz iç duvarında üst kenara açık U yarık (17 mm, s 48,85–50,55, z 10,35 üstü) | B. Kablo dosyasındaki güzergâha uyar; X4L/R geçiş hatası kapandı. |
-| Arka köşe ışığı | Köşede ışıklı üçgen | Üçgen kabuğun altında, görünen ışık şerit ucunda biter | B. Üçgen beyaz ve kırık kenarlı parlıyordu. Pikseller zincirde kalır: 70, 58, 112, 52. |
+| Arka köşe ışığı | Köşede ışıklı üçgen | Üçgen kabuğun altında, görünen ışık şerit ucunda biter | B. Üçgen beyaz ve kırık kenarlı parlıyordu. Üçgenin 2 pikseli kaldırıldı; zincirler 70, 56, 112, 50. |
 | İç parça dışarı taşması | Gözle bakmak | `sozlesme_test.py` ölçer; dıştan görünmesi beklenen parça modelde `o.disari()` ile işaretli | B. Ad listesi yok; işaretsiz parça kabuğu aşarsa test kalır. |
 | Arka tampon köşesinin yönü | Yandan | Arkadan çapraz (45°) | B. Yandan gelirken park sensörüne ve taşıyıcıya giriyordu. |
 | Panel cebi | Yalnız oturmuş konum | Parçanın takma yolu da süpürülür (`bosalt.py`, `UZUN_YOL`) | B. Montaj yolunda 1 mm'den derin değme kalmadı. Kesimden sonra havada kalan küçük öge atılır ve derlemede yazılır. |
@@ -200,7 +205,7 @@ Her satırda iki seçenek ölçüyle tartıldı; seçilen modelde duruyor. Sayı
 6. Opsiyonlar: `hava_freni` dışındaki yedisi birlikte açıkken sözleşme, kablo, alt taban ve pil yolu testleri 0 hata. `hava_freni` açılınca servo kolu `ZR_X4R` ve `ZR_RE2` fişlerinin yerinden geçiyor, servo gövdesi dört arka kabloya 1,0–1,5 mm giriyor, bir askı vidası kabuktan 2,5 mm çıkıyor; `ZONE_R` sağ fiş sütunu ya da servo yeri değişmeden açılmaz. `yuzgec_servo` açıkken itme çubuğu `vida_tail_L_2` / `R_2` ve `carrier_rear` kolundan geçiyor (testler bunu saymaz); kuyruk köşe vidası taşınmadan açılmaz.
 7. `carrier_side` ve `vida_yan_3` yan panelin içinde 1,2–1,4 mm; parça panelin dış yüzünü 0,3–0,6 mm aştığı için cep açılamıyor (`tasiyici.py`).
 8. (Kapandı) Tornavida yolu: 0 kapalı vida.
-9. Montaj yolunda 1 mm'den derin değme yok; 89 değme 1 mm ya da altında (`out/montaj_test.json`).
+9. Montaj yolunda 1 mm'den derin değme yok; 84 değme 1 mm ya da altında (`out/montaj_test.json`).
 10. `body_tail_C` iki ayrı parça: şarj kapağı ağzı paneli böler (ikincisi 4,55 cm³). Her yarının kendi vidası ve pimi var.
 
 

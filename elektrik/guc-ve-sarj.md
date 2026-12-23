@@ -25,25 +25,25 @@ flowchart LR
 | Durum | Başlangıç | Hepsi | Not |
 |---|---|---|---|
 | Elektronik, olağan | 5,2 A | 5,6 A | yazılım sınırlı ışık, Pi + sensörler |
-| Elektronik, en kötü (9,9 V) | 15,6 A | 18,9 A | 292 piksel tam beyaz (60 mA/piksel) + servolar kilitli + Pi 4 A |
+| Elektronik, en kötü (9,9 V) | 15,4 A | 18,8 A | 288 piksel tam beyaz (60 mA/piksel) + servolar kilitli + Pi 4 A |
 | Sürerken (motor 20 A sürekli etkin (T) + olağan) | 25,2 A | 25,6 A | `J_BAT` pim sınırının %56’sı |
-| Kuramsal toplam | 35,6 A | 38,9 A | `J_BAT` %79 / %86 (**hepsi: uyarı**). Süren araçta tam beyaz yasak kalmalı (yazılım sınırı) |
+| Kuramsal toplam | 35,4 A | 38,8 A | `J_BAT` %79 / %86 (**hepsi: uyarı**). Süren araçta tam beyaz yasak kalmalı (yazılım sınırı) |
 | Motor tepe | ≈ 100 A, ≤ 2 sn (T) | aynı | Sigorta eğrisi ve ESC sınırı ölçülecek; F0 atarsa ESC akım sınırı düşürülür, sigorta büyütülmez |
 
 | Sigorta / düşürücü | Başlangıç yükü | Değer |
 |---|---|---|
-| X0 VBAT (4 pim) | 14,0 A (hepsi: 17,4) | 6 A / pim |
-| F1 elektronik | 15,6 A (hepsi: 18,9) | 20 A |
+| X0 VBAT (4 pim) | 13,9 A (hepsi: 17,2) | 6 A / pim |
+| F1 elektronik | 15,4 A (hepsi: 18,8) | 20 A |
 | F5 → ZONE_F | 2,7 A | 5 A |
 | F6 → ZONE_R | 3,7 A | **5 A**; servo opsiyonu açılınca 10 A |
 | F7 kaput · F10 yan + mantık · F8 Pi | 2,1 · 2,9 · 2,4 A | 5 A |
 | U_5K · U_5M · U_5PI (hazır modül) | 3,5 · 4,8 · 4,0 A | 6 A anma; **%90’dan fazla yükleme** |
 | U_5F · U_5R | 4,8 · 6,5 A | 8 · 10 A |
 
-**Düşüm:** sürekli en kötüde en büyük %2,62 (kaput LED), hepsi açıkken %2,72 (ZONE_R düşürücü girişi); anlık başlangıçta %3,81 (direksiyon kilitli), hepsi açıkken %4,32 (ZONE_R düşürücü girişi, sınır %6). Anlık sınır benim seçimim: düşürücü çıkışı girişteki bu düşümden etkilenmez.
-**Yüzgeç kenarı (21 px, 1,26 A):** 10,8 cm X4 ile 93 mV, %1,8 (X4 49 mV, 2 A sigorta 44 mV); sınır %3. Pim payı %25. Servo açılınca LED yolu değişmez, 6 V ayrı pimden gider.
+**Düşüm:** sürekli en kötüde en büyük %2,82 (kaput LED), hepsi açıkken aynı; anlık başlangıçta %3,54 (direksiyon kilitli), hepsi açıkken %4,24 (ZONE_R düşürücü girişi, sınır %6). Anlık sınır benim seçimim: düşürücü çıkışı girişteki bu düşümden etkilenmez.
+**Yüzgeç kenarı (20 px, 1,20 A):** 10,8 cm X4 ile 88 mV, %1,7 (X4 46 mV, 2 A sigorta 42 mV); sınır %3. Pim payı %24. Servo açılınca LED yolu değişmez, 6 V ayrı pimden gider.
 **Pi beslemesi (4 A):** 8 cm `K_USBC` ile 109 mV, %2,1: Pi’ye ≈ 5,09 V kalır.
-**Kaput LED (58 px, 3,48 A):** X7 kaput kartında biter; oradan LED başına `KP_LED` gider (3 tel, iki ucu lehimli, 8,4 cm). Besleme telleri 18 AWG: toplam düşüm ≈ %2,9, sınır %3. 20 AWG %3,02, 22 AWG %3,25 verir. X7 bu yüzden 17 cm’yi geçmemeli (şimdi 13,9).
+**Kaput LED (56 px, 3,36 A):** X7 kaput kartında biter; oradan LED başına `KP_LED` gider (3 tel, iki ucu lehimli, 8,4 cm). Besleme telleri 18 AWG: toplam düşüm %2,82, sınır %3. X7 bu yüzden 17 cm’yi geçmemeli (şimdi 13,9).
 **Pil ve ESC tellerinin bükülmesi:** `J_BAT` ve `J_ESC` ortak kılıfı olmayan iki ayrı 12 AWG silikon teldir. Her tel kendi başına büküldüğü için sınır tek telin dış çapından gelir: 5 × 4,5 = **22,5 mm (T)**; 7,3 mm’lik demetten çıkan 36,5 mm yalnız ortak kılıflı kabloda geçerlidir. Teller bükümde birbirine bağlanmaz, bağ düz bölüme atılır. 5 × çap kuralı ve 4,5 mm üretici belgesinden doğrulanmadı.
 **Seçicilik:** F0 60 → F1 20 → 5 A’lik dallar (ya da F6 10); her basamakta oran ≥ 1,6. Gerçek seçicilik sigorta eğrilerinden (I²t) doğrulanmalı.
 
@@ -69,7 +69,7 @@ Harici 3S denge şarj cihazı, araçta şarj devresi yok. Sınır **3 A** (0,6 C
 | Kural | Nasıl |
 |---|---|
 | Açık uçlar | Port pimleri Q3 kapalıyken ölü; denge uçları kaynakta 1 A **hızlı sigortalı**. PTC değil: direnci hücre ölçümünü bozar ve ısındıkça değişir |
-| Yan yana pimler | X5’te her komşu çift arası ≤ 1 hücre; X0’da ≤ 2; denetim E12 bakar |
+| Yan yana pimler | X5’te ve port fişinde her komşu çift arası ≤ 1 hücre; X0’da ≤ 2; denetim E12 bakar |
 | Gövde ayrıkken | Canlı kalan tek şey GÜÇ KARTI’ndaki dişi X0’ın sigortalı 4 denge pimi. Yine de dişiye plastik kapak |
 | Takılıyken sürüş | `CHG_PRESENT_N` üç yerden etkir: (1) GÜÇ KARTI’nda Q2’yi donanımla kapatır, (2) ANA KART’ta `DRIVE_EN`’i donanımla kapatır, (3) ESP32 ve Pi yazılımı kilitler. Yazılım çökse de ESC’de güç yoktur |
 | Gerilim altında takma | Portta `CHG_PRESENT` pimi **kısa**: son değer, ilk ayrılır. Q3 100 ms gecikmeyle açılır. İstasyon tarafında güç uçları yaylı ve açıkta: şarj cihazını **fiş oturduktan sonra** başlat |

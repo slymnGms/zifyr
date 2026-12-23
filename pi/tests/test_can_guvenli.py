@@ -24,7 +24,7 @@ class Eslesme(unittest.TestCase):
             self.assertEqual(z.session, k.link.session)
             self.assertTrue(k.link.z[zl]["online"] and k.link.z[zl]["paired"])
             self.assertEqual(k.link.z[zl]["fw"], "0.1.0")
-            self.assertEqual(k.link.z[zl]["caps"]["px"], {"F": 70, "M": 128, "R": 94}[zl])
+            self.assertEqual(k.link.z[zl]["caps"]["px"], {"F": 70, "M": 128, "R": 90}[zl])
         self.assertEqual(k.link.drive_lock(), [])
         self.assertTrue(k.link.drive_enabled())
         self.assertEqual(kodlar(k), set())
@@ -66,16 +66,16 @@ class Eslesme(unittest.TestCase):
     def test_harita_uyusmazligi_kare_gondermez(self):
         k = Kurulum()
         baska = list(bm.CAN_SEGMENTS)
-        baska[-1] = ("R", 2, 0, 184, 21, False, "fin")                   # karttaki tablo farklı: sağ yüzgeç düz beslenmiş
+        baska[-1] = ("R", 2, 0, 182, 20, False, "fin")                   # karttaki tablo farklı: sağ yüzgeç düz beslenmiş
         k.zones["R"].map = bm.ZoneMap(baska)
         k.ilerle(1.0)
         self.assertEqual(k.link.z["R"]["reject"], "map")
         self.assertIn("U-036", kodlar(k))
         k.bus.keep = True
-        k.link.show(bytes([50, 50, 50]) * 292)
+        k.link.show(bytes([50, 50, 50]) * 288)
         k.ilerle(0.3)
         self.assertFalse(any(cid in (bm.ID_LED_BEGIN + 3, bm.ID_LED_DATA + 3) for cid, _ in k.bus.sent))
-        self.assertEqual(k.zones["R"].shown, bytes(282))
+        self.assertEqual(k.zones["R"].shown, bytes(270))
         self.assertEqual(k.zones["F"].shown, bytes([50, 50, 50]) * 70)   # uyumlu kartlar çalışır
 
 
@@ -83,7 +83,7 @@ class GuvenliDurum(unittest.TestCase):
     def test_pi_susunca_bolgeler_guvenli_duruma_gecer(self):
         k = Kurulum()
         k.ilerle(1.0)
-        k.link.show(bytes([200, 0, 0]) * 292)
+        k.link.show(bytes([200, 0, 0]) * 288)
         k.link.servo("fin", 0.8)
         k.link.servo("airbrake", 1.0)
         k.link.servo("shield", 1.0)
@@ -111,7 +111,7 @@ class GuvenliDurum(unittest.TestCase):
         for z in k.zones.values():
             self.assertEqual(z.state, bm.ZS_RUN)
             self.assertFalse(z.dtc["U-022"][1])
-        self.assertEqual(k.bolge_kare(), bytes([200, 0, 0]) * 292)
+        self.assertEqual(k.bolge_kare(), bytes([200, 0, 0]) * 288)
         self.assertTrue(orta.drive_en)
         self.assertEqual(arka.servo[0]["target"], 1000)                  # hedefler yeniden gönderildi
 
@@ -153,7 +153,7 @@ class GuvenliDurum(unittest.TestCase):
         s = k.link.summary()
         self.assertEqual([z["online"] for z in s["zones"]], [True, True, False])
         # öbür kartlara kare gitmeye devam eder
-        k.link.show(bytes([7, 7, 7]) * 292)
+        k.link.show(bytes([7, 7, 7]) * 288)
         k.ilerle(0.2)
         self.assertEqual(k.zones["F"].shown, bytes([7, 7, 7]) * 70)
         # kart geri gelir: yeniden eşleşir, kilit kalkar
@@ -162,7 +162,7 @@ class GuvenliDurum(unittest.TestCase):
         self.assertTrue(k.link.z["R"]["online"] and k.link.z["R"]["paired"])
         self.assertEqual(k.link.drive_lock(), [])
         self.assertNotIn("U-033", kodlar(k))
-        self.assertEqual(susan.shown, bytes([7, 7, 7]) * 94)
+        self.assertEqual(susan.shown, bytes([7, 7, 7]) * 90)
 
     def test_cevrimdisi_kart_kilidi_kapatilabilir(self):
         k = Kurulum(offline_locks_drive=False)
@@ -175,7 +175,7 @@ class GuvenliDurum(unittest.TestCase):
     def test_duzgun_kapanis_karartir(self):
         k = Kurulum()
         k.ilerle(1.0)
-        k.link.show(bytes([100, 100, 100]) * 292)
+        k.link.show(bytes([100, 100, 100]) * 288)
         k.ilerle(0.3)
         k.link.close()
         k.pi_sus(2.0)
@@ -210,7 +210,7 @@ class GuvenliDurum(unittest.TestCase):
         cfg["can"].update(interface="socketcan", channel="yok0")
         link = bm.ZoneLink(cfg, k.show.lens, thread=False)               # Mac'te SocketCAN yok; Pi'de arayüz yoksa aynı yol
         self.assertIsNotNone(link.error)
-        link.show(bytes(876))
+        link.show(bytes(864))
         link.step(1.0)                                                   # çökmez
         link.servo("fin", 1.0)
         s = link.summary()
@@ -291,14 +291,14 @@ class TelemetriVeKodlar(unittest.TestCase):
         """Arka karttaki çıkış havası 45 °C'yi geçince parlaklık tavanı her 1 °C için %10 iner, en az %40."""
         k = Kurulum()
         k.ilerle(1.5)
-        kare = bytes([200, 100, 50]) * 292
+        kare = bytes([200, 100, 50]) * 288
         k.link.show(kare)
         k.ilerle(0.3)
         self.assertEqual(k.bolge_kare(), kare)
         k.zones["R"].air = 48.0
         k.ilerle(1.5)
         self.assertEqual(k.link.led_ceiling(), 0.7)
-        self.assertEqual(k.bolge_kare(), bytes([140, 70, 35]) * 292)
+        self.assertEqual(k.bolge_kare(), bytes([140, 70, 35]) * 288)
         self.assertIn("P-072", kodlar(k))
         self.assertEqual(k.link.summary()["led_ceiling"], 70)
         k.zones["R"].air = 60.0

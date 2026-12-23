@@ -141,7 +141,8 @@ def build(coll):
         else:                                                                  # sabit yuzgec: bicak, cekirdekteki pimden alttan M2 kilit vidasiyla kaideye kilitli (takim tezgahta kurulur)
             ez_ = Vector((-sgn * .35, .3, 1)).normalized()                          # kaidenin egik yanlari duz inen tornavidayi kesiyordu: eksen disa-one yatik
             tt.bagla(coll, 'v_kanat_%s_3' % sd, 'fincore_' + sd, 'finpin_' + sd, cp - ez_ * .35, ez_, 'M2x6', 'tezgah', t=.2)
-        moduller.tutucu('p_kanat_%s_mil' % sd, 'pim', 'fin_' + sd, 'finaxle_' + sd, [round(pv.x, 2), round(o.s_of(pv), 2), round(pv.z, 2)], (0, 1, 0), 'D2 mil pimi', 'tezgah')
+        moduller.tutucu('p_kanat_%s_mil' % sd, 'pim', 'fin_' + sd, 'finaxle_' + sd, [round(pv.x, 2), round(o.s_of(pv), 2), round(pv.z, 2)], (0, 1, 0), 'D2 mil pimi', 'tezgah',
+                        arayuz=[round(pv.x + (.21 if sd == 'L' else -.21), 3), round(o.s_of(pv), 3), round(pv.z, 3)])          # mil ucu kabugun yan cidarinda
         nk = [round(pv.x, 2), round(o.s_of(pv), 2), round(pv.z, 2)]               # tezgah zinciri: kaide > mil > kabuk > itme pimi > cekirdek
         moduller.tutucu('g_kanat_%s_yatak' % sd, 'gecme', 'finaxle_' + sd, 'finbase_' + sd, nk, (1, 0, 0), 'mil kaidenin kor yataginda, 1,5 mm', 'tezgah')
         moduller.tutucu('y_kanat_%s_pim' % sd, 'yapistirma', 'finpin_' + sd, 'fin_' + sd, [round(cp.x, 2), round(o.s_of(cp), 2), round(cp.z, 2)], (1, 0, 0), 'itme pimi kabugun ic cidarina yapisik', 'tezgah')

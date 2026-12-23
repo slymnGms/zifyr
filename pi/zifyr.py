@@ -72,9 +72,9 @@ DEFAULTS = {
     "shunt_ohm": 0.0005,
     "battery_mah": 5000,
     "pca_channels": {"steer": 0, "esc": 1},     # PCA9685 yalnız direksiyon ve ESC; ışıklar ESP32-S3'te
-    # Işıklar: 5 V adreslenebilir COB şerit (WS2812B uyumlu, her piksel ayrı), 4 zincir, toplam 292 piksel
-    # (70 + 58 + 112 + 52, Blender v3). counts şeritte kesilen piksel sayıları: V bandı yarısı, hava girişi,
-    # kaput yarığı kolları (5 yarık), solungaç çıtası (3 çıta), eşik, yüzgeç (6 sabit + 15 bıçak), stop yarısı,
+    # Işıklar: 5 V adreslenebilir COB şerit (WS2812B uyumlu, her piksel ayrı), 4 zincir, toplam 288 piksel
+    # (70 + 56 + 112 + 50, Blender v3). counts şeritte kesilen piksel sayıları: V bandı yarısı, hava girişi,
+    # kaput yarığı kolları (5 yarık), solungaç çıtası (3 çıta), eşik, yüzgeç (6 sabit + 14 bıçak), stop yarısı,
     # pah, köşe (sol, sağ). Modelle değişirse tools/web_model.sh'i de çalıştır; 3d.html veriyi oradan alır.
     # lines: iki ayrı 5 V hattı, sınır UBEC anma akımının %80'i; aşan hat yalnız kendi piksellerini kısar.
     # Eski tek "max_amps" anahtarı yalnız lines yoksa (lines: null) toplam sınır olarak okunur.
@@ -82,8 +82,8 @@ DEFAULTS = {
     "leds": {"port": "auto", "transport": "esp32",
              "lines": [{"name": "A", "chains": [0, 1], "max_amps": 8.0},
                        {"name": "B", "chains": [2, 3], "max_amps": 12.0}],
-             "counts": {"v": 26, "intake": 18, "hood": [7, 6, 6, 5, 5], "gill": 5, "sill": 20, "fin": 21,
-                        "tail_center": 21, "tail_chamfer": 3, "tail_tri": [3, 1]}},
+             "counts": {"v": 26, "intake": 18, "hood": [6, 6, 6, 6, 4], "gill": 6, "sill": 18, "fin": 20,
+                        "tail_center": 21, "tail_chamfer": 4, "tail_tri": [0, 0]}},
     "lights": {"wake": True, "idle_after_s": 6.0, "drl": 0.35, "tail": 0.15},
     # Bölge kartları (leds.transport = can). interface: kopru = ANA KART'taki ESP32-S3 USB ↔ CAN köprüsü (bridge_port: auto ya da
     # /dev/serial/by-id/...); direksiyon, ESC, GPS, IMU, hall ve pil ölçümü de oradan gelir. socketcan = Pi'ye bağlı MCP2515 +
@@ -375,7 +375,7 @@ def led_layout(c):
     """Şerit sırasıyla pikseller: zincir başına (bölge, taraf, sıra, t, u) listesi. Blender v3 modeliyle aynı
     (blender/v3/src/isiklar.py → LED_chain*, 3d.html bunu assets/model/zifyr_v3.json'dan okur).
     t: bölge içinde 0..1 (V bandı ve stop: ortadan dışa, kaput: uç→dış, solungaç: alt→üst, eşik: ön→arka,
-    yüzgeç: ön→uç, ilk 6 piksel sabit kısımda, kalan 15 dönen bıçakta). u: soldan (-1) sağa (+1) konum."""
+    yüzgeç: ön→uç, ilk 6 piksel sabit kısımda, kalan 14 dönen bıçakta). u: soldan (-1) sağa (+1) konum."""
     ch = [[], [], [], []]
     # 0 ön: V bandı sağ pah ucundan ortaya, ortadan sol uca; sonra hava girişi soldan sağa
     us = _centers(c["v"])
@@ -966,16 +966,16 @@ CAN_PANELS = {
     "R": ((0, "K_L4", "arka taşıyıcı", ()), (1, "K_FL", "sol yüzgeç", ()), (2, "K_FR", "sağ yüzgeç", ()),
           (3, "K_RL", "arka tampon sol", (0, 1)), (4, "K_RR", "arka tampon sağ", (2, 3))),
 }
-# Şarj portu ışık halkası (ZONE_R LED3, 8 piksel; 292 piksellik sıranın dışında). OUTPUT_CMD çıkış 3'ün değeri.
+# Şarj portu ışık halkası (ZONE_R LED3, 8 piksel; 288 piksellik sıranın dışında). OUTPUT_CMD çıkış 3'ün değeri.
 CR_OFF, CR_DOOR, CR_CONNECTED, CR_CHARGING, CR_FULL, CR_FAULT = range(6)
 RING_PX = 8
 RING_TEXT = ("sönük", "beyaz", "mavi", "yeşil nabız", "sabit yeşil", "amber")
-# Mantıksal 292 piksel sırasının bölgelere dağılımı: (bölge, veri çıkışı, çıkıştaki sıra, ilk piksel, adet, ters, rol)
+# Mantıksal 288 piksel sırasının bölgelere dağılımı: (bölge, veri çıkışı, çıkıştaki sıra, ilk piksel, adet, ters, rol)
 # Kaynak: kablo-demeti.md → "Bölge kartları" → LED çıkışları (LED0…LED2 = çıkış 0…2). bolge/src/harita.h ile aynı olmalı.
 CAN_SEGMENTS = (
     ("F", 0, 0, 0, 52, False, "v"), ("F", 0, 52, 52, 18, False, "intake"),
-    ("M", 0, 0, 70, 58, False, "hood"), ("M", 1, 0, 128, 35, False, "side"), ("M", 2, 0, 205, 35, True, "side"),
-    ("R", 0, 0, 240, 52, False, "tail"), ("R", 1, 0, 163, 21, False, "fin"), ("R", 2, 0, 184, 21, True, "fin"),
+    ("M", 0, 0, 70, 56, False, "hood"), ("M", 1, 0, 126, 36, False, "side"), ("M", 2, 0, 202, 36, True, "side"),
+    ("R", 0, 0, 238, 50, False, "tail"), ("R", 1, 0, 162, 20, False, "fin"), ("R", 2, 0, 182, 20, True, "fin"),
 )
 CAN_SERVOS = {"shield": (("F", 0),), "airbrake": (("R", 0),), "fin": (("R", 1), ("R", 2)), "charge_flap": (("R", 3),)}
 CAN_SERVO_OPT = {"shield": "kalkan", "airbrake": "hava_freni", "fin": "yuzgec_servo", "charge_flap": "sarj_kapak_servo"}
@@ -1116,7 +1116,7 @@ def can_frame_bits(n):
 class ZoneMap:
     """Mantıksal piksel sırası ↔ bölge içi sıra. Bölge içi sıra = segment tablosundaki sıra."""
 
-    def __init__(self, segments=CAN_SEGMENTS, total=292):
+    def __init__(self, segments=CAN_SEGMENTS, total=288):
         self.segments = [tuple(s) for s in segments]
         self.total = total
         self.idx = {z: [] for z in ZONE_IDS}
@@ -1130,7 +1130,7 @@ class ZoneMap:
         self.count = {z: len(a) for z, a in self.idx.items()}
 
     def split(self, data):
-        """876 baytlık kareyi (encode çıktısı) bölge içi sıralı parçalara böler."""
+        """864 baytlık kareyi (encode çıktısı) bölge içi sıralı parçalara böler."""
         return {z: b"".join(data[3 * i:3 * i + 3] for i in arr) for z, arr in self.idx.items()}
 
     def join(self, parts):
@@ -3071,7 +3071,7 @@ class Esp32Link:
     def __init__(self, cfg, sim=False):
         self.cfg, self.sim = cfg["esp32"], sim
         self.d = {}
-        self.t = 0.0
+        self.t = -1e9                   # hiç veri gelmedi (0.0, süreç yeni açılmışken taze sayılıyordu)
         self.port = None
         self.track = []                 # son konumlar (harita izi), en fazla 600
         self._sim = {"x": 0.0, "y": 0.0, "yaw": 0.3, "odo": 0.0, "v": 0.0}

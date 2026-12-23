@@ -169,9 +169,9 @@ class Harita(unittest.TestCase):
         cfg = bm.DEFAULTS
         zincir = bm.led_layout(cfg["leds"]["counts"])
         duz = [p for c in zincir for p in c]
-        self.assertEqual(len(duz), 292)
+        self.assertEqual(len(duz), 288)
         m = bm.ZoneMap()
-        self.assertEqual(m.count, {"F": 70, "M": 128, "R": 94})
+        self.assertEqual(m.count, {"F": 70, "M": 128, "R": 90})
         rol = {"v": {"v"}, "intake": {"intake"}, "hood": {"hood"}, "side": {"gill", "sill"}, "fin": {"fin"}, "tail": {"tail"}}
         gorulen = set()
         for z, port, off, start, n, rev, r in bm.CAN_SEGMENTS:
@@ -179,47 +179,47 @@ class Harita(unittest.TestCase):
                 self.assertIn(duz[i][0], rol[r], f"piksel {i}")           # segmentin rolü led_layout bölgesiyle tutuyor
                 self.assertNotIn(i, gorulen)
                 gorulen.add(i)
-        self.assertEqual(len(gorulen), 292)
+        self.assertEqual(len(gorulen), 288)
         # Sol / sağ ayrımı: orta kartın iki yan çıkışı ve arka kartın iki yüzgeç çıkışı karşı taraflarda
-        self.assertTrue(all(duz[i][1] == -1 for i in range(128, 163)) and all(duz[i][1] == 1 for i in range(205, 240)))
-        self.assertTrue(all(duz[i][1] == -1 for i in range(163, 184)) and all(duz[i][1] == 1 for i in range(184, 205)))
+        self.assertTrue(all(duz[i][1] == -1 for i in range(126, 162)) and all(duz[i][1] == 1 for i in range(202, 238)))
+        self.assertTrue(all(duz[i][1] == -1 for i in range(162, 182)) and all(duz[i][1] == 1 for i in range(182, 202)))
 
     def test_eksik_ya_da_cakisan_harita_reddedilir(self):
         with self.assertRaises(ValueError):
             bm.ZoneMap(bm.CAN_SEGMENTS[:-1])
         with self.assertRaises(ValueError):
-            bm.ZoneMap(bm.CAN_SEGMENTS + (("R", 2, 52, 0, 4, False, "tail"),))
+            bm.ZoneMap(bm.CAN_SEGMENTS + (("R", 2, 50, 0, 4, False, "tail"),))
 
     def test_bol_birlestir(self):
         rnd = random.Random(7)
         m = bm.ZoneMap()
-        kare = bytes(rnd.randrange(256) for _ in range(876))
+        kare = bytes(rnd.randrange(256) for _ in range(864))
         parca = m.split(kare)
-        self.assertEqual({z: len(p) for z, p in parca.items()}, {"F": 210, "M": 384, "R": 282})
+        self.assertEqual({z: len(p) for z, p in parca.items()}, {"F": 210, "M": 384, "R": 270})
         self.assertEqual(m.join(parca), kare)
         self.assertEqual(parca["F"], kare[:210])
-        self.assertEqual(parca["M"][:174], kare[210:384])                # kaput
-        self.assertEqual(parca["R"][:156], kare[720:])                   # stop bandı arka kartın ilk çıkışı
-        self.assertEqual(parca["R"][156:], kare[3 * 163:3 * 205])        # sol + sağ yüzgeç
+        self.assertEqual(parca["M"][:168], kare[210:378])                # kaput
+        self.assertEqual(parca["R"][:150], kare[714:])                   # stop bandı arka kartın ilk çıkışı
+        self.assertEqual(parca["R"][150:], kare[3 * 162:3 * 202])        # sol + sağ yüzgeç
 
     def test_ters_beslenen_serit(self):
         m = bm.ZoneMap()
-        yerel = b"".join(bytes([i, 0, 0]) for i in range(94))
+        yerel = b"".join(bytes([i, 0, 0]) for i in range(90))
         port = m.ports("R", yerel)
-        self.assertEqual([len(port[p]) // 3 for p in (0, 1, 2)], [52, 21, 21])
+        self.assertEqual([len(port[p]) // 3 for p in (0, 1, 2)], [50, 20, 20])
         self.assertEqual(port[0][0], 0)
-        self.assertEqual(port[1][0], 52)
-        self.assertEqual(port[2][0], 93)                                 # sağ yüzgeç: mantıksal son piksel şeridin başında
-        self.assertEqual(port[2][3 * 20], 73)
+        self.assertEqual(port[1][0], 50)
+        self.assertEqual(port[2][0], 89)                                 # sağ yüzgeç: mantıksal son piksel şeridin başında
+        self.assertEqual(port[2][3 * 19], 70)
         orta = m.ports("M", b"".join(bytes([i, 0, 0]) for i in range(128)))
-        self.assertEqual((orta[1][0], orta[2][0], orta[2][3 * 34]), (58, 127, 93))   # sağ etek + solungaç da sondan beslenir
+        self.assertEqual((orta[1][0], orta[2][0], orta[2][3 * 35]), (56, 127, 92))   # sağ etek + solungaç da sondan beslenir
         self.assertEqual(len(m.ports("F", bytes(210))[0]), 210)          # V bandı + hava girişi tek şerit
 
 
 class Kosular(unittest.TestCase):
     def test_gidis_donus(self):
         rnd = random.Random(3)
-        for n in (1, 2, 70, 94, 128):
+        for n in (1, 2, 70, 90, 128):
             onceki = bytes(3 * n)
             for tur in range(60):
                 simdi = bytearray(onceki)

@@ -27,8 +27,8 @@ SAHNELER = [
     ("park", lambda k, t: k.show.encode(surus(bm, k.show, t, v=-0.3, t=-0.3, park=True, rear_dist=0.2)), {}),
     ("kilitli (kırmızı tarayıcı)", lambda k, t: k.show.encode(surus(bm, k.show, t, locked=True)), {}),
     ("bütün bölgeler renk döngüsü", dongu, {}),
-    ("gürültü: her piksel her karede", lambda k, t: bytes(_rnd.randrange(256) for _ in range(876)), {}),
-    ("gürültü, bütçe %70", lambda k, t: bytes(_rnd.randrange(256) for _ in range(876)), {"led_budget": 0.7}),
+    ("gürültü: her piksel her karede", lambda k, t: bytes(_rnd.randrange(256) for _ in range(864)), {}),
+    ("gürültü, bütçe %70", lambda k, t: bytes(_rnd.randrange(256) for _ in range(864)), {"led_budget": 0.7}),
 ]
 
 
@@ -47,9 +47,9 @@ def olc(uret, sn=4.0, **can):
 
 class Yuk(unittest.TestCase):
     def test_ham_akis_hesabi(self):
-        """Sıkıştırmasız 30 kare/sn sığmaz: 292 × 3 = 876 bayt, kare başına 7 bayt → 126 veri + 3 başlangıç + 1 gösterim karesi."""
-        veri = sum(-(-3 * n // 7) for n in (70, 128, 94))
-        self.assertEqual(veri, 126)
+        """Sıkıştırmasız 30 kare/sn sığmaz: 288 × 3 = 864 bayt, kare başına 7 bayt → 124 veri + 3 başlangıç + 1 gösterim karesi."""
+        veri = sum(-(-3 * n // 7) for n in (70, 128, 90))
+        self.assertEqual(veri, 124)
         bit = veri * bm.can_frame_bits(8) + 3 * bm.can_frame_bits(7) + bm.can_frame_bits(1)
         self.assertGreater(30 * bit, 500000)                             # en kötü doldurmayla 30 kare/sn > 500 kbit/s
         self.assertGreater(30 * (veri * 111 + 3 * 103 + 55), 0.8 * 500000)   # doldurmasız bile hattın %80'inden fazla

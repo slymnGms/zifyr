@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
 isiklar.py - 3_Isiklar: govdedeki her isik yariginin icine oturan opal difuzor (T kesit: dudagi yariga girer,
-tablasi kabugun ic yuzune yaslanir), 8 mm COB serit (ince PCB + sari fosfor) ve seridin yapistigi arka kapak.
+tablasi kabugun ic yuzune yaslanir), 2,7 mm COB serit (ince PCB + sari fosfor) ve seridin yapistigi arka kapak.
 4 zincir: on, kaput, yanlar, arka. Zincir basi konektorleri anchors.json'a yazilir.
 
-Pikseller: serit uzunluklarindan 160 px/m ile hesaplanir, pi/zifyr.py led_layout sirasiyla dizilir ve
+Pikseller: ortak.LED_PX (cift piksellik parcalar, 6,25 mm sabit adim), pi/zifyr.py led_layout sirasiyla dizilir ve
 out/led_pixels.json'a yazilir (konum, yon, normal, zone/side/pos, varsayilan renk). rig.py bu dosyadan
 LED_chain0..3 nesnelerini kurar (kontrol-sozlesmesi.md). Difuzorler isik vermez; isigi piksel nesneleri verir.
 """
@@ -32,12 +32,26 @@ def rgb(c):
     return [((c >> sh) & 255) / 255.0 for sh in (16, 8, 0)]
 
 
-def run(a, b, w, n_out, lift=-0.03):
-    """a -> b cizgisi boyunca pikseller: [(merkez, yon, normal, genislik, adim, t)]. t: 0 (a) .. 1 (b)."""
+def run(a, b, w, n_out, n, lift=-0.03, bas=None):
+    """a -> b cizgisi boyunca n piksel, gercek adimla (6,25 mm). bas: ilk pikselin on kenari a'dan bu kadar ileride; yoksa ortali."""
     L = (b - a).length
-    n = max(1, int(round(L * o.PX_PER_CM)))
+    h = min(o.LED_ADIM, L / n)                 # serit yariktan uzunsa uclari kabugun altinda kalir: gorunen isik yarigin icine sigar
     d = (b - a).normalized()
-    return [dict(p=a + (b - a) * ((i + .5) / n) + n_out * lift, d=d, n=n_out, w=w, l=L / n, t=(i + .5) / n) for i in range(n)]
+    s0 = (L - n * h) / 2 if bas is None else bas
+    return [dict(p=a + d * (s0 + (i + .5) * h) + n_out * lift, d=d, n=n_out, w=w, l=h, t=(i + .5) / n) for i in range(n)]
+
+
+def run_kirik(parcalar, n, lift=-0.03):
+    """Tek serit, kirik cizgi boyunca: parcalar [(a, b, w, normal)] uc uca; n piksel bastan itibaren gercek adimla."""
+    out, i, bas = [], 0, 0.0
+    h = min(o.LED_ADIM, sum((p[1] - p[0]).length for p in parcalar) / n)
+    for k, (a, b, w, n_out) in enumerate(parcalar):
+        L, d = (b - a).length, (b - a).normalized()
+        while i < n and ((i + .5) * h <= bas + L or k == len(parcalar) - 1):
+            out.append(dict(p=a + d * ((i + .5) * h - bas) + n_out * lift, d=d, n=n_out, w=w, l=h, t=(i + .5) / n))
+            i += 1
+        bas += L
+    return out
 
 
 def build(coll):
@@ -61,13 +75,13 @@ def build(coll):
         d = diff.setdefault(sl['name'], (MB(), 'opal'))[0]
         ch = key(sl)
         if sl['kind'] == 'face':
-            # daralan kanal: disarida ince dudak, kabugun arkasinda 9 mm tabla, cebin dibinde 8 mm serit
+            # daralan kanal: disarida ince dudak, kabugun arkasinda dar tabla, cebin dibinde 2,7 mm serit
             tg = o.tray_geom(sl)
             if not sl['gizli']:
                 d.prism(o.off_poly(q, n, -.012), n, -0.06, -SKIN)
                 d.prism(o.off_poly(tg['inner'], n, -.02), n, -SKIN - 0.005, -SKIN - 0.15)
             cob[ch].prism(tg['strip'], n, -D + 0.035, -D, 0)
-            cob[ch].prism(o.off_poly(tg['strip'], n, -.07), n, -D + 0.075, -D + 0.035, 1)
+            cob[ch].prism(o.off_poly(tg['strip'], n, -.04), n, -D + 0.075, -D + 0.035, 1)
             car[ch].prism(tg['outer'], n, -D, -D - 0.1, 0)
         else:
             # serit ust kabugun ic yuzunde; L kesitli isik kilavuzu: dudak yariga girer, tabla seridin altinda
@@ -76,16 +90,16 @@ def build(coll):
             d.prism(o.off_poly(q, n, -.012), n, -0.06, -0.50)
             d.prism(st, Zv, -0.085, -0.18)
             cob[ch].prism(st, Zv, 0.0, -0.035, 0)
-            cob[ch].prism(o.off_poly(st, Zv, -.07), Zv, -0.035, -0.08, 1)
+            cob[ch].prism(o.off_poly(st, Zv, -.04), Zv, -0.035, -0.08, 1)
             car[ch].prism(o.off_poly(st, Zv, .06), Zv, -0.18, -0.30, 0)      # serit + kilavuz tablasi: tasiyicinin rafi (panelde degil)
-    # hava girisi cizgisi: sonar tunelinin tavaninda 8 mm serit, altinda kilavuz; disaridan 1.1 mm cubuk gorunur
+    # hava girisi cizgisi: sonar tunelinin tavaninda 2,7 mm serit, altinda kilavuz; disaridan 1.1 mm cubuk gorunur
     bars = o.intake_bars()
     for ib in bars:
         d = diff.setdefault('led_intake', (MB(), 'opal'))[0]
         n = ib['n']
         d.prism(ib['bar'], n, -0.04, -0.30)                 # gorunen kenar
-        car['front'].prism(ib['guide'], n, -0.30, -1.14, 0)   # kilavuzun tunel icindeki kismi (maskeli)
-        cob['front'].prism(ib['strip'], n, -0.33, -1.13, 0)
+        car['front'].prism(ib['guide'], n, -0.30, -0.63, 0)   # kilavuzun tunel icindeki kismi (maskeli)
+        cob['front'].prism(ib['strip'], n, -0.33, -0.60, 0)
     raw.free()
     # yuzgec ust kenari: yandan isiyan serit, yarik yok (yuzgecle birlikte doner: rig.py rig_fin_* altina baglar)
     for side in ('L', 'R'):
@@ -93,8 +107,12 @@ def build(coll):
         for q, n, mov in o.fin_led_quads(side):
             dd[mov].prism(q, n, 0.025, -0.02)
             dd[mov].prism(q, n, -0.02, -0.05)
-        o.disari(dd[True].to_object('led_fin_' + side, ['opal'], coll), 1000)            # donen bicak
-        o.disari(dd[False].to_object('led_finbase_' + side, ['opal'], coll), 1000)       # sabit on kisim
+            # 2,7 mm serit ust kenara (1,3-1,9 mm) yatik sigmaz: yuzgecin icinde DIK durur, isigi yandan ustteki opal cubuga verir
+            a, b, y_ = o.fin_serit(q, mov)
+            y_ = y_ * .055
+            dd[mov].prism([a - y_, b - y_, b + y_, a + y_], n, -0.05, -0.05 - o.COB_W, 1)
+        o.disari(dd[True].to_object('led_fin_' + side, ['opal', 'cob_pcb'], coll), 1000)            # donen bicak
+        o.disari(dd[False].to_object('led_finbase_' + side, ['opal', 'cob_pcb'], coll), 1000)       # sabit on kisim
     for name, (mb, m) in diff.items():
         mb.to_object(name, [m], coll)
 
@@ -107,7 +125,7 @@ def build(coll):
         a, b, w = o.slot_axis(sl['quad'])
         if flip:
             a, b = b, a
-        return run(a, b, max(0.12, w - 0.03), sl['n'], lift=-0.03 if not sl['gizli'] else -sl['depth'] + .10)
+        return run(a, b, max(0.12, w - 0.03), sl['n'], sl['px'], lift=-0.03 if not sl['gizli'] else -sl['depth'] + .10)
 
     def outward(px, sgn):
         """Parcayi merkezden disa (|x| artan) siraya cevir; sgn: +1 sol yari (x>0), -1 sag yari."""
@@ -141,7 +159,7 @@ def build(coll):
         a, b = (q[0] + q[3]) / 2, (q[1] + q[2]) / 2
         if a.x < b.x:
             a, b = b, a
-        seq += run(a, b, 0.11, b_['n'], lift=-0.035)
+        seq += run(a, b, 0.11, b_['n'], o.LED_PX['intake'], lift=-0.035)
     for i, r in enumerate(seq):
         r.update(zone='intake', side=0, pos=(i + .5) / len(seq))
     chains[0] += seq
@@ -177,7 +195,7 @@ def build(coll):
         f_ = []
         for q, n, mov in fq:
             a, b = (q[0] + q[3]) / 2, (q[1] + q[2]) / 2
-            rr = run(a, b, 0.2, n, lift=0.03)
+            rr = run(a, b, 0.2, n, o.LED_PX['fin'][mov], lift=0.03, bas=.02 if mov else None)
             for r in rr:
                 r['fin'] = sd if mov else 0          # yalniz hareketli bicagin pikselleri bicakla doner
             f_ += rr
@@ -186,12 +204,17 @@ def build(coll):
         seq += f_
         side_px[sd] = seq
     chains[2] += side_px[-1] + side_px[1][::-1]
-    # 3 arka: sol kose ucgeni, sol pah, orta bant, sag pah, sag ucgen. pos = (u + 1) / 2
+    # 3 arka: sol pah, orta bant, sag pah. pos = (u + 1) / 2
     tail = {}
     for sd, sgn in ((-1, 1), (1, -1)):
-        cen = []
-        for c in range(3):
-            cen += outward(srun(by[('tail_center', sd, c)]), sgn)
+        pr = []
+        for c in range(3):                                            # orta bant: iki kolu tek 42 piksellik serit, merkezden disa
+            sl = by[('tail_center', sd, c)]
+            a, b, w = o.slot_axis(sl['quad'])
+            if (b.x - a.x) * sgn < 0:
+                a, b = b, a
+            pr.append((a, b, max(0.12, w - 0.03), sl['n']))
+        cen = run_kirik(pr, o.LED_PX['tail_center'])
         cham = outward(srun(by[('tail_chamfer', sd, 0)]), sgn)
         for r in cen:
             r['tseg'] = 0
@@ -203,11 +226,8 @@ def build(coll):
         for r in seq:
             acc += r['l']
             r.update(zone='tail', side=sd, pos=(sd * (acc - r['l'] / 2) / tot + 1) / 2)
-        tri = srun(by[('tail_tri', sd, 0)])
-        for r in tri:
-            r.update(zone='tail', side=sd, pos=(sd + 1) / 2, w=0.3, tseg=2)
-        tail[sd] = (tri, seq)
-    chains[3] += tail[-1][0] + tail[-1][1][::-1] + tail[1][1] + tail[1][0]
+        tail[sd] = seq
+    chains[3] += tail[-1][::-1] + tail[1]
 
     out = []
     counts, zone_n, est = [], {}, 0.0

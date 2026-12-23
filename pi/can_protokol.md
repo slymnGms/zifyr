@@ -88,17 +88,17 @@ Pi saati servo komutlarındaki zaman damgasının dayanağıdır: kart, damgası
 
 ## 3. LED akışı: kare hızı hesabı ve seçilen yöntem
 
-292 piksel × 3 bayt = **876 bayt**. Bölgelere dağılım (tablo `kablo-demeti.md` ile aynı, testle denetlenir):
+288 piksel × 3 bayt = **864 bayt**. Bölgelere dağılım (tablo `kablo-demeti.md` ile aynı, testle denetlenir):
 
 | Kart | Çıkış | Düz indeks | Piksel | Ters | Bölüm |
 |---|---|---|---|---|---|
 | `ZONE_F` | `LED0` | 0–69 | 70 | — | V bandı 52 + hava girişi 18 |
-| `ZONE_M` | `LED0` | 70–127 | 58 | — | kaput V yarıkları |
-| | `LED1` | 128–162 | 35 | — | sol solungaç + etek |
-| | `LED2` | 205–239 | 35 | evet | sağ etek + solungaç |
-| `ZONE_R` | `LED0` | 240–291 | 52 | — | stop bandı |
-| | `LED1` | 163–183 | 21 | — | sol yüzgeç |
-| | `LED2` | 184–204 | 21 | evet | sağ yüzgeç |
+| `ZONE_M` | `LED0` | 70–125 | 56 | — | kaput V yarıkları |
+| | `LED1` | 126–161 | 36 | — | sol solungaç + etek |
+| | `LED2` | 202–237 | 36 | evet | sağ etek + solungaç |
+| `ZONE_R` | `LED0` | 238–287 | 50 | — | stop bandı |
+| | `LED1` | 162–181 | 20 | — | sol yüzgeç |
+| | `LED2` | 182–201 | 20 | evet | sağ yüzgeç |
 
 “Ters”: şerit aralığın sonundan beslenir; çevirmeyi kart yapar (`harita.h` → `fillPort`), Pi mantıksal sırayla yollar.
 Kart `CAPS` içinde kendi tablosunun CRC-16’sını bildirir; Pi’ninkiyle uyuşmazsa o karta kare gönderilmez (`U-036`),
@@ -111,9 +111,9 @@ Kare başına 1 bayt sıra no + 7 bayt veri taşınırsa:
 
 | | |
 |---|---|
-| Veri kareleri | ⌈210 / 7⌉ + ⌈384 / 7⌉ + ⌈282 / 7⌉ = 30 + 55 + 41 = **126** |
-| + 3 başlangıç + 1 gösterim | 130 kare ≈ 14 350 bit (doldurmasız) … **17 450 bit** (en kötü) |
-| 30 kare/sn | 430 … 524 kbit/s = hattın **%86 … %105**’i |
+| Veri kareleri | ⌈210 / 7⌉ + ⌈384 / 7⌉ + ⌈270 / 7⌉ = 30 + 55 + 39 = **124** |
+| + 3 başlangıç + 1 gösterim | 128 kare ≈ 14 130 bit (doldurmasız) … **17 180 bit** (en kötü) |
+| 30 kare/sn | 424 … 515 kbit/s = hattın **%85 … %103**’i |
 | Bandın yarısıyla | en kötü durumda ≈ **14 kare/sn** |
 
 Yani sıkıştırmasız 30 kare/sn 500 kbit/s’ye sığmaz; sığsa bile kalp atışı, servo ve telemetriye yer kalmaz.
@@ -122,7 +122,7 @@ Yani sıkıştırmasız 30 kare/sn 500 kbit/s’ye sığmaz; sığsa bile kalp a
 
 | | A. Ham akış | B. Efekt motoru kartta | C. Fark + koşu akışı (**seçilen**) |
 |---|---|---|---|
-| Pi ne yollar | her kare 876 bayt | efekt no + parametre, arada seyrek piksel | yalnız değişen pikseller, koşu (run-length) olarak |
+| Pi ne yollar | her kare 864 bayt | efekt no + parametre, arada seyrek piksel | yalnız değişen pikseller, koşu (run-length) olarak |
 | Bant | %86–105 | ≈ %1 | sahneye göre %0,5–44 (ölçüm aşağıda) |
 | Tek doğru kaynak | Pi | **iki kopya**: `LightShow` Python’da + aynısı C++’ta, üç kartta | Pi (`LightShow.encode()` aynen) |
 | Hat başına akım sınırı | Pi’de | kartta yeniden yazılır; hat A / B iki karta yayıldığı için kartlar birbirinin akımını bilemez | Pi’de, ESP32 yoluyla bayt bayt aynı |
@@ -163,20 +163,20 @@ yazıp iki kopyayı sonsuza kadar eş tutmak demekti; ölçüm bunun gerekmediğ
 
 | Sahne | Kare/sn | CAN kare/sn | Hat yükü | Atlanan |
 |---|---|---|---|---|
-| Bekleme (duran araç, nefes) | 30,0 | 841 | %21,8 | 0 |
-| Seyir 2,4 m/sn, far açık | 28,0 | 287 | %7,1 | 0 |
-| Turbo 4 m/sn | 30,0 | 1 653 | %43,6 | 0 |
-| Acil fren | 27,5 | 235 | %5,7 | 0 |
-| Park | 1,5 | 20 | %0,5 | 0 |
-| Kilitli (kırmızı tarayıcı) | 30,0 | 271 | %6,6 | 0 |
-| Bütün bölgeler renk döngüsü (kullanıcı ayarı) | 15,0 | 1 948 | %52,1 | 463 / 4 sn |
-| Gürültü: her piksel her karede (kuramsal en kötü) | 14,5 | 1 924 | %51,2 | 473 / 4 sn |
-| Aynısı, bütçe %70 | 20,5 | 2 716 | %72,3 | 276 / 4 sn |
+| Bekleme (duran araç, nefes) | 30,0 | 807 | %20,9 | 0 |
+| Seyir 2,4 m/sn, far açık | 29,5 | 265 | %6,5 | 0 |
+| Turbo 4 m/sn | 30,0 | 1 702 | %45,0 | 0 |
+| Acil fren | 30,0 | 229 | %5,5 | 0 |
+| Park | 1,5 | 21 | %0,5 | 0 |
+| Kilitli (kırmızı tarayıcı) | 30,0 | 272 | %6,7 | 0 |
+| Bütün bölgeler renk döngüsü (kullanıcı ayarı) | 15,0 | 1 932 | %51,6 | 480 / 4 sn |
+| Gürültü: her piksel her karede (kuramsal en kötü) | 14,8 | 1 928 | %51,4 | 471 / 4 sn |
+| Aynısı, bütçe %70 | 20,8 | 2 708 | %72,2 | 312 / 4 sn |
 
 30’un altındaki “kare/sn” değerleri atlanan kare değil, **değişmeyen** karedir (gönderilecek fark yok). Ölçüm benzetilmiş
 hatta, çerçeve bitleri en kötü doldurmayla sayılarak yapıldı; gerçek donanımda doğrulanmadı (bkz. Açık konular).
 
-**Köprüyle** orta bölgenin 128 pikseli hatta çıkmaz (aynı ölçüm): bekleme %10,1 · seyir %0,7 · turbo **%15,8** · acil fren %1,3 ·
+**Köprüyle** orta bölgenin 128 pikseli hatta çıkmaz (292 piksellik eski düzenle ölçüldü): bekleme %10,1 · seyir %0,7 · turbo **%15,8** · acil fren %1,3 ·
 renk döngüsü 26,8 kare/sn · gürültü **26,0** kare/sn (%52) · gürültü, bütçe %70: 30 kare/sn (%60).
 
 ## 4. Eşleşme, sürüm, zaman aşımı, güvenli durum
@@ -242,7 +242,7 @@ hızla açılır; kalkan park / kilit / araç kapalıyken iner; **hava freni** 3
 asistan fren / dur) açılır, fren bırakılınca (gaz > −0,2 ve asistan freni yok) ya da 1 m/sn altında kapanır
 (`config.json → airbrake`; saf işlev `airbrake_rule`). Şarj kapağı panelden açılır / kapanır; fiş takılıyken açık kalır.
 
-**Şarj portu ışık halkası** (`ZONE_R LED3`, 8 piksel; 292 piksellik sıranın **dışında** ayrı zincir, LED akışına ve
+**Şarj portu ışık halkası** (`ZONE_R LED3`, 8 piksel; 288 piksellik sıranın **dışında** ayrı zincir, LED akışına ve
 harita CRC’sine girmez). Pi durumu `OUTPUT_CMD` çıkış 3 ile yazar (3 sn ömürlü, sn’de bir yeniler); deseni kart üretir:
 
 | Değer | Durum | Renk |
@@ -378,9 +378,10 @@ silinmedi: kartlar gelene kadar araç eski hâliyle çalışır, geçiş tek aya
 
 ## 10. Açık konular
 
-- `bolge.ino` gerçek ESP32-S3’te **derlenmedi ve denenmedi** (bu makinede araç zinciri yok, indirme yapılmadı). Çekirdek
-  (`bolge/src/`) masaüstünde derlenip test edildi; `.ino` yalnız elle yazılmış sahte Arduino başlıklarıyla sözdizimi
-  denetiminden geçti.
+- `bolge.ino` üç kart için de gerçek ESP32-S3 araç zinciriyle derlendi (2026-12-23), ama hiçbir karta yüklenmedi ve
+  **kartta denenmedi**. Çekirdek (`bolge/src/`) ayrıca masaüstünde derlenip test edildi.
+- İlk kurulum ve ölçümler: [`bolge/masa-denemesi.md`](bolge/masa-denemesi.md) (iki kart, hazır modüller), betik `tools/masa_olcum.py`.
+- Gaz gecikmesi hedefi (< 5 ms) yalnız USB + kart işlemesidir; 50 Hz darbe 0–20 ms, Pilot çevrimi 0–20 ms daha ekler.
 - GPIO numaraları (`bolge/pinler.h`) öneridir; kart şeması çizilince güncellenir.
 - IR tabancası gönderimi yazılmadı (`OUTPUT_CMD` 1 hazır). IR alıcı ve vuruş mantığı kaldırıldı.
 - Köprünün gerçek USB gecikmesi ve MCP2515’siz CAN yükü araçta ölçülmedi; bekçi zamanlayıcı Arduino çekirdeği 3.x’te 500 ms, 2.x’te 1 sn.

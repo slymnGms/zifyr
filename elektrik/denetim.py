@@ -495,7 +495,7 @@ class Denetim:
         """Denge ve şarj pimlerinin komşuluğu: kısa devrede en çok 2 hücre; sinyal pimine komşu değil. Canlı uç dişi."""
         kad = {"CHG_P": 3, "BAL_BP": 3, "BAL_B2": 2, "BAL_B1": 1, "BAL_BN": 0, "CHG_N": 0, "VBAT": 3, "GND": 0, "SGND": 0, "BOS": None,
                "CELL_BP": 3, "CELL_B2": 2, "CELL_B1": 1, "CELL_BN": 0}
-        for ad in ("X0", "X5", "J_BAL"):
+        for ad in ("X0", "X5", "J_BAL", "PORT_FIS"):
             f = self.fis[ad]
             r, c = map(int, f["dizilis"].split("x"))
             hat = {p["no"]: p["hat"] for p in f["a"]["pimler"]}

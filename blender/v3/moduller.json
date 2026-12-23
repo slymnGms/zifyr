@@ -94,6 +94,7 @@
     "klips_sasi_14",
     "klips_sasi_15",
     "klips_sasi_16",
+    "klips_sasi_17",
     "klips_sasi_2",
     "klips_sasi_3",
     "klips_sasi_4",
@@ -355,6 +356,7 @@
     "^cob_front$",
     "^led_(v|intake)$",
     "^camera_front$",
+    "^kam_braket_on$",
     "^ir_gun$",
     "^shield_(plate|rails|arm|servo)$",
     "^park_F[1-4]$",
@@ -383,6 +385,7 @@
     "fis_on_X9_A",
     "fis_on_X9_B",
     "ir_gun",
+    "kam_braket_on",
     "kb_on_F_E5",
     "kb_on_F_L1",
     "kb_on_F_P1",
@@ -398,6 +401,7 @@
     "klips_on_14",
     "klips_on_15",
     "klips_on_16",
+    "klips_on_17",
     "klips_on_2",
     "klips_on_3",
     "klips_on_4",
@@ -417,6 +421,8 @@
     "vida_kamon_2",
     "vida_kamon_3",
     "vida_kamon_4",
+    "vida_kamon_5",
+    "vida_kamon_6",
     "vida_on_1",
     "vida_on_2",
     "vida_on_3",
@@ -617,6 +623,7 @@
     "^cob_rear$",
     "^led_tail$",
     "^camera_rear$",
+    "^kam_braket_arka$",
     "^park_R[1-4]$",
     "^airbrake_(servo|horn|clevis|rod)$",
     "^charge_port$",
@@ -647,6 +654,7 @@
     "fis_arka_X4L_B",
     "fis_arka_X4R_A",
     "fis_arka_X4R_B",
+    "kam_braket_arka",
     "kb_arka_R_L4",
     "kb_arka_R_P1",
     "kb_arka_R_P2",
@@ -661,6 +669,7 @@
     "klips_arka_12",
     "klips_arka_13",
     "klips_arka_14",
+    "klips_arka_15",
     "klips_arka_2",
     "klips_arka_3",
     "klips_arka_4",
@@ -682,6 +691,8 @@
     "vida_arka_4",
     "vida_kamarka_1",
     "vida_kamarka_2",
+    "vida_kamarka_3",
+    "vida_kamarka_4",
     "vida_park_R1_1",
     "vida_park_R2_1",
     "vida_park_R3_1",
@@ -761,6 +772,7 @@
     "kb_kaput_KP_LED",
     "klips_kaput_1",
     "klips_kaput_2",
+    "klips_kaput_3",
     "led_hood",
     "vida_kaput_1"
    ]
@@ -1077,8 +1089,7 @@
    "uyeler": [
     "airbrake_hinge",
     "body_airbrake",
-    "vida_airbrake_1",
-    "vida_airbrake_2"
+    "vida_airbrake_1"
    ]
   },
   "K-service_R": {
@@ -1120,7 +1131,7 @@
    "nokta": [
     -5.05,
     19.44,
-    3.65
+    3.55
    ],
    "eksen": [
     0.0,
@@ -1381,107 +1392,157 @@
    ]
   },
   {
+   "id": "v_kamon_5",
+   "tur": "vida",
+   "parca": "kam_braket_on",
+   "karsi": "carrier_front",
+   "nokta": [
+    2.2,
+    5.35,
+    5.5
+   ],
+   "eksen": [
+    -0.0,
+    -1.0,
+    -0.0
+   ],
+   "olcu": "M2.5x6",
+   "asama": "tezgah",
+   "vida": "vida_kamon_5",
+   "t_cm": 0.3,
+   "arayuz": [
+    2.2,
+    5.05,
+    5.5
+   ]
+  },
+  {
+   "id": "v_kamon_6",
+   "tur": "vida",
+   "parca": "kam_braket_on",
+   "karsi": "carrier_front",
+   "nokta": [
+    -2.2,
+    5.35,
+    5.5
+   ],
+   "eksen": [
+    -0.0,
+    -1.0,
+    -0.0
+   ],
+   "olcu": "M2.5x6",
+   "asama": "tezgah",
+   "vida": "vida_kamon_6",
+   "t_cm": 0.3,
+   "arayuz": [
+    -2.2,
+    5.05,
+    5.5
+   ]
+  },
+  {
    "id": "v_kamon_1",
    "tur": "vida",
    "parca": "camera_front",
-   "karsi": "carrier_front",
+   "karsi": "kam_braket_on",
    "nokta": [
-    -1.0,
-    4.75,
-    4.5
+    -1.05,
+    3.161,
+    4.304
    ],
    "eksen": [
     -0.0,
     -0.996,
     -0.092
    ],
-   "olcu": "M2x14",
+   "olcu": "M2x12",
    "asama": "tezgah",
    "vida": "vida_kamon_1",
-   "t_cm": 0.761,
+   "t_cm": 0.3,
    "somun": "M2 somun kartin on yuzunde; tornavida arkadan",
    "arayuz": [
-    -1.0,
-    3.992,
-    4.43
+    -1.05,
+    2.862,
+    4.276
    ]
   },
   {
    "id": "v_kamon_2",
    "tur": "vida",
    "parca": "camera_front",
-   "karsi": "carrier_front",
+   "karsi": "kam_braket_on",
    "nokta": [
-    1.0,
-    4.75,
-    4.5
+    1.05,
+    3.161,
+    4.304
    ],
    "eksen": [
     -0.0,
     -0.996,
     -0.092
    ],
-   "olcu": "M2x14",
+   "olcu": "M2x12",
    "asama": "tezgah",
    "vida": "vida_kamon_2",
-   "t_cm": 0.761,
+   "t_cm": 0.3,
    "somun": "M2 somun kartin on yuzunde; tornavida arkadan",
    "arayuz": [
-    1.0,
-    3.992,
-    4.43
+    1.05,
+    2.862,
+    4.276
    ]
   },
   {
    "id": "v_kamon_3",
    "tur": "vida",
    "parca": "camera_front",
-   "karsi": "carrier_front",
+   "karsi": "kam_braket_on",
    "nokta": [
-    -1.0,
-    4.75,
-    6.509
+    -1.05,
+    2.968,
+    6.395
    ],
    "eksen": [
     -0.0,
     -0.996,
     -0.092
    ],
-   "olcu": "M2x14",
+   "olcu": "M2x12",
    "asama": "tezgah",
    "vida": "vida_kamon_3",
-   "t_cm": 0.945,
+   "t_cm": 0.3,
    "somun": "M2 somun kartin on yuzunde; tornavida arkadan",
    "arayuz": [
-    -1.0,
-    3.809,
-    6.422
+    -1.05,
+    2.669,
+    6.367
    ]
   },
   {
    "id": "v_kamon_4",
    "tur": "vida",
    "parca": "camera_front",
-   "karsi": "carrier_front",
+   "karsi": "kam_braket_on",
    "nokta": [
-    1.0,
-    4.75,
-    6.509
+    1.05,
+    2.968,
+    6.395
    ],
    "eksen": [
     -0.0,
     -0.996,
     -0.092
    ],
-   "olcu": "M2x14",
+   "olcu": "M2x12",
    "asama": "tezgah",
    "vida": "vida_kamon_4",
-   "t_cm": 0.945,
+   "t_cm": 0.3,
    "somun": "M2 somun kartin on yuzunde; tornavida arkadan",
    "arayuz": [
-    1.0,
-    3.809,
-    6.422
+    1.05,
+    2.669,
+    6.367
    ]
   },
   {
@@ -1796,50 +1857,136 @@
    "id": "v_kamarka_1",
    "tur": "vida",
    "parca": "camera_rear",
-   "karsi": "carrier_rear",
+   "karsi": "kam_braket_arka",
    "nokta": [
-    1.4,
-    51.093,
-    7.055
+    1.05,
+    51.087,
+    7.405
    ],
    "eksen": [
     0.0,
     -1.0,
     -0.016
    ],
-   "olcu": "M2x6",
+   "olcu": "M2x10",
    "asama": "tezgah",
    "vida": "vida_kamarka_1",
-   "t_cm": 0.16,
+   "t_cm": 0.75,
    "arayuz": [
-    1.4,
-    50.933,
-    7.052
+    1.05,
+    50.337,
+    7.393
+   ]
+  },
+  {
+   "id": "p_kamarka_1",
+   "tur": "pim",
+   "parca": "camera_rear",
+   "karsi": "kam_braket_arka",
+   "nokta": [
+    1.05,
+    50.304,
+    9.492
+   ],
+   "eksen": [
+    0.0,
+    -1.0,
+    -0.016
+   ],
+   "olcu": "D1,8 pim",
+   "asama": "tezgah"
+  },
+  {
+   "id": "v_kamarka_3",
+   "tur": "vida",
+   "parca": "kam_braket_arka",
+   "karsi": "carrier_rear",
+   "nokta": [
+    -0.95,
+    50.321,
+    6.4
+   ],
+   "eksen": [
+    -0.0,
+    -1.0,
+    -0.0
+   ],
+   "olcu": "M2x8",
+   "asama": "tezgah",
+   "vida": "vida_kamarka_3",
+   "t_cm": 0.421,
+   "arayuz": [
+    -0.95,
+    49.9,
+    6.4
    ]
   },
   {
    "id": "v_kamarka_2",
    "tur": "vida",
    "parca": "camera_rear",
-   "karsi": "carrier_rear",
+   "karsi": "kam_braket_arka",
    "nokta": [
-    -1.4,
-    51.093,
-    7.055
+    -1.05,
+    51.087,
+    7.405
    ],
    "eksen": [
     0.0,
     -1.0,
     -0.016
    ],
-   "olcu": "M2x6",
+   "olcu": "M2x10",
    "asama": "tezgah",
    "vida": "vida_kamarka_2",
-   "t_cm": 0.16,
+   "t_cm": 0.75,
    "arayuz": [
-    -1.4,
-    50.933,
-    7.052
+    -1.05,
+    50.337,
+    7.393
+   ]
+  },
+  {
+   "id": "p_kamarka_2",
+   "tur": "pim",
+   "parca": "camera_rear",
+   "karsi": "kam_braket_arka",
+   "nokta": [
+    -1.05,
+    50.304,
+    9.492
+   ],
+   "eksen": [
+    0.0,
+    -1.0,
+    -0.016
+   ],
+   "olcu": "D1,8 pim",
+   "asama": "tezgah"
+  },
+  {
+   "id": "v_kamarka_4",
+   "tur": "vida",
+   "parca": "kam_braket_arka",
+   "karsi": "carrier_rear",
+   "nokta": [
+    0.95,
+    50.321,
+    6.4
+   ],
+   "eksen": [
+    -0.0,
+    -1.0,
+    -0.0
+   ],
+   "olcu": "M2x8",
+   "asama": "tezgah",
+   "vida": "vida_kamarka_4",
+   "t_cm": 0.421,
+   "arayuz": [
+    0.95,
+    49.9,
+    6.4
    ]
   },
   {
@@ -3249,48 +3396,23 @@
    "parca": "body_airbrake",
    "karsi": "carrier_rear",
    "nokta": [
-    1.3,
-    51.6,
-    10.585
+    -3.5,
+    49.87,
+    9.3
    ],
    "eksen": [
     0.0,
-    0.0,
-    -1.0
+    -1.0,
+    0.0
    ],
    "olcu": "M3x8",
    "asama": "arac",
    "vida": "vida_airbrake_1",
    "t_cm": 0.25,
    "arayuz": [
-    1.3,
-    51.6,
-    10.335
-   ]
-  },
-  {
-   "id": "v_airbrake_2",
-   "tur": "vida",
-   "parca": "body_airbrake",
-   "karsi": "carrier_rear",
-   "nokta": [
-    -1.3,
-    51.6,
-    10.585
-   ],
-   "eksen": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "olcu": "M3x8",
-   "asama": "arac",
-   "vida": "vida_airbrake_2",
-   "t_cm": 0.25,
-   "arayuz": [
-    -1.3,
-    51.6,
-    10.335
+    -3.5,
+    49.62,
+    9.3
    ]
   },
   {
@@ -3931,9 +4053,9 @@
    "parca": "port_karti",
    "karsi": "carrier_rear",
    "nokta": [
-    1.45,
-    50.43,
-    10.174
+    1.55,
+    50.68,
+    10.178
    ],
    "eksen": [
     -0.0,
@@ -3945,9 +4067,9 @@
    "vida": "vida_port_1",
    "t_cm": 0.16,
    "arayuz": [
-    1.45,
-    50.43,
-    10.014
+    1.55,
+    50.68,
+    10.018
    ]
   },
   {
@@ -3956,9 +4078,9 @@
    "parca": "port_karti",
    "karsi": "carrier_rear",
    "nokta": [
-    -0.65,
-    50.43,
-    10.174
+    -1.55,
+    50.68,
+    10.178
    ],
    "eksen": [
     -0.0,
@@ -3970,9 +4092,9 @@
    "vida": "vida_port_2",
    "t_cm": 0.16,
    "arayuz": [
-    -0.65,
-    50.43,
-    10.014
+    -1.55,
+    50.68,
+    10.018
    ]
   },
   {
@@ -4135,7 +4257,12 @@
     0.0
    ],
    "olcu": "D2 mil pimi",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    13.247,
+    47.9,
+    12.96
+   ]
   },
   {
    "id": "g_kanat_L_yatak",
@@ -4351,7 +4478,12 @@
     0.0
    ],
    "olcu": "D2 mil pimi",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    -13.247,
+    47.9,
+    12.96
+   ]
   },
   {
    "id": "g_kanat_R_yatak",
@@ -4413,9 +4545,9 @@
    "parca": "ir_gun",
    "karsi": "carrier_front",
    "nokta": [
-    2.781,
-    0.689,
-    4.481
+    2.827,
+    0.69,
+    4.49
    ],
    "eksen": [
     0.0,
@@ -4427,9 +4559,9 @@
    "vida": "vida_irtabanca_1",
    "t_cm": 0.2,
    "arayuz": [
-    2.781,
-    0.889,
-    4.47
+    2.827,
+    0.89,
+    4.479
    ]
   },
   {
@@ -4462,8 +4594,8 @@
    "parca": "klips_sasi_1",
    "karsi": "chassis_plate",
    "nokta": [
-    6.23,
-    19.24,
+    6.22,
+    19.3,
     1.5
    ],
    "eksen": [
@@ -4471,12 +4603,12 @@
     -0.309,
     -0.951
    ],
-   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 14 mm)",
+   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 13 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    6.326,
-    19.24,
+    6.324,
+    19.3,
     1.5
    ]
   },
@@ -4486,21 +4618,21 @@
    "parca": "klips_sasi_2",
    "karsi": "chassis_plate",
    "nokta": [
-    5.41,
-    33.46,
+    5.62,
+    33.38,
     1.5
    ],
    "eksen": [
-    -0.054,
-    0.033,
+    0.066,
+    -0.014,
     -0.998
    ],
    "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 17 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    5.326,
-    33.51,
+    5.533,
+    33.428,
     1.5
    ]
   },
@@ -4511,7 +4643,7 @@
    "karsi": "side_guards",
    "nokta": [
     6.53,
-    37.19,
+    37.26,
     1.75
    ],
    "eksen": [
@@ -4524,7 +4656,7 @@
    "butunlesik": true,
    "arayuz": [
     6.427,
-    37.195,
+    37.266,
     1.75
    ]
   },
@@ -4534,21 +4666,21 @@
    "parca": "klips_sasi_4",
    "karsi": "chassis_plate",
    "nokta": [
-    3.59,
-    29.99,
+    3.6,
+    30.01,
     1.5
    ],
    "eksen": [
-    -0.044,
-    0.025,
-    -0.999
+    -0.041,
+    0.038,
+    -0.998
    ],
-   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 17 mm)",
+   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 16 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    3.504,
-    30.037,
+    3.513,
+    30.058,
     1.5
    ]
   },
@@ -4558,21 +4690,21 @@
    "parca": "klips_sasi_5",
    "karsi": "chassis_plate",
    "nokta": [
-    5.75,
-    33.79,
+    5.91,
+    34.31,
     1.5
    ],
    "eksen": [
-    0.002,
-    0.136,
-    -0.991
+    0.005,
+    0.151,
+    -0.989
    ],
-   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 23 mm)",
+   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 24 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    5.654,
-    33.82,
+    5.816,
+    34.344,
     1.5
    ]
   },
@@ -4582,21 +4714,21 @@
    "parca": "klips_sasi_6",
    "karsi": "chassis_plate",
    "nokta": [
-    6.01,
-    37.12,
+    4.66,
+    30.33,
     1.5
    ],
    "eksen": [
-    -0.131,
-    -0.032,
-    -0.991
+    0.005,
+    0.151,
+    -0.989
    ],
-   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 24 mm)",
+   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 18 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    5.908,
-    37.128,
+    4.563,
+    30.356,
     1.5
    ]
   },
@@ -4604,24 +4736,24 @@
    "id": "k_klips_sasi_7",
    "tur": "yapistirma",
    "parca": "klips_sasi_7",
-   "karsi": "chassis_plate",
+   "karsi": "side_guards",
    "nokta": [
-    4.57,
-    30.02,
-    1.5
+    6.63,
+    37.72,
+    1.75
    ],
    "eksen": [
-    0.001,
-    0.115,
-    -0.993
+    0.13,
+    -0.038,
+    -0.991
    ],
-   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 18 mm)",
+   "olcu": "tek baski: side_guards parcasinin kendi kablo eyeri (direk 22 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    4.475,
-    30.044,
-    1.5
+    6.529,
+    37.721,
+    1.75
    ]
   },
   {
@@ -4630,21 +4762,21 @@
    "parca": "klips_sasi_8",
    "karsi": "chassis_plate",
    "nokta": [
-    5.42,
-    33.45,
+    5.46,
+    33.66,
     1.5
    ],
    "eksen": [
-    -0.008,
-    0.103,
-    -0.995
+    0.005,
+    0.16,
+    -0.987
    ],
    "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 30 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    5.329,
-    33.486,
+    5.365,
+    33.696,
     1.5
    ]
   },
@@ -4655,20 +4787,20 @@
    "karsi": "side_guards",
    "nokta": [
     6.7,
-    37.22,
+    37.33,
     1.75
    ],
    "eksen": [
     0.131,
-    0.012,
+    0.011,
     -0.991
    ],
    "olcu": "tek baski: side_guards parcasinin kendi kablo eyeri (direk 28 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    6.597,
-    37.226,
+    6.6,
+    37.333,
     1.75
    ]
   },
@@ -4679,20 +4811,20 @@
    "karsi": "chassis_plate",
    "nokta": [
     5.5,
-    30.02,
+    29.99,
     1.5
    ],
    "eksen": [
     0.009,
-    0.24,
+    0.239,
     -0.971
    ],
    "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 18 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    5.402,
-    30.011,
+    5.403,
+    29.987,
     1.5
    ]
   },
@@ -4702,46 +4834,46 @@
    "parca": "klips_sasi_11",
    "karsi": "guc_braket",
    "nokta": [
-    2.83,
+    2.79,
     26.4,
-    6.62
+    6.54
    ],
    "eksen": [
-    0.317,
-    0.895,
-    0.315
+    0.377,
+    0.909,
+    0.179
    ],
    "olcu": "tek baski: guc_braket parcasinin kendi kablo eyeri (direk 15 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    2.877,
+    2.827,
     26.4,
-    6.528
+    6.447
    ]
   },
   {
    "id": "k_klips_sasi_12",
    "tur": "yapistirma",
    "parca": "klips_sasi_12",
-   "karsi": "chassis_plate",
+   "karsi": "guc_braket",
    "nokta": [
-    -1.43,
-    21.15,
-    1.5
+    2.94,
+    26.4,
+    6.63
    ],
    "eksen": [
-    0.041,
-    0.284,
-    -0.958
+    -0.636,
+    0.74,
+    -0.219
    ],
-   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 23 mm)",
+   "olcu": "tek baski: guc_braket parcasinin kendi kablo eyeri (direk 24 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -1.333,
-    21.111,
-    1.5
+    2.9,
+    26.486,
+    6.511
    ]
   },
   {
@@ -4750,21 +4882,21 @@
    "parca": "klips_sasi_13",
    "karsi": "chassis_plate",
    "nokta": [
-    -0.04,
-    24.1,
+    -1.45,
+    21.15,
     1.5
    ],
    "eksen": [
-    0.133,
-    0.665,
-    -0.734
+    0.041,
+    0.283,
+    -0.958
    ],
-   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 40 mm, egik kok)",
+   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 23 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    0.025,
-    24.003,
+    -1.359,
+    21.109,
     1.5
    ]
   },
@@ -4772,48 +4904,48 @@
    "id": "k_klips_sasi_14",
    "tur": "yapistirma",
    "parca": "klips_sasi_14",
-   "karsi": "guc_braket",
+   "karsi": "chassis_plate",
    "nokta": [
-    2.82,
-    26.4,
-    6.65
+    -0.06,
+    24.09,
+    1.5
    ],
    "eksen": [
-    -0.115,
-    0.978,
-    -0.175
+    0.133,
+    0.665,
+    -0.735
    ],
-   "olcu": "tek baski: guc_braket parcasinin kendi kablo eyeri (direk 22 mm)",
+   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 40 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    2.864,
-    26.4,
-    6.554
+    0.004,
+    24.0,
+    1.5
    ]
   },
   {
    "id": "k_klips_sasi_15",
    "tur": "yapistirma",
    "parca": "klips_sasi_15",
-   "karsi": "chassis_plate",
+   "karsi": "guc_braket",
    "nokta": [
-    -1.95,
-    33.16,
-    1.5
+    2.69,
+    26.4,
+    6.59
    ],
    "eksen": [
-    -0.027,
-    -0.03,
-    -0.999
+    -0.143,
+    0.984,
+    -0.109
    ],
-   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 45 mm, egik kok)",
+   "olcu": "tek baski: guc_braket parcasinin kendi kablo eyeri (direk 22 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -2.046,
-    33.121,
-    1.5
+    2.737,
+    26.4,
+    6.499
    ]
   },
   {
@@ -4822,22 +4954,46 @@
    "parca": "klips_sasi_16",
    "karsi": "guc_braket",
    "nokta": [
-    1.7,
-    26.66,
-    6.63
+    1.73,
+    26.72,
+    6.6
    ],
    "eksen": [
-    0.828,
-    0.304,
-    0.472
+    0.809,
+    0.371,
+    0.456
    ],
-   "olcu": "tek baski: guc_braket parcasinin kendi kablo eyeri (direk 12 mm, egik kok)",
+   "olcu": "tek baski: guc_braket parcasinin kendi kablo eyeri (direk 6 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    1.84,
-    26.709,
+    1.731,
+    26.721,
     6.6
+   ]
+  },
+  {
+   "id": "k_klips_sasi_17",
+   "tur": "yapistirma",
+   "parca": "klips_sasi_17",
+   "karsi": "chassis_plate",
+   "nokta": [
+    -4.37,
+    33.82,
+    1.5
+   ],
+   "eksen": [
+    -0.476,
+    -0.476,
+    -0.739
+   ],
+   "olcu": "tek baski: chassis_plate parcasinin kendi kablo eyeri (direk 36 mm, egik kok)",
+   "asama": "tezgah",
+   "butunlesik": true,
+   "arayuz": [
+    -4.455,
+    33.874,
+    1.5
    ]
   },
   {
@@ -4892,24 +5048,24 @@
    "id": "k_klips_kat_3",
    "tur": "yapistirma",
    "parca": "klips_kat_3",
-   "karsi": "frame_kulak_yuzgec_L",
+   "karsi": "carrier_rear",
    "nokta": [
-    8.0,
-    48.76,
-    8.13
+    6.71,
+    49.2,
+    9.15
    ],
    "eksen": [
-    0.73,
-    0.675,
-    -0.104
+    0.06,
+    0.524,
+    0.85
    ],
-   "olcu": "tek baski: frame_kulak_yuzgec_L parcasinin kendi kablo eyeri (direk 10 mm)",
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 13 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    8.018,
-    48.729,
-    8.036
+    6.757,
+    49.274,
+    9.1
    ]
   },
   {
@@ -4942,46 +5098,46 @@
    "parca": "klips_kat_5",
    "karsi": "carrier_rear",
    "nokta": [
-    5.01,
-    49.6,
-    9.36
+    6.56,
+    49.83,
+    9.4
    ],
    "eksen": [
-    -0.228,
-    -0.968,
-    -0.107
+    -0.044,
+    -0.374,
+    0.926
    ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 13 mm)",
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 4 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    5.023,
-    49.6,
-    9.463
+    6.651,
+    49.863,
+    9.416
    ]
   },
   {
    "id": "k_klips_kat_6",
    "tur": "yapistirma",
    "parca": "klips_kat_6",
-   "karsi": "frame_kulak_arka",
+   "karsi": "carrier_front",
    "nokta": [
-    7.59,
-    48.86,
-    8.83
+    4.85,
+    8.68,
+    6.82
    ],
    "eksen": [
-    0.946,
-    0.311,
-    0.086
+    -0.778,
+    0.628,
+    -0.027
    ],
-   "olcu": "tek baski: frame_kulak_arka parcasinin kendi kablo eyeri (direk 6 mm, egik kok)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 19 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    7.611,
-    48.838,
-    8.733
+    4.89,
+    8.729,
+    6.746
    ]
   },
   {
@@ -4990,22 +5146,22 @@
    "parca": "klips_kat_7",
    "karsi": "carrier_front",
    "nokta": [
-    4.92,
-    8.77,
-    8.18
+    -0.23,
+    4.75,
+    2.82
    ],
    "eksen": [
-    -0.834,
-    0.527,
-    0.165
+    -0.15,
+    0.962,
+    0.226
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 18 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 25 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    4.953,
-    8.803,
-    8.085
+    -0.322,
+    4.75,
+    2.768
    ]
   },
   {
@@ -5014,22 +5170,22 @@
    "parca": "klips_kat_8",
    "karsi": "carrier_front",
    "nokta": [
-    4.94,
-    2.17,
-    5.94
+    3.77,
+    4.75,
+    3.36
    ],
    "eksen": [
-    0.503,
-    -0.853,
-    0.139
+    -0.606,
+    0.754,
+    -0.254
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 25 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 3 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    4.91,
-    2.144,
-    6.033
+    3.8,
+    4.823,
+    3.274
    ]
   },
   {
@@ -5038,46 +5194,46 @@
    "parca": "klips_kat_9",
    "karsi": "carrier_front",
    "nokta": [
-    4.65,
-    8.45,
-    3.42
+    1.57,
+    4.75,
+    2.64
    ],
    "eksen": [
-    -0.093,
-    0.594,
-    -0.799
+    -0.446,
+    0.843,
+    0.302
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 41 mm, egik kok)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 17 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    4.717,
-    8.527,
-    3.23
+    1.463,
+    5.033,
+    2.64
    ]
   },
   {
    "id": "k_klips_kat_10",
    "tur": "yapistirma",
    "parca": "klips_kat_10",
-   "karsi": "carrier_rear",
+   "karsi": "carrier_front",
    "nokta": [
-    5.88,
-    49.46,
-    9.1
+    4.54,
+    8.4,
+    3.45
    ],
    "eksen": [
-    0.004,
-    0.303,
-    0.953
+    -0.197,
+    0.798,
+    -0.569
    ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 22 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 30 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    5.979,
-    49.441,
-    9.1
+    4.621,
+    8.415,
+    3.38
    ]
   },
   {
@@ -5086,22 +5242,22 @@
    "parca": "klips_kat_11",
    "karsi": "carrier_rear",
    "nokta": [
-    4.24,
-    49.79,
-    9.38
+    1.93,
+    49.78,
+    4.2
    ],
    "eksen": [
-    0.286,
-    -0.548,
-    0.786
+    0.048,
+    -0.04,
+    0.998
    ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 13 mm)",
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 2 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    4.272,
-    49.873,
-    9.434
+    1.998,
+    49.858,
+    4.2
    ]
   },
   {
@@ -5252,24 +5408,24 @@
    "id": "k_klips_arka_1",
    "tur": "yapistirma",
    "parca": "klips_arka_1",
-   "karsi": "frame_kulak_arka",
+   "karsi": "carrier_rear",
    "nokta": [
-    7.19,
-    49.76,
-    8.66
+    6.73,
+    49.11,
+    9.59
    ],
    "eksen": [
-    0.47,
-    -0.865,
-    -0.176
+    -0.075,
+    0.891,
+    0.447
    ],
-   "olcu": "tek baski: frame_kulak_arka parcasinin kendi kablo eyeri (direk 3 mm)",
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 5 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    7.26,
-    49.798,
-    8.595
+    6.659,
+    49.074,
+    9.646
    ]
   },
   {
@@ -5278,22 +5434,22 @@
    "parca": "klips_arka_2",
    "karsi": "carrier_rear",
    "nokta": [
-    9.26,
+    9.27,
     51.49,
-    9.78
+    9.82
    ],
    "eksen": [
-    0.126,
-    0.865,
-    -0.485
+    -0.029,
+    0.928,
+    -0.371
    ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 21 mm, egik kok)",
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 20 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    9.246,
-    51.495,
-    9.89
+    9.242,
+    51.496,
+    9.922
    ]
   },
   {
@@ -5302,22 +5458,70 @@
    "parca": "klips_arka_3",
    "karsi": "carrier_rear",
    "nokta": [
-    -7.51,
-    52.81,
-    9.82
+    -4.86,
+    49.71,
+    9.28
    ],
    "eksen": [
-    -0.018,
-    0.999,
-    0.051
+    0.245,
+    -0.158,
+    0.957
    ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 28 mm)",
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 13 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -7.582,
-    52.814,
-    9.751
+    -4.851,
+    49.813,
+    9.287
+   ]
+  },
+  {
+   "id": "k_klips_arka_4",
+   "tur": "yapistirma",
+   "parca": "klips_arka_4",
+   "karsi": "carrier_rear",
+   "nokta": [
+    -9.45,
+    51.52,
+    9.75
+   ],
+   "eksen": [
+    -0.04,
+    0.866,
+    -0.499
+   ],
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 21 mm, egik kok)",
+   "asama": "tezgah",
+   "butunlesik": true,
+   "arayuz": [
+    -9.455,
+    51.521,
+    9.634
+   ]
+  },
+  {
+   "id": "k_klips_arka_5",
+   "tur": "yapistirma",
+   "parca": "klips_arka_5",
+   "karsi": "carrier_rear",
+   "nokta": [
+    -6.88,
+    50.41,
+    9.72
+   ],
+   "eksen": [
+    0.641,
+    -0.019,
+    0.768
+   ],
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 4 mm, egik kok)",
+   "asama": "tezgah",
+   "butunlesik": true,
+   "arayuz": [
+    -6.829,
+    50.507,
+    9.768
    ]
   },
   {
@@ -5326,8 +5530,8 @@
    "parca": "klips_kat_18",
    "karsi": "deck_plate",
    "nokta": [
-    4.53,
-    19.51,
+    2.79,
+    21.25,
     7.4
    ],
    "eksen": [
@@ -5335,12 +5539,12 @@
     0.254,
     -0.938
    ],
-   "olcu": "tek baski: deck_plate parcasinin kendi kablo eyeri (direk 16 mm)",
+   "olcu": "tek baski: deck_plate parcasinin kendi kablo eyeri (direk 25 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    4.604,
-    19.579,
+    2.862,
+    21.316,
     7.4
    ]
   },
@@ -5350,21 +5554,21 @@
    "parca": "klips_kat_19",
    "karsi": "deck_plate",
    "nokta": [
-    2.81,
-    21.47,
+    4.82,
+    19.27,
     7.4
    ],
    "eksen": [
-    -0.158,
-    0.259,
+    -0.176,
+    0.246,
     -0.953
    ],
-   "olcu": "tek baski: deck_plate parcasinin kendi kablo eyeri (direk 26 mm)",
+   "olcu": "tek baski: deck_plate parcasinin kendi kablo eyeri (direk 15 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    2.89,
-    21.528,
+    4.897,
+    19.329,
     7.4
    ]
   },
@@ -5446,22 +5650,22 @@
    "parca": "klips_on_4",
    "karsi": "carrier_front",
    "nokta": [
-    5.97,
-    4.32,
-    5.59
+    2.62,
+    5.05,
+    6.79
    ],
    "eksen": [
-    0.04,
-    -0.981,
-    -0.19
+    0.049,
+    -0.997,
+    0.062
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 22 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 10 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    5.93,
-    4.319,
-    5.495
+    2.703,
+    5.05,
+    6.724
    ]
   },
   {
@@ -5470,22 +5674,22 @@
    "parca": "klips_on_5",
    "karsi": "carrier_front",
    "nokta": [
-    8.41,
-    3.92,
-    5.11
+    8.43,
+    3.63,
+    6.52
    ],
    "eksen": [
-    0.156,
-    -0.987,
-    0.044
+    0.303,
+    -0.874,
+    0.381
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 29 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 34 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    8.363,
-    3.901,
-    5.024
+    8.383,
+    3.62,
+    6.421
    ]
   },
   {
@@ -5494,22 +5698,22 @@
    "parca": "klips_on_6",
    "karsi": "carrier_front",
    "nokta": [
-    2.72,
-    5.05,
-    6.73
+    4.74,
+    8.56,
+    6.61
    ],
    "eksen": [
-    0.144,
-    -0.989,
-    -0.007
+    -0.088,
+    0.993,
+    0.075
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 10 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 22 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    2.796,
-    5.05,
-    6.672
+    4.784,
+    8.605,
+    6.701
    ]
   },
   {
@@ -5518,22 +5722,22 @@
    "parca": "klips_on_7",
    "karsi": "carrier_front",
    "nokta": [
-    4.46,
-    2.31,
-    6.45
+    10.71,
+    5.29,
+    5.3
    ],
    "eksen": [
-    0.345,
-    -0.901,
-    0.265
+    0.382,
+    -0.721,
+    0.577
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 14 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 23 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    4.367,
-    2.275,
-    6.437
+    10.684,
+    5.231,
+    5.226
    ]
   },
   {
@@ -5542,22 +5746,22 @@
    "parca": "klips_on_8",
    "karsi": "carrier_front",
    "nokta": [
-    1.27,
-    4.75,
-    6.04
+    2.57,
+    4.93,
+    6.9
    ],
    "eksen": [
-    0.0,
-    -1.0,
-    0.0
+    -0.127,
+    0.065,
+    -0.99
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 13 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 6 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    1.37,
-    4.75,
-    6.044
+    2.632,
+    5.009,
+    6.9
    ]
   },
   {
@@ -5566,22 +5770,22 @@
    "parca": "klips_on_9",
    "karsi": "carrier_front",
    "nokta": [
-    -3.2,
-    4.29,
-    6.79
+    4.72,
+    2.04,
+    6.23
    ],
    "eksen": [
-    0.141,
-    0.234,
-    -0.962
+    0.383,
+    -0.922,
+    0.05
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 2 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 18 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -3.131,
-    4.222,
-    6.787
+    4.628,
+    2.003,
+    6.234
    ]
   },
   {
@@ -5590,22 +5794,22 @@
    "parca": "klips_on_10",
    "karsi": "carrier_front",
    "nokta": [
-    -3.71,
-    4.75,
-    4.97
+    -2.57,
+    4.93,
+    6.9
    ],
    "eksen": [
-    0.259,
-    0.966,
-    0.013
+    0.127,
+    0.065,
+    -0.99
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 12 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 6 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -3.608,
-    4.75,
-    4.97
+    -2.506,
+    4.853,
+    6.9
    ]
   },
   {
@@ -5614,22 +5818,22 @@
    "parca": "klips_on_11",
    "karsi": "carrier_front",
    "nokta": [
-    -1.27,
-    4.75,
-    6.12
+    -4.72,
+    2.04,
+    6.23
    ],
    "eksen": [
-    0.0,
-    -1.0,
-    0.0
+    -0.382,
+    -0.923,
+    0.05
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 13 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 18 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -1.17,
-    4.75,
-    6.122
+    -4.81,
+    2.082,
+    6.232
    ]
   },
   {
@@ -5638,22 +5842,22 @@
    "parca": "klips_on_12",
    "karsi": "carrier_front",
    "nokta": [
-    -5.97,
-    4.32,
-    5.59
+    -2.62,
+    5.05,
+    6.79
    ],
    "eksen": [
-    -0.04,
-    -0.981,
-    -0.19
+    -0.049,
+    -0.997,
+    0.062
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 22 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 10 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -6.02,
-    4.319,
-    5.677
+    -2.546,
+    5.05,
+    6.849
    ]
   },
   {
@@ -5662,22 +5866,22 @@
    "parca": "klips_on_13",
    "karsi": "carrier_front",
    "nokta": [
-    -8.41,
-    3.92,
-    5.11
+    -8.43,
+    3.63,
+    6.52
    ],
    "eksen": [
-    -0.156,
-    -0.987,
-    0.044
+    -0.303,
+    -0.874,
+    0.381
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 29 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 34 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
     -8.447,
-    3.932,
-    5.203
+    3.73,
+    6.576
    ]
   },
   {
@@ -5686,22 +5890,22 @@
    "parca": "klips_on_14",
    "karsi": "carrier_front",
    "nokta": [
-    -2.7,
-    5.05,
-    6.75
+    -4.74,
+    8.56,
+    6.61
    ],
    "eksen": [
-    -0.125,
-    -0.992,
-    0.009
+    0.088,
+    0.993,
+    0.075
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 10 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 22 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -2.618,
-    5.05,
-    6.812
+    -4.697,
+    8.563,
+    6.519
    ]
   },
   {
@@ -5710,22 +5914,22 @@
    "parca": "klips_on_15",
    "karsi": "carrier_front",
    "nokta": [
-    2.97,
-    4.75,
-    6.32
+    -10.71,
+    5.29,
+    5.3
    ],
    "eksen": [
-    0.177,
-    0.937,
-    -0.301
+    -0.382,
+    -0.721,
+    0.577
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 9 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 23 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    3.056,
-    4.75,
-    6.372
+    -10.746,
+    5.349,
+    5.378
    ]
   },
   {
@@ -5734,70 +5938,46 @@
    "parca": "klips_on_16",
    "karsi": "carrier_front",
    "nokta": [
-    -0.02,
+    1.86,
     4.75,
-    6.57
+    6.38
    ],
    "eksen": [
-    -0.12,
-    -0.957,
-    -0.264
+    0.098,
+    0.956,
+    -0.278
    ],
-   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 12 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 10 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    0.069,
+    1.946,
     4.75,
-    6.532
+    6.421
    ]
   },
   {
-   "id": "k_klips_arka_4",
+   "id": "k_klips_on_17",
    "tur": "yapistirma",
-   "parca": "klips_arka_4",
-   "karsi": "carrier_rear",
+   "parca": "klips_on_17",
+   "karsi": "carrier_front",
    "nokta": [
-    7.1,
-    51.86,
-    6.98
+    0.88,
+    4.89,
+    7.55
    ],
    "eksen": [
-    -0.077,
-    0.988,
-    0.136
+    -0.147,
+    0.186,
+    -0.972
    ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 29 mm)",
+   "olcu": "tek baski: carrier_front parcasinin kendi kablo eyeri (direk 2 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    7.115,
-    51.861,
-    7.08
-   ]
-  },
-  {
-   "id": "k_klips_arka_5",
-   "tur": "yapistirma",
-   "parca": "klips_arka_5",
-   "karsi": "carrier_rear",
-   "nokta": [
-    11.6,
-    52.81,
-    9.74
-   ],
-   "eksen": [
-    -0.206,
-    0.961,
-    0.184
-   ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 11 mm)",
-   "asama": "tezgah",
-   "butunlesik": true,
-   "arayuz": [
-    11.523,
-    52.814,
-    9.806
+    0.955,
+    4.948,
+    7.55
    ]
   },
   {
@@ -5806,22 +5986,22 @@
    "parca": "klips_arka_6",
    "karsi": "carrier_rear",
    "nokta": [
-    6.9,
-    52.83,
-    9.67
+    7.37,
+    51.82,
+    6.97
    ],
    "eksen": [
-    -0.79,
-    0.229,
-    0.569
+    0.01,
+    0.991,
+    0.136
    ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 42 mm, egik kok)",
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 29 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    6.591,
-    52.814,
-    9.894
+    7.387,
+    51.813,
+    7.066
    ]
   },
   {
@@ -5830,22 +6010,22 @@
    "parca": "klips_arka_7",
    "karsi": "carrier_rear",
    "nokta": [
-    6.31,
-    51.7,
-    4.17
+    9.98,
+    51.85,
+    8.4
    ],
    "eksen": [
-    -0.798,
-    0.407,
-    -0.445
+    -0.743,
+    0.052,
+    0.667
    ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 35 mm, egik kok)",
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 6 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    6.18,
-    51.763,
-    4.209
+    9.974,
+    51.751,
+    8.4
    ]
   },
   {
@@ -5854,22 +6034,22 @@
    "parca": "klips_arka_8",
    "karsi": "carrier_rear",
    "nokta": [
-    6.6,
-    50.34,
-    9.37
+    5.94,
+    51.51,
+    4.13
    ],
    "eksen": [
-    0.168,
-    -0.073,
-    0.983
+    -0.817,
+    0.335,
+    -0.47
    ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 30 mm)",
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 38 mm, egik kok)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    6.632,
-    50.242,
-    9.356
+    5.942,
+    51.509,
+    4.129
    ]
   },
   {
@@ -5878,28 +6058,52 @@
    "parca": "klips_arka_9",
    "karsi": "carrier_rear",
    "nokta": [
-    9.92,
-    51.7,
-    8.4
+    6.33,
+    49.49,
+    9.1
    ],
    "eksen": [
-    -0.029,
-    -0.0,
-    1.0
+    0.102,
+    -0.125,
+    0.987
    ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 24 mm)",
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 22 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    9.919,
-    51.604,
-    8.4
+    6.336,
+    49.388,
+    9.1
    ]
   },
   {
    "id": "k_klips_arka_10",
    "tur": "yapistirma",
    "parca": "klips_arka_10",
+   "karsi": "carrier_rear",
+   "nokta": [
+    9.94,
+    51.62,
+    8.4
+   ],
+   "eksen": [
+    -0.005,
+    -0.002,
+    1.0
+   ],
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 24 mm)",
+   "asama": "tezgah",
+   "butunlesik": true,
+   "arayuz": [
+    9.988,
+    51.536,
+    8.4
+   ]
+  },
+  {
+   "id": "k_klips_arka_11",
+   "tur": "yapistirma",
+   "parca": "klips_arka_11",
    "karsi": "carrier_rear",
    "nokta": [
     -9.73,
@@ -5921,9 +6125,9 @@
    ]
   },
   {
-   "id": "k_klips_arka_11",
+   "id": "k_klips_arka_12",
    "tur": "yapistirma",
-   "parca": "klips_arka_11",
+   "parca": "klips_arka_12",
    "karsi": "carrier_rear",
    "nokta": [
     -6.3,
@@ -5945,51 +6149,27 @@
    ]
   },
   {
-   "id": "k_klips_arka_12",
-   "tur": "yapistirma",
-   "parca": "klips_arka_12",
-   "karsi": "carrier_rear",
-   "nokta": [
-    -6.05,
-    52.36,
-    8.52
-   ],
-   "eksen": [
-    -0.643,
-    0.738,
-    0.204
-   ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 10 mm)",
-   "asama": "tezgah",
-   "butunlesik": true,
-   "arayuz": [
-    -6.109,
-    52.322,
-    8.596
-   ]
-  },
-  {
    "id": "k_klips_arka_13",
    "tur": "yapistirma",
    "parca": "klips_arka_13",
    "karsi": "carrier_rear",
    "nokta": [
-    -1.06,
-    49.5,
-    9.5
+    -4.53,
+    49.2,
+    9.2
    ],
    "eksen": [
-    0.207,
-    -0.192,
-    -0.959
+    -0.228,
+    0.972,
+    -0.064
    ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 3 mm)",
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 6 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -1.022,
-    49.592,
-    9.5
+    -4.554,
+    49.2,
+    9.296
    ]
   },
   {
@@ -5998,22 +6178,46 @@
    "parca": "klips_arka_14",
    "karsi": "carrier_rear",
    "nokta": [
-    -3.97,
-    49.96,
-    9.32
+    -4.43,
+    49.47,
+    9.1
    ],
    "eksen": [
-    -0.538,
-    -0.834,
-    0.12
+    0.033,
+    -0.258,
+    0.965
    ],
-   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 11 mm, egik kok)",
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 21 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -4.176,
-    49.6,
-    9.269
+    -4.435,
+    49.578,
+    9.1
+   ]
+  },
+  {
+   "id": "k_klips_arka_15",
+   "tur": "yapistirma",
+   "parca": "klips_arka_15",
+   "karsi": "carrier_rear",
+   "nokta": [
+    -1.55,
+    49.39,
+    9.52
+   ],
+   "eksen": [
+    -0.063,
+    0.359,
+    -0.931
+   ],
+   "olcu": "tek baski: carrier_rear parcasinin kendi kablo eyeri (direk 12 mm)",
+   "asama": "tezgah",
+   "butunlesik": true,
+   "arayuz": [
+    -1.582,
+    49.493,
+    9.532
    ]
   },
   {
@@ -6022,22 +6226,22 @@
    "parca": "klips_kaput_1",
    "karsi": "body_hood",
    "nokta": [
-    0.72,
-    30.09,
-    13.22
+    0.92,
+    29.6,
+    13.18
    ],
    "eksen": [
-    0.284,
-    0.07,
-    0.956
+    0.338,
+    -0.03,
+    0.941
    ],
-   "olcu": "tek baski: body_hood parcasinin kendi kablo eyeri (direk 23 mm)",
+   "olcu": "tek baski: body_hood parcasinin kendi kablo eyeri (direk 26 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    0.77,
-    30.008,
-    13.216
+    0.931,
+    29.505,
+    13.176
    ]
   },
   {
@@ -6046,22 +6250,46 @@
    "parca": "klips_kaput_2",
    "karsi": "body_hood",
    "nokta": [
-    -1.48,
-    29.35,
-    13.14
+    0.81,
+    29.61,
+    13.19
    ],
    "eksen": [
-    0.378,
-    -0.514,
-    0.77
+    -0.188,
+    -0.138,
+    0.972
    ],
-   "olcu": "tek baski: body_hood parcasinin kendi kablo eyeri (direk 12 mm, egik kok)",
+   "olcu": "tek baski: body_hood parcasinin kendi kablo eyeri (direk 26 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -1.555,
-    29.281,
-    13.128
+    0.845,
+    29.515,
+    13.181
+   ]
+  },
+  {
+   "id": "k_klips_kaput_3",
+   "tur": "yapistirma",
+   "parca": "klips_kaput_3",
+   "karsi": "body_hood",
+   "nokta": [
+    -2.31,
+    30.58,
+    13.17
+   ],
+   "eksen": [
+    0.055,
+    -0.353,
+    0.934
+   ],
+   "olcu": "tek baski: body_hood parcasinin kendi kablo eyeri (direk 3 mm)",
+   "asama": "tezgah",
+   "butunlesik": true,
+   "arayuz": [
+    -2.399,
+    30.545,
+    13.164
    ]
   },
   {
@@ -6190,21 +6418,21 @@
    "parca": "klips_kat_23",
    "karsi": "deck_plate",
    "nokta": [
-    -7.53,
-    37.39,
+    -7.86,
+    37.4,
     7.4
    ],
    "eksen": [
-    -0.045,
-    0.005,
+    -0.046,
+    -0.001,
     -0.999
    ],
    "olcu": "tek baski: deck_plate parcasinin kendi kablo eyeri (direk 8 mm)",
    "asama": "tezgah",
    "butunlesik": true,
    "arayuz": [
-    -7.518,
-    37.488,
+    -7.858,
+    37.505,
     7.4
    ]
   },
@@ -6364,12 +6592,12 @@
    "parca": "park_klips_U1_B",
    "karsi": "frame_nose_cradle",
    "nokta": [
-    4.869,
+    -4.869,
     9.396,
     3.3
    ],
    "eksen": [
-    -0.901,
+    0.901,
     -0.434,
     -0.0
    ],
@@ -6400,13 +6628,13 @@
    "parca": "park_klips_U2_B",
    "karsi": "frame_nodes",
    "nokta": [
-    2.62,
-    43.8,
-    10.892
+    0.0,
+    44.8,
+    10.556
    ],
    "eksen": [
     -0.0,
-    1.0,
+    -1.0,
     -0.0
    ],
    "olcu": "boruya gecen park klipsi",
@@ -6477,9 +6705,9 @@
     10.675
    ],
    "eksen": [
-    0.623,
-    -0.041,
-    0.781
+    0.901,
+    -0.023,
+    0.433
    ],
    "olcu": "boruya gecen park klipsi",
    "asama": "tezgah"
@@ -6508,14 +6736,14 @@
    "parca": "park_klips_X4L_B",
    "karsi": "frame_nodes",
    "nokta": [
-    8.756,
-    48.456,
-    10.45
+    8.36,
+    48.48,
+    3.0
    ],
    "eksen": [
-    -0.0,
-    -0.0,
-    -1.0
+    0.799,
+    -0.601,
+    -0.0
    ],
    "olcu": "boruya gecen park klipsi",
    "asama": "tezgah"
@@ -6586,8 +6814,8 @@
    ],
    "eksen": [
     -0.0,
-    -1.0,
-    -0.0
+    -0.0,
+    1.0
    ],
    "olcu": "boruya gecen park klipsi",
    "asama": "tezgah"
@@ -6635,12 +6863,12 @@
    "karsi": "frame_nodes",
    "nokta": [
     0.1,
-    34.3,
+    33.3,
     11.68
    ],
    "eksen": [
     -0.0,
-    -1.0,
+    1.0,
     -0.0
    ],
    "olcu": "boruya gecen park klipsi",
@@ -6884,7 +7112,12 @@
     1.0
    ],
    "olcu": "kafesle tek baski",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    -12.405,
+    35.65,
+    5.132
+   ]
   },
   {
    "id": "b_frame_kulak_arka",
@@ -6902,7 +7135,12 @@
     1.0
    ],
    "olcu": "kafesle tek baski",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    -8.608,
+    48.517,
+    8.6
+   ]
   },
   {
    "id": "b_frame_kulak_haunch_L",
@@ -6920,7 +7158,12 @@
     1.0
    ],
    "olcu": "kafesle tek baski",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    7.525,
+    44.709,
+    11.056
+   ]
   },
   {
    "id": "b_boru_haunch_L",
@@ -6956,7 +7199,12 @@
     1.0
    ],
    "olcu": "kafesle tek baski",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    -7.525,
+    44.709,
+    11.056
+   ]
   },
   {
    "id": "b_frame_kulak_kat",
@@ -6964,7 +7212,7 @@
    "parca": "frame_kulak_kat",
    "karsi": "frame_hoops",
    "nokta": [
-    12.36,
+    -12.36,
     20.3,
     8.48
    ],
@@ -6974,7 +7222,12 @@
     1.0
    ],
    "olcu": "kafesle tek baski",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    -12.049,
+    35.625,
+    8.067
+   ]
   },
   {
    "id": "b_boru_kat",
@@ -7010,7 +7263,12 @@
     1.0
    ],
    "olcu": "kafesle tek baski",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    7.56,
+    17.04,
+    10.436
+   ]
   },
   {
    "id": "b_boru_nose_L",
@@ -7046,7 +7304,12 @@
     1.0
    ],
    "olcu": "kafesle tek baski",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    -7.56,
+    17.04,
+    10.436
+   ]
   },
   {
    "id": "b_boru_nose_R",
@@ -7082,7 +7345,12 @@
     1.0
    ],
    "olcu": "kafesle tek baski",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    -4.615,
+    9.6,
+    9.606
+   ]
   },
   {
    "id": "b_boru_side_L",
@@ -7126,7 +7394,7 @@
    "parca": "frame_kulak_yan_L",
    "karsi": "frame_hoops",
    "nokta": [
-    11.65,
+    11.6,
     28.2,
     3.05
    ],
@@ -7136,7 +7404,12 @@
     1.0
    ],
    "olcu": "kafesle tek baski",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    11.377,
+    28.21,
+    3.05
+   ]
   },
   {
    "id": "b_frame_kulak_yan_R",
@@ -7144,7 +7417,7 @@
    "parca": "frame_kulak_yan_R",
    "karsi": "frame_hoops",
    "nokta": [
-    -11.65,
+    -11.6,
     28.2,
     3.05
    ],
@@ -7154,7 +7427,12 @@
     1.0
    ],
    "olcu": "kafesle tek baski",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    -11.377,
+    28.21,
+    3.05
+   ]
   },
   {
    "id": "b_frame_kulak_yuzgec_L",
@@ -7172,7 +7450,12 @@
     1.0
    ],
    "olcu": "kafesle tek baski",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    8.694,
+    48.481,
+    8.4
+   ]
   },
   {
    "id": "b_frame_kulak_yuzgec_R",
@@ -7190,7 +7473,12 @@
     1.0
    ],
    "olcu": "kafesle tek baski",
-   "asama": "tezgah"
+   "asama": "tezgah",
+   "arayuz": [
+    -8.4,
+    48.347,
+    8.4
+   ]
   },
   {
    "id": "b_boru_nodes",
@@ -7288,7 +7576,7 @@
    "parca": "alt_panel_orta_L",
    "karsi": "frame_hoops",
    "nokta": [
-    11.994,
+    11.727,
     21.4,
     2.315
    ],
@@ -7303,7 +7591,7 @@
    "t_cm": 0.3,
    "neden": "alt yuzden, kulenin icinden",
    "arayuz": [
-    11.994,
+    11.727,
     21.4,
     2.615
    ]
@@ -7314,7 +7602,7 @@
    "parca": "alt_panel_orta_L",
    "karsi": "frame_hoops",
    "nokta": [
-    11.994,
+    11.727,
     25.0,
     2.315
    ],
@@ -7329,7 +7617,7 @@
    "t_cm": 0.3,
    "neden": "alt yuzden, kulenin icinden",
    "arayuz": [
-    11.994,
+    11.727,
     25.0,
     2.615
    ]
@@ -7340,7 +7628,7 @@
    "parca": "alt_panel_orta_L",
    "karsi": "frame_hoops",
    "nokta": [
-    11.994,
+    11.727,
     28.6,
     2.315
    ],
@@ -7355,7 +7643,7 @@
    "t_cm": 0.3,
    "neden": "alt yuzden, kulenin icinden",
    "arayuz": [
-    11.994,
+    11.727,
     28.6,
     2.615
    ]
@@ -7366,7 +7654,7 @@
    "parca": "alt_panel_orta_L",
    "karsi": "frame_hoops",
    "nokta": [
-    11.994,
+    11.727,
     32.2,
     2.315
    ],
@@ -7381,7 +7669,7 @@
    "t_cm": 0.3,
    "neden": "alt yuzden, kulenin icinden",
    "arayuz": [
-    11.994,
+    11.727,
     32.2,
     2.615
    ]
@@ -7392,7 +7680,7 @@
    "parca": "alt_panel_orta_L",
    "karsi": "frame_hoops",
    "nokta": [
-    11.994,
+    11.727,
     35.2,
     2.315
    ],
@@ -7407,7 +7695,7 @@
    "t_cm": 0.3,
    "neden": "alt yuzden, kulenin icinden",
    "arayuz": [
-    11.994,
+    11.727,
     35.2,
     2.615
    ]
@@ -7496,7 +7784,7 @@
    "parca": "alt_panel_orta_R",
    "karsi": "frame_hoops",
    "nokta": [
-    -11.994,
+    -11.727,
     21.4,
     2.315
    ],
@@ -7511,7 +7799,7 @@
    "t_cm": 0.3,
    "neden": "alt yuzden, kulenin icinden",
    "arayuz": [
-    -11.994,
+    -11.727,
     21.4,
     2.615
    ]
@@ -7522,7 +7810,7 @@
    "parca": "alt_panel_orta_R",
    "karsi": "frame_hoops",
    "nokta": [
-    -11.994,
+    -11.727,
     25.0,
     2.315
    ],
@@ -7537,7 +7825,7 @@
    "t_cm": 0.3,
    "neden": "alt yuzden, kulenin icinden",
    "arayuz": [
-    -11.994,
+    -11.727,
     25.0,
     2.615
    ]
@@ -7548,7 +7836,7 @@
    "parca": "alt_panel_orta_R",
    "karsi": "frame_hoops",
    "nokta": [
-    -11.994,
+    -11.727,
     28.6,
     2.315
    ],
@@ -7563,7 +7851,7 @@
    "t_cm": 0.3,
    "neden": "alt yuzden, kulenin icinden",
    "arayuz": [
-    -11.994,
+    -11.727,
     28.6,
     2.615
    ]
@@ -7574,7 +7862,7 @@
    "parca": "alt_panel_orta_R",
    "karsi": "frame_hoops",
    "nokta": [
-    -11.994,
+    -11.727,
     32.2,
     2.315
    ],
@@ -7589,7 +7877,7 @@
    "t_cm": 0.3,
    "neden": "alt yuzden, kulenin icinden",
    "arayuz": [
-    -11.994,
+    -11.727,
     32.2,
     2.615
    ]
@@ -7600,7 +7888,7 @@
    "parca": "alt_panel_orta_R",
    "karsi": "frame_hoops",
    "nokta": [
-    -11.994,
+    -11.727,
     35.2,
     2.315
    ],
@@ -7615,7 +7903,7 @@
    "t_cm": 0.3,
    "neden": "alt yuzden, kulenin icinden",
    "arayuz": [
-    -11.994,
+    -11.727,
     35.2,
     2.615
    ]
@@ -8140,9 +8428,9 @@
    "parca": "park_F1",
    "karsi": "carrier_front",
    "nokta": [
-    11.542,
-    4.791,
-    4.539
+    11.39,
+    4.718,
+    4.574
    ],
    "eksen": [
     -0.573,
@@ -8154,9 +8442,9 @@
    "vida": "vida_park_F1_1",
    "t_cm": 0.2,
    "arayuz": [
-    11.427,
-    4.955,
-    4.528
+    11.275,
+    4.882,
+    4.563
    ]
   },
   {
@@ -8165,9 +8453,9 @@
    "parca": "park_F1",
    "karsi": "carrier_front",
    "nokta": [
-    11.83,
-    5.47,
-    4.36
+    11.27,
+    5.12,
+    4.54
    ],
    "eksen": [
     -0.573,
@@ -8183,9 +8471,9 @@
    "parca": "park_F2",
    "karsi": "carrier_front",
    "nokta": [
-    3.902,
-    0.91,
-    4.285
+    3.889,
+    0.906,
+    4.275
    ],
    "eksen": [
     -0.258,
@@ -8197,9 +8485,9 @@
    "vida": "vida_park_F2_1",
    "t_cm": 0.2,
    "arayuz": [
-    3.85,
-    1.103,
-    4.274
+    3.837,
+    1.099,
+    4.264
    ]
   },
   {
@@ -8208,9 +8496,9 @@
    "parca": "park_F2",
    "karsi": "carrier_front",
    "nokta": [
-    3.71,
-    1.28,
-    4.35
+    3.7,
+    1.27,
+    4.34
    ],
    "eksen": [
     -0.258,
@@ -8226,9 +8514,9 @@
    "parca": "park_F3",
    "karsi": "carrier_front",
    "nokta": [
-    -3.902,
-    0.91,
-    4.285
+    -3.889,
+    0.906,
+    4.275
    ],
    "eksen": [
     0.258,
@@ -8240,9 +8528,9 @@
    "vida": "vida_park_F3_1",
    "t_cm": 0.2,
    "arayuz": [
-    -3.85,
-    1.103,
-    4.274
+    -3.837,
+    1.099,
+    4.264
    ]
   },
   {
@@ -8251,9 +8539,9 @@
    "parca": "park_F3",
    "karsi": "carrier_front",
    "nokta": [
-    -3.71,
-    1.28,
-    4.35
+    -3.7,
+    1.27,
+    4.34
    ],
    "eksen": [
     0.258,
@@ -8269,9 +8557,9 @@
    "parca": "park_F4",
    "karsi": "carrier_front",
    "nokta": [
-    -11.542,
-    4.791,
-    4.539
+    -11.39,
+    4.718,
+    4.574
    ],
    "eksen": [
     0.573,
@@ -8283,9 +8571,9 @@
    "vida": "vida_park_F4_1",
    "t_cm": 0.2,
    "arayuz": [
-    -11.427,
-    4.955,
-    4.528
+    -11.275,
+    4.882,
+    4.563
    ]
   },
   {
@@ -8294,9 +8582,9 @@
    "parca": "park_F4",
    "karsi": "carrier_front",
    "nokta": [
-    -11.83,
-    5.47,
-    4.36
+    -11.27,
+    5.12,
+    4.54
    ],
    "eksen": [
     0.573,
@@ -8337,8 +8625,8 @@
    "parca": "park_SFL",
    "karsi": "carrier_side_L",
    "nokta": [
-    12.59,
-    24.11,
+    12.56,
+    23.89,
     7.07
    ],
    "eksen": [
@@ -8466,8 +8754,8 @@
    "parca": "park_SFR",
    "karsi": "carrier_side_R",
    "nokta": [
-    -12.59,
-    24.11,
+    -12.56,
+    23.89,
     7.07
    ],
    "eksen": [
@@ -8484,9 +8772,9 @@
    "parca": "park_R1",
    "karsi": "carrier_rear",
    "nokta": [
-    12.694,
-    52.373,
-    7.163
+    13.381,
+    52.013,
+    7.115
    ],
    "eksen": [
     -0.465,
@@ -8498,9 +8786,9 @@
    "vida": "vida_park_R1_1",
    "t_cm": 0.2,
    "arayuz": [
-    12.601,
-    52.196,
-    7.16
+    13.288,
+    51.836,
+    7.112
    ]
   },
   {
@@ -8509,9 +8797,9 @@
    "parca": "park_R1",
    "karsi": "carrier_rear",
    "nokta": [
-    12.45,
-    52.05,
-    7.27
+    13.13,
+    51.69,
+    7.22
    ],
    "eksen": [
     -0.465,
@@ -8552,9 +8840,9 @@
    "parca": "park_R2",
    "karsi": "carrier_rear",
    "nokta": [
-    7.04,
-    52.18,
-    7.23
+    7.12,
+    52.17,
+    7.02
    ],
    "eksen": [
     -0.174,
@@ -8595,9 +8883,9 @@
    "parca": "park_R3",
    "karsi": "carrier_rear",
    "nokta": [
-    -7.04,
-    52.18,
-    7.23
+    -7.12,
+    52.17,
+    7.02
    ],
    "eksen": [
     0.174,
@@ -8613,9 +8901,9 @@
    "parca": "park_R4",
    "karsi": "carrier_rear",
    "nokta": [
-    -12.694,
-    52.373,
-    7.163
+    -13.381,
+    52.013,
+    7.115
    ],
    "eksen": [
     0.465,
@@ -8627,9 +8915,9 @@
    "vida": "vida_park_R4_1",
    "t_cm": 0.2,
    "arayuz": [
-    -12.601,
-    52.196,
-    7.16
+    -13.288,
+    51.836,
+    7.112
    ]
   },
   {
@@ -8638,9 +8926,9 @@
    "parca": "park_R4",
    "karsi": "carrier_rear",
    "nokta": [
-    -12.45,
-    52.05,
-    7.27
+    -13.13,
+    51.69,
+    7.22
    ],
    "eksen": [
     0.465,
@@ -8712,7 +9000,7 @@
    "nokta": [
     6.48,
     21.0,
-    2.83
+    2.43
    ],
    "eksen": [
     -0.0,
@@ -8746,9 +9034,9 @@
    "parca": "fis_sasi_M_A_A",
    "karsi": "esc",
    "nokta": [
-    3.65,
+    3.15,
     26.09,
-    3.38
+    3.29
    ],
    "eksen": [
     -0.0,
@@ -8765,8 +9053,8 @@
    "karsi": "motor_4074",
    "nokta": [
     6.03,
-    41.1,
-    3.19
+    41.19,
+    3.31
    ],
    "eksen": [
     -0.0,
@@ -8784,7 +9072,7 @@
    "nokta": [
     4.7,
     26.09,
-    3.38
+    3.29
    ],
    "eksen": [
     -0.0,
@@ -8801,7 +9089,7 @@
    "karsi": "motor_4074",
    "nokta": [
     6.03,
-    41.1,
+    41.19,
     3.96
    ],
    "eksen": [
@@ -8820,7 +9108,7 @@
    "nokta": [
     5.25,
     26.09,
-    3.38
+    3.29
    ],
    "eksen": [
     -0.0,
@@ -8837,7 +9125,7 @@
    "karsi": "motor_4074",
    "nokta": [
     6.03,
-    41.1,
+    41.19,
     4.61
    ],
    "eksen": [
@@ -8872,9 +9160,9 @@
    "parca": "fis_sasi_J_ESCS_B",
    "karsi": "esc_uclar",
    "nokta": [
-    1.26,
+    1.01,
     25.58,
-    4.15
+    3.97
    ],
    "eksen": [
     -0.0,
@@ -8908,9 +9196,9 @@
    "parca": "fis_sasi_J_STEER_B",
    "karsi": "steering",
    "nokta": [
-    -1.62,
+    -1.65,
     18.6,
-    3.79
+    3.41
    ],
    "eksen": [
     -0.0,
@@ -9053,8 +9341,8 @@
    "karsi": "port_karti",
    "nokta": [
     2.7,
-    51.88,
-    9.32
+    50.08,
+    9.77
    ],
    "eksen": [
     -1.0,
@@ -9088,14 +9376,14 @@
    "parca": "fis_kat_U1_B",
    "karsi": "camera_front",
    "nokta": [
-    1.05,
-    4.02,
-    5.04
+    -0.28,
+    2.19,
+    4.01
    ],
    "eksen": [
-    -1.0,
     -0.0,
-    -0.0
+    -0.092,
+    0.996
    ],
    "olcu": "fis kilidi (usb_a)",
    "asama": "arac"
@@ -9124,14 +9412,14 @@
    "parca": "fis_kat_U2_B",
    "karsi": "camera_rear",
    "nokta": [
-    1.5,
-    50.4,
-    8.83
+    -0.28,
+    51.17,
+    7.21
    ],
    "eksen": [
-    -1.0,
     -0.0,
-    -0.0
+    -0.016,
+    1.0
    ],
    "olcu": "fis kilidi (usb_a)",
    "asama": "arac"
@@ -9430,8 +9718,8 @@
    "parca": "fis_on_F_P1_B",
    "karsi": "park_F1",
    "nokta": [
-    11.89,
-    5.69,
+    11.69,
+    5.59,
     3.5
    ],
    "eksen": [
@@ -9538,8 +9826,8 @@
    "parca": "fis_on_F_P4_B",
    "karsi": "park_F4",
    "nokta": [
-    -11.89,
-    5.69,
+    -11.69,
+    5.59,
     3.5
    ],
    "eksen": [
@@ -10098,7 +10386,7 @@
    "nokta": [
     6.12,
     20.45,
-    2.68
+    2.59
    ],
    "eksen": [
     0,
@@ -10116,7 +10404,7 @@
    "nokta": [
     3.62,
     26.66,
-    3.22
+    3.13
    ],
    "eksen": [
     0,
@@ -10132,9 +10420,9 @@
    "parca": "kb_sasi_M_B",
    "karsi": "fis_sasi_M_B_A",
    "nokta": [
-    4.61,
+    4.29,
     26.66,
-    3.38
+    2.98
    ],
    "eksen": [
     0,
@@ -10152,7 +10440,7 @@
    "nokta": [
     5.5,
     26.66,
-    3.45
+    2.91
    ],
    "eksen": [
     0,
@@ -10168,9 +10456,9 @@
    "parca": "kb_sasi_J_ESCS",
    "karsi": "fis_sasi_J_ESCS_A",
    "nokta": [
-    4.82,
+    4.75,
     26.55,
-    7.34
+    7.17
    ],
    "eksen": [
     0,
@@ -10186,7 +10474,7 @@
    "parca": "kb_sasi_J_STEER",
    "karsi": "fis_sasi_J_STEER_A",
    "nokta": [
-    3.01,
+    2.83,
     26.89,
     7.19
    ],
@@ -10204,9 +10492,9 @@
    "parca": "kb_sasi_J_HALL",
    "karsi": "fis_sasi_J_HALL_A",
    "nokta": [
-    3.78,
-    26.29,
-    7.29
+    3.85,
+    26.44,
+    7.26
    ],
    "eksen": [
     0,
@@ -10294,7 +10582,7 @@
    "parca": "kb_kat_U2",
    "karsi": "fis_kat_U2_A",
    "nokta": [
-    4.69,
+    4.86,
     43.95,
     8.46
    ],
@@ -10349,8 +10637,8 @@
    "karsi": "fis_arka_X4L_A",
    "nokta": [
     3.5,
-    49.89,
-    8.16
+    50.01,
+    7.88
    ],
    "eksen": [
     0,
@@ -10367,8 +10655,8 @@
    "karsi": "fis_arka_X4R_A",
    "nokta": [
     -3.5,
-    49.89,
-    8.16
+    50.01,
+    8.12
    ],
    "eksen": [
     0,
@@ -10546,8 +10834,8 @@
    "parca": "kb_on_F_E5",
    "karsi": "fis_on_F_E5_A",
    "nokta": [
-    0.08,
-    5.92,
+    -0.08,
+    6.08,
     5.01
    ],
    "eksen": [
@@ -10565,8 +10853,8 @@
    "karsi": "fis_arka_R_L4_A",
    "nokta": [
     5.9,
-    48.88,
-    6.71
+    48.99,
+    6.76
    ],
    "eksen": [
     0,
@@ -10583,8 +10871,8 @@
    "karsi": "fis_arka_R_P1_A",
    "nokta": [
     3.36,
-    49.69,
-    6.97
+    49.83,
+    6.83
    ],
    "eksen": [
     0,
@@ -10656,7 +10944,7 @@
    "nokta": [
     -3.36,
     49.93,
-    7.04
+    7.2
    ],
    "eksen": [
     0,
@@ -10780,7 +11068,7 @@
    "parca": "kb_kaput_KP_LED",
    "karsi": "fis_kaput_KP_LED_A__hood",
    "nokta": [
-    -2.36,
+    -2.35,
     31.55,
     12.89
    ],
@@ -11249,7 +11537,7 @@
    "parca": "esc",
    "karsi": "chassis_plate",
    "nokta": [
-    5.65,
+    1.1,
     22.8,
     1.5
    ],
@@ -11268,9 +11556,9 @@
    "parca": "esc_uclar",
    "karsi": "esc",
    "nokta": [
-    1.3,
-    25.7,
-    4.15
+    0.8,
+    25.45,
+    3.97
    ],
    "eksen": [
     0,
@@ -11971,9 +12259,9 @@
    "parca": "cam_glass_front",
    "karsi": "body_bumper_F",
    "nokta": [
-    -1.33,
-    0.39,
-    5.56
+    0.54,
+    0.4,
+    5.52
    ],
    "eksen": [
     0,
@@ -11982,7 +12270,7 @@
    ],
    "olcu": "yapiskan bant / yuva",
    "asama": "tezgah",
-   "aralik_mm": 0.04
+   "aralik_mm": 0.0
   },
   {
    "id": "y_win_gun",
@@ -11990,9 +12278,9 @@
    "parca": "win_gun",
    "karsi": "body_bumper_F",
    "nokta": [
-    2.45,
-    0.37,
-    2.21
+    3.78,
+    0.46,
+    3.85
    ],
    "eksen": [
     0,
@@ -12001,7 +12289,7 @@
    ],
    "olcu": "yapiskan bant / yuva",
    "asama": "tezgah",
-   "aralik_mm": 0.04
+   "aralik_mm": 0.05
   },
   {
    "id": "g_hinge_tongue_deck",
@@ -12066,9 +12354,9 @@
    "parca": "carrier_hood",
    "karsi": "body_hood",
    "nokta": [
-    -0.27,
-    23.36,
-    12.29
+    -0.29,
+    25.99,
+    12.56
    ],
    "eksen": [
     0,
@@ -12083,11 +12371,11 @@
    "id": "y_cob_hood",
    "tur": "yapistirma",
    "parca": "cob_hood",
-   "karsi": "body_hood",
+   "karsi": "carrier_hood",
    "nokta": [
-    -0.17,
-    18.18,
-    11.7
+    -0.0,
+    21.84,
+    12.1
    ],
    "eksen": [
     0,
@@ -12096,7 +12384,7 @@
    ],
    "olcu": "yapiskan bant / yuva",
    "asama": "tezgah",
-   "aralik_mm": 0.2
+   "aralik_mm": 0.0
   },
   {
    "id": "g_hinge_tongue_hood",
@@ -12219,8 +12507,8 @@
    "karsi": "carrier_front",
    "nokta": [
     1.78,
-    0.74,
-    6.51
+    0.73,
+    6.55
    ],
    "eksen": [
     0,
@@ -12256,9 +12544,9 @@
    "parca": "led_v",
    "karsi": "carrier_front",
    "nokta": [
-    -1.78,
-    0.74,
-    6.43
+    1.79,
+    0.73,
+    6.41
    ],
    "eksen": [
     0,
@@ -12273,11 +12561,11 @@
    "id": "g_charge_port",
    "tur": "gecme",
    "parca": "charge_port",
-   "karsi": "camera_rear",
+   "karsi": "port_karti",
    "nokta": [
     0.0,
-    50.88,
-    10.05
+    51.93,
+    10.02
    ],
    "eksen": [
     0,
@@ -12294,9 +12582,9 @@
    "parca": "cob_rear",
    "karsi": "carrier_rear",
    "nokta": [
-    0.07,
-    53.26,
-    10.25
+    -12.59,
+    53.48,
+    9.79
    ],
    "eksen": [
     0,
@@ -12313,9 +12601,9 @@
    "parca": "led_tail",
    "karsi": "carrier_rear",
    "nokta": [
-    0.06,
-    53.38,
-    10.02
+    0.01,
+    53.37,
+    9.86
    ],
    "eksen": [
     0,
@@ -12330,11 +12618,11 @@
    "id": "y_sarj_halka",
    "tur": "yapistirma",
    "parca": "sarj_halka",
-   "karsi": "charge_port",
+   "karsi": "port_karti",
    "nokta": [
-    0.0,
-    52.4,
-    10.63
+    -1.1,
+    51.32,
+    10.02
    ],
    "eksen": [
     0,
@@ -12351,9 +12639,9 @@
    "parca": "cob_side_L",
    "karsi": "carrier_side_L",
    "nokta": [
-    12.2,
-    25.49,
-    5.67
+    12.12,
+    25.55,
+    4.58
    ],
    "eksen": [
     0,
@@ -12370,9 +12658,9 @@
    "parca": "led_gill_L",
    "karsi": "carrier_side_L",
    "nokta": [
-    12.68,
+    12.66,
     22.95,
-    4.52
+    4.27
    ],
    "eksen": [
     0,
@@ -12408,9 +12696,9 @@
    "parca": "cob_side_R",
    "karsi": "carrier_side_R",
    "nokta": [
-    -12.22,
-    25.61,
-    5.95
+    -12.12,
+    25.55,
+    4.58
    ],
    "eksen": [
     0,
@@ -12427,9 +12715,9 @@
    "parca": "led_gill_R",
    "karsi": "carrier_side_R",
    "nokta": [
-    -12.68,
-    22.95,
-    4.52
+    -12.96,
+    24.11,
+    7.03
    ],
    "eksen": [
     0,
@@ -12484,9 +12772,9 @@
    "parca": "led_fin_L",
    "karsi": "fin_L",
    "nokta": [
-    12.88,
-    48.14,
-    13.27
+    12.89,
+    53.43,
+    14.62
    ],
    "eksen": [
     0,
@@ -12522,9 +12810,9 @@
    "parca": "led_fin_R",
    "karsi": "fin_R",
    "nokta": [
-    -12.88,
-    48.14,
-    13.27
+    -12.89,
+    53.43,
+    14.62
    ],
    "eksen": [
     0,
@@ -12542,7 +12830,7 @@
    "karsi": "battery_tray",
    "nokta": [
     -2.3,
-    33.35,
+    33.25,
     1.8
    ],
    "eksen": [
@@ -12745,6 +13033,11 @@
      0.0,
      0.0
     ],
+    "park": [
+     -2.6,
+     34.6,
+     6.9
+    ],
     "dugum": [
      "^fis_pil_J_BAL_B$"
     ]
@@ -12801,7 +13094,7 @@
     "nokta": [
      6.2,
      21.0,
-     2.67
+     2.59
     ],
     "yon": [
      0.0,
@@ -12842,7 +13135,7 @@
     "nokta": [
      3.4,
      26.11,
-     3.22
+     3.13
     ],
     "yon": [
      0.0,
@@ -12857,7 +13150,7 @@
     "parca": "motor_4074",
     "nokta": [
      6.35,
-     41.1,
+     41.19,
      3.25
     ],
     "yon": [
@@ -12883,7 +13176,7 @@
     "nokta": [
      4.45,
      26.11,
-     3.22
+     3.13
     ],
     "yon": [
      0.0,
@@ -12898,7 +13191,7 @@
     "parca": "motor_4074",
     "nokta": [
      6.35,
-     41.1,
+     41.19,
      3.9
     ],
     "yon": [
@@ -12924,7 +13217,7 @@
     "nokta": [
      5.5,
      26.11,
-     3.22
+     3.13
     ],
     "yon": [
      0.0,
@@ -12939,7 +13232,7 @@
     "parca": "motor_4074",
     "nokta": [
      6.35,
-     41.1,
+     41.19,
      4.55
     ],
     "yon": [
@@ -12979,9 +13272,9 @@
    "b": {
     "parca": "esc_uclar",
     "nokta": [
-     1.17,
+     0.92,
      25.7,
-     4.15
+     3.97
     ],
     "yon": [
      0.0,
@@ -13020,7 +13313,7 @@
    "b": {
     "parca": "steering",
     "nokta": [
-     -1.62,
+     -1.65,
      18.6,
      3.6
     ],
@@ -13210,8 +13503,8 @@
     "parca": "port_karti",
     "nokta": [
      2.7,
-     50.88,
-     9.54
+     51.08,
+     9.55
     ],
     "yon": [
      1.0,
@@ -13260,17 +13553,17 @@
    "b": {
     "parca": "camera_front",
     "nokta": [
-     1.05,
-     4.11,
-     5.45
+     0.0,
+     2.12,
+     4.01
     ],
     "yon": [
-     1.0,
      0.0,
-     0.0
+     0.092,
+     -0.996
     ],
     "park": [
-     4.87,
+     -4.87,
      9.4,
      3.3
     ],
@@ -13311,19 +13604,19 @@
    "b": {
     "parca": "camera_rear",
     "nokta": [
-     1.5,
-     50.54,
-     8.45
+     0.0,
+     51.1,
+     7.2
     ],
     "yon": [
-     1.0,
      0.0,
-     0.0
+     0.016,
+     -1.0
     ],
     "park": [
-     2.62,
-     43.8,
-     10.89
+     0.0,
+     44.8,
+     10.56
     ],
     "dugum": [
      "^fis_kat_U2_B$"
@@ -13474,9 +13767,9 @@
      0.0
     ],
     "park": [
-     8.76,
-     48.46,
-     10.45
+     8.36,
+     48.48,
+     3.0
     ],
     "dugum": [
      "^fis_arka_X4L_B$"
@@ -13658,7 +13951,7 @@
     ],
     "park": [
      0.1,
-     34.3,
+     33.3,
      11.68
     ],
     "dugum": [
@@ -13752,8 +14045,8 @@
    "b": {
     "parca": "park_F1",
     "nokta": [
-     11.88,
-     5.7,
+     11.68,
+     5.59,
      3.65
     ],
     "yon": [
@@ -13875,8 +14168,8 @@
    "b": {
     "parca": "park_F4",
     "nokta": [
-     -11.88,
-     5.7,
+     -11.68,
+     5.59,
      3.65
     ],
     "yon": [
@@ -13957,14 +14250,14 @@
    "b": {
     "parca": "body_haunch_L",
     "nokta": [
-     12.84,
+     13.13,
      51.99,
      10.35
     ],
     "yon": [
-     -0.812,
-     -0.301,
-     -0.501
+     -0.736,
+     -0.133,
+     -0.664
     ]
    },
    "aile": "nanofit_1",
@@ -14151,16 +14444,16 @@
     ]
    },
    "b": {
-    "parca": "body_airbrake",
+    "parca": "port_karti",
     "nokta": [
-     0.89,
-     51.12,
-     10.47
+     -0.6,
+     50.43,
+     10.04
     ],
     "yon": [
-     -0.0,
-     -1.0,
-     -0.0
+     0.0,
+     -0.894,
+     0.447
     ]
    },
    "aile": "xh",
@@ -14417,11 +14710,11 @@
     ]
    },
    "b": {
-    "parca": "carrier_hood",
+    "parca": "body_hood",
     "nokta": [
      3.27,
      28.6,
-     12.59
+     12.99
     ],
     "yon": [
      0.0,
@@ -14704,7 +14997,7 @@
    "ad": "J_ESC",
    "sinif": "sasi",
    "kanalda": false,
-   "boy_cm": 13.3,
+   "boy_cm": 13.4,
    "dugum": [
     "^kb_sasi_J_ESC(_\\d+)?(__\\w+)?$",
     "^fis_sasi_J_ESC_[AB](__\\w+)?$"
@@ -14715,8 +15008,8 @@
    "cap_mm": 10.5,
    "park": [
     6.02,
-    18.99,
-    7.02
+    19.01,
+    7.01
    ]
   },
   {
@@ -14734,7 +15027,7 @@
    "cap_mm": 4.5,
    "park": [
     6.35,
-    37.77,
+    37.86,
     3.25
    ]
   },
@@ -14742,7 +15035,7 @@
    "ad": "M_B",
    "sinif": "sasi",
    "kanalda": false,
-   "boy_cm": 15.3,
+   "boy_cm": 15.4,
    "dugum": [
     "^kb_sasi_M_B(_\\d+)?(__\\w+)?$",
     "^fis_sasi_M_B_[AB](__\\w+)?$"
@@ -14753,7 +15046,7 @@
    "cap_mm": 4.5,
    "park": [
     6.35,
-    37.77,
+    37.86,
     3.9
    ]
   },
@@ -14761,7 +15054,7 @@
    "ad": "M_C",
    "sinif": "sasi",
    "kanalda": false,
-   "boy_cm": 15.4,
+   "boy_cm": 15.5,
    "dugum": [
     "^kb_sasi_M_C(_\\d+)?(__\\w+)?$",
     "^fis_sasi_M_C_[AB](__\\w+)?$"
@@ -14772,7 +15065,7 @@
    "cap_mm": 4.5,
    "park": [
     6.35,
-    37.73,
+    37.82,
     4.55
    ]
   },
@@ -14780,7 +15073,7 @@
    "ad": "J_ESCS",
    "sinif": "sasi",
    "kanalda": false,
-   "boy_cm": 7.6,
+   "boy_cm": 8.2,
    "dugum": [
     "^kb_sasi_J_ESCS(_\\d+)?(__\\w+)?$",
     "^fis_sasi_J_ESCS_[AB](__\\w+)?$"
@@ -14790,9 +15083,9 @@
    "b": "esc_uclar",
    "cap_mm": 2.0,
    "park": [
-    3.42,
-    24.53,
-    6.65
+    1.41,
+    25.46,
+    5.94
    ]
   },
   {
@@ -14809,7 +15102,7 @@
    "b": "steering",
    "cap_mm": 2.5,
    "park": [
-    -1.52,
+    -1.54,
     20.5,
     3.68
    ]
@@ -14828,9 +15121,9 @@
    "b": "hall_sensor",
    "cap_mm": 2.0,
    "park": [
-    -2.47,
-    35.74,
-    3.98
+    -2.45,
+    35.73,
+    3.99
    ]
   },
   {
@@ -14875,7 +15168,7 @@
    "ad": "X5",
    "sinif": "saha",
    "kanalda": true,
-   "boy_cm": 21.5,
+   "boy_cm": 21.6,
    "dugum": [
     "^kb_kat_X5(_\\d+)?(__\\w+)?$",
     "^fis_kat_X5_[AB](__\\w+)?$"
@@ -14885,8 +15178,8 @@
    "b": "port_karti",
    "cap_mm": 3.7,
    "park": [
-    5.77,
-    50.67,
+    5.92,
+    50.75,
     9.37
    ]
   },
@@ -14894,7 +15187,7 @@
    "ad": "U1",
    "sinif": "saha",
    "kanalda": true,
-   "boy_cm": 42.0,
+   "boy_cm": 47.5,
    "dugum": [
     "^kb_kat_U1(_\\d+)?(__\\w+)?$",
     "^fis_kat_U1_[AB](__\\w+)?$"
@@ -14904,16 +15197,16 @@
    "b": "camera_front",
    "cap_mm": 2.3,
    "park": [
-    3.13,
-    4.12,
-    5.45
+    0.06,
+    2.3,
+    2.43
    ]
   },
   {
    "ad": "U2",
    "sinif": "saha",
    "kanalda": false,
-   "boy_cm": 11.7,
+   "boy_cm": 13.9,
    "dugum": [
     "^kb_kat_U2(_\\d+)?(__\\w+)?$",
     "^fis_kat_U2_[AB](__\\w+)?$"
@@ -14923,9 +15216,9 @@
    "b": "camera_rear",
    "cap_mm": 2.3,
    "park": [
-    4.14,
-    50.48,
-    8.17
+    0.48,
+    50.88,
+    4.46
    ]
   },
   {
@@ -14970,7 +15263,7 @@
    "ad": "X4L",
    "sinif": "saha",
    "kanalda": false,
-   "boy_cm": 10.1,
+   "boy_cm": 10.3,
    "dugum": [
     "^kb_arka_X4L(_\\d+)?(__\\w+)?$",
     "^fis_arka_X4L_[AB](__\\w+)?$"
@@ -14980,16 +15273,16 @@
    "b": "fin_fis_L",
    "cap_mm": 3.3,
    "park": [
-    8.02,
-    49.89,
-    10.27
+    8.85,
+    49.47,
+    10.43
    ]
   },
   {
    "ad": "X4R",
    "sinif": "saha",
    "kanalda": false,
-   "boy_cm": 9.8,
+   "boy_cm": 9.9,
    "dugum": [
     "^kb_arka_X4R(_\\d+)?(__\\w+)?$",
     "^fis_arka_X4R_[AB](__\\w+)?$"
@@ -14999,9 +15292,9 @@
    "b": "fin_fis_R",
    "cap_mm": 3.3,
    "park": [
-    -8.03,
-    49.99,
-    10.26
+    -8.29,
+    49.92,
+    10.49
    ]
   },
   {
@@ -15084,7 +15377,7 @@
    "ad": "F_P1",
    "sinif": "modul",
    "kanalda": false,
-   "boy_cm": 13.3,
+   "boy_cm": 13.0,
    "dugum": [
     "^kb_on_F_P1(_\\d+)?(__\\w+)?$",
     "^fis_on_F_P1_[AB](__\\w+)?$"
@@ -15094,8 +15387,8 @@
    "b": "park_F1",
    "cap_mm": 2.0,
    "park": [
-    10.72,
-    7.02,
+    10.53,
+    6.92,
     3.67
    ]
   },
@@ -15103,7 +15396,7 @@
    "ad": "F_P2",
    "sinif": "modul",
    "kanalda": false,
-   "boy_cm": 10.5,
+   "boy_cm": 11.2,
    "dugum": [
     "^kb_on_F_P2(_\\d+)?(__\\w+)?$",
     "^fis_on_F_P2_[AB](__\\w+)?$"
@@ -15113,16 +15406,16 @@
    "b": "park_F2",
    "cap_mm": 2.0,
    "park": [
-    4.05,
-    3.54,
-    4.12
+    4.07,
+    3.53,
+    3.92
    ]
   },
   {
    "ad": "F_P3",
    "sinif": "modul",
    "kanalda": false,
-   "boy_cm": 10.7,
+   "boy_cm": 11.2,
    "dugum": [
     "^kb_on_F_P3(_\\d+)?(__\\w+)?$",
     "^fis_on_F_P3_[AB](__\\w+)?$"
@@ -15132,16 +15425,16 @@
    "b": "park_F3",
    "cap_mm": 2.0,
    "park": [
-    -4.05,
-    3.54,
-    4.12
+    -4.07,
+    3.53,
+    3.92
    ]
   },
   {
    "ad": "F_P4",
    "sinif": "modul",
    "kanalda": false,
-   "boy_cm": 13.3,
+   "boy_cm": 13.0,
    "dugum": [
     "^kb_on_F_P4(_\\d+)?(__\\w+)?$",
     "^fis_on_F_P4_[AB](__\\w+)?$"
@@ -15151,8 +15444,8 @@
    "b": "park_F4",
    "cap_mm": 2.0,
    "park": [
-    -10.72,
-    7.02,
+    -10.53,
+    6.92,
     3.67
    ]
   },
@@ -15170,9 +15463,9 @@
    "b": "ir_gun",
    "cap_mm": 2.3,
    "park": [
-    3.06,
-    3.9,
-    4.22
+    2.79,
+    3.78,
+    4.03
    ]
   },
   {
@@ -15189,16 +15482,16 @@
    "b": "body_haunch_L",
    "cap_mm": 3.2,
    "park": [
-    9.78,
-    51.73,
-    6.64
+    10.09,
+    51.82,
+    7.57
    ]
   },
   {
    "ad": "R_P1",
    "sinif": "modul",
    "kanalda": false,
-   "boy_cm": 10.2,
+   "boy_cm": 10.3,
    "dugum": [
     "^kb_arka_R_P1(_\\d+)?(__\\w+)?$",
     "^fis_arka_R_P1_[AB](__\\w+)?$"
@@ -15208,8 +15501,8 @@
    "b": "park_R1",
    "cap_mm": 2.0,
    "park": [
-    9.31,
-    51.7,
+    10.42,
+    51.77,
     6.02
    ]
   },
@@ -15274,19 +15567,19 @@
    "ad": "R_RING",
    "sinif": "modul",
    "kanalda": false,
-   "boy_cm": 12.7,
+   "boy_cm": 10.7,
    "dugum": [
     "^kb_arka_R_RING(_\\d+)?(__\\w+)?$",
     "^fis_arka_R_RING_[AB](__\\w+)?$"
    ],
    "modul_grup": "arka",
    "a": "zone_R",
-   "b": "body_airbrake",
+   "b": "port_karti",
    "cap_mm": 2.2,
    "park": [
-    0.03,
-    49.53,
-    10.2
+    -2.26,
+    48.87,
+    10.54
    ]
   },
   {
@@ -15407,19 +15700,19 @@
    "ad": "KP_LED",
    "sinif": "modul",
    "kanalda": false,
-   "boy_cm": 9.9,
+   "boy_cm": 10.2,
    "dugum": [
     "^kb_kaput_KP_LED(_\\d+)?(__\\w+)?$",
     "^fis_kaput_KP_LED_[AB](__\\w+)?$"
    ],
    "modul_grup": "kaput",
    "a": "kaput_karti",
-   "b": "carrier_hood",
+   "b": "body_hood",
    "cap_mm": 3.9,
    "park": [
-    1.73,
-    30.38,
-    10.96
+    2.37,
+    30.06,
+    11.27
    ]
   },
   {
@@ -15553,14 +15846,14 @@
     "aci": -0.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -0.294,
+     -0.283,
      0.15
     ],
     "eksen": [
@@ -15571,14 +15864,14 @@
     "aci": -3.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -0.487,
+     -0.466,
      0.25
     ],
     "eksen": [
@@ -15589,14 +15882,14 @@
     "aci": -6.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -0.742,
+     -0.708,
      0.25
     ],
     "eksen": [
@@ -15607,14 +15900,14 @@
     "aci": -10.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -1.058,
+     -1.006,
      0.25
     ],
     "eksen": [
@@ -15625,14 +15918,14 @@
     "aci": -15.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -1.365,
+     -1.297,
      0.25
     ],
     "eksen": [
@@ -15643,14 +15936,14 @@
     "aci": -20.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -1.664,
+     -1.579,
      0.25
     ],
     "eksen": [
@@ -15661,14 +15954,14 @@
     "aci": -25.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -1.95,
+     -1.85,
      0.25
     ],
     "eksen": [
@@ -15679,14 +15972,14 @@
     "aci": -30.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -2.222,
+     -2.108,
      0.25
     ],
     "eksen": [
@@ -15697,14 +15990,14 @@
     "aci": -35.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -2.478,
+     -2.35,
      0.25
     ],
     "eksen": [
@@ -15715,14 +16008,14 @@
     "aci": -40.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -2.716,
+     -2.575,
      0.25
     ],
     "eksen": [
@@ -15733,14 +16026,14 @@
     "aci": -45.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -2.934,
+     -2.781,
      0.25
     ],
     "eksen": [
@@ -15751,14 +16044,14 @@
     "aci": -50.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -4.22,
+     -4.067,
      1.782
     ],
     "eksen": [
@@ -15769,14 +16062,14 @@
     "aci": -50.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -5.506,
+     -5.352,
      3.314
     ],
     "eksen": [
@@ -15787,14 +16080,14 @@
     "aci": -50.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -6.791,
+     -6.638,
      4.846
     ],
     "eksen": [
@@ -15805,14 +16098,14 @@
     "aci": -50.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -8.077,
+     -7.923,
      6.378
     ],
     "eksen": [
@@ -15823,14 +16116,14 @@
     "aci": -50.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -9.362,
+     -9.209,
      7.91
     ],
     "eksen": [
@@ -15841,14 +16134,14 @@
     "aci": -50.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -10.648,
+     -10.495,
      9.443
     ],
     "eksen": [
@@ -15859,14 +16152,14 @@
     "aci": -50.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -11.933,
+     -11.78,
      10.975
     ],
     "eksen": [
@@ -15877,14 +16170,14 @@
     "aci": -50.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    },
    {
     "d": [
      0.0,
-     -13.219,
+     -13.066,
      12.507
     ],
     "eksen": [
@@ -15895,7 +16188,7 @@
     "aci": -50.0,
     "merkez": [
      -4.65,
-     33.35,
+     33.25,
      1.8
     ]
    }

@@ -1,6 +1,26 @@
 # Zifyr parça fiyatları
 
-## Başlangıç sürümü (22 Aralık 2026 kararı, `mimari-tur3.md` § 2b): güncel toplam
+## 23 Aralık 2026 taraması: güncel toplam
+
+Model, satıcı ve sipariş sırası: [`alisveris-listesi.md`](alisveris-listesi.md). `parts.js` ile aynı kalemler, USD; kargo ve gümrük yok. Burada olmayan kalemler önceki tahminiyle duruyor.
+
+| Kalem | Önce | Şimdi | Neden |
+|---|---|---|---|
+| `sonar` | 30 | 147 | 12 × (9,04 + 3,22); MCU ve kart hariç |
+| `battery` | 50 | 81 | 4.176,90 TL |
+| `motor` | 65 | 74 | 13 dişli pinyon eklendi; motor + ESC seti 150 |
+| `servo` | 20 | 28 | 1.449 TL |
+| `pca` | 34 | 41 | ESP32-S3 N8R2 6 değil ≈ 13 |
+| `nav` | 14 | 20 | GPS, IMU ve hall toplam 1.049,54 TL |
+| `cam` + `rearcam` | 12 + 12 | 18 + 18 | OV4689, denenecek |
+| `leds` | 12 | 14 | 2 × 1 m |
+| **Araç toplamı** (Pi 5 ve oyun kolu hariç) | 954 | **1.146** | **+192** |
+| Pi 5 4 GB + soğutucu ile | ≈ 1.070 | ≈ 1.262 | |
+| Şarj istasyonu (elinde yoksa) | 32 | 55 | iMAX B6AC 2.835 TL |
+
+Hâlâ tahmin: PCB’ler, 5 V düşürücüler (seçilmedi), konnektör seti, manyetik port, gövde baskısı, kablolar. Gerçek tutar bunlarla ve gümrükle artar.
+
+## Başlangıç sürümü (22 Aralık 2026 kararı, `mimari-tur3.md` § 2b): önceki toplam
 
 `parts.js` ile aynı kalemler, araç başına USD. Şasi, motor / ESC ve Pi 5 kaynaklı (aşağıdaki v3 bölümü); **buradaki yeni rakamların hepsi tahmin (T)**. PCB payı en az 5 adetlik siparişten, elle dizgi varsayıldı (hazır dizgi ≈ +50–100 (T)). Kargo ve gümrük yok.
 
@@ -48,7 +68,7 @@ Daha fazla ucuzlatma (uygulanmadı): F / R ortak PCB ≈ −8, F / R 2 kat ≈ �
 
 ## 1:8 v3 fiyatları (21 Aralık 2026, web araştırması; toplamları geçmiş kayıt)
 
-`parts.js` içindeki v3 listesi esas alındı (1:8 GT şasi, fırçasız güç sistemi, 3S, 292 piksel, eklentiler). Rakamlar kalem toplamı, USD. **(T)** = bu turda doğrulanmadı, `parts.js` değeri korundu. Kargo, vergi ve oyun kolu hariç. Türkiye fiyatları bu turda yeniden aranmadı; eski 1:10 bölümündeki TL rakamları yalnız referans.
+`parts.js` içindeki v3 listesi esas alındı (1:8 GT şasi, fırçasız güç sistemi, 3S, 288 piksel, eklentiler). Rakamlar kalem toplamı, USD. **(T)** = bu turda doğrulanmadı, `parts.js` değeri korundu. Kargo, vergi ve oyun kolu hariç. Türkiye fiyatları bu turda yeniden aranmadı; eski 1:10 bölümündeki TL rakamları yalnız referans.
 
 ### Sayfadan farklı çıkanlar (asıl bulgu)
 
@@ -65,7 +85,7 @@ Diğer kalemlerde fark çıkaracak bir veri bulunamadı; büyük sapma yok:
 | servo (20–25 kg·cm metal dişli) | 20 | Uyumlu: DS3225 sınıfı [$17–25](https://rcdrone.top/products/dsservo-ds3225-update-servo), marka olursa 38+. |
 | battery (3S 5000 mAh) | 50 | Ucuz/soft paket için uyumlu. XT60'lı sert kasa bulunamadı; marka sert kasa [Spektrum $75–88](https://www.ebay.com/itm/256459119008) (IC5 fişli, XT60'a çevirmek gerekir). Sert kasa istiyorsan **70–80** hesapla. |
 | ubec (A 10 A + B 15 A) | 30 | Uyumlu: 15 A 6–12S [£11,90](https://www.flyingtech.co.uk/product/voltage-regulator-6-12s-5v-15a). **Uyarı:** bulunan 10 A [HTIRC](https://ebay.com/itm/175172000653) yalnız 6 A sürekli; UBEC-A 7,7 A çekecek, gerçek ≥ 10 A sürekli modül al. |
-| leds (COB 2 m) | 12 | Uyumlu: [Waveshare 5 m $29,99](https://www.waveshare.com/product/rgb-27-5v-160d.htm), Amazon 160 LED/m ≈ $14, [eBay $6,13 + kargo](https://www.ebay.de/itm/267409731144). 292 piksel ≈ 1,83 m, 2 m yeter. |
+| leds (COB 2 m) | 12 | Uyumlu: [Waveshare 5 m $29,99](https://www.waveshare.com/product/rgb-27-5v-160d.htm), Amazon 160 LED/m ≈ $14, [eBay $6,13 + kargo](https://www.ebay.de/itm/267409731144). 288 piksel ≈ 1,80 m, 2 m yeter. |
 | ledctl (ESP32-S3 SuperMini + 74AHCT125) | 7 | Uyumlu: S3 ≈ [£3,22 + kargo](https://www.pricerunner.com/pl/10012-3455482570/Single-Board-Computers/ESP32-S3-SuperMini-Development-Board-Compare-Prices). |
 | diğer (wheels, switch, deck, power, buck, servobec, ina, nav, rearcam, sd, pca, cam, sonar, audio, eklenti servoları, IR, body, connectors, wires) | — | (T), `parts.js` değeri korundu. |
 | charger | 23 | [iMAX B6 $22–23](https://www.seeedstudio.com/LiPro-Balance-Charger-IMAX-B6-p-1536.html), elindeyse 0. |

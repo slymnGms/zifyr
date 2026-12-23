@@ -174,7 +174,7 @@ class Uygulama {
       const yer = deste ? 418 : 300, f = e.ortulu ? kis((470 + K) / 420, 0.4, 1) : kis((yer + K) / yer, 0.3, 1), fazla = Math.max(0, K) * (sayfa ? 0.55 : 0.4);
       katT = `translateY(${fazla.toFixed(1)}px) scale(${f.toFixed(3)})`;
     } else {
-      sag = kis((YER.H - 16) / 392, 0.86, 1.3); const top = 390 + 24 + 390 * sag; solX = Math.max(8, (YER.W - top) / 2); sagX = solX + 390 + 24; sagY = Math.max(8, (YER.H - 392 * sag) / 2);
+      sag = kis(Math.min((YER.H - 16) / 392, (YER.W - 390 - 40) / 390), 0.86, 1.3); const top = 390 + 24 + 390 * sag; solX = Math.max(8, (YER.W - top) / 2); sagX = solX + 390 + 24; sagY = Math.max(8, (YER.H - 392 * sag) / 2);
       if (deste) katT = `scale(${kis((300 + K) / 300, 0.5, 1.9).toFixed(3)})`;
       else { const yk = YER.H - (e.ortulu ? 60 : 146), f = kis(yk / 300, 0.4, e.ortulu ? Math.min(1.5, (solX + 195) / 208) : 1.15); katT = `translateY(${(e.ortulu ? (YER.H - 300 * f) / 2 - 34 : 18 + (yk - 300 * f) / 2).toFixed(1)}px) scale(${f.toFixed(3)})`; }
     }

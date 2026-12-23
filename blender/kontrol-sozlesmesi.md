@@ -108,7 +108,7 @@ Sürücü: `rotation_euler[0] = özellik × radians(açı) × yön` (tek değiş
 Kurallar (panel uygular, model sınamaz):
 
 - Sürüş modunda beş özellik de 0 yazılır. `hood_deck` > 0 iken `airbrake` 0 kalmalı değil (birlikte çakışmıyor), ama gerçek araçta güverte açıkken fren servosu sökülmez; panel isterse kilitleyebilir.
-- `LED_chain1` (kaput şeritleri, 58 px) artık `rig_hood_mid` çocuğu: kaput açılınca piksel noktaları da döner. Zincir sırası, `zone/side/pos/color` öznitelikleri, `led_count` = 292 ve `led_chains` = "70,58,112,52" **aynı**.
+- `LED_chain1` (kaput şeritleri, 56 px) artık `rig_hood_mid` çocuğu: kaput açılınca piksel noktaları da döner. Zincir sırası, `zone/side/pos/color` öznitelikleri, `led_count` = 288 ve `led_chains` = "70,56,112,50" (2026-12-23, gerçek şerit ölçüsü).
 
 Kaldırılan / adı değişen nesneler (oyun bunlara adla bakıyorsa güncellemeli):
 

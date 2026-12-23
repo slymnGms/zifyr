@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zifyr 1:8 · 3D model</title>
-<meta name="description" content="Zifyr 1:8 aracının 3D modeli: gövdeyi döndür, katlarına ayır, parçaların görevini oku ve 292 LED’in ışıklarını dene.">
+<meta name="description" content="Zifyr 1:8 aracının 3D modeli: gövdeyi döndür, katlarına ayır, parçaların görevini oku ve 288 LED’in ışıklarını dene.">
 <script>if (/^#sur(-|$)/.test(location.hash)) location.replace('surus.html');   /* eski sürüş adresleri */</script>
 <link rel="stylesheet" href="assets/zifyr.css"><style>
   [hidden] { display: none !important; }
@@ -295,7 +295,7 @@
       </div>
       <div class="pane" id="ledPane" role="tabpanel" aria-labelledby="tabLed" hidden>
         <div class="ledhead">
-          <div><div class="eyebrow" id="ledEyebrow">292 piksel · 4 zincir · ESP32-S3</div><h2>Işık yönetimi</h2></div>
+          <div><div class="eyebrow" id="ledEyebrow">288 piksel · 4 zincir · ESP32-S3</div><h2>Işık yönetimi</h2></div>
           <button class="switch" id="ledPower" role="switch" aria-checked="true" aria-label="Tüm LED’ler"></button>
         </div>
         <p class="ledstat" id="ledStat" aria-live="polite"></p>
@@ -692,8 +692,8 @@ function applyRig() {
 }
 applyRig();
 
-/* --- LED pikselleri: Blender'daki 292 piksel (zincir, bölge, taraf, sıra, konum), opal difüzörün hemen önünde.
-   Yüzgeç bıçağındaki 2 × 15 piksel bıçakla döner. Renkler kare kare instanceColor'a yazılır. --- */
+/* --- LED pikselleri: Blender'daki 288 piksel (zincir, bölge, taraf, sıra, konum), opal difüzörün hemen önünde.
+   Yüzgeç bıçağındaki 2 × 14 piksel bıçakla döner. Renkler kare kare instanceColor'a yazılır. --- */
 const LZ = MD.led.cols.reduce((o, k, i) => ((o[k] = i), o), {});
 const pixMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const PIX = [], LEDMESH = [];
@@ -931,10 +931,10 @@ function setMode(m) {
   /*web-disi*/
   stepper.hidden = m !== 'assembly';
   if (wasAssembly) { SEQ.leave(); [info.eyebrow.textContent, info.title.textContent, info.body.innerHTML] = INFO0; }   // adım metni panelde kalmasın
-  if (m === 'assembly') SEQ.enter();
   /*/web-disi*/
   applyVisibility();
   applyLayers();
+  /*web-disi*/if (m === 'assembly') SEQ.enter();/*/web-disi*/   // en son: parçaların görünürlüğünü artık sıralayıcı yönetir
   writeHash();
 }
 for (const t of tabs) {
