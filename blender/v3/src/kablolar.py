@@ -603,7 +603,7 @@ def build(coll):
         cek('sasi', kod, (a_,), (b_,), sinif='sasi', ser=(1.4, 1.4))
     cek('sasi', 'J_ESCS', ('GUC_JESCS',), ('esc_signal',), sinif='sasi')
     cek('sasi', 'J_STEER', ('GUC_JSTEER',), ('servo_lead',), sinif='sasi')
-    cek('sasi', 'J_HALL', ('GUC_JHALL',), ('hall',), sinif='sasi')
+    cek('sasi', 'J_HALL', ('GUC_JHALL',), ('hall',), via=[Q(1.8, 24.8, 6.3), Q(-1.8, 33.6, 6.1)], sinif='sasi')      # kat levhasinin ALTINDAN: govde kalkinca kablo sasi tarafinda kalir
     # ===================================================================== SAHA: kanal
     x1 = sp('ANA_X1')
     f1 = sp('ZF_X1')

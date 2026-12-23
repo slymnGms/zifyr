@@ -152,7 +152,7 @@ Her satırda iki seçenek ölçüyle tartıldı; seçilen modelde duruyor. Sayı
 
 | Konu | A | B | Seçilen ve neden |
 |---|---|---|---|
-| GÜÇ KARTI yeri | Kat levhasında, ANA KART'ın altında | Şaside ayrı brakette (95 × 60 mm), X0 ile kör geçme | B. Pil, ESC, motor kabloları şaside kalır (10 kablo, en uzunu 19,8 cm); gövde tek X0 fişiyle ayrılır. Eksi: X0 ≈ 100 N, iki konik pim + iki M3 direk gerekti. |
+| GÜÇ KARTI yeri | Kat levhasında, ANA KART'ın altında | Şaside ayrı brakette (99 × 60 mm), X0 ile kör geçme | B. Pil, ESC, motor kabloları şaside kalır (10 kablo, en uzunu 19,8 cm); gövde tek X0 fişiyle ayrılır. Eksi: X0 ≈ 100 N, iki konik pim + iki M3 direk gerekti. |
 | Katın asılması | 4 köşe vidası | 6 × M3 (4 köşe + 2 orta, alttan) | B. Orta askılar X0 kuvvetini iskelete verir; levha bükülmez. Eksi: iki vida daha. |
 | ANA KART | Pi üstünde HAT | 120 × 90 mm ESP32-S3 taşıyıcısı, Pi yanında (1 USB + 5 V) | B (§ 2b). Kart küçülmedi; Pi arka dilde, GNSS 20 mm ayakta. |
 | ZONE_R fişleri | Tek yüz, dik fişler | İki yüzlü kart + çerçeve perde | B. Dik fişler amortisör kulesine 14 mm'lik aralıkta çarpıyordu. Eksi: kart iki yüzlü dizilir. |

@@ -23,8 +23,8 @@
  "kartlar": {
   "GUC": {
    "ad": "GÜÇ KARTI",
-   "olcu_mm": [95, 60, 1.6],
-   "katman": 2,
+   "olcu_mm": [99, 60, 1.6],
+   "katman": 4,
    "bakir_oz": "2",
    "modul": "M-ŞASİ",
    "ust_mm": 12,
@@ -2148,9 +2148,9 @@
   {"ad": "F0", "tur": "sigorta", "kart": "GUC", "a": "BAT_P", "b": "BAT_F", "A": 60, "r_mohm": 1.0, "parca": "Littelfuse MIDI 498 serisi, 60 A, M5"},
   {"ad": "RS1", "tur": "sont", "kart": "GUC", "a": "BAT_F", "b": "P_ANA", "r_mohm": 0.5, "parca": "Bourns CSS4J-4026R-L500F, 0,5 mΩ, 4 uçlu"},
   {"ad": "Q2", "tur": "anahtar", "kart": "GUC", "a": "P_ANA", "b": "ESC_P", "r_mohm": 0.5, "parca": "4 × paralel N-MOSFET ≤ 1,5 mΩ 40 V + yüksek taraf sürücü"},
-  {"ad": "F1", "tur": "sigorta", "kart": "GUC", "a": "P_ANA", "b": "EV_F", "A": 20, "r_mohm": 3.5, "parca": "mini bıçak 20 A (Littelfuse 297 serisi)"},
+  {"ad": "F1", "tur": "sigorta", "kart": "GUC", "a": "P_ANA", "b": "EV_F", "A": 20, "r_mohm": 3.4, "parca": "ATO bıçak 20 A (Littelfuse 0287020), yatık Keystone 3550"},
   {"ad": "Q1", "tur": "anahtar", "kart": "GUC", "a": "EV_F", "b": "VBAT", "r_mohm": 2, "parca": "LM74800-Q1 + 2 N-MOSFET (ters gerilim + yumuşak açma)"},
-  {"ad": "F3", "tur": "sigorta", "kart": "GUC", "a": "P_ANA", "b": "CHG_F", "A": 5, "r_mohm": 15, "parca": "5 A SMD ya da mini bıçak"},
+  {"ad": "F3", "tur": "sigorta", "kart": "GUC", "a": "P_ANA", "b": "CHG_F", "A": 5, "r_mohm": 17.75, "parca": "mini bıçak 5 A (Littelfuse 0297005), yatık Keystone 3549-2"},
   {"ad": "Q3", "tur": "anahtar", "kart": "GUC", "a": "CHG_F", "b": "CHG_P", "r_mohm": 20, "parca": "sırt sırta 2 × P-MOSFET 30 V"},
   {"ad": "F_BP", "tur": "sigorta", "kart": "GUC", "a": "CELL_BP", "b": "BAL_BP", "A": 1, "r_mohm": 150, "parca": "1 A hızlı SMD (Littelfuse 0466/0467 sınıfı)"},
   {"ad": "F_B2", "tur": "sigorta", "kart": "GUC", "a": "CELL_B2", "b": "BAL_B2", "A": 1, "r_mohm": 150, "parca": "1 A hızlı SMD (Littelfuse 0466/0467 sınıfı)"},

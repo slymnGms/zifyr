@@ -85,7 +85,7 @@ def bagla(coll, id, parca, karsi, p, e, olcu='M3x8', asama='arac', t=.25, havsa=
 # ----------------------------------------------------------------------------
 # 3. tur ortak olculer (x, s, z cm). Kartlar: elektrik/netlist.json -> kartlar
 # ----------------------------------------------------------------------------
-GUC = dict(x=(1.7, 7.7), s=(27.2, 36.7), z=7.06)               # GUC KARTI ust yuzu (95 x 60 mm), sasi braketinde
+GUC = dict(x=(1.7, 7.7), s=(27.2, 37.1), z=7.06)               # GUC KARTI ust yuzu (60 x 99 mm), sasi braketinde
 # X0 = Molex Mini-Fit BMI 2x12, uzun ekseni s boyunca. Kart arasi SDA-42385 sayfa 2: 15,24 mm +1,27/-0 (dort temas noktasi icin sapma <= 0,51) -> 15,5 mm.
 # disi 42385 (GUC KARTI): 57,6 x 9,6 mm, karttan 11,3 mm; erkek 42440 (ANA KART): 59,4 x 15,0 mm, karttan 14,1 mm; pim ucu agizdan 4,8 mm iceride
 X0 = dict(x=4.7, s=31.02, L=5.94, W=1.5, aralik=1.55, h_erkek=1.41, h_disi=1.134, disi_L=5.16, disi_W=.90, flans=.244, pim=.93)

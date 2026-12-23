@@ -152,7 +152,7 @@ IN+ pil tarafında: deşarj +, şarj −. Yazılımdaki `current_sign: −1` de�
 | Q3c | şarjı **ayrıca** keser | `Q3C_G`: 100 kΩ → Q3_M; 33 kΩ → Q12 |
 
 - V_GS = 0,75 × V: 9,9 V’ta −7,4 V, 12,6 V’ta −9,5 V. Üçünün toplam direnci ≤ 33 mΩ: 3 A’de 0,3 W.
-- **F3 bıçak sigorta** (297 serisi, 1 kA / 32 V). SMD 451 serisinin listedeki kesme akımı 50 A’dir; F3 doğrudan LiPo barasındadır.
+- **F3 bıçak sigorta** (297 serisi, 1 kA / 32 V), yatık yuvada (6.2). SMD 451 serisi 32 V DC’de 300 A keser [K31]; F3 doğrudan LiPo barasında olduğu için yetmeyebilir.
 - `CHG_P`’de SMBJ16A + 100 nF.
 
 **Mantık (hepsi BSS138):**
@@ -338,7 +338,7 @@ Karşılaştırıcının histerezisi ≈ 0,3 °C’dir: sınırda şarj açılı
 - Port, fiş takılıyken pil gerilimindedir. `CHG_PRESENT` ile `CHG_N`’yi metal bir şey köprülerse port fiş yokken de canlanır; F3 5 A ile sınırlıdır. Porta kapak gerekir.
 - Akıllı şarj cihazının başlamak için pil gerilimini görmesi beklenir; seçilen cihazın belgesinde **[?]**.
 - Q2 yolunda milisaniyelik kısa devre kesmesi yok.
-- Denge sigortalarının kesme akımı listede 50 A (125 V için). Denge teli ve fişlerin direnci akımı ≈ 60 A ile sınırlar (T); 32 V DC değeri **[?]**.
+- Denge sigortalarının (451) kesme akımı 125 V’ta 50 A, 32 V DC’de 300 A [K31]. Denge teli ve fişlerin direnci akımı ≈ 60 A ile sınırlar (T): yeter.
 
 ## 5. Netlist ve belgelerle çelişkiler
 
@@ -356,7 +356,7 @@ Aşağıdakiler tasarım kararıdır, **işlenmedi**:
 | 4 | Q2 sürücüsü adsız | LM74502DDFR | netlist `parca` |
 | 5 | ön dolum 47 Ω, 100 ms | 2 × 47 Ω paralel + PTC, **gerilim eşiğiyle** | sabit süre ESC kısa devresini ayırt etmez |
 | 6 | 2 × 470 µF P’de | ESC_P’de | kıvılcım ve sızıntı |
-| 7 | F3 “5 A SMD ya da mini bıçak” | yalnız mini bıçak | kesme akımı; netlist 15 mΩ, liste 17,75 mΩ |
+| 7 | F3 “5 A SMD ya da mini bıçak” | yalnız mini bıçak | kesme akımı; netlist’e 17,75 mΩ işlendi |
 | 8 | U_6S 6 A, F4 4 A | sürekli ≈ 4,4 A | servo kilitli akımı 5,57 V’ta en çok ≈ 2,35 A: sorun yok |
 | 9 | denge sigortası “466/467 sınıfı” | 0451001.MRL | gövde 2410, 0466’dan büyük; yer hesabı |
 | 10 | LTC2954 INT̅ | X0’da pimi yok | düğme olayını ESP32 kendi okur; gerekmez |
@@ -392,9 +392,10 @@ Fiyatlar ABD doları, en küçük adet. **LCSC** = lcsc.com ürün araması, 23 
 | RS1 | Bourns CSS4J-4026R-L500F | 4026 | 1 | 0,71 | LCSC **0**; Arrow 774 (2) | LCSC C2076423 |
 | F0 | Littelfuse 0498060.M-CN | MIDI, M5 | 1 | 0,70 | 180 | LCSC C411795 |
 | F0 saplaması | kart üstü M5, ≥ 60 A | – | 2 | bulunamadı | bulunamadı | – |
-| F1 | Littelfuse 0297020.WXNV | mini bıçak | 1 | 0,12 | 11.190 | LCSC C151096 |
+| F1 | Littelfuse 0287020 (ATO, standart boy) | bıçak, yatık | 1 | bulunamadı | bulunamadı | Mouser’da sayfası var |
 | F3 | Littelfuse 0297005.WXNV | mini bıçak | 1 | 0,10 | 8.820 | LCSC C151093 |
-| F1, F3 yuvası | Keystone 3568 (3) | delikli | 2 | 1,67 | 7.784 | LCSC C5249699 |
+| F1 yuvası | Keystone 3550 klips (30 A) (3) | delikli, yatık | 2 | bulunamadı | bulunamadı | Future Electronics |
+| F3 yuvası | Keystone 3549-2 (20 A) (3) | delikli, yatık | 1 | 1,38 | 9.195 | DigiKey 36-3549-2-ND |
 | F4 | Littelfuse 0451004.MRL | 2410 | 1 | 0,25 | 7.060 | LCSC C27515 |
 | F_BP, B2, B1, BN | Littelfuse 0451001.MRL | 2410 | 4 | 0,22 | 8.045 | LCSC C3099 |
 | L1 | Coilcraft XAL7070-472MEC | 7 × 7 mm | 1 | 6,88 | 1.397 | LCSC C3911513 |
@@ -420,7 +421,7 @@ Fiyatı bulunanların toplamı ≈ **67 USD** (LM74502 hariç, dizgi ve PCB hari
 
 1. DigiKey’in ABD sayfası açıldı, tek adet fiyatı okunamadı. Web arama özetinde bölge sayfalarına göre 1,82–2,50 USD ve ≈ 10.000 stok görünüyor; tarihsiz, kesin sayılmaz.
 2. Arrow: web arama özeti, tarihsiz (0,71 USD). LCSC fiyatı stok olmadan listeleniyor.
-3. Keystone 3568’in mini bıçakla uyumu ve akım değeri kataloğundan doğrulanmadı **[?]**.
+3. 3568 dik yuvadır, bıçakla 12 mm’ye sığması beklenmez; bırakıldı. 3550’nin yalıtkanlı hali 3550-2 (20 A), DigiKey UK’de 1,30 GBP, 5.981 adet. 3549-2’nin yüksekliği okunamadı (6.2).
 4. B(25/100) = 3988 K; şema ve yazılım 3950 kullanıyor. Eşikler 0,1 °C ve 44,7 °C olur, yani fark önemsiz. **Pilin içinden gelen NTC varsa o kullanılır, B değeri ölçülür.**
 
 ### 6.1 Aday parçalar (23 Aralık 2026; alınmadı, ölçülmedi)
@@ -464,7 +465,7 @@ En dar sınır tek pim arızasıdır: ölçülen toplam **0,6 A’i aşarsa** X0
 | Ömür | Molex ürün belgesi: kart–kart **kalay 75, altın 100** takma [K22]. Ürün sayfaları ikisi için de 30 yazıyor [K20]. Güvenli taraf 30 |
 | Altın gerekli mi | **Ömür için hayır.** Altının yararı titreşimde ve mA’lik sinyallerde (SDA, SCL, KILL) temasın bozulmamasıdır; bu da araçta ölçülmedi |
 | Kart kalınlığı | soket için katalog **en çok 1,78 mm** [K20], ürün sayfası 1,20 mm önerir; başlık için katalog 1,60 mm [K21]. **1,6 mm kalabilir** |
-| Lehim ucu | soket 3,50 mm: 1,6 mm karttan 1,9 mm çıkar, alttaki 3 mm’ye sığar. Başlık 3,56 mm (18 pimlik kardeşi) |
+| Lehim ucu | soket 3,50 mm: 1,6 mm karttan **1,9 mm** çıkar. Eski braket tablası kartın yalnız 1,4 mm altındaydı (belgedeki 3 mm yanlıştı); tabla şimdi açık çerçeve, uçların altında 2,4 mm ya da daha çok var (6.2.1). Başlık 3,56 mm (18 pimlik kardeşi) |
 | Soket yüksekliği | karttan 8,90 + 2,44 = **11,34 mm** [K20]. Boy 57,62, en 9,60 mm |
 | Başlık yüksekliği | karttan **14,1 ± 0,38 mm**; pim ucu ağızdan ≈ 4,8 mm içeride (çizimden ölçekle okundu) [K26]. Boy 59,4, en 15,0 mm |
 | **Takılı kart arası** | **15,24 mm, +1,27 / −0** (42385 + 42440, çizim sayfa 2) [K27]. Dört temas noktası için sapma ≤ 0,51 mm. **Tasarım: 15,5 mm.** Önceki 16,5 mm hesabı sınırın ucundaydı, daha eski 25 mm’de pimler hiç değmiyordu |
@@ -483,7 +484,43 @@ Altın ile kalay çiftlenmez: Molex açıkça yasaklıyor [K28]. **Karar: kalay 
 | Kat levhasının iki dili (X0’ın iki yanı, s 30,3–31,7) ve arka sağdaki dil | 0,4 mm: **parça yok** |
 | ANA KART’ın arkasında kalan son 25 mm | kat levhası ve ANA KART yok; sınırı kablolar belirler |
 
-470 µF kapasitörler (Ø 8 × 15) yatık konur. F1 ve F3 bıçak sigortalarının yuvayla yüksekliği bilinmiyor; 12 mm’yi aşarsa son 25 mm’ye geçer ya da alçak yuva seçilir.
+470 µF kapasitörler (Ø 8 × 15) yatık konur.
+
+**F1 ve F3: yatık bıçak sigorta.**
+
+| Seçenek | Yükseklik | Kesme, 32 V DC | Erime I²t | Sonuç |
+|---|---|---|---|---|
+| **F1:** ATO 20 A (0287020) + Keystone 3550 | yuva **6,2 mm** (3550-2 çizimi) [K29] | 1000 A | 520 A²s [K30] | **seçildi.** 10 A’lik daldan ≥ 4 kat geç atar |
+| F1: SMD 0456020.ER | 3,1 mm | 1000 A | **18 A²s** [K32] | olmaz: alt daldaki 5 A (25) ve 10 A (93–122 A²s) bıçaktan **önce** atar, lehimlidir |
+| **F3:** mini 5 A (0297005) + Keystone 3549-2 | okunamadı **[?]** | 1000 A | 25 A²s | **ilk aday** |
+| F3 yedek: ATO 5 A + 3550-2 | 6,2 mm [K29] | 1000 A | bakılmadı | 3549-2 sığmazsa |
+| F3: SMD 0451005.MRL | 2,7 mm | 300 A [K31] | – | olmaz: kesme akımı düşük |
+
+- F1’de 15,4 A en yüksek (hepsi açıkken 18,8 A). 3550-2’nin 20 A sınırına çok yakın; bu yüzden aynı ailenin 30 A’lik çıplak klipsi. Klipsler pil geriliminde: **üstüne yalıtkan kapak şart**.
+- Sigortanın gövdesi 5,1 mm kalın; yuvayla toplam ≈ 8 mm’yi geçmesi beklenmez (hesap, numuneyle ölçülecek).
+- **Yer (3D modele işlendi, sığıyor):** F1 X0’ın sol önünde, F3 sağ önünde; ikisinin üstünde ANA KART’a 8,3 mm kalıyor. Sigortalar yana, F1 sola ve F3 sağa çekilir; yolu yalnız kat levhası kapatır, yani **sigorta gövde kaldırılınca değişir**. 6 V düşürücü, şönt, dört denge sigortası ve sol vida geriye, `J_STEER` 6 mm öne kaydı.
+- F3 yuvası modelde 12,5 × 10 × 7 mm **varsayımla** çizildi; 3549-2’nin gerçek ölçüsü gelince düzeltilir. Yedek (ATO 5 A + 3550-2) buraya denenmedi, daha büyüktür.
+- **Kart alanı:** önceki “%96 dolu” hesabı alt yüzü saymıyordu; yerleşim denemesi 6.2.1’de.
+- I²t değerleri arama sonuçlarındaki veri sayfası özetlerinden; siparişten önce belgenin kendisinden okunur.
+
+#### 6.2.1 Yerleşim denemesi: 95 mm yetiyor mu?
+
+[`yerlesim/yerlesim.py`](yerlesim/yerlesim.py) listedeki 221 parçayı (11’i yeri sabit fiş ve sigorta, küçükler dahil) dış ölçüleriyle iki yüze yerleştirir. Boşluklar 3D modelden 1 mm aralıkla okunur; çakışma ayrıca denetlenir. Kılıf ölçüleri standart kılıflardan (T), kesin lehim yüzeyleri çizimde belli olur.
+
+| Kart | Braket tablası | Bütün parçalar sığıyor mu | Sığdığı en geniş parça aralığı |
+|---|---|---|---|
+| 60 × 95 (eski) | açık | **hayır**, 2 × 470 µF’tan biri dışarıda | – |
+| **60 × 99** | **açık** | **evet** | **0,8 mm** |
+| 60 × 100 | açık | evet | 0,8 mm |
+
+- **Karar: 60 × 99 mm, 4 kat. 3D modele işlendi.** Kart arkaya uzadı; F0 ve J_BAT 4 mm geriye gitti, kat levhasının ağzına 2 mm kaldı. Yana büyüme yok: iki yan kat levhasının altı. İlk denemede 100 mm daha rahat görünüyordu; üst parçalar levhadan yana 1 mm uzak tutulunca fark kalmadı.
+- **Braket tablası açık çerçeve:** X0, F1, F3 ve ön fişlerin altı boş. Arka kollar 1 mm indi (kartla arası 2,4 mm, motor flanşına 0,5 mm). Çerçevenin dayanımı hesaplanmadı.
+- Hall kablosu kat levhasının altından gider; yoksa gövde kalkarken kabloyu çekerdi.
+- Modelde kapladığı alan 8,5 mm²’den büyük parçalar çizili, küçükler çizilmedi.
+- **2 kat bakır yetmez (T):** parçalar iki yüzü de kaplayınca 60 A’lik yola ve toprağa kesintisiz yer kalmıyor. **4 kat** seçildi ([`kartlar.md`](kartlar.md)); kart pahalılaşır.
+- **Sınanmayan:** yolların çizilebilirliği, ısı ve düşürücünün gürültüsü. Bazı parçalar ideal yerinden uzak düşebilir. Kesin cevap KiCad çiziminde.
+- XT60 fişlerinin karta oturan boyu modeldeki 12 mm’dir (T); gerçeği daha uzunsa yer daralır.
+- Çizimler: [60 × 99](yerlesim/yerlesim_60x99.png), [60 × 95](yerlesim/yerlesim_60x95.png).
 
 ### 6.3 Şarj fişi adayı: Adafruit 5470
 
@@ -532,19 +569,21 @@ Gerekenler: 0–15 V akım sınırlı kaynak, multimetre, osiloskop, 10 kΩ pota
 - U5’in giriş kapasitörleri 2/1 ve 14/15 bacaklarına bitişik; L1 altında I2C ve NTC geçmez.
 - LM74800 alt padi ayrı ada. LM74502 GATE yolu dört MOSFET’e eşit uzunlukta.
 - NTC, eşik dizisi ve U6 yan yana; SGND’ye bağlanır, Q2’den uzak.
-- Bıçak sigortaların kart üstü yüksekliği 12 mm sınırına göre ölçülecek **[?]** (6.2).
+- F1 ve F3 yatık yuvada (6.2); F1 klipslerinin üstüne yalıtkan kapak.
 
 ## 9. Çizimden önce kapanacaklar
 
 1. Q3 için 3 MOSFET ve TLV7042 kabulü (çelişki 1, 2).
 2. F0’ın karta bağlanması: M5 saplama parçası.
-3. X0: pim başına ısı ölçülecek; F1 / F3 yuvasının yüksekliği bulunacak (6.2). Kart arası ve 3D model kapandı.
+3. X0: pim başına ısı ölçülecek. F1 / F3: 3549-2’nin yüksekliği okunacak (yerleşim modelde, 6.2).
 4. ~~DS3225 fişi~~: hat 5,4 V’a indirildi (6.1).
 5. ESC: düğme rölesinin parça numarası, P5 / P6 yazılımı, kapalıyken çektiği akım (6.1).
 6. LM74800 OV bacağının GND’ye bağlanması.
-7. 451 serisinin 32 V DC kesme akımı.
+7. ~~451 serisinin 32 V DC kesme akımı~~: 300 A [K31].
 8. D2, 47 Ω 2512 ve ESD parçalarının numarası.
 9. Şarj fişi: kısa PRESENT pimi, ısı ve denge gerilim farkı (6.3, çelişki 14).
+
+10. Kart 60 × 99 mm, 4 kat: 3D modele işlendi; yolların çizilebilirliği KiCad’de görülecek (6.2.1).
 
 ## Kaynaklar
 
@@ -578,3 +617,7 @@ Gerekenler: 0–15 V akım sınırlı kaynak, multimetre, osiloskop, 10 kΩ pota
 - K26 Molex SDA-42440 rev Q5 çizimi: <https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/424/42440/015286042_sd.pdf>
 - K27 Molex SDA-42385 rev X5 çizimi (015247240_sd.pdf): <https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/423/42385/015247240_sd.pdf>
 - K28 Molex 424400001-AS rev A, Mini-Fit BMI uygulama belgesi: [ürün sayfasından](https://www.molex.com/en-us/products/part-detail/15246242)
+- K29 Keystone otomotiv sigorta klipsleri ve yuvaları, s. 47 (3550, 3550-2): <https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8438/Standard-Automotive-Blade-Fuse-Clips-Holders-Datasheet.pdf>
+- K30 Littelfuse ATOF 287 (arama özeti): <https://www.littelfuse.com/assetdocs/littelfuse_datasheet_287_atof_r2.7.pdf?assetguid=43dcdce8-8ca2-426f-8998-7e566f048d40> · 297 MINI: <https://www.ficcorp.com/content/297-datasheet.pdf>
+- K31 Littelfuse 451/453 (arama özeti): <https://www.mouser.com/datasheet/2/240/Littelfuse_Fuse_451_453_Datasheet_pdf-468354.pdf>
+- K32 Littelfuse 0456020.ER (arama özeti): <https://www.lcsc.com/product-detail/C99552.html>

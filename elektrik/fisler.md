@@ -91,15 +91,15 @@ X1 / X2 Micro-Fit 2×4 (aynı pin düzeni; ANA KART’taki Nano-Fit’lere fizik
 | **X9** | ZONE_F → BURUN | nanofit_1 1x8 | 21.5 × 6.2 × 15 | 30 | 3.3 | 16.5 | 4.2 | 0.06 A / 5 A (%1) |
 | **U1** | PI → KAM_ON | usb_a 1x4 | 14 × 18 × 7 | 20 | 2.3 | 11.5 | 49.2 | 0.50 A / 1.5 A (%33) |
 | **U2** | PI → KAM_ARKA | usb_a 1x4 | 14 × 18 × 7 | 20 | 2.3 | 11.5 | 13.9 | 0.50 A / 1.5 A (%33) |
-| **J_BAT** | PIL → GUC | xt60 1x2 | 18.2 × 16 × 8.4 | 60 | 7.3 | 22.5 | 7 | 29.00 A / 45 A (%64) |
+| **J_BAT** | PIL → GUC | xt60 1x2 | 18.2 × 16 × 8.4 | 60 | 7.3 | 22.5 | 7.1 | 29.00 A / 45 A (%64) |
 | **J_BAL** | PIL → GUC | xh 1x4 | 12.4 × 5.8 × 9.8 | 20 | 2.9 | 14.5 | 7.9 | 0.50 A / 3 A (%17) |
 | **J_ESC** | GUC → ESC | xt60 1x2 | 18.2 × 16 × 8.4 | 60 | 7.3 | 22.5 | 13.4 | 20.00 A / 45 A (%44) |
 | **M_A** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.7 | 20.00 A / 70 A (%29) |
 | **M_B** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.4 | 20.00 A / 70 A (%29) |
 | **M_C** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.5 | 20.00 A / 70 A (%29) |
-| **J_STEER** | GUC → SRV_DIREKSIYON | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 11.6 | 2.35 A / 3 A (%78) |
+| **J_STEER** | GUC → SRV_DIREKSIYON | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 10.5 | 2.35 A / 3 A (%78) |
 | **J_ESCS** | GUC → ESC | ph 1x3 | 7.9 × 4.5 × 8 | 10 | 2.0 | 10.0 | 8.2 | 0.01 A / 2 A (%0) |
-| **J_HALL** | GUC → HALL_SENS | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 18.6 | 0.01 A / 3 A (%0) |
+| **J_HALL** | GUC → HALL_SENS | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 18.4 | 0.01 A / 3 A (%0) |
 | **J_NTC** | GUC → PIL_NTC | ph 1x2 | 5.9 × 4.5 × 8 | 10 | 1.6 | 8.0 | 7 | 0.00 A / 2 A (%0) |
 | **PORT_FIS** | PORT → SARJ_CIHAZI | manyetik 1x8 | 26 × 8 × 8 | 5 | – | – | – | 3.00 A / 5 A (%60) |
 | **F_L1** | ZONE_F → LED_ON | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 3.2 | 16.0 | 12.5 | 2.10 A / 5 A (%42) |
@@ -220,7 +220,7 @@ Aynı kartta birbirine takılabilen fişler. Metin kablonun **iki ucuna** ve kar
 
 | Kart | Ölçü (mm) | Üst / alt boşluk (mm) | Katman, bakır (oz) | Vida |
 |---|---|---|---|---|
-| `GUC` GÜÇ KARTI | 95 × 60 × 1.6 | 12 / 3 | 2, 2 | 4 × M3, köşelerden 4 mm + X0 yanında 2 × M3 |
+| `GUC` GÜÇ KARTI | 99 × 60 × 1.6 | 12 / 3 | 4, 2 | 4 × M3, köşelerden 4 mm + X0 yanında 2 × M3 |
 | `ANA` ANA KART (ESP32-S3 taşıyıcısı, ZONE_M) | 120 × 90 × 1.6 | 18 / 25 | 2, 2 | 6 × M3 (ikisi X0’ın ≤ 12 mm yanında) |
 | `ZONE_F` ZONE_F | 70 × 45 × 1.6 | 17 / 3 | 4, 1 | 4 × M2,5 |
 | `ZONE_R` ZONE_R (iki yüzlü dizgi) | 80 × 50 × 1.6 | 17 / 17 | 4, 2 dış + 1 iç | 4 × M2,5 |
