@@ -1,5 +1,6 @@
 /* Zifyr sürüş uygulaması. Ekranların çizimi sayfadaki iki şablonda (pi/panel/uret.py), davranışı burada.
    Araçta: WebSocket ile pi/zifyr.py. Tarayıcı denemesinde (window.ZIFYR.demo): surus-demo.js fiziği + surus-alan.js test alanı. */
+import { taniOku, denemeTelemetri } from './surus-tani.js';
 const AYAR = window.ZIFYR || {}, DEMO = !!AYAR.demo, RED = '#ff3b2f';
 const kok = document.getElementById('uyg');
 const AZ = matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,7 +62,7 @@ function olc() {
 
 /* ---------- Uygulama ---------- */
 const POZ = { acilis: 0, kopuk: 0, ortulu: 0, ana: 0, surus: 16, kamera: 16, park: 24, isik: 4, sarj: 12, tani: 24 };
-const PARCA = [[200, 48], [226, 122], [184, 150], [214, 204], [200, 252]];
+const PARCA = [[184, 132], [200, 48], [200, 252], [176, 182], [224, 140], [214, 204]];   // surus-tani.js KARTLAR sırası; numaraların yeri parca.py'de
 const DESTE = { surus: 1, kamera: 1, park: 1 }, SAYFA = { ana: 1, isik: 1, sarj: 1, tani: 1 };
 const RES = (ad) => `${AYAR.taban}gorsel/${ad}.webp`, BUYUK = {};
 for (const k of [0, 4, 12, 16, 24]) { BUYUK[k] = {}; for (const l of ['govde', 'far', 'beyaz', 'kirmizi', 'stop']) BUYUK[k][l] = RES(`b${k}_${l}`); }
@@ -70,7 +71,7 @@ const EFEKT = ['auto', 'solid', 'breath', 'chase'];
 class Uygulama {
   constructor() {
     this.saat = new Set(); this.tut = {}; this.tus = new Set(); this.dok = { g: 0, d: 0 }; this.yuva = {}; this.V = {}; this.iz = { d: 0, v: 0, is: 0 };
-    this.state = { ekran: 'acilis', k: 0, duruk: true, ortu: 0, on: !DEMO, dur: false, mode: 1, g: 0, d: 0, far: true, isik: true, turbo: false, asistan: true, basi: 0, kam: 'on', pip: false, efekt: 0, zb: true, zk: true, parlak: 100, sarj: false, sinir: 2, sec: -1, rontgen: true, flas: null, olay: '', kamDurum: 'bos', kamOran: 0, saniye: 0 };
+    this.state = { ekran: 'acilis', k: 0, duruk: true, ortu: 0, on: !DEMO, dur: false, mode: 1, g: 0, d: 0, far: true, isik: true, turbo: false, asistan: true, basi: 0, kam: 'on', pip: false, efekt: 0, zb: true, zk: true, parlak: 100, sarj: false, sinir: 2, sec: -1, sekme: 0, rontgen: true, flas: null, olay: '', kamDurum: 'bos', kamOran: 0, saniye: 0 };
   }
   setState(x) { Object.assign(this.state, x); if (!this.q) { this.q = true; queueMicrotask(() => { this.q = false; this.ciz(); }); } }
   /* Yol çizgisi parmağa sıçramaz: direksiyonu kritik sönümlü yayla izler ve her ekran karesinde çizilir. Yalnız çizim; araca giden komut gecikmez. */
@@ -100,7 +101,7 @@ class Uygulama {
   git(e) {
     const ilk = this.state.ekran !== e; if (!ilk) return;
     this.birak(); const once = this.state.ekran;
-    this.setState({ ekran: e, g: 0, d: 0, sec: -1, ...(e === 'tani' ? { rontgen: false } : {}) });
+    this.setState({ ekran: e, g: 0, d: 0, sec: -1, ...(e === 'tani' ? { rontgen: false, sekme: 0 } : {}) });
     this.don(POZ[e]); if (e === 'tani') this.sonra(this.az() ? 0 : 620, () => this.setState({ rontgen: true }));
     this.arka.ekran?.(e, once);
   }
@@ -123,7 +124,7 @@ class Uygulama {
   ayar(k, v) { this.setState({ [k]: v }); this.arka.ayar(k, v); }
   pad(k) {
     const oku = (e) => { const r = e.currentTarget.getBoundingClientRect(); const q = k === 'g' ? 1 - 2 * (e.clientY - r.top) / r.height : 2 * (e.clientX - r.left) / r.width - 1; this.dok[k] = kis(q * 1.25, -1, 1); };
-    const engel = () => { const s = this.state; if (s.dur && k === 'g') this.soyle('Önce START’ı basılı tut'); };
+    const engel = () => { const s = this.state; if (k !== 'g') return; if (s.dur) this.soyle('Önce START’ı basılı tut'); else if (this.arka.veri.servis) this.soyle('Servis modu açık, gaz kilitli'); };
     return { down: (e) => { this.tut[k] = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* işaretçi bitmiş */ } oku(e); engel(); }, move: (e) => { if (this.tut[k]) oku(e); }, up: () => { this.tut[k] = false; this.dok[k] = 0; } };
   }
   /* Giriş: dokunma, oyun kolu, klavye (bu sırayla). Klavye yumuşak yükselir. */
@@ -177,13 +178,14 @@ class Uygulama {
       if (deste) katT = `scale(${kis((300 + K) / 300, 0.5, 1.9).toFixed(3)})`;
       else { const yk = YER.H - (e.ortulu ? 60 : 146), f = kis(yk / 300, 0.4, e.ortulu ? Math.min(1.5, (solX + 195) / 208) : 1.15); katT = `translateY(${(e.ortulu ? (YER.H - 300 * f) / 2 - 34 : 18 + (yk - 300 * f) / 2).toFixed(1)}px) scale(${f.toFixed(3)})`; }
     }
-    const ST = Y ? { surus: `translate(${s.d * 10}px, -26px) scale(.82)`, park: 'translateY(-1px) scale(.7)', tani: buyut ? `translate(${(200 - buyut[0]) * 1.6}px, ${(150 - buyut[1]) * 1.6}px) scale(1.6)` : 'none' }
-      : { ortulu: 'translateY(92px) scale(1.03)', ana: 'translateY(16px)', surus: `translate(${s.d * 12}px, -12px) scale(.86) rotate(${s.d * 1.5}deg)`, kamera: 'scale(.86)', park: 'translateY(40px) scale(.9)', isik: 'translateY(4px)', sarj: 'translateY(4px)', tani: buyut ? `translate(${(200 - buyut[0]) * 0.975 * 1.9}px, ${(s.sec === 4 ? 92 : 40) + (150 - buyut[1]) * 0.975 * 1.9}px) scale(1.9)` : 'translateY(26px) scale(1.06)' };
+    const ST = Y ? { surus: `translate(${s.d * 10}px, -26px) scale(.82)`, park: 'translateY(-1px) scale(.7)', tani: buyut ? `translate(${(200 - buyut[0]) * 1.6}px, ${(150 - buyut[1]) * 1.6}px) scale(1.6)` : 'translateY(-14px) scale(.9)' }
+      : { ortulu: 'translateY(92px) scale(1.03)', ana: 'translateY(16px)', surus: `translate(${s.d * 12}px, -12px) scale(.86) rotate(${s.d * 1.5}deg)`, kamera: 'scale(.86)', park: 'translateY(40px) scale(.9)', isik: 'translateY(4px)', sarj: 'translateY(4px)', tani: buyut ? `translate(${(200 - buyut[0]) * 0.975 * 1.9}px, ${(s.sec === 2 ? 92 : 40) + (150 - buyut[1]) * 0.975 * 1.9}px) scale(1.9)` : 'translateY(26px) scale(1.06)' };
     const kamera = (y) => ({ on: s.kam === y, tap: () => { this.setState({ kam: y, pip: false }); this.arka.kamera?.(); }, c: s.kam === y ? '#fff' : '#c9ced6', b: s.kam === y ? '#b3221a' : 'rgb(5 6 8 / .78)' });
     const [GW, GH, DW, DH] = Y ? [112, 176, 150, 120] : [118, 196, 122, 128], gy = s.g * (GH / 2 - 20), dx = s.d * (DW / 2 - 16);
-    const satir = (i) => { const q = A.tani[i]; return { tap: () => this.setState({ sec: this.state.sec === i ? -1 : i }), on: s.sec === i, nb: q.uy ? '#c4231a' : s.sec === i ? '#59616c' : '#20242a', nr: q.uy ? '#c4231a' : '#2a2f36', zemin: s.sec === i ? '#1b1f24' : 'transparent', ac: q.uy ? '#ff8a80' : '#a0a7b1', alt: q.alt, de: q.de }; };
+    const T9 = A.tani, sat = (q) => q && { ...q, ac: q.uy ? '#ff8a80' : '#a0a7b1', dc: q.uy ? '#ff8a80' : q.de === 'Tamam' || /\d/.test(q.de) ? '#eef1f5' : '#a0a7b1' };
+    const satir = (i) => { const q = T9.kart[i]; return { ad: q.ad, dc: q.uy ? '#ff8a80' : q.de === 'Veri yok' ? '#a0a7b1' : '#eef1f5', tap: () => this.setState({ sec: this.state.sec === i ? -1 : i }), on: s.sec === i, nb: q.uy ? '#c4231a' : s.sec === i ? '#59616c' : '#20242a', nr: q.uy ? '#c4231a' : '#2a2f36', ac: q.uy ? '#ff8a80' : '#a0a7b1', alt: q.alt, de: q.de }; };
     const kamH = 462 + K, iz = e.kamera && !s.pip ? izler(s.kam, this.iz.d, (Y ? YER.W : YER.W) / (Y ? YER.H : kamH)) : IZ0, kd = this.arka.kameraDurum?.() || {};
-    const uy = A.tani.filter((q) => q.uy).length + (A.ekUyari || 0);
+    const uy = T9.uyari, sekme = (i) => ({ ...sec(s.sekme === i, () => this.setState({ sekme: i })) });
     return { e, deste, sayfa, m, L, pk, sn, K: K.toFixed(1), yan: Math.max(0, (YER.W - 390) / 2).toFixed(1), kamH: kamH.toFixed(1), katT, ustT: katT, katG: this.az() ? 'none' : 'transform .45s cubic-bezier(.2,.8,.2,1)', ekT: `width: ${YER.W.toFixed(1)}px; height: ${YER.H.toFixed(1)}px; transform: scale(${YER.z.toFixed(4)})`,
       solX: solX.toFixed(1), sagX: sagX.toFixed(1), sagY: sagY.toFixed(1), sagS: sag.toFixed(3), sagW: (390 * sag).toFixed(1), shX: deste ? (YER.W / 2 - 200).toFixed(1) : (solX - 5).toFixed(1), taniZ: Y ? 'none' : '#060708',
       navU: Y ? 0 : 400, navS: Y ? 390 : 790, sahneVar: !e.kamera && !e.acilis && !e.kopuk, altHiz: e.surus || e.kamera,
@@ -205,10 +207,15 @@ class Uygulama {
       mod: A.modlar, m0: sec(s.mode === 0, () => this.ayar('mode', 0)), m1: sec(s.mode === 1, () => this.ayar('mode', 1)), m2: sec(s.mode === 2, () => this.ayar('mode', 2)), far: dug('far'), isik: dug('isik'), turbo: dug('turbo'), asistan: dug('asistan'), zb: dug('zb'), zk: dug('zk'),
       f0: sec(s.efekt === 0, () => this.ayar('efekt', 0)), f1: sec(s.efekt === 1, () => this.ayar('efekt', 1)), f2: sec(s.efekt === 2, () => this.ayar('efekt', 2)), f3: sec(s.efekt === 3, () => this.ayar('efekt', 3)), parlak: s.parlak, parlakDeg: (ev) => this.ayar('parlak', +ev.target.value),
       sin: A.sinirlar.map((x) => `%${x}`), l0: sec(s.sinir === 0, () => this.ayar('sinir', 0)), l1: sec(s.sinir === 1, () => this.ayar('sinir', 1)), l2: sec(s.sinir === 2, () => this.ayar('sinir', 2)), sarjDug: A.sarjDug, sarjVar: A.sarjVar, sarjTap: cev('sarj'), sarjBtn: s.sarj ? 'Şarjı durdur' : 'Şarjı başlat', sarjAlt: A.sarjYazi, sarjZ: s.sarj ? '#20242a' : '#c4231a', sarjFx: s.sarj ? 'nefes 1.6s ease-in-out infinite' : 'none',
-      t0: satir(0), t1: satir(1), t2: satir(2), t3: satir(3), t4: satir(4), uyariVar: uy > 0, uyariYazi: `${uy} uyarı` };
+      t0: satir(0), t1: satir(1), t2: satir(2), t3: satir(3), t4: satir(4), t5: satir(5),
+      tn: { liste: s.sec < 0, kart: s.sec < 0 && s.sekme === 0, sens: s.sec < 0 && s.sekme === 1, ariza: s.sec < 0 && s.sekme === 2, detay: s.sec >= 0, geri: () => this.setState({ sec: -1 }), can: { ...sat(T9.can), dc: T9.can.uy && T9.can.de === 'Kesik' ? '#ff8a80' : '#d5d9df' }, kilit: T9.kilit, acil: T9.acil, acilTap: () => this.arka.acilKaldir?.(), yok: !T9.kod.some((q) => !q.gecmis), sil: T9.gecmis, silTap: () => { this.arka.kodSil(); this.soyle('Geçmiş kodlar silindi'); }, fazla: T9.kod.length > 16 ? `${T9.kod.length - 16} kod daha var` : '' },
+      b0: sekme(0), b1: sekme(1), b2: { ...sekme(2), ...(uy && s.sekme !== 2 ? { c: '#ff8a80' } : {}), ad: uy ? `Arızalar ${uy}` : 'Arızalar' }, sv: dug('servis', !!A.servis, () => { this.arka.servis(!A.servis); this.setState({}); }),
+      dt: s.sec >= 0 ? { ad: T9.kart[s.sec].ad, de: T9.kart[s.sec].de, dc: T9.kart[s.sec].uy ? '#ff8a80' : '#d5d9df', s: T9.kart[s.sec].satir.map(sat) } : BOSDT, cz: T9.cihaz.map(sat), kz: T9.kod.map((q) => ({ ...q, ac: q.uy ? '#ff8a80' : '#a0a7b1' })),
+      ps: T9.park.map((q) => ({ ad: q.ad, de: q.de, c: q.uy ? '#ff8a80' : q.bos || !q.var ? '#a0a7b1' : '#eef1f5' })) };
   }
 }
 const ACI = [[-34, -19], [-16, -1.5], [1.5, 16], [19, 34], [-80, -52], [-126, -98], [98, 126], [52, 80], [-161, -146], [-178.5, -164], [164, 178.5], [146, 161]];
+const BOSDT = { s: [] };
 const BOS36 = Array.from({ length: 36 }, () => ({ d: 'M0 0', r: '#000', w: 3, o: 0 })), IZ0 = ['M0 0', 'M0 0', 'M0 0'];
 const SN = ACI.map(([a, b]) => { const n = (t0) => { const t = t0 * Math.PI / 180, c = Math.cos(t), q = Math.sin(t), p = 0.62; return [200 + Math.sign(q) * Math.abs(q) ** p * 92.5, 152 - Math.sign(c) * Math.abs(c) ** p * 153.8]; }; return [0, 1, 2, 3].map((i) => n(a + (b - a) * i / 3)).map((q, i) => (i ? 'L' : 'M') + ((q[0] - 200) * 4.1 + 337).toFixed(0) + ' ' + ((q[1] - 152) * 4.05 + 590).toFixed(0)).join(''); });
 
@@ -258,7 +265,7 @@ function kisayol(u, k) {
   else if (k === 'KeyL') u.ayar('far', !s.far); else if (k === 'KeyY') u.ayar('asistan', !s.asistan);
   else if (k === 'KeyC') { if (s.ekran === 'kamera') { u.setState({ kam: s.kam === 'on' ? 'arka' : 'on', pip: false }); u.arka.kamera?.(); } else u.git('kamera'); }
   else if (k === 'KeyP') u.git(s.ekran === 'park' ? 'surus' : 'park'); else if (k === 'KeyG') u.git('surus');
-  else if (k === 'Escape') { if (s.ekran !== 'ana') u.git('ana'); }
+  else if (k === 'Escape') { if (s.ekran === 'tani' && s.sec >= 0) u.setState({ sec: -1 }); else if (s.ekran !== 'ana') u.git('ana'); }
   else if (/^Digit[123]$/.test(k)) u.ayar('mode', +k[5] - 1);
 }
 const POZOK = (s) => s.ekran !== 'acilis' && s.ekran !== 'kopuk';
@@ -277,7 +284,7 @@ addEventListener('contextmenu', (e) => { if (DOKUN) e.preventDefault(); });
 addEventListener('gesturestart', (e) => e.preventDefault());
 
 /* ---------- Araç: WebSocket (pi/zifyr.py) ---------- */
-const bosVeri = () => ({ hiz: 0, mesafe: 0, uz: Array(12).fill(null), bozuk: Array(12).fill(false), onde: null, arkada: null, pct: null, volt: null, huc: [], fren: false, durum: 'Bağlı', hazir: 'Sürüşe hazır', garaj: 'Garajda', modlar: ['Garaj', 'Sokak', 'Zifiri'], sinirlar: [55, 80, 100], sarjDug: false, sarjVar: DEMO, sarjYazi: DEMO ? '' : 'Şarj durumu\nölçülmüyor', tani: Array.from({ length: 5 }, () => ({ alt: 'Veri bekleniyor', de: '—', uy: false })), ekUyari: 0 });
+const bosVeri = () => ({ hiz: 0, mesafe: 0, uz: Array(12).fill(null), bozuk: Array(12).fill(false), onde: null, arkada: null, pct: null, volt: null, huc: [], fren: false, durum: 'Bağlı', hazir: 'Sürüşe hazır', garaj: 'Garajda', modlar: ['Garaj', 'Sokak', 'Zifiri'], sinirlar: [55, 80, 100], sarjDug: false, sarjVar: DEMO, sarjYazi: DEMO ? '' : 'Şarj durumu\nölçülmüyor', servis: false, tani: taniOku({}, null) });
 class GercekArac {
   constructor() { this.veri = bosVeri(); this.bekle = 500; this.sayac = 0; }
   basla() {
@@ -311,6 +318,8 @@ class GercekArac {
   kilit(v) { this.dokundu = performance.now(); if (!this.son || this.son.locked !== v) { this.gonder({ type: 'lock' }); if (this.son) this.son.locked = v; } }
   guc(ac) { this.dokundu = performance.now(); const st = this.son?.power.state, acik = st === 'on' || st === 'boot'; if (acik !== ac) this.gonder({ type: 'power' }); if (ac && this.son?.locked) this.kilit(false); }
   ekran(e, once) { const p = this.son?.park; if ((e === 'park' && !p) || (once === 'park' && p)) this.gonder({ type: 'park' }); }
+  servis(v) { this.dokundu = performance.now(); this.veri.servis = v; this.gonder({ type: 'service' }); }
+  kodSil() { this.gonder({ type: 'dtcClear' }); } acilKaldir() { this.gonder({ type: 'estopClear' }); }
   pipTap() { uyg.setState({ kam: uyg.state.kam === 'on' ? 'arka' : 'on' }); }
   kameraDurum() {
     const H = this.hello, s = uyg.state, E = s.ekran, yol = (y) => (y === 'on' ? '/stream.mjpg' : '/stream.mjpg?cam=rear'), var_ = (y) => H && (y === 'on' ? H.camera : H.rearCamera), obur = s.kam === 'on' ? 'arka' : 'on';
@@ -329,12 +338,7 @@ class GercekArac {
     V.durum = d.service ? 'Servis modu' : !d.armed ? 'Motor hazırlanıyor' : 'Bağlı'; V.hazir = b.state === 'low' ? 'Batarya zayıf' : b.state === 'cutoff' ? 'Batarya bitti' : z?.lock?.length ? 'Sürüş kilitli' : 'Sürüşe hazır';
     const c = d.charge; V.sarjVar = !!c; if (c) { V.sinirlar = c.limits || V.sinirlar; V.sarjYazi = c.text.charAt(0).toLocaleUpperCase('tr') + c.text.slice(1) + (c.a ? `\n${tr(Math.abs(c.a))} A` : ''); }
     V.sarjDug = !!this.hello?.sim && !!z;
-    const dtc = z?.dtc || [], bol = (i, kod, ek) => { const q = z?.zones.find((x) => x.id === kod), h = dtc.filter((x) => x.zone === kod); V.tani[i] = h.length ? { alt: `${h[0].code} ${h[0].text}`, de: h.length > 1 ? `${h.length} uyarı` : 'Uyarı', uy: true } : q && !q.online ? { alt: 'Bölge kartı yanıt vermiyor', de: 'Yok', uy: true } : { alt: ek, de: 'Tamam', uy: false }; };
-    bol(0, 'F', '4 park sensörü, ön kamera'); bol(4, 'R', '4 park sensörü, arka kamera');
-    V.tani[1] = { alt: V.volt == null ? 'Ölçüm yok' : `${V.huc.length ? `${V.huc.length} hücre, ` : ''}${tr(V.volt, 2)} V`, de: V.pct == null ? '—' : `%${V.pct}`, uy: b.state === 'low' || b.state === 'cutoff' };
-    V.tani[2] = { alt: b.a == null ? 'Akım ölçülmüyor' : `${tr(b.a)} A${b.w != null ? `, ${Math.round(b.w)} W` : ''}`, de: 'Tamam', uy: false };
-    V.tani[3] = { alt: 'İşlemci sıcaklığı', de: d.temp == null ? '—' : `${Math.round(d.temp)} °C`, uy: d.temp > 75 };
-    V.ekUyari = dtc.filter((x) => x.zone !== 'F' && x.zone !== 'R').length;
+    V.tani = taniOku(d, this.hello); if (performance.now() - (this.dokundu || -9e9) > 600) V.servis = !!d.service;
     if (d.notice && d.notice !== this.notice) uyg.soyle(d.notice); this.notice = d.notice;
     const x = {}, s = uyg.state;
     if (performance.now() - (this.dokundu || -9e9) > 600) { Object.assign(x, { far: d.head, asistan: d.assist, mode: d.mode, dur: d.locked, sarj: c?.state === 'charging' || (V.sarjDug && !!c?.plugged) }); if (c) x.sinir = V.sinirlar.indexOf(c.limit); }
@@ -347,7 +351,7 @@ class GercekArac {
 
 /* ---------- Deneme: sayfadaki fizik ve test alanı ---------- */
 class DenemeArka {
-  constructor() { this.veri = Object.assign(bosVeri(), { pct: 93, volt: 12.33, huc: [4.11, 4.11, 4.11], durum: 'Deneme sürüşü', garaj: 'Deneme aracı', sarjDug: true, tani: [{ alt: '4 park sensörü, ön kamera', de: 'Tamam' }, { alt: '3 hücre dengede, 12,33 V', de: '%93' }, { alt: 'Akım ve sigortalar normal', de: 'Tamam' }, { alt: 'İşlemci sıcaklığı', de: '48 °C' }, { alt: '4 park sensörü, arka kamera', de: 'Tamam' }] }); }
+  constructor() { this.veri = Object.assign(bosVeri(), { pct: 93, volt: 12.33, huc: [4.11, 4.11, 4.11], durum: 'Deneme sürüşü', garaj: 'Deneme aracı', sarjDug: true }); }
   async basla() {
     const { DenemeAraci } = await import('./surus-demo.js'); this.arac = new DenemeAraci();
     uyg.sonra(uyg.az() ? 300 : 1500, () => uyg.setState({ ekran: 'ortulu' }));
@@ -355,7 +359,7 @@ class DenemeArka {
     const tik = (t) => {
       requestAnimationFrame(tik); const dt = Math.min(0.1, (t - son) / 1000); son = t; if (dt <= 0) return;
       const s = uyg.state, A = this.arac, i = uyg.giris(dt), V = this.veri, ust = ([4.1, 8.2, 15][s.mode] + (i.turbo ? 4.1 : 0)) / 3.6;
-      if (DESTE[s.ekran] || A.v) { for (let k = Math.ceil(dt / 0.02), h = dt / k; k--;) A.adim(h, i.g, i.d, s.dur || !s.on ? 0 : ust, s.asistan); V.hiz = A.v * 3.6; V.mesafe += A.v * dt; V.uz = A.uz; V.fren = A.frende && A.v !== 0; }
+      if (DESTE[s.ekran] || A.v) { for (let k = Math.ceil(dt / 0.02), h = dt / k; k--;) A.adim(h, i.g, i.d, s.dur || !s.on || V.servis ? 0 : ust, s.asistan); V.hiz = A.v * 3.6; V.mesafe += A.v * dt; V.uz = A.uz; V.fren = A.frende && A.v !== 0; }
       if (A.olay && A.olay !== this.olay) { this.olay = A.olay; if (DESTE[s.ekran]) uyg.soyle(A.olay.m, 1600); }
       if (s.ekran === 'kamera' && this.alan?.hazir && this.yer) this.alan.ciz(A, { ana: s.pip ? 'takip' : s.kam, pip: s.pip ? s.kam : 'takip', isik: uyg.V.L, dt });
       const hareket = i.g !== s.g || i.d !== s.d || Math.abs(A.v) > 0.001 || this.vardi; this.vardi = Math.abs(A.v) > 0.001;
@@ -365,8 +369,10 @@ class DenemeArka {
   }
   ayar(k, v) { if (k === 'sarj') { clearInterval(this.st); this.sarjYaz(v); } }
   sarjYaz(v) { this.veri.sarjYazi = v ? '5,0 A · 62 W\n4 dk kaldı' : 'Kablo takılı\nŞarj bekliyor'; }
-  kilit() {} guc(ac) { if (ac) this.arac.basla(); }
-  ekran(e) { if (DESTE[e] && uyg.state.sarj) { uyg.setState({ sarj: false }); this.sarjYaz(false); uyg.soyle('Şarj durdu, sürüş açıldı'); } if (e === 'ana') uyg.sonra(700, () => this.yukle()); if (e === 'kamera') this.yukle(); }
+  kilit() {} guc(ac) { this.veri.servis = false; if (ac) this.arac.basla(); }
+  tazele() { this.veri.tani = taniOku(denemeTelemetri(this.arac.uz, this.arac.v, uyg.state.sarj), { camera: true, rearCamera: true }); }
+  servis(v) { this.veri.servis = v; this.veri.durum = v ? 'Servis modu' : 'Deneme sürüşü'; } kodSil() {}
+  ekran(e) { if (e === 'tani') this.tazele(); if (DESTE[e] && uyg.state.sarj) { uyg.setState({ sarj: false }); this.sarjYaz(false); uyg.soyle('Şarj durdu, sürüş açıldı'); } if (e === 'ana') uyg.sonra(700, () => this.yukle()); if (e === 'kamera') this.yukle(); }
   async yukle() {
     if (this.alan || this.yukleniyor) return; this.yukleniyor = true; this.hata = false; uyg.setState({ kamOran: 4 });
     try { const { Alan } = await import('./surus-alan.js'); const a = new Alan(AYAR); await a.yukle((p) => uyg.setState({ kamOran: Math.round(4 + p * 92) })); this.alan = a; if (this.yer) this.tak(); }

@@ -2198,6 +2198,12 @@ class ZoneLink:
             d["text"], d["sev"] = text, d.get("sev", sev)
         return sorted(out, key=lambda d: (sev_rank[d["sev"]], d["code"]))
 
+    def dtc_past(self):
+        """Nedeni geçmiş ama silinmemiş kodlar (panelde "Geçmiş"; dtcClear bunları siler)."""
+        with self.lock:
+            return [{"code": k, "zone": zl, "text": DTC_TABLE.get(k, ("Bilinmeyen kod", "U"))[0]}
+                    for zl, z in self.z.items() for k in sorted(dtc_decode(c) for c, d in z["dtc"].items() if not d["active"])]
+
     def summary(self):
         with self.lock:
             now = self.clock()
@@ -2215,7 +2221,7 @@ class ZoneLink:
             self._trim(now)
             return {"ok": self.error is None, "kopru": self.board is not None, "bus": getattr(self.bus, "name", None), "error": self.error, "zones": zones,
                     "charge": self.charge(), "led_ceiling": round(100 * self.led_ceiling()), "park_lost": self.park_lost(),
-                    "dtc": self.dtc_list(), "lock": self.drive_lock(),
+                    "dtc": self.dtc_list(), "dtc_past": self.dtc_past(), "lock": self.drive_lock(),
                     "load": round(100 * sum(w[1] for w in self._win) / self.cc["bitrate"] / self.FPS_WINDOW),
                     "fps": sum(1 for w in self._win if w[2]), "skipped": self.stats["skipped"]}
 

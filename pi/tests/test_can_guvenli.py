@@ -339,7 +339,9 @@ class TelemetriVeKodlar(unittest.TestCase):
         k.ilerle(1.2)
         self.assertEqual(kodlar(k), {"B-062"})
         self.assertIn("B-061", k.zones["M"].dtc)                         # kartta kayıtlı duruyor
+        self.assertEqual([(q["code"], q["zone"]) for q in k.link.summary()["dtc_past"]], [("B-061", "M")])   # panelde "Geçmiş"
         k.link.clear_dtcs()
+        self.assertEqual(k.link.summary()["dtc_past"], [])
         k.ilerle(1.2)
         self.assertNotIn("B-061", k.zones["M"].dtc)                      # kayıtlı silindi
         self.assertEqual(kodlar(k), {"B-062"})                           # nedeni süren kod silinmez
