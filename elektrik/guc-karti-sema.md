@@ -115,7 +115,7 @@ IN+ pil tarafında: deşarj +, şarj −. Yazılımdaki `current_sign: −1` de�
 - Kayıp: 30 A’de MOSFET başına ≈ 0,09 W, 60 A’de ≈ 0,35 W (sıcak (T)).
 - ESC_P’de 2 × 470 µF 25 V + 2 × 10 µF 50 V. Bu dalda hızlı elektronik aşırı akım kesmesi **yok**, yalnız F0 var.
 
-### 2.5 Direksiyon 6 V: F4, LM62460
+### 2.5 Direksiyon 5,4 V (hat adı `V6_S` kaldı): F4, LM62460
 
 `VBAT` → **F4** 4 A → `V6S_IN` → U5 → `V6_S` → J_STEER-2.
 
@@ -127,7 +127,7 @@ IN+ pil tarafında: deşarj +, şarj −. Yazılımdaki `current_sign: −1` de�
 | 4 CBOOT | 100 nF → SW |
 | 5 BIAS | V6_S + 100 nF |
 | 6 VCC | 1 µF → AGND |
-| 7 FB | V6_S’ye 100 kΩ 1 %, AGND’ye 20,0 kΩ 1 %; 100 kΩ’a paralel 15 pF + 4,99 kΩ |
+| 7 FB | V6_S’ye 100 kΩ 1 %, AGND’ye **22,6 kΩ** 1 %; 100 kΩ’a paralel 15 pF + 4,99 kΩ |
 | 9 RT | 40,2 kΩ → AGND (400 kHz) |
 | 10 RESET̅ | 10 kΩ → V3_ANA; TCA9534 P2 |
 | 11 SPSP | GND |
@@ -135,10 +135,10 @@ IN+ pil tarafında: deşarj +, şarj −. Yazılımdaki `current_sign: −1` de�
 | 13 EN | V6S_IN |
 | 16 SW | L1 4,7 µH → V6_S |
 
-- Çıkış = 1 V × (1 + 100/20) = 6,00 V; dirençlerle 5,84–6,16 V.
+- Çıkış = 1 V × (1 + 100/22,6) = 5,42 V; toleransla 5,28–5,57 V. 6 V’tan indirildi: servo kilitlenince fiş sınırının (2,4 A) altında kalır (6.1).
 - L1 alt sınırı 6 / (400 kHz × 0,6 × 6 A) = 4,17 µH. Dalgalanma 12,6 V’ta 1,7 A, 6 A yükte tepe 6,8 A. Çipin akım sınırı 8–12,6 A; seçilen bobin 15,2 A’de doyar.
 - Çıkış: 4 × 47 µF 16 V + 470 µF 25 V.
-- **Giriş akımı:** 2,3 A yükte 9,9 V’ta 1,55 A. 6 A çekilirse 4,0 A, yani F4’ün tam sınırı: bu yol **sürekli 6 A’lik değildir**, sınır ≈ 4,4 A (F4’ün %75’i).
+- **Giriş akımı:** 2,35 A yükte 9,9 V’ta ≈ 1,5 A. 6 A çekilirse 4,0 A, yani F4’ün tam sınırı: bu yol **sürekli 6 A’lik değildir**, sınır ≈ 4,4 A (F4’ün %75’i).
 - J_STEER: 1 GND, 2 V6_S, 3 `STEER_PWM` ← 100 Ω ← X0-18, 10 kΩ GND’ye.
 
 ### 2.6 Şarj yolu: F3, Q3a, Q3b, Q3c
@@ -249,7 +249,7 @@ U10 TPS70933DBVR [K12]: 1 IN = P_AO + 1 µF, 2 GND, 3 EN = boş (açık), 4 NC, 
 | J_BAT XT60PW-M | 1 BAT_P, 2 BAT_N |
 | J_BAL XH-4 | 1 CELL_BN, 2 CELL_B1, 3 CELL_B2, 4 CELL_BP |
 | J_ESC XT60PW-F | ESC_P, ESC_N |
-| J_ESCS PH-3 | 1 ESC_SG (10 Ω → GND), 2 **bağlı değil** (BEC), 3 ESC_PWM ← 100 Ω ← X0-7; 10 kΩ GND’ye |
+| J_ESCS PH-3 | 1 ESC_SG (10 Ω → GND), 2 BEC: netlist’te bağlı değil, yalnız P6 ölçümüne bağlanması önerildi (6.1), 3 ESC_PWM ← 100 Ω ← X0-7; 10 kΩ GND’ye |
 | J_HALL XH-3 | 1 V3_ANA, 2 GND, 3 HALL → X0-6 |
 | J_NTC PH-2 | 1 NTC_PIL, 2 GND |
 
@@ -357,14 +357,14 @@ Aşağıdakiler tasarım kararıdır, **işlenmedi**:
 | 5 | ön dolum 47 Ω, 100 ms | 2 × 47 Ω paralel + PTC, **gerilim eşiğiyle** | sabit süre ESC kısa devresini ayırt etmez |
 | 6 | 2 × 470 µF P’de | ESC_P’de | kıvılcım ve sızıntı |
 | 7 | F3 “5 A SMD ya da mini bıçak” | yalnız mini bıçak | kesme akımı; netlist 15 mΩ, liste 17,75 mΩ |
-| 8 | U_6S 6 A, F4 4 A | sürekli ≈ 4,4 A | 2,3 A yükte sorun yok; servo kilitli akımı bilinmiyor |
+| 8 | U_6S 6 A, F4 4 A | sürekli ≈ 4,4 A | servo kilitli akımı 5,57 V’ta en çok ≈ 2,35 A: sorun yok |
 | 9 | denge sigortası “466/467 sınıfı” | 0451001.MRL | gövde 2410, 0466’dan büyük; yer hesabı |
 | 10 | LTC2954 INT̅ | X0’da pimi yok | düğme olayını ESP32 kendi okur; gerekmez |
 | 11 | `CHG_PRESENT_N` | araç kapalıyken de 3,3 V’ta (1 MΩ) | ANA KART’taki seri Schottky **zorunlu** |
 | 12 | F0 “M5” cıvatalı | kart üstü M5 saplama gerekir | parça bulunamadı |
 | 13 | guc-ve-sarj.md: `CHG_PRESENT` pimi **kısa** | aday fişin çiziminde bütün pimler eşit | istasyon yarısındaki pim kısaltılır ya da fiş değişir |
 | 14 | guc-ve-sarj.md: denge akarken fark ≤ 20 mV | hat başına ≈ 0,16 Ω (sigorta 78 + fiş 50 + X0 10 + X5 ≈ 20 mΩ): 0,5 A’de **≈ 80 mV** | 20 mV ancak ≤ 0,13 A’de tutar. Sınır ya “denge dururken” diye yazılmalı ya da denge akımı düşürülmeli |
-| 15 | `J_STEER` 2,3 A | DS3225 kaynağa göre 2,3 ya da 2,9 A | 2,9 A’de denetim E02 verir (sınır 2,4 A) |
+| 15 | `J_STEER` 2,3 A | DS3225: 5 V’ta 2,1 A, 6,8 V’ta 2,9 A [K24] | **çözüldü:** hat 5,4 V’a indirildi, en çok ≈ 2,35 A (sınır 2,4 A) |
 | 16 | PORT_FIS gövdesi 26 mm | aday fiş 36 × 8 mm | port yuvası ve 3B model |
 
 ## 6. Parça listesi
@@ -428,14 +428,20 @@ Fiyatı bulunanların toplamı ≈ **67 USD** (LM74502 hariç, dizgi ve PCB hari
 | Parça | Bu karta etkisi | Sonuç |
 |---|---|---|
 | ESC Hobbywing QuicRun WP 8BL150 G2 | 2040 µF iç kapasitör, 150 A sürekli / 950 A tepe, BEC 6 / 7,4 V [K18] | ön dolum ve Q2 kapısı buna göre (2.4). Karttaki ve pildeki sınır ESC değil **F0 60 A** |
-| | **Elektronik güç düğmesi: kısa bas aç, uzun bas kapat** [K19] | **açık sorun.** Q2 gerilim verince ESC’nin kendiliğinden açıldığını belge yazmıyor. Açılmıyorsa her açılışta düğmeye basmak gerekir |
-| | gaz kablosunun kırmızı teli 6 / 7,4 V verir [K19] | J_ESCS-2 zaten bağlı değil; öyle kalmalı |
-| | pil fişi | XT60 olduğu **[?]** |
+| | **Elektronik güç düğmesi: kısa bas aç, uzun bas kapat** [K19] | Kendiliğinden açıldığını yazan belge yok. **Açılmadığı varsayılır**, düğmeye kart basar (aşağıda) |
+| | gaz kablosunun kırmızı teli 6 / 7,4 V verir [K19] | kartı **beslemez**; yalnız “ESC açık mı” ölçümü için kullanılır |
+| | pil fişi | ESC çıplak telli gelir (10 AWG, 150 mm) [K25]; XT60 biz lehimleriz |
 | Motor 4274SL 2000 kV | akımı ölçülmedi | INA226 164 A’e kadar ölçer; F0’ın 100 A / 2 sn dayanımı **[?]** |
-| Servo DS3225 | 6 V’ta 2,9 A → girişte 9,9 V’ta 1,95 A | F4 %49, F1 15,6 → 16,0 A: **sigortalar yeter**. Fiş yetmez: 2,4 A sınırı. Güç uçlarını karta lehimle ya da XH / Nano-Fit kullan. 2,3 / 2,9 A değerleri 6,8 V için; 6 V’ta biraz düşük beklenir |
+| Servo DS3225 | kilitli akım 5 V’ta 2,1 A, 6,8 V’ta 2,9 A [K24]; ara değer 6 V’ta ≈ 2,5 A, 5,4 V’ta ≈ 2,3 A | **Hat 5,4 V’a indirildi, servo kendi fişiyle takılır.** Bedel: tork 26,4 → 25,3 kg·cm (hesap). Servo 4,8–6,8 V kabul eder. Başka bir kopya 1,9 / 2,3 A yazıyor; yüksek olan alındı |
 | Pil Profuse 3S 5400 mAh, XT60 | 3 A şarj = 0,56 C | uygun. JST-XH denge fişi **[?]**: J_BAL buna bağlı |
 
-**ESC düğmesi için yer:** 2 bacaklı `J_ESC_SW` + BSS138 yerini boş bırak (TCA9534 P5’ten darbe). Düğme hattının gerilimi ve yönü bilinmeden dizilmez. Önce masada bak: ESC’yi kapalıyken pilden ayır, tak; kendiliğinden açılıyor mu?
+**ESC’yi açma: karar.** ESC’nin açılışı belgeye bağlı bırakılmaz; tasarım iki durumda da çalışır:
+
+- `J_ESC_SW` (2 bacak) ESC düğmesinin iki teline paralel. Arasında yalıtımlı katı hâl röle (PhotoMOS sınıfı, ≥ 60 V, parça seçilmedi); düğme hattının gerilimi ve yönü önemsizdir. BSS138 kullanılmaz.
+- TCA9534 **P5** röleyi 0,3 sn kapatır = kısa basış. Yalnız ESC kapalıyken: açıkken tekrar basılmaz.
+- “ESC açık mı”: J_ESCS-2 (BEC, 6 V’a ayarlı) → 100 kΩ / 75 kΩ → **P6**. 6 V’ta 2,57 V, 7,4 V’ta 3,17 V (P6 eşiği 2,31 V). BEC başka hiçbir yere bağlanmaz.
+- Kapatma ayrıca gerekmez: Q2 beslemeyi keser. ESC kapalıyken de az akım çektiği için bu zaten gerekli.
+- P5 / P6 yazılımı **yazılmadı**. Masada ilk iş: kapalı ESC’yi pile tak, açılıyor mu bak. Açılıyorsa röle dizilmez.
 
 **Park sensörleri pil hattına geçerse X0 payı.** Şimdi 5 V’tan 12 × 25 mA (T) çekiyorlar, bu VBAT’ta ≈ 0,17 A’dir. `I_park` = pil hattından ölçülecek toplam akım:
 
@@ -443,7 +449,7 @@ Fiyatı bulunanların toplamı ≈ **67 USD** (LM74502 hariç, dizgi ve PCB hari
 |---|---|---|---|---|
 | X0 VBAT, 4 pim | 14,0 A (3,5 A/pim) | 13,8 + I_park | 19,2 A | 5,4 A |
 | X0 VBAT, 1 pim değmezse | 4,7 A/pim | (13,8 + I_park) / 3 | 14,4 A | **0,6 A** |
-| F1 20 A (servo 2,9 A ile) | 16,0 A | 15,8 + I_park | 20 A | 4,2 A |
+| F1 20 A (eski servo hesabı, 6 V 2,9 A; şimdi daha düşük) | 16,0 A | 15,8 + I_park | 20 A | 4,2 A |
 
 En dar sınır tek pim arızasıdır: ölçülen toplam **0,6 A’i aşarsa** X0 payı yeniden konuşulur. Bu 14,0 A her şeyin aynı anda en yüksekte olduğu hâldir. Park dalının sigortası ANA KART / ZONE tarafında olur; sensörün 9,9–12,6 V’u kabul ettiği belgesinden doğrulanmalı.
 
@@ -453,16 +459,31 @@ En dar sınır tek pim arızasıdır: ölçülen toplam **0,6 A’i aşarsa** X0
 |---|---|
 | Kalay çift | 15-24-7240 (42385, GÜÇ KARTI) + 15-24-6242 (ANA KART). 7240 LCSC’de 30 adet; 6242’nin stoku burada ayrıca bakılmadı |
 | Altın çift | 15-24-7242 + 15-28-6242. 7242 katalogda altın [K20]; 23 Aralık’ta stok 0 |
-| 42440 numarası | katalog 24 pimde 15-24-**6246** (kalay) ve 15-28-**6246** (altın) yazıyor [K21]. 6242’ler büyük olasılıkla tahliye deliksiz tür (18 pimlik 15-24-6182 öyle) **[?]** |
+| 42440 numarası | **15-24-6242** = 24 devre, kalay, tahliye deliksiz, 94V-0; altını 15-28-6242 (Molex çizimi, sayfa 4) [K26] |
 | Akım | kart–kart, pirinç, 12–24 devre: **6 A/pim**, 30 °C artışla, bütün pimler yüklü [K22]. 16 AWG notu katalogda; kart–kart tablosunda tel yok, bakır yolu belirler |
 | Ömür | Molex ürün belgesi: kart–kart **kalay 75, altın 100** takma [K22]. Ürün sayfaları ikisi için de 30 yazıyor [K20]. Güvenli taraf 30 |
 | Altın gerekli mi | **Ömür için hayır.** Altının yararı titreşimde ve mA’lik sinyallerde (SDA, SCL, KILL) temasın bozulmamasıdır; bu da araçta ölçülmedi |
 | Kart kalınlığı | soket için katalog **en çok 1,78 mm** [K20], ürün sayfası 1,20 mm önerir; başlık için katalog 1,60 mm [K21]. **1,6 mm kalabilir** |
 | Lehim ucu | soket 3,50 mm: 1,6 mm karttan 1,9 mm çıkar, alttaki 3 mm’ye sığar. Başlık 3,56 mm (18 pimlik kardeşi) |
 | Soket yüksekliği | karttan 8,90 + 2,44 = **11,34 mm** [K20]. Boy 57,62, en 9,60 mm |
-| **Takılı yükseklik** | **bulunamadı.** 42440 ölçülü çizimi açılmadı; 25 mm (T) hâlâ varsayım |
+| Başlık yüksekliği | karttan **14,1 ± 0,38 mm**; pim ucu ağızdan ≈ 4,8 mm içeride (çizimden ölçekle okundu) [K26]. Boy 59,4, en 15,0 mm |
+| **Takılı kart arası** | **15,24 mm, +1,27 / −0** (42385 + 42440, çizim sayfa 2) [K27]. Dört temas noktası için sapma ≤ 0,51 mm. **Tasarım: 15,5 mm.** Önceki 16,5 mm hesabı sınırın ucundaydı, daha eski 25 mm’de pimler hiç değmiyordu |
+| Ayak izi | başlık GÜÇ KARTI’na 1,4 mm yaklaşır: altındaki **59,4 × 15 mm** alanda soketten başka parça olmaz |
+| Hizalama payı | her yönde 2,54 mm’ye kadar; kör geçişte kılavuz **ve esneme payı** gerekir, kart başına tek başlık [K27]. Kılavuz pimler fişten ≈ 9 mm önce burca girer; soldaki pim ANA KART’taki Ø 8 delikten geçer |
+| **Akım paylaşımı** | Molex uygulama belgesi: fiş **akım paylaşımı için tasarlanmamıştır** [K26, K27, K28]. VBAT ve GND’yi 4’er pime bölmek üreticinin önermediği kullanımdır: her pimin sıcaklığı 14 A’de ölçülmeden onaylanmaz |
 
-Altın ile kalay aynı çiftte karıştırılmaz (genel kural; Molex belgesinde bu cümleyi bulamadım). **Öneri: kalay çift.** Numune alınıp takılı yükseklik kumpasla ölçülmeden iki kartın direk boyu kesinleşmez.
+Altın ile kalay çiftlenmez: Molex açıkça yasaklıyor [K28]. **Karar: kalay çift, 15-24-7240 + 15-24-6242.** İkisi de stokta.
+
+**3D modele işlendi:** ANA KART 9,5 mm indi, X0 4,2 mm geriye, J_ESC 3 mm yana, düşürücü ve Q1 yerinden oynadı. GÜÇ KARTI üstünde kalan yükseklik (modelden ölçüldü):
+
+| Bölge | Serbest yükseklik |
+|---|---|
+| ANA KART’ın altı | 15,5 mm. ANA KART’ın lehim uçları için pay bırakınca **parça sınırı 12 mm** (eski 22) |
+| X0 başlığının altı | parça yok |
+| Kat levhasının iki dili (X0’ın iki yanı, s 30,3–31,7) ve arka sağdaki dil | 0,4 mm: **parça yok** |
+| ANA KART’ın arkasında kalan son 25 mm | kat levhası ve ANA KART yok; sınırı kablolar belirler |
+
+470 µF kapasitörler (Ø 8 × 15) yatık konur. F1 ve F3 bıçak sigortalarının yuvayla yüksekliği bilinmiyor; 12 mm’yi aşarsa son 25 mm’ye geçer ya da alçak yuva seçilir.
 
 ### 6.3 Şarj fişi adayı: Adafruit 5470
 
@@ -470,8 +491,8 @@ Altın ile kalay aynı çiftte karıştırılmaz (genel kural; Molex belgesinde 
 
 Önerilen sıra uygundur, her komşu çift ≤ 1 hücre: `CHG_P, CHG_P, B+, B2, B1, B−, CHG_N, CHG_N, PRESENT`. Fiş kesinleşince netlist’e işlenir; şimdilik 8 pimli sıra düzeltildi.
 
-- **Akım:** çift pimle 1,5 A/pim. Güç yolunda temas 2 × 25 mΩ, 3 A’de 0,15 V ve toplam 0,45 W: ısı ölçülmeden 3 A kullanılmaz.
-- **Gerilim:** anma 12 V, dolu pil 12,6 V. Komşu pimler arası en çok 4,2 V, dayanım sınaması 1000 V; yine de anma aşılıyor, üreticiden onay **[?]**.
+- **Akım:** çift pimle 3 A’de 1,5 A/pim (sınır 3 A). Temas en kötü 2 × 25 mΩ: 0,15 V, 0,45 W. **Karar: ilk şarjlar 2 A** (1 A/pim, 0,2 W); fişin ısısı ölçülünce 3 A.
+- **Gerilim:** çizimde “rated 12 V”, dolu pil 12,6 V: yazılı değer %5 aşılıyor. Komşu pimler arası en çok 4,2 V, tam gerilim uçtaki pimler arasında; dayanım sınaması 1000 V. Yalıtım açısından sorun beklenmez, ama bu **bizim değerlendirmemizdir**, üretici onayı yok.
 - **Ters takma:** satıcı ters çevrilince mıknatısların ittiğini yazıyor. Elle denenir.
 - **Kısa pim yok:** çizimde bütün pimler eşit (çelişki 13).
 - **Yanlış istasyon kablosu:** kart bunu önlemez. İstasyon ucu ilk kullanımda pilsiz ölçülür: CHG_P–CHG_N yönü, sonra B− → B1 → B2 → B+.
@@ -488,7 +509,7 @@ Gerekenler: 0–15 V akım sınırlı kaynak, multimetre, osiloskop, 10 kΩ pota
 | 3 | 12 V, 0,1 A | KILL̅’e dışarıdan 3,3 V, `PWR_BTN`’i GND’ye 0,5 sn | V_ON ≈ 12 V. KILL̅’i bırak → V_ON düşer |
 | 4 | 12 V, 0,1 A | KILL̅ boşta, düğmeye bas | 0,40–0,65 sn sonra kendiliğinden kapanır. Süreyi yaz |
 | 5 | 12 V, 0,3 A | F1’i tak, aç. X0 boş | VBAT 12 V; HGATE − VBAT > 8 V; VBAT yükselişi rampalı |
-| 6 | 12 V, 1 A | V6_S yüksüz, sonra 10 Ω yük | 5,84–6,16 V; dalgalanma < 60 mV (T) |
+| 6 | 12 V, 1 A | V6_S yüksüz, sonra 10 Ω yük | 5,28–5,57 V; dalgalanma < 60 mV (T) |
 | 7 | 12 V, 1 A | CHG_PRESENT’i bırak, ESC yok; ESC_P’yi osiloskopla izle | 5,5–6,2 V’a dolar, sonra Q2 açılır; Q2_G − ESC_P > 8 V |
 | 8 | 12 V, 1 A | ESC_P’yi 1 Ω 10 W ile GND’ye bağla, aç | Q2 **açılmaz**; PTC birkaç saniyede akımı düşürür. Dirençlerin ısısına bak |
 | 9 | 12 V, 0,3 A | V3_ANA = 3,3 V dışarıdan; I2C tara | 0x20, 0x41, 0x48. INA226 akımı kaynağınkiyle ± %3 |
@@ -511,15 +532,15 @@ Gerekenler: 0–15 V akım sınırlı kaynak, multimetre, osiloskop, 10 kΩ pota
 - U5’in giriş kapasitörleri 2/1 ve 14/15 bacaklarına bitişik; L1 altında I2C ve NTC geçmez.
 - LM74800 alt padi ayrı ada. LM74502 GATE yolu dört MOSFET’e eşit uzunlukta.
 - NTC, eşik dizisi ve U6 yan yana; SGND’ye bağlanır, Q2’den uzak.
-- Bıçak sigortaların kart üstü yüksekliği 22 mm sınırına göre ölçülecek **[?]**.
+- Bıçak sigortaların kart üstü yüksekliği 12 mm sınırına göre ölçülecek **[?]** (6.2).
 
 ## 9. Çizimden önce kapanacaklar
 
 1. Q3 için 3 MOSFET ve TLV7042 kabulü (çelişki 1, 2).
 2. F0’ın karta bağlanması: M5 saplama parçası.
-3. X0’ın takılı yüksekliği: numuneden ölçülecek (6.2).
-4. DS3225 için direksiyon fişi: 2,4 A sınırı yetmiyor (6.1).
-5. ESC gerilim gelince kendiliğinden açılıyor mu; boştaki akımı ve pil fişi (6.1).
+3. X0: pim başına ısı ölçülecek; F1 / F3 yuvasının yüksekliği bulunacak (6.2). Kart arası ve 3D model kapandı.
+4. ~~DS3225 fişi~~: hat 5,4 V’a indirildi (6.1).
+5. ESC: düğme rölesinin parça numarası, P5 / P6 yazılımı, kapalıyken çektiği akım (6.1).
 6. LM74800 OV bacağının GND’ye bağlanması.
 7. 451 serisinin 32 V DC kesme akımı.
 8. D2, 47 Ω 2512 ve ESD parçalarının numarası.
@@ -552,3 +573,8 @@ Gerekenler: 0–15 V akım sınırlı kaynak, multimetre, osiloskop, 10 kΩ pota
 - K21 Molex 42440 katalog sayfası (Farnell kopyası): <https://www.farnell.com/datasheets/22448.pdf> · 15-24-6182: <https://www.farnell.com/datasheets/3578067.pdf>
 - K22 Molex PS-5556-002 rev H1, 2020 (kopya): <https://datasheet.octopart.com/39000047-Molex-datasheet-141446428.pdf>
 - K23 Adafruit 5470: <https://www.adafruit.com/product/5470>, çizimler o sayfada
+- K24 DS3225 veri sayfası (Dsservo; satıcı kopyası): <https://cdn.shopify.com/s/files/1/0331/9994/7908/files/DS3225datasheet.pdf>
+- K25 Hobbywing QuicRun WP 8BL150 G2 ürün sayfası: <https://www.hobbywing.com/en/products/quicrun-wp-8bl150-g2285>
+- K26 Molex SDA-42440 rev Q5 çizimi: <https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/424/42440/015286042_sd.pdf>
+- K27 Molex SDA-42385 rev X5 çizimi (015247240_sd.pdf): <https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/423/42385/015247240_sd.pdf>
+- K28 Molex 424400001-AS rev A, Mini-Fit BMI uygulama belgesi: [ürün sayfasından](https://www.molex.com/en-us/products/part-detail/15246242)

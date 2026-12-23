@@ -25,9 +25,9 @@ Elektronik denemeden bağımsızdır, istenirse hemen alınabilir.
 | Parça | Fiyat | Stok | Not |
 |---|---|---|---|
 | [Hobao HB-GTSE şasi](https://nitrohobbies.com/hb-gtse) | 319,99 USD | 4 | Aks aralığı 328 mm (modelde 329). Türkiye’de satıcı bulunamadı |
-| [Hobbywing QuicRun 8BL150 G2 + 4274SL 2000 kV](https://www.towerhobbies.com/product/quicrun-combo-8bl150-g2-with-4274sl---2000kv-g2/HWI38030401.html) | 149,99 USD | var | Avrupa: [Lindinger 129,90 EUR](https://www.lindinger.at/en/CARS-BOATS/CAR-TRUCK-POWERPLANTS/Motor-Combos/HOBBYWING-QuicRun-Combo-WP8BL150-G2-4274SL-2000kV-G2-Sensorless/9812712). Pil fişi doğrulanmadı, XT60 gerekir |
+| [Hobbywing QuicRun 8BL150 G2 + 4274SL 2000 kV](https://www.towerhobbies.com/product/quicrun-combo-8bl150-g2-with-4274sl---2000kv-g2/HWI38030401.html) | 149,99 USD | var | Avrupa: [Lindinger 129,90 EUR](https://www.lindinger.at/en/CARS-BOATS/CAR-TRUCK-POWERPLANTS/Motor-Combos/HOBBYWING-QuicRun-Combo-WP8BL150-G2-4274SL-2000kV-G2-Sensorless/9812712). Tel uçları çıplak gelir, XT60 lehimlenir. Açma düğmesi elektronik: kart basacak |
 | 13 dişli pinyon, 5 mm delik (Hobao 89327) | ≈ 8,99 USD | bilinmiyor | **Şart**, aşağıdaki hız uyarısı |
-| [DS3225 servo, 180°](https://www.motorobit.com/ds3225-25kg-waterproof-digital-servo-motor) | 1.449 TL | var | 40,5 mm yüksek (modelde 38) |
+| [DS3225 servo, 180°](https://www.motorobit.com/ds3225-25kg-waterproof-digital-servo-motor) | 1.449 TL | var | 40,5 mm yüksek (modelde 38). Kartta 5,4 V ile beslenir, kendi fişi yeter |
 | [Profuse 3S 5400 mAh 60C](https://www.motorobit.com/111v-3s-5400mah-60c-lipo-batarya-kutulu) | 4.176,90 TL | 9 | 138 × 47 × 35 mm, sığıyor. Satıcıya sor: denge fişi JST-XH mi, kasa sert mi |
 | [iMAX B6AC şarj cihazı](https://www.motorobit.com/imax-b6ac-dahili-adaptorlu-lixx-nixx-pb-sarj-aleti) | 2.835 TL | 10+ | Elinde denge şarj cihazı varsa alma |
 
@@ -44,9 +44,9 @@ Elektronik denemeden bağımsızdır, istenirse hemen alınabilir.
 | [Hall A1126LLHLX-T](https://www.direnc.net/a1126llhlx-t-hall-effect-sensoru) | 1 | 65,36 TL | Küçük SMD, taşıyıcı kart ister. US1881 mandallı, A3144 4,5 V ister: alma |
 | [Fan Sunon MF50151V1-1000U-G99](https://www.digikey.com/en/products/detail/sunon-fans/MF50151V1-1000U-G99/7927788) | 1 | 8,52 USD | A99 iki tellidir, devir ölçmez |
 | COB LED, ikinci metre | 1 | 6,99 USD | Kesim boyları yeniden bölününce |
-| Manyetik fiş [Adafruit 5470](https://www.adafruit.com/product/5470), 9 pim | 1 çift | 10,95 USD | Pim sırası düzeltilip port yeniden çizilince |
+| Manyetik fiş [Adafruit 5470](https://www.adafruit.com/product/5470), 9 pim | 1 çift | 10,95 USD | Denemek için alınabilir. Yazılı anma 12 V, pil 12,6 V: üretici onayı yok. İlk şarjlar 2 A |
 | 5 V düşürücü | 3 | **seçilmedi** | 1. sepetteki deneme sonucuna göre |
-| X0 fişi (Molex 42440 + 42385, 2 × 12) | 1 çift | ≈ 15–20 USD | Takılı yükseklik bulununca; altın soketin (15-24-7242) stoğu yok |
+| X0 fişi: Molex [15-24-7240](https://www.molex.com/en-us/products/part-detail/15247240) + [15-24-6242](https://www.molex.com/en-us/products/part-detail/15246242) | 1 çift | ≈ 514 TL (Mouser) | Numune olarak alınabilir. Takılı kart arası 15,5 mm (Molex çizimi). İkisi de kalay; altınla karıştırma |
 
 ## Uyum denetimi: projede düzeltilecekler
 
@@ -61,6 +61,7 @@ Elektronik denemeden bağımsızdır, istenirse hemen alınabilir.
 | Kamera açısı | ön ≥ 90°, arka 120° | OV4689 yatay ≈ 86° (hesap); 640 × 480 görüntüyü kırparsa ≈ 70° | masada ölç |
 | Şarj portu | Ø16 yuvarlak (model), 26 × 8 (belge) | 36,0 × 8,0 mm | **modelde yapıldı**: port, 40 × 12 mm ışık çerçevesi, kart; kapak ağzı 41,4 × 13,6 mm |
 | Şarj fişi pim sırası | `PORT_FIS`: şarj + ile şarj − yan yana | X5 sırası doğru olan | [güç kartı](elektrik/fisler.md) çalışmasında |
+| X0 kart arası | 25 mm | 15,24 mm (+1,27 / −0); 25 mm’de pimler değmez | **modelde yapıldı**: 15,5 mm |
 | ESC tabanı | 55 × 48 mm | 60 × 48 mm | **modelde yapıldı**, çakışma yok |
 
 **Kamera seçenekleri.** Arka için 120°’lik [OV9281](https://www.motorobit.com/ov9281-1mp-mono-usb-kamera-a) sığıyor ama siyah beyaz ve 3.672,90 TL. Ön için gece görüşü en iyi [SC2210](https://www.waveshare.com/sc2210-2mp-usb-camera-a.htm) (61,99 USD) 38 × 38 mm; Ø20 merceği 8 mm’lik cama büyük. Bu yüzden önce ucuz OV4689 deneniyor.

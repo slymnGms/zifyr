@@ -7,7 +7,7 @@ Kaynak [`netlist.json`](netlist.json); tablolar `python3 denetim.py --tablo` ile
 
 | Konu | Yeni |
 |---|---|
-| **ANA KART** | **120 × 90 × 1,6 mm** (eski 150 × 105), 2 kat. Üstte 18 mm, altta X0 için 25 mm. Pencere yok. 6 × M3, ikisi X0’ın ≤ 12 mm yanında |
+| **ANA KART** | **120 × 90 × 1,6 mm** (eski 150 × 105), 2 kat. Üstte 18 mm, altta X0 için 15,5 mm. Pencere yok, sol kılavuz pim için bir Ø 8 delik. 6 × M3, ikisi X0’ın ≤ 12 mm yanında |
 | Üstünde ne var | Sokette hazır ESP32-S3 modülü (≈ 70 × 28 mm (T), üst yüzü karttan 15 mm), iki hazır 5,2 V modülü (63 × 27 × 12 mm (T)), IMU modülü (21 × 16 mm), 6 bıçak sigorta, X1–X7 fişleri. X0 **altta**, ESP32 modülünün altına denk gelebilir |
 | ESP32 USB soketi | Kartın kenarına bakar; önünde fiş için **≥ 35 mm** boşluk |
 | **Pi 5** | ANA KART’tan ayrı, kat levhasında **yan yana**, bileşen yüzü yukarı, 4 × M2,5 × 6 mm ayak. Yığın yok: Active Cooler’ın üstü açık. USB soketleri kat kenarına |
@@ -28,7 +28,7 @@ Kaynak [`netlist.json`](netlist.json); tablolar `python3 denetim.py --tablo` ile
 | Yüzgeç, hava freni, kalkan servoları | başlangıçta **yok**: `ZL_SRV`, `ZR_SRV`, `R_E2`, `F_E1` fişleri dizilmez. X4L/R 6 pim kalır; 1 (`V6_R`) ve 3 (`FIN_PWM`) pimleri boş, 4 tel. Servo açılınca bu iki tel eklenir, servo kuyruk fişinin 1–3. pinlerine bağlanır. Hava freni paneli `carrier_rear`’a vidayla sabit. ZONE_R’de 6 V düşürücünün yeri (≈ 25 × 20 mm (T)) boş durur, kart ölçüsü değişmez. `F6` sigortası başlangıçta 5 A, bu servolardan biri açılınca 10 A |
 | X8L/R, `F_LID`, `R_LID0/1`, `R_TC`, `R_E8` | başlangıçta **yok**; kartta yerleri boş |
 
-- **X0:** erkek yarı ANA KART’ın altında, dişi yarı GÜÇ KARTI’nda (dik, yukarı bakar). Takılı iki kart arası **25 mm (T)**; siparişten önce çizimden okunmalı.
+- **X0:** erkek yarı ANA KART’ın altında, dişi yarı GÜÇ KARTI’nda (dik, yukarı bakar). Takılı iki kart arası **15,5 mm** (Molex çizimi: 15,24 +1,27 / −0; [ayrıntı](guc-karti-sema.md)).
 - X0’ı fişin kendisi hizalamaz: brakette iki konik pim (Ø 5 mm, fişten **≥ 8 mm önce** girer, kalan yanal pay ≤ ± 0,5 mm). Kuvvet ≈ 100 N (T): 4 iskelet vidası çekerek oturtur, sökerken de vidayla kaldırılır.
 - Dik fişin üstünde kablo dönüşü için **takılı yükseklik + 1 × bükülme yarıçapı** boş kalmalı.
 - L / R fişler Nano-Fit anahtar A (siyah) / B (doğal renk): sol siyah, sağ doğal.
@@ -54,7 +54,7 @@ Kaynak [`netlist.json`](netlist.json); tablolar `python3 denetim.py --tablo` ile
 | 16,9 A VBAT için | 4 pim, %71 | 5–6 pim, 2×14 gerekir | iki fişte 8 güç pimi: VBAT + GND’ye yetmez | ≈ 11 + 11 pim |
 | Yüzer pay | Molex: 2,54 mm’ye kadar “float” (hangi eksen, hangi montaj: doğrulanmadı) | benzer aile, doğrulanmadı | ± 0,6 mm X ve Y | ± 1 mm |
 | Takma kuvveti | ≈ 100 N (T) | ≈ 70 N (T) | düşük (doğrulanmadı) | sürekli bası ≈ 1 N/pim (T) |
-| Kart arası | ≈ 25 mm (T) | ≈ 18 mm (T) | 8 / 10 / 12 mm | 5–8 mm |
+| Kart arası | 15,5 mm | ≈ 18 mm (T) | 8 / 10 / 12 mm | 5–8 mm |
 | Ömür | kart–kart kalay 75, altın 100 takma (Molex PS-5556-002); ürün sayfaları ikisine de 30 yazar, 30 alındı | doğrulanmadı | 100 sınıfı (doğrulanmadı) | binlerce |
 | Tuzak | yüksek kuvvet, az takma ömrü. Altın ömür için gerekmez; iki yarı **aynı kaplama** olmalı ([ayrıntı](guc-karti-sema.md)) | akım payı yok | hizalama ince, pahalı | titreşimde anlık kopma |
 
@@ -76,46 +76,46 @@ X1 / X2 Micro-Fit 2×4 (aynı pin düzeni; ANA KART’taki Nano-Fit’lere fizik
 
 | Ad | a → b | Aile, diziliş, anahtar | Gövde G × D × takılı Y (mm) | Kuvvet (N) | Kablo demeti Ø (mm) | Bükülme (mm) | Boy (cm) | En yüksek pim akımı |
 |---|---|---|---|---|---|---|---|---|
-| **X0** | GUC → ANA | minifit_bmi 2x12 | 64 × 16 × 25 | 100 | – | – | – | 4.35 A / 6 A (%72) |
-| **X1** | ANA → ZONE_F | microfit_2x4 2x4 | 14 × 10.5 × 17 | 35 | 4.1 | 20.5 | 21.7 | 1.60 A / 5 A (%32) |
-| **X2** | ANA → ZONE_R | microfit_2x4 2x4 | 14 × 10.5 × 17 | 35 | 4.6 | 23.0 | 18.3 | 3.40 A / 5 A (%68) |
-| **X3L** | ANA → YAN_L | nanofit_2 2x4 A | 11.5 × 8.6 × 15 | 30 | 3.5 | 17.5 | 13.1 | 1.11 A / 5 A (%22) |
-| **X3R** | ANA → YAN_R | nanofit_2 2x4 B | 11.5 × 8.6 × 15 | 30 | 3.5 | 17.5 | 19 | 1.11 A / 5 A (%22) |
-| **X4L** | ZONE_R → YUZGEC_L | nanofit_2 2x3 A | 9 × 8.6 × 15 | 30 | 3.3 | 16.5 | 10.1 | 1.20 A / 5 A (%24) |
-| **X4R** | ZONE_R → YUZGEC_R | nanofit_2 2x3 B | 9 × 8.6 × 15 | 30 | 3.3 | 16.5 | 9.8 | 1.20 A / 5 A (%24) |
-| **X5** | ANA → PORT | nanofit_1 1x8 | 21.5 × 6.2 × 15 | 30 | 3.7 | 18.5 | 21.5 | 3.00 A / 5 A (%60) |
-| **X6** | ANA → HAVA | nanofit_1 1x7 | 19 × 6.2 × 15 | 30 | 3.1 | 15.5 | 8.1 | 0.25 A / 5 A (%5) |
-| **X7** | ANA → KAPUT | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 4.4 | 44.0 | 14 | 1.68 A / 5 A (%34) |
+| **X0** | GUC → ANA | minifit_bmi 2x12 | 59.4 × 15 × 15.5 | 100 | – | – | – | 4.35 A / 6 A (%72) |
+| **X1** | ANA → ZONE_F | microfit_2x4 2x4 | 14 × 10.5 × 17 | 35 | 4.1 | 20.5 | 21.6 | 1.60 A / 5 A (%32) |
+| **X2** | ANA → ZONE_R | microfit_2x4 2x4 | 14 × 10.5 × 17 | 35 | 4.6 | 23.0 | 18.2 | 3.40 A / 5 A (%68) |
+| **X3L** | ANA → YAN_L | nanofit_2 2x4 A | 11.5 × 8.6 × 15 | 30 | 3.5 | 17.5 | 12.9 | 1.11 A / 5 A (%22) |
+| **X3R** | ANA → YAN_R | nanofit_2 2x4 B | 11.5 × 8.6 × 15 | 30 | 3.5 | 17.5 | 18.9 | 1.11 A / 5 A (%22) |
+| **X4L** | ZONE_R → YUZGEC_L | nanofit_2 2x3 A | 9 × 8.6 × 15 | 30 | 3.3 | 16.5 | 10.8 | 1.20 A / 5 A (%24) |
+| **X4R** | ZONE_R → YUZGEC_R | nanofit_2 2x3 B | 9 × 8.6 × 15 | 30 | 3.3 | 16.5 | 9.9 | 1.20 A / 5 A (%24) |
+| **X5** | ANA → PORT | nanofit_1 1x8 | 21.5 × 6.2 × 15 | 30 | 3.7 | 18.5 | 23.8 | 3.00 A / 5 A (%60) |
+| **X6** | ANA → HAVA | nanofit_1 1x7 | 19 × 6.2 × 15 | 30 | 3.1 | 15.5 | 7.9 | 0.25 A / 5 A (%5) |
+| **X7** | ANA → KAPUT | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 4.4 | 44.0 | 14.4 | 1.68 A / 5 A (%34) |
 | **X8L** (ops. `su`) | ANA → SU_L | nanofit_1 1x2 A | 6.5 × 6.2 × 15 | 30 | 1.6 | 8.0 | 22 (T) | 0.00 A / 5 A (%0) |
 | **X8R** (ops. `su`) | ANA → SU_R | nanofit_1 1x2 A | 6.5 × 6.2 × 15 | 30 | 1.6 | 8.0 | 22 (T) | 0.00 A / 5 A (%0) |
 | **X9** | ZONE_F → BURUN | nanofit_1 1x8 | 21.5 × 6.2 × 15 | 30 | 3.3 | 16.5 | 4.2 | 0.06 A / 5 A (%1) |
-| **U1** | PI → KAM_ON | usb_a 1x4 | 14 × 18 × 7 | 20 | 2.3 | 11.5 | 42 | 0.50 A / 1.5 A (%33) |
-| **U2** | PI → KAM_ARKA | usb_a 1x4 | 14 × 18 × 7 | 20 | 2.3 | 11.5 | 11.7 | 0.50 A / 1.5 A (%33) |
+| **U1** | PI → KAM_ON | usb_a 1x4 | 14 × 18 × 7 | 20 | 2.3 | 11.5 | 49.2 | 0.50 A / 1.5 A (%33) |
+| **U2** | PI → KAM_ARKA | usb_a 1x4 | 14 × 18 × 7 | 20 | 2.3 | 11.5 | 13.9 | 0.50 A / 1.5 A (%33) |
 | **J_BAT** | PIL → GUC | xt60 1x2 | 18.2 × 16 × 8.4 | 60 | 7.3 | 22.5 | 7 | 29.00 A / 45 A (%64) |
 | **J_BAL** | PIL → GUC | xh 1x4 | 12.4 × 5.8 × 9.8 | 20 | 2.9 | 14.5 | 7.9 | 0.50 A / 3 A (%17) |
-| **J_ESC** | GUC → ESC | xt60 1x2 | 18.2 × 16 × 8.4 | 60 | 7.3 | 22.5 | 13.3 | 20.00 A / 45 A (%44) |
+| **J_ESC** | GUC → ESC | xt60 1x2 | 18.2 × 16 × 8.4 | 60 | 7.3 | 22.5 | 13.4 | 20.00 A / 45 A (%44) |
 | **M_A** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.7 | 20.00 A / 70 A (%29) |
-| **M_B** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.3 | 20.00 A / 70 A (%29) |
-| **M_C** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.4 | 20.00 A / 70 A (%29) |
-| **J_STEER** | GUC → SRV_DIREKSIYON | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 11.6 | 2.30 A / 3 A (%77) |
-| **J_ESCS** | GUC → ESC | ph 1x3 | 7.9 × 4.5 × 8 | 10 | 2.0 | 10.0 | 7.6 | 0.01 A / 2 A (%0) |
+| **M_B** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.4 | 20.00 A / 70 A (%29) |
+| **M_C** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.5 | 20.00 A / 70 A (%29) |
+| **J_STEER** | GUC → SRV_DIREKSIYON | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 11.6 | 2.35 A / 3 A (%78) |
+| **J_ESCS** | GUC → ESC | ph 1x3 | 7.9 × 4.5 × 8 | 10 | 2.0 | 10.0 | 8.2 | 0.01 A / 2 A (%0) |
 | **J_HALL** | GUC → HALL_SENS | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 18.6 | 0.01 A / 3 A (%0) |
 | **J_NTC** | GUC → PIL_NTC | ph 1x2 | 5.9 × 4.5 × 8 | 10 | 1.6 | 8.0 | 7 | 0.00 A / 2 A (%0) |
 | **PORT_FIS** | PORT → SARJ_CIHAZI | manyetik 1x8 | 26 × 8 × 8 | 5 | – | – | – | 3.00 A / 5 A (%60) |
 | **F_L1** | ZONE_F → LED_ON | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 3.2 | 16.0 | 12.5 | 2.10 A / 5 A (%42) |
-| **R_L4** | ZONE_R → LED_ARKA | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 3.2 | 16.0 | 11.1 | 1.50 A / 5 A (%30) |
+| **R_L4** | ZONE_R → LED_ARKA | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 3.2 | 16.0 | 11.2 | 1.50 A / 5 A (%30) |
 | **F_E1** (ops. `kalkan`) | ZONE_F → SRV_KALKAN | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 8 (T) | 0.80 A / 3 A (%27) |
 | **R_E2** (ops. `hava_freni`) | ZONE_R → SRV_FREN | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 8 (T) | 2.00 A / 3 A (%67) |
 | **R_E8** (ops. `sarj_kapak_servo`) | ZONE_R → SRV_KAPAK | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 8 (T) | 0.70 A / 3 A (%23) |
-| **F_P1** | ZONE_F → PARK_F1 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 13.3 | 0.03 A / 3 A (%1) |
-| **R_P1** | ZONE_R → PARK_R1 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 10.2 | 0.03 A / 3 A (%1) |
-| **F_P2** | ZONE_F → PARK_F2 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 10.5 | 0.03 A / 3 A (%1) |
+| **F_P1** | ZONE_F → PARK_F1 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 13 | 0.03 A / 3 A (%1) |
+| **R_P1** | ZONE_R → PARK_R1 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 10.3 | 0.03 A / 3 A (%1) |
+| **F_P2** | ZONE_F → PARK_F2 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 11.2 | 0.03 A / 3 A (%1) |
 | **R_P2** | ZONE_R → PARK_R2 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 4.9 | 0.03 A / 3 A (%1) |
-| **F_P3** | ZONE_F → PARK_F3 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 10.7 | 0.03 A / 3 A (%1) |
+| **F_P3** | ZONE_F → PARK_F3 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 11.2 | 0.03 A / 3 A (%1) |
 | **R_P3** | ZONE_R → PARK_R3 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 4.8 | 0.03 A / 3 A (%1) |
-| **F_P4** | ZONE_F → PARK_F4 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 13.3 | 0.03 A / 3 A (%1) |
+| **F_P4** | ZONE_F → PARK_F4 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 13 | 0.03 A / 3 A (%1) |
 | **R_P4** | ZONE_R → PARK_R4 | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.0 | 10.0 | 10 | 0.03 A / 3 A (%1) |
-| **R_RING** | ZONE_R → PORT_HALKA | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.2 | 11.0 | 12.7 | 0.48 A / 3 A (%16) |
+| **R_RING** | ZONE_R → PORT_HALKA | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.2 | 11.0 | 10.7 | 0.48 A / 3 A (%16) |
 | **F_E5** | ZONE_F → IR_TABANCA | xh 1x4 | 12.4 × 5.8 × 9.8 | 20 | 2.3 | 11.5 | 10.9 | 0.15 A / 3 A (%5) |
 | **F_LID** (ops. `kapak_algi`) | ZONE_F → REED_BURUN | ph 1x2 | 5.9 × 4.5 × 8 | 10 | 1.6 | 8.0 | 8 (T) | 0.01 A / 2 A (%0) |
 | **R_LID0** (ops. `kapak_algi`) | ZONE_R → REED_SERVIS | ph 1x2 | 5.9 × 4.5 × 8 | 10 | 1.6 | 8.0 | 8 (T) | 0.01 A / 2 A (%0) |
@@ -124,7 +124,7 @@ X1 / X2 Micro-Fit 2×4 (aynı pin düzeni; ANA KART’taki Nano-Fit’lere fizik
 | **YL_P1** | YAN_L → PARK_SFL | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.2 | 11.0 | 4.4 | 0.03 A / 3 A (%1) |
 | **YL_P2** | YAN_L → PARK_SRL | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.2 | 11.0 | 4.9 | 0.03 A / 3 A (%1) |
 | **YL_LED** | YAN_L → LED_YAN_L | lehim 1x3 | 8 × 4 × 3 | 0 | 2.5 | 12.5 | 3.6 | 2.16 A / 5 A (%43) |
-| **KP_LED** | KAPUT → LED_KAPUT | lehim 1x3 | 8 × 4 × 3 | 0 | 3.9 | 19.5 | 9.9 | 3.36 A / 5 A (%67) |
+| **KP_LED** | KAPUT → LED_KAPUT | lehim 1x3 | 8 × 4 × 3 | 0 | 3.9 | 19.5 | 10.1 | 3.36 A / 5 A (%67) |
 | **ZL_SRV** (ops. `yuzgec_servo`) | YUZGEC_L → SRV_YUZGEC_L | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 6 (T) | 0.80 A / 3 A (%27) |
 | **YR_P1** | YAN_R → PARK_SRR | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.2 | 11.0 | 4.9 | 0.03 A / 3 A (%1) |
 | **YR_P2** | YAN_R → PARK_SFR | xh 1x3 | 9.9 × 5.8 × 9.8 | 20 | 2.2 | 11.0 | 4.4 | 0.03 A / 3 A (%1) |
@@ -132,9 +132,9 @@ X1 / X2 Micro-Fit 2×4 (aynı pin düzeni; ANA KART’taki Nano-Fit’lere fizik
 | **ZR_SRV** (ops. `yuzgec_servo`) | YUZGEC_R → SRV_YUZGEC_R | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 6 (T) | 0.80 A / 3 A (%27) |
 | **H_FAN** | HAVA → FAN | ph 1x3 | 7.9 × 4.5 × 8 | 10 | 2.0 | 10.0 | 8.5 | 0.25 A / 2 A (%12) |
 | **K_GPS** | ANA → GPS | ph 1x4 | 9.9 × 4.5 × 8 | 10 | 2.3 | 11.5 | 4 | 0.06 A / 2 A (%3) |
-| **K_PI** | ANA → PI_5V | vh 1x2 | 11.8 × 9.4 × 17 | 25 | 2.4 | 12.0 | 11.9 | 2.35 A / 7 A (%34) |
-| **K_USBC** | PI_5V → PI | usb_c 1x2 | 12 × 30 × 7 | 15 | 3.7 | 18.5 | 7.3 | 4.00 A / 5 A (%80) |
-| **K_USB** | PI → ANA | usb_a 1x4 | 14 × 18 × 7 | 20 | 1.8 | 9.0 | 7.6 | 0.05 A / 1.5 A (%3) |
+| **K_PI** | ANA → PI_5V | vh 1x2 | 11.8 × 9.4 × 17 | 25 | 2.4 | 12.0 | 11.7 | 2.35 A / 7 A (%34) |
+| **K_USBC** | PI_5V → PI | usb_c 1x2 | 12 × 30 × 7 | 15 | 3.7 | 18.5 | 7.5 | 4.00 A / 5 A (%80) |
+| **K_USB** | PI → ANA | usb_a 1x4 | 14 × 18 × 7 | 20 | 1.8 | 9.0 | 8.5 | 0.05 A / 1.5 A (%3) |
 | **K_SES** (ops. `ses`) | PI → SES | xh 1x6 | 17.4 × 5.8 × 9.8 | 20 | 2.9 | 14.5 | 8 (T) | 0.80 A / 3 A (%27) |
 | **K_SPK** (ops. `ses`) | SES → HOPARLOR | ph 1x2 | 5.9 × 4.5 × 8 | 10 | 1.8 | 9.0 | 8 (T) | 0.90 A / 2 A (%45) |
 
@@ -189,7 +189,7 @@ Aynı kartta birbirine takılabilen fişler. Metin kablonun **iki ucuna** ve kar
 | M_A | 1 `FAZ_A` (12, 20 A) |
 | M_B | 1 `FAZ_B` (12, 20 A) |
 | M_C | 1 `FAZ_C` (12, 20 A) |
-| J_STEER | 1 `GND` (22, 2.3 A) · 2 `V6_S` (22, 2.3 A) · 3 `STEER_PWM` |
+| J_STEER | 1 `GND` (22, 2.35 A) · 2 `V6_S` (22, 2.35 A) · 3 `STEER_PWM` |
 | J_ESCS | 1 `ESC_SG` · 2 `ESC_BEC` · 3 `ESC_PWM` |
 | J_HALL | 1 `V3_ANA` · 2 `GND` · 3 `HALL` |
 | J_NTC | 1 `NTC_PIL` · 2 `GND` |
@@ -199,7 +199,7 @@ Aynı kartta birbirine takılabilen fişler. Metin kablonun **iki ucuna** ve kar
 
 | Aile | Parça | Pim sınırı (denetimde) | Kaynak notu | Doğrulandı |
 |---|---|---|---|---|
-| `minifit_bmi` Molex Mini-Fit BMI 2×12, dik, kart–kart, 4,20 mm | 15-24-7240 (seri 42385, dişi, GÜÇ KARTI) ↔ seri 42440 dik erkek, 24 devre (ANA KART; tam numara doğrulanmadı) | 6 A × 0,8 | 13 A en yüksek (Molex); 12–24 devrede standart uçla 6 A (Farnell kopyası veri sayfası) | kısmi |
+| `minifit_bmi` Molex Mini-Fit BMI 2×12, dik, kart–kart, 4,20 mm | 15-24-7240 (seri 42385, dişi, GÜÇ KARTI) ↔ 15-24-6242 (seri 42440, dik erkek, ANA KART) | 6 A × 0,8 | 13 A en yüksek (Molex); 12–24 devrede standart uçla 6 A (Farnell kopyası veri sayfası) | kısmi |
 | `microfit_2x4` Molex Micro-Fit 3.0 2×4 | 43045-0812 (dik başlık) ↔ 43025-0800 + 43030 serisi dişi uç | 5 A × 0,8 | satıcı listelerinde 5 A, Molex kaynaklı listede 8,5 A; 5 A alındı | kısmi |
 | `nanofit_2` Molex Nano-Fit 2,50 mm, çift sıra | 105310 serisi (anahtar A: 105310-1208 siyah; B: 105310-22xx) ↔ 105308 serisi (A: 105308-1208 siyah; B: 105308-2208 doğal) + 105300 uç | 5 A × 0,8 | parça listesinde 6,5 A (105300 uçta 6,0 A); 8 devre düşümü bulunamadı, 5 A alındı | kısmi |
 | `nanofit_1` Molex Nano-Fit 2,50 mm, tek sıra | 105309 serisi (dik; tam numara doğrulanmadı) ↔ 105307 serisi (ör. 105307-1208) + 105300 uç | 5 A × 0,8 | çift sıra ile aynı kabul | kısmi |
@@ -220,7 +220,7 @@ Aynı kartta birbirine takılabilen fişler. Metin kablonun **iki ucuna** ve kar
 
 | Kart | Ölçü (mm) | Üst / alt boşluk (mm) | Katman, bakır (oz) | Vida |
 |---|---|---|---|---|
-| `GUC` GÜÇ KARTI | 95 × 60 × 1.6 | 22 / 3 | 2, 2 | 4 × M3, köşelerden 4 mm + X0 yanında 2 × M3 |
+| `GUC` GÜÇ KARTI | 95 × 60 × 1.6 | 12 / 3 | 2, 2 | 4 × M3, köşelerden 4 mm + X0 yanında 2 × M3 |
 | `ANA` ANA KART (ESP32-S3 taşıyıcısı, ZONE_M) | 120 × 90 × 1.6 | 18 / 25 | 2, 2 | 6 × M3 (ikisi X0’ın ≤ 12 mm yanında) |
 | `ZONE_F` ZONE_F | 70 × 45 × 1.6 | 17 / 3 | 4, 1 | 4 × M2,5 |
 | `ZONE_R` ZONE_R (iki yüzlü dizgi) | 80 × 50 × 1.6 | 17 / 17 | 4, 2 dış + 1 iç | 4 × M2,5 |

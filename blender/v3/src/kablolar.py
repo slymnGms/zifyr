@@ -615,7 +615,7 @@ def build(coll):
     cek('saha', 'X5', ('ANA_X5',), ('PORT_X5',), via=serit('X5', KN['arka']['s'][0] + 4.3, ks1 + .1), sinif='saha', kanalda=True,
         cikis_yolu=[Q(7.4, 47.3, 9.3), Q(6.7, 49.2, 8.7), Q(6.6, 50.5, 9.2)], cikis_don=1)      # yay (sikisinca disa yatar) gecilene kadar kanal hizasinda; sonra arka kirisin ALTINDAN port fisine
     pu = sp('pi_usb0')
-    cek('saha', 'U1', ('pi_usb0', usb_var('pi_usb0', -Yv)), ('cam_front_usb',), via=serit('U1', pu[1] - 5.4, ks0 - .1), sinif='saha', kanalda=True)
+    cek('saha', 'U1', ('pi_usb0', usb_var('pi_usb0', -Yv)), ('cam_front_usb',), via=serit('U1', pu[1] - 4.6, ks0 - .1), sinif='saha', kanalda=True)
     cek('saha', 'U2', ('pi_usb2', usb_var('pi_usb2', Yv)), ('cam_rear_usb',), sinif='saha')       # arka kanal parcasi kuleden once biter: U2 kanala girmez
     # ===================================================================== SAHA: kanalsiz
     cek('saha', 'X3L', ('ANA_X3L',), ('YL_X3',), sinif='saha')
@@ -631,12 +631,12 @@ def build(coll):
     cek('saha', 'X9', ('ZF_X9',), ('NP_X9',), sinif='saha', sabit=[])       # iki fis ayni eksende karsilikli: duz ara kablo
     # X7: orta kaput (acilir), yaricap >= 44 mm (10 x cap). KAPUT_X7 kaputun ic yuzunde, mentese ekseninin 7,5 mm onunde ve eksene paralel:
     # fis + duz kuyruk kaputla doner (yon degismez, ~12 mm yukselir). Sabit yol, tek 90 derece yay (plan yaricapi 45 mm) + surekli tirmanis:
-    #   ANA_X7 (kartin sol on bolgesi, arkaya bakar) -> duz kuyruk -> x 6,45 hattinda 18 derece tirmanir (ESP soket sirasi x 5,85: yanal 3,8 mm)
+    #   ANA_X7 (kartin sol on bolgesi, arkaya bakar) -> duz kuyruk -> x 6,45 hattinda 27 derece tirmanir (ESP soket sirasi x 5,85: yanal 3,8 mm)
     #   -> s 29'da iceri doner; soket sirasinin ustunden z >= 10,9'da (3 mm+), mentese dilinin altindan z 11,65'te (3 mm) gecer
     #   -> mentese ekseni boyunca 9 derece tirmanarak kaput fisine. Yay acilarak kaputun 12 mm'lik hareketini karsilar.
     k7, a7 = sp('KAPUT_X7'), sp('ANA_X7')
     cek('saha', 'X7', ('KAPUT_X7',), ('ANA_X7',), sinif='saha', etiket='hood', bol=[(Q(k7[0] + .55 + 1.6, k7[1], k7[2]), None)],
-        sabit=[Q(1.6, k7[1], k7[2]), Q(a7[0], k7[1], k7[2] - .8), Q(a7[0], a7[1] + .55 + 1.55 + .73, a7[2])])
+        sabit=[Q(1.6, k7[1], k7[2]), Q(a7[0], k7[1], k7[2] - .8), Q(a7[0], a7[1] + .55 + 1.55 + 1.12, a7[2])])
     # ===================================================================== MODUL ICI
     def nokta(mod, ad):
         v = A_.get(mod, {}).get(ad)

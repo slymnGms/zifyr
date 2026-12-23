@@ -3,7 +3,7 @@
  "_oku": "Kaynak dosya. fisler.md tablosu buradan üretilir: python3 denetim.py --tablo. i_max: bütün yükler aynı anda en kötü (servolar kilitli); i_tip: olağan; yüklerde i_sur: servo kilidi olmadan sürekli en kötü. yon: c çıkış, g giriş, i iki yönlü, p dönüş/toprak, - boş. Akım A, boy cm, ölçü mm. pim_A ihtiyatlı seçilmiş sınır; dogrulandi alanına bak. boy_cm tahmindir; out/anchors.json → baglanti.kablolar varsa o kullanılır.",
  "kosul": {"v_min": 9.9, "v_nom": 11.1, "v_max": 12.6, "dusum_sinir": 0.03, "dusum_anlik": 0.06, "pim_pay": 0.8, "regulator_pay": 0.9, "sigorta_secicilik": 1.6, "sarj_A": 3.0},
  "aileler": {
-  "minifit_bmi": {"ad": "Molex Mini-Fit BMI 2×12, dik, kart–kart, 4,20 mm", "a_parca": "15-24-7240 (seri 42385, dişi, GÜÇ KARTI)", "b_parca": "seri 42440 dik erkek, 24 devre (ANA KART; tam numara doğrulanmadı)", "pim_A": 6.0, "pim_not": "13 A en yüksek (Molex); 12–24 devrede standart uçla 6 A (Farnell kopyası veri sayfası)", "kontak_mohm": 10, "omur": 30, "kuvvet_N": 100, "dogrulandi": "kısmi"},
+  "minifit_bmi": {"ad": "Molex Mini-Fit BMI 2×12, dik, kart–kart, 4,20 mm", "a_parca": "15-24-7240 (seri 42385, dişi, GÜÇ KARTI)", "b_parca": "15-24-6242 (seri 42440, dik erkek, ANA KART)", "pim_A": 6.0, "pim_not": "13 A en yüksek (Molex); 12–24 devrede standart uçla 6 A (Farnell kopyası veri sayfası)", "kontak_mohm": 10, "omur": 30, "kuvvet_N": 100, "dogrulandi": "kısmi"},
   "microfit_2x4": {"ad": "Molex Micro-Fit 3.0 2×4", "a_parca": "43045-0812 (dik başlık)", "b_parca": "43025-0800 + 43030 serisi dişi uç", "pim_A": 5.0, "pim_not": "satıcı listelerinde 5 A, Molex kaynaklı listede 8,5 A; 5 A alındı", "kontak_mohm": 10, "omur": 30, "kuvvet_N": 35, "dogrulandi": "kısmi"},
   "nanofit_2": {"ad": "Molex Nano-Fit 2,50 mm, çift sıra", "a_parca": "105310 serisi (anahtar A: 105310-1208 siyah; B: 105310-22xx)", "b_parca": "105308 serisi (A: 105308-1208 siyah; B: 105308-2208 doğal) + 105300 uç", "pim_A": 5.0, "pim_not": "parça listesinde 6,5 A (105300 uçta 6,0 A); 8 devre düşümü bulunamadı, 5 A alındı", "kontak_mohm": 10, "omur": 25, "kuvvet_N": 30, "dogrulandi": "kısmi"},
   "nanofit_1": {"ad": "Molex Nano-Fit 2,50 mm, tek sıra", "a_parca": "105309 serisi (dik; tam numara doğrulanmadı)", "b_parca": "105307 serisi (ör. 105307-1208) + 105300 uç", "pim_A": 5.0, "pim_not": "çift sıra ile aynı kabul", "kontak_mohm": 10, "omur": 25, "kuvvet_N": 30, "dogrulandi": "kısmi"},
@@ -27,7 +27,7 @@
    "katman": 2,
    "bakir_oz": "2",
    "modul": "M-ŞASİ",
-   "ust_mm": 22,
+   "ust_mm": 12,
    "alt_mm": 3,
    "vida": "4 × M3, köşelerden 4 mm + X0 yanında 2 × M3"
   },
@@ -158,7 +158,7 @@
    "takma": "arac",
    "canli_uc": "GUC:disi",
    "not": "kör geçme, kablosuz; GÜÇ KARTI yarısı dişi (pil tarafı)",
-   "govde_mm": [64, 16, 25],
+   "govde_mm": [59.4, 15, 15.5],
    "kablo": null,
    "temas": 1,
    "a": {
@@ -2001,16 +2001,16 @@
    "a": {
     "kart": "GUC",
     "pimler": [
-     {"no": 1, "hat": "GND", "yon": "p", "i_max": 2.3, "i_tip": 0.4, "awg": 22},
-     {"no": 2, "hat": "V6_S", "yon": "c", "i_max": 2.3, "i_tip": 0.4, "awg": 22},
+     {"no": 1, "hat": "GND", "yon": "p", "i_max": 2.35, "i_tip": 0.4, "awg": 22},
+     {"no": 2, "hat": "V6_S", "yon": "c", "i_max": 2.35, "i_tip": 0.4, "awg": 22},
      {"no": 3, "hat": "STEER_PWM", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 22}
     ]
    },
    "b": {
     "kart": "SRV_DIREKSIYON",
     "pimler": [
-     {"no": 1, "hat": "GND", "yon": "p", "i_max": 2.3, "i_tip": 0.4, "awg": 22},
-     {"no": 2, "hat": "V6_S", "yon": "g", "i_max": 2.3, "i_tip": 0.4, "awg": 22},
+     {"no": 1, "hat": "GND", "yon": "p", "i_max": 2.35, "i_tip": 0.4, "awg": 22},
+     {"no": 2, "hat": "V6_S", "yon": "g", "i_max": 2.35, "i_tip": 0.4, "awg": 22},
      {"no": 3, "hat": "STEER_PWM", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 22}
     ]
    }
@@ -2157,7 +2157,7 @@
   {"ad": "F_B1", "tur": "sigorta", "kart": "GUC", "a": "CELL_B1", "b": "BAL_B1", "A": 1, "r_mohm": 150, "parca": "1 A hızlı SMD (Littelfuse 0466/0467 sınıfı)"},
   {"ad": "F_BN", "tur": "sigorta", "kart": "GUC", "a": "CELL_BN", "b": "BAL_BN", "A": 1, "r_mohm": 150, "parca": "1 A hızlı SMD (Littelfuse 0466/0467 sınıfı)"},
   {"ad": "F4", "tur": "sigorta", "kart": "GUC", "a": "VBAT", "b": "V6S_IN", "A": 4, "r_mohm": 20, "parca": "4 A SMD"},
-  {"ad": "U_6S", "tur": "regulator", "kart": "GUC", "a": "V6S_IN", "b": "V6_S", "A": 6, "v": 6.0, "verim": 0.9, "parca": "LM62460"},
+  {"ad": "U_6S", "tur": "regulator", "kart": "GUC", "a": "V6S_IN", "b": "V6_S", "A": 6, "v": 5.43, "verim": 0.9, "parca": "LM62460"},
   {"ad": "F5", "tur": "sigorta", "kart": "ANA", "a": "VBAT", "b": "VBAT_F", "A": 5, "r_mohm": 15, "parca": "mini bıçak 5 A"},
   {
    "ad": "F6",
@@ -2249,7 +2249,7 @@
   {"ad": "SHT40 giriş", "ag": "V3_ANA", "i_max": 0.01, "i_tip": 0.005, "fis": "X6", "i_sur": 0.01, "opsiyon": "sht40"},
   {"ad": "Pi 5 (USB ≤ 1,6 A dahil)", "ag": "V5_PI", "i_max": 4.0, "i_tip": 2.0, "fis": "K_USBC", "i_sur": 4.0},
   {"ad": "Emiş fanı", "ag": "VBAT_FAN", "i_max": 0.25, "i_tip": 0.12, "fis": "X6", "i_sur": 0.25},
-  {"ad": "Direksiyon servosu", "ag": "V6_S", "i_max": 2.3, "i_tip": 0.4, "fis": "J_STEER", "i_sur": 0.8},
+  {"ad": "Direksiyon servosu", "ag": "V6_S", "i_max": 2.35, "i_tip": 0.4, "fis": "J_STEER", "i_sur": 0.8},
   {"ad": "ESC + motor (sürekli etkin)", "ag": "ESC_P", "i_max": 20, "i_tip": 8, "fis": "J_ESC", "i_sur": 20}
  ],
  "can": {

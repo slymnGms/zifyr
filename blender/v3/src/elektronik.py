@@ -5,8 +5,8 @@ elektronik.py - 2_Elektronik (3. tur): ISKELETE ASILI kat (M-KAT) ve modullere g
 M-KAT = kat levhasi (3 mm PETG tabla, iskelet kulaklarina alttan 6 x M3) + ANA KART (ESP32-S3 tasiyicisi, 120 x 90 mm)
 + YANINDA Pi 5 (arka dilde; yigin yok, sogutucu acik; ANA KART'a tek USB, 5 V ayri hazir dusurucuden) + GNSS modulu.
 Opsiyon 'ses' aciksa ses modulu + hoparlor de uretilir (yuvalari her zaman var).
-Yigin (z): levha 7.10-7.40 | Pi karti 7.80-7.96 | ANA KART 9.56-9.72. X0 (Mini-Fit BMI 2x12) ANA KART'in ALTINDA,
-sasideki GUC KARTI'nin ustune kor gecer (kart arasi 25 mm); levhada GUC KARTI ve pil icin iki agiz var.
+Yigin (z): levha 7.10-7.40 | Pi karti 7.80-7.96 | ANA KART 8.61-8.77. X0 (Mini-Fit BMI 2x12) ANA KART'in ALTINDA,
+sasideki GUC KARTI'nin ustune kor gecer (kart arasi 15,5 mm); levhada GUC KARTI ve pil icin iki agiz var.
 ANA KART fisleri kenarda YATIK (dik baslik + kablo donusu kaputa sigmiyor: bkz. mimari-tur3.md uygulama kararlari).
 Kameralar (M-ON / M-ARKA) ve sarj portu (M-ARKA) burada cizilir, tasiyicilari isiklar.py / tasiyici.py'dedir.
 """
@@ -14,6 +14,7 @@ import math
 from mathutils import Vector, Matrix
 import ortak as o
 from ortak import Q, X, Y, Z, G
+import alt_taban
 import demet
 import moduller
 import tasiyici
@@ -238,7 +239,7 @@ def build(coll):
                 out.append((p, q, [(max(x0, -hw), min(x1, hw)) for x0, x1 in xs] if ic else xs))
         return out
     bant = [q for s0, s1, xs in bant for q in dar(s0, s1, xs)]
-    ESC_Y = (5.45, 6.55)                                                   # ESC guc ucunun U donusu icin one acik yarik (govde kalkarken kablo yariktan cikar)
+    ESC_Y = (5.7, 7.0)                                                   # ESC guc ucunun U donusu icin one acik yarik (govde kalkarken kablo yariktan cikar)
     bant = [(s0, s1, [iv for x0, x1 in xs for iv in ((x0, min(x1, ESC_Y[0])), (max(x0, ESC_Y[1]), x1)) if iv[1] - iv[0] > .05] if s1 <= ys0 + 1e-6 else xs)
             for s0, s1, xs in bant]
     for sg_ in (1, -1):                                                    # orta aski kulaginin pabucu (tabla orada dar)
@@ -249,7 +250,7 @@ def build(coll):
     ANA = tt.ANA
     (ax0, ax1), (as0, as1), zt = ANA['x'], ANA['s'], ANA['z']
     za = zt - .16                                                          # ANA KART alt yuzu
-    DIREK = list(tt.X0_DIREK) + [(ax0 + .4, 26.2), (ax1 - .4, as0 + .4), (ax0 + .4, 32.6), (ax1 - .4, 32.6)]      # sol arka direk ANA_X2 soketinin (s 33,25..34,2) onunde: tornavida sokete degmez
+    DIREK = list(tt.X0_DIREK) + [(ax0 + .4, 26.2), (ax1 - .3, as0 + .4), (ax0 + .4, 32.6), (ax1 - .4, 32.6)]      # sol arka direk ANA_X2 soketinin (s 33,25..34,2) onunde: tornavida sokete degmez
     for dx, ds in DIREK:
         if gx0 < dx < gx1 and gs0 < ds < gs1:                              # GUC KARTI agzinin ustune uzanan dil
             xa = gx0 if dx < tt.X0['x'] else gx1
@@ -315,12 +316,17 @@ def build(coll):
 
     # ---------------- ANA KART: ESP32-S3 tasiyicisi (120 x 90 mm), X0 altta ----------------
     g = G("ana_kart", coll)
-    g.box(Q((ax0 + ax1) / 2, (as0 + as1) / 2, zt - .08), (ax1 - ax0, as1 - as0, .16), 'pcb_zone')
+    kp_ = [(px, ps) for px, ps in tt.X0_PIM if ax0 < px < ax1]             # kilavuz pim karttan gecer (O8)
+    alt_taban.levha(g, alt_taban.dik(ax0, ax1, as0 - o.HL, as1 - o.HL), [alt_taban.daire(px, ps - o.HL, .4) for px, ps in kp_], za, zt, 'pcb_zone')
     x0c = Q(tt.X0['x'], tt.X0['s'], za)                                    # X0 erkek yarisi (kartin altinda, asagi bakar)
-    g.box(x0c - Z * .6, (tt.X0['W'], tt.X0['L'], 1.2), 'jst')
+    he, L_, W_ = tt.X0['h_erkek'], tt.X0['L'], tt.X0['W']                    # tabani karta oturan, agzi asagi acik kutu: disi govde icine girer
+    g.box(x0c - Z * .15, (W_, L_, .3), 'jst')
+    for sg_ in (1, -1):
+        g.box(x0c + X * sg_ * (W_ / 2 - .06) - Z * (.3 + he) / 2, (.12, L_, he - .3), 'jst')
+        g.box(x0c + Y * sg_ * (L_ / 2 - .03) - Z * (.3 + he) / 2, (W_, .06, he - .3), 'jst')
     for i in range(12):
         for dx in (-.21, .21):
-            g.box(x0c + X * dx + Y * (-2.31 + .42 * i) - Z * 1.25, (.1, .1, .5), 'gold')
+            g.box(x0c + X * dx + Y * (-2.31 + .42 * i) - Z * (.3 + tt.X0['pim']) / 2, (.1, .1, tt.X0['pim'] - .3), 'gold')
 
     def chip(x, s, w, l, h, m='chip', z0=0.0):
         g.box(Q(x, s, zt + z0 + h / 2), (w, l, h), m)
@@ -347,9 +353,9 @@ def build(coll):
     # ANA_KPI arka kenarda (sag kenarda fis govdesi pil cikis hacmine 2,5 mm giriyordu); ANA_X7 12,5 mm sola kaydi
     # ANA_X7 kartin ICINDE, ESP modulunun sol on kosesinde, arkaya bakar (bkz. X7)
     soket(g, 'ANA_X7', 'nf5', Q(X7['x_ana'], X7['s_ana'], zt + demet.FIS['nf5']['sok'][2] / 2), Y, Z)
-    RR = (('ANA_KPI', 'vh2', -.95), ('ANA_X5', 'nf8', 2.5), ('ANA_X2', 'mf8', 6.55))
-    for nm, tip, x in RR:
-        soket(g, nm, tip, Q(x, as1, zt + demet.FIS[tip]['sok'][2] / 2), Y, Z)
+    RR = (('ANA_KPI', 'vh2', -.95), ('ANA_X5', 'nf8', 2.1), ('ANA_X2', 'mf8', 6.55))
+    for nm, tip, x in RR:                                                  # ANA_X5 kart kenarindan 8 mm iceride: duz kuyrugu + yayi Pi'nin onunde biter (kart Pi sogutucusunun altina indi)
+        soket(g, nm, tip, Q(x, as1 - (.8 if nm == 'ANA_X5' else 0), zt + demet.FIS[tip]['sok'][2] / 2), Y, Z)
     if OPS['su']:
         for nm, x in (('ANA_X8L', .6), ('ANA_X8R', 1.6)):                      # ESP modulunun solunda, one bakar (kart kenarindaki eski yerleri K_GPS ve X7 fislerine giriyordu)
             soket(g, nm, 'nf2', Q(x, 31.4, zt + .3), -Y, Z)
@@ -359,7 +365,7 @@ def build(coll):
     g.done()
     for i, (dx, ds) in enumerate(DIREK):
         tt.bagla(coll, 'v_ana_%d' % (i + 1), 'ana_kart', 'deck_plate', Q(dx, ds, zt), -Z, 'M3x6', 'tezgah', t=.16)
-    moduller.fis('X0', ('guc_karti', (tt.X0['x'], tt.X0['s'], tt.GUC['z'] + 1.3), (0, 0, 1)), ('ana_kart', (tt.X0['x'], tt.X0['s'], za - 1.2), (0, 0, -1)),
+    moduller.fis('X0', ('guc_karti', (tt.X0['x'], tt.X0['s'], tt.GUC['z'] + tt.X0['h_disi']), (0, 0, 1)), ('ana_kart', (tt.X0['x'], tt.X0['s'], tt.GUC['z'] + tt.X0['h_disi']), (0, 0, -1)),
                  'minifit_bmi', 24, 'arac', sinif='saha', not_='kor gecme, kablosuz')
     A['kat'] = dict(ana=dict(x=[ax0, ax1], s=[as0, as1], z=zt), pi=list(PI_C), pi_5v=list(BUCK_C), gps=list(GPS_C), ses_yuva=[list(v) for v in SES_V])
 

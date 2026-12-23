@@ -86,16 +86,19 @@ def bagla(coll, id, parca, karsi, p, e, olcu='M3x8', asama='arac', t=.25, havsa=
 # 3. tur ortak olculer (x, s, z cm). Kartlar: elektrik/netlist.json -> kartlar
 # ----------------------------------------------------------------------------
 GUC = dict(x=(1.7, 7.7), s=(27.2, 36.7), z=7.06)               # GUC KARTI ust yuzu (95 x 60 mm), sasi braketinde
-X0 = dict(x=4.7, s=30.6, L=6.4, W=1.6, aralik=2.5)             # Mini-Fit BMI 2x12: uzun ekseni s boyunca; kart arasi 25 mm
-ANA = dict(x=(-1.5, 7.5), s=(22.2, 34.2), z=GUC['z'] + X0['aralik'] + .16)       # ANA KART ust yuzu (ESP32-S3 tasiyicisi, 120 x 90 mm) = 9.72
+# X0 = Molex Mini-Fit BMI 2x12, uzun ekseni s boyunca. Kart arasi SDA-42385 sayfa 2: 15,24 mm +1,27/-0 (dort temas noktasi icin sapma <= 0,51) -> 15,5 mm.
+# disi 42385 (GUC KARTI): 57,6 x 9,6 mm, karttan 11,3 mm; erkek 42440 (ANA KART): 59,4 x 15,0 mm, karttan 14,1 mm; pim ucu agizdan 4,8 mm iceride
+X0 = dict(x=4.7, s=31.02, L=5.94, W=1.5, aralik=1.55, h_erkek=1.41, h_disi=1.134, disi_L=5.16, disi_W=.90, flans=.244, pim=.93)
+ANA = dict(x=(-1.5, 7.5), s=(22.2, 34.2), z=GUC['z'] + X0['aralik'] + .16)       # ANA KART ust yuzu (ESP32-S3 tasiyicisi, 120 x 90 mm) = 8.77
 PI_C = (-0.15, 40.6)                                           # Pi 5 merkezi: katin arka dilinde, ANA KART'in yaninda (USB sola / kanala bakar)
 KAT_Z = 7.4                                                    # kat levhasi ust yuzu (3 mm)
 KAPAK_PIL = dict(x=(-7.4, -1.70), s=(18.6, 34.3), cep_x=(-4.5, 1.3), cep_s=(33.1, 37.3))    # kat levhasindaki pil agzi + pil fisi cebi
 KAT_ASKI = [(10.9, 20.6), (-10.9, 20.6), (10.9, 35.9), (-10.9, 35.9), (10.3, 30.6), (-10.3, 30.6)]   # kat -> iskelet M3 (alttan)
 PORT_VIDA = [(1.55, -1.2), (-1.55, -1.2)]                          # port karti vidalari (x, s - s0): isik cercevesinin 6 mm onunde, X5 soketi (x >= 1,8) ile kamera (|x| <= 1,25) arasinda
 FREN_VIDA = (-3.5, 49.62, 9.30)                                   # sabit hava freni vidasi (x, s, z), eksen -s; O6 tornavida yolu z 9,0-9,6'da arkaya bos kalir
-X0_DIREK = [(2.9, 30.6), (6.5, 30.6)]                          # X0'in iki yaninda (<= 12 mm) direkler: kuvvet karti bukmesin
-X0_PIM = [(0.7, 30.6), (8.7, 30.6)]                          # konik kilavuz pimler (O5 mm), fisten >= 8 mm once girer
+X0_DIREK = [(2.9, X0['s']), (6.5, X0['s'])]                          # X0'in iki yaninda (<= 12 mm) direkler: kuvvet karti bukmesin
+X0_PIM = [(0.7, X0['s']), (8.7, X0['s'])]                          # konik kilavuz pimler (O5 mm), fisten >= 8 mm once girer; soldaki ANA KART'taki O8 delikten gecer
+X0_PIM_UC = 9.0                                                # pim ucu z: kat burcuna (alt yuz 7.10) 19 mm kala girer, fis son 9,9 mm'de gecer
 ON_YARIK = dict(x=(2.1, 8.1), s=(23.2, 26.9))                  # kat levhasinda GUC KARTI on kenar fislerinin kablolari icin yarik
 HAVA_VIDA = [(4.3, 16.2, 10.58), (-4.3, 16.2, 10.58)]          # hava modulu -> T1 kirisinin ust yuzu (ustten M3; insert kiriste)
 ZR = dict(x=(-3.0, 5.0), z=(4.35, 9.05), s=49.3)               # ZONE_R (80 x 50 mm): arka perdenin on yuzunde DIK; ust yuzu (bilesen) one bakar, s = kart on yuzu

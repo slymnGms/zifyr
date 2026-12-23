@@ -525,15 +525,15 @@ def build(coll):
     g.box(Q(6.35, 34.5, gz - .38), (2.0, .8, .16), PB)                                                # arka vidalarin koprusu
     FV = [(2.25, 26.85), (2.25, 32.6), (6.65, 26.9), (6.9, 32.75)]                                    # sasiye 4 x M3: tornavida tabladaki D6.8 deliklerden iner
     alt_taban.levha(g, alt_taban.dik(gx0, gx1, 26.4 - HLs, 33.2 - HLs), [alt_taban.daire(vx, vs - HLs, .34) for vx, vs in FV], gz - .46, gz - .30, PB)      # tabla
-    VG = [(2.1, 27.6), (7.3, 27.6), (5.75, 34.5), (7.2, 34.5), (3.3, 28.9), (6.1, 32.1)]              # arka iki vida fislerin ve ana sigortanin onunde: ustten acik
+    VG = [(2.1, 27.6), (7.38, 28.8), (5.75, 34.5), (7.2, 34.5), (3.3, 28.9), (6.1, 32.1)]              # arka iki vida fislerin ve ana sigortanin onunde: ustten acik
     for vx, vs in VG:
         g.cyl(Q(vx, vs, gz - .16 - .15), .3, .3, PB, seg=8)                                           # kart direkleri (alt bosluk 3 mm)
         g.cyl(Q(vx, vs, gz - .16 - .2), .2, .4, 'brass', seg=8)
-    for px, ps in tt.X0_PIM:                                                                           # iki konik kilavuz pim (O5 mm), ucu z 9.2
+    for px, ps in tt.X0_PIM:                                                                           # iki konik kilavuz pim (O5 mm), ucu tt.X0_PIM_UC
         xa = gx0 if px < gx0 else gx1
         g.box(Q((xa + px) / 2, ps, gz - (.21 if px < gx0 else .38)), (abs(px - xa) + .6, .9, .10 if px < gx0 else .14), PB)        # sol dil orta diferansiyelin ust plakasinin (z 6.78) ustunden gecer
-        g.cyl(Q(px, ps, (gz - .3 + 8.4) / 2), .25, 8.4 - gz + .3, 'steel', seg=12)
-        g.cyl(Q(px, ps, 8.8), .25, .8, 'steel', seg=12, r2=.1)
+        g.cyl(Q(px, ps, (gz - .3 + tt.X0_PIM_UC - .8) / 2), .25, tt.X0_PIM_UC - .8 - gz + .3, 'steel', seg=12)
+        g.cyl(Q(px, ps, tt.X0_PIM_UC - .4), .25, .8, 'steel', seg=12, r2=.1)
     g.done()
     for i, (vx, vs) in enumerate(FV):
         tt.bagla(coll, 'v_gucb_%d' % (i + 1), 'guc_braket', 'chassis_plate', Q(vx, vs, o.TUB_TOP + .3), -Z, 'M3x8', 'tezgah', t=.3)
@@ -542,20 +542,25 @@ def build(coll):
     def kp(x, s_, w, l, h, m='chip'):
         g.box(Q(x, s_, gz + h / 2), (w, l, h), m)
     kp(5.62, 36.05, 4.1, 1.2, 1.0, 'fuse')                                   # F0: MIDI 60 A sigorta (M5 saplamali)
-    kp(4.6, 34.6, 1.0, 1.4, .45)
-    kp(3.4, 34.6, 1.0, 1.4, .45)                                           # Q1: ters gerilim + ana anahtar MOSFET'leri (LM74800)
-    kp(5.2, 28.2, .64, .32, .12, 'silver')                                 # INA226 sontu
-    kp(2.6, 31.95, 1.0, 1.0, .5)                                           # 6 V direksiyon dusurucusu
+    kp(4.6, 34.73, 1.0, 1.4, .45)
+    kp(3.4, 34.73, 1.0, 1.4, .45)                                           # Q1: ters gerilim + ana anahtar MOSFET'leri (LM74800)
+    kp(3.4, 33.0, .64, .32, .12, 'silver')                                 # INA226 sontu
+    kp(2.6, 29.78, 1.0, 1.0, .5)                                           # 6 V direksiyon dusurucusu
     g.cyl(Q(2.5, 32.9, gz + .4), .32, .8, 'cap', seg=12)
     for i in range(4):
-        kp(6.6, 28.25 + .46 * i, .9, .35, .24, 'fuse')                      # denge hatti sigortalari
+        kp(6.6, 28.75 + .46 * i, .9, .35, .24, 'fuse')                      # denge hatti sigortalari
     x0c = Q(tt.X0['x'], tt.X0['s'], gz)
-    g.box(x0c + Z * .65, (tt.X0['W'], tt.X0['L'], 1.3), 'jst')             # X0 disi yari (pil tarafi: korumali)
-    g.box(x0c + Z * 1.301, (tt.X0['W'] - .3, tt.X0['L'] - .3, .01), 'chip')
+    fl, hd, dl, dw = tt.X0['flans'], tt.X0['h_disi'], tt.X0['disi_L'], tt.X0['disi_W']      # X0 disi yari (pil tarafi: korumali; erkek govde karta 1,4 mm yaklasir: ayak izinde, 59 x 15 mm, baska parca olmaz): flans + iki pim kanalli govde
+    g.box(x0c + Z * (fl / 2), (.96, 5.76, fl), 'jst')
+    for dx, w in ((-dw / 2 + .05, .1), (0, .1), (dw / 2 - .05, .1)):
+        g.box(x0c + X * dx + Z * ((fl + hd) / 2), (w, dl, hd - fl), 'jst')
+    for i in range(13):                                                    # devre aralari (4,2 mm adim)
+        for dx in (-.225, .225):
+            g.box(x0c + X * dx + Y * (.42 * (i - 6)) + Z * ((fl + hd) / 2), (.35, .08, hd - fl), 'jst')
     soket(g, 'GUC_JBAT', 'xt60', Q(gx0, 35.95, gz + .42), -X, Z)
     soket(g, 'GUC_JBAL', 'xh4', Q(gx0, 34.45, gz + .30), -X, Z)
     soket(g, 'GUC_JNTC', 'ph2', Q(gx0, 33.5, gz + .21), -X, Z)
-    soket(g, 'GUC_JESC', 'xt60', Q(6.0, gs0, gz + .42), -Y, Z)
+    soket(g, 'GUC_JESC', 'xt60', Q(6.3, gs0, gz + .42), -Y, Z)
     soket(g, 'GUC_JESCS', 'ph3', Q(4.75, gs0, gz + .21), -Y, Z)
     soket(g, 'GUC_JHALL', 'xh3', Q(3.85, gs0, gz + .30), -Y, Z)
     soket(g, 'GUC_JSTEER', 'servo', Q(2.92, gs0 + .62, gz + .22), -Y, Z)

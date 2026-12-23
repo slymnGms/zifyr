@@ -9,7 +9,7 @@ flowchart LR
   PIL[3S LiPo] -->|J_BAT XT60| F0[F0 60 A MIDI] --> RS1[Şönt 0,5 mΩ<br>INA226] --> P((P))
   P --> Q2[Q2 çekiş anahtarı] -->|J_ESC XT60| ESC --> MOTOR
   P --> F1[F1 20 A] --> Q1[Q1 LM74800<br>ters gerilim + yumuşak açma] --> VB((VBAT))
-  VB --> F4[F4 4 A] --> R6[6 V] --> DS[Direksiyon]
+  VB --> F4[F4 4 A] --> R6[5,4 V] --> DS[Direksiyon]
   VB -->|X0, 4 pim| ANA[ANA KART]
   ANA --> F5[F5 5 A] -->|X1| ZF[ZONE_F]
   ANA --> F6[F6 5 A] -->|X2| ZR[ZONE_R]
@@ -57,7 +57,7 @@ flowchart LR
 | Motor dönüş akımı | ESC eksi ucu doğrudan J_BAT yanındaki yıldıza; X0’daki GND’den yalnız elektronik akımı geçer. ESC sinyal toprağı 10 Ω ile bağlı |
 | ESC’nin BEC’i | `J_ESCS` orta pimi GÜÇ KARTI’nda bağlı değil. Sınama: kart takılmadan ESC fişinin orta ucu yalıtılmış olmalı |
 | Motor gürültüsü | P düğümünde 2 × 470 µF 25 V düşük ESR + SMCJ16A sınıfı TVS (≈ 26 V kırpma; yongalar ≥ 36 V seçildi) |
-| Direksiyon 6 V | **GÜÇ KARTI’nda.** ANA KART’ta olsaydı 2,3 A gövdeye çıkıp inecekti (+ 2 X0 pimi). Eksisi: şasi kartı ısınır (≈ 1,5 W tepe) |
+| Direksiyon 5,4 V | **GÜÇ KARTI’nda.** ANA KART’ta olsaydı 2,35 A gövdeye çıkıp inecekti (+ 2 X0 pimi). Eksisi: şasi kartı ısınır (≈ 1,5 W tepe) |
 | Kapalı kart hatları düşürür | `PWR_BTN` ve `CHG_PRESENT_N` okuyan ESP32 pinlerinde seri Schottky (anot GPIO’da) |
 | **Pi 5 beslemesi** | USB-C’den, hazır 5,2 V modülüyle: Pi’nin kendi giriş koruması devrede kalır. Modül PD konuşmaz: `usb_max_current_enable=1` install.sh’ta; yine de açılışta düşük güç uyarısı çıkarsa EEPROM’da `PSU_MAX_CURRENT=5000`. Modül çıkışını takmadan önce **5,2 V’a ayarla ve ölç** |
 | **Pi kaçarsa / çökerse** | ESP32: 300 ms’de nötr, 600 ms’de `DRIVE_EN` kapalı; ESP32 takılırsa 500 ms bekçi sıfırlar, hat dirençle kapanır. Yeniden açılmak için 2 sn aralıksız nötr ister |
