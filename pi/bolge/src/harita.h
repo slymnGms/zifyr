@@ -19,7 +19,7 @@ struct Segment {
 };
 
 // Kaynak: kablo-demeti.md → Bölge kartları → LED çıkışları (LED0…LED2 = port 0…2, rev aynı).
-// Şarj portu halkası (ZONE_R LED3, 8 piksel) bu sıranın DIŞINDA ayrı zincirdir: harita özetine girmez (bolge.h ringPixels).
+// Şarj portu halkası (8 piksel) bu sıranın DIŞINDADIR: harita özetine girmez, kart onu stop bandı zincirinin sonuna kendisi ekler (fillChain).
 // Bölge içi piksel sırası = bu tablodaki sıra (bölgeye göre süzülmüş).
 constexpr Segment SEGMENTS[] = {
   {N_F, 0, 0, 0, 52, false, R_V},         // V bandı: sağ uçtan ortaya, ortadan sol uca
@@ -75,6 +75,20 @@ inline int fillPort(uint8_t zone, uint8_t port, const uint8_t* local, uint8_t* o
       }
     off += s.n;
   }
+  return n;
+}
+
+// Şarj portu halkası, stop bandı zincirinin (ZONE_R LED0) SONUNDA: 50 stop pikselinden sonra 50…57. Zincirde bozulan piksel yalnız
+// kendinden sonrakileri susturur; halka sonda olduğu için ondaki arıza stop lambasına uzanmaz (bolge-kartlari-sema.md § 9).
+constexpr uint8_t RING_PORT = 0;
+// Çıkışta gerçekten sürülen piksel sayısı: haritadaki pikseller + varsa sondaki halka
+inline int chainPixels(uint8_t zone, uint8_t port) {
+  return portPixels(zone, port) + (zone == N_R && port == RING_PORT ? RING_PX : 0);
+}
+// fillPort + halka (ring: 3 × RING_PX bayt). Dönen: yazılan piksel sayısı.
+inline int fillChain(uint8_t zone, uint8_t port, const uint8_t* local, const uint8_t* ring, uint8_t* out) {
+  int n = fillPort(zone, port, local, out);
+  if (chainPixels(zone, port) > n) { memcpy(out + 3 * n, ring, 3 * RING_PX); n += RING_PX; }
   return n;
 }
 
@@ -141,7 +155,9 @@ inline uint8_t panelParkMask(uint8_t zone, uint8_t present) {
 }
 
 // Özellik bitleri (CAPS)
-enum Feature : uint16_t { FT_DISPLAY = 1, FT_PARK = 2, FT_DRIVE_EN = 4, FT_IR_GUN = 8, FT_FAN_TACH = 16, FT_CHG_RING = 32, FT_PANEL_SENSE = 64 };
+enum Feature : uint16_t { FT_DISPLAY = 1, FT_PARK = 2, FT_DRIVE_EN = 4, FT_IR_GUN = 8, FT_FAN_TACH = 16, FT_CHG_RING = 32, FT_PANEL_SENSE = 64,
+                          FT_SADE_ISIK = 128,
+                          FT_RADYO = 256, FT_IR_ALICI = 512 };   // sade ışık çıkışı (yalnız zone_m_tek; sade.h)
 inline uint16_t zoneFeatures(uint8_t zone) {
   return (uint16_t)(FT_PARK | (zone == N_F ? (FT_DISPLAY | FT_IR_GUN) : zone == N_M ? (FT_DRIVE_EN | FT_FAN_TACH) : (FT_FAN_TACH | FT_CHG_RING)));
 }

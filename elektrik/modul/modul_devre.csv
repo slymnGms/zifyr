@@ -1,0 +1,70 @@
+kart,kart_adedi,deger,uretici_no,kilif,takilan,opsiyon_yeri,birim_usd,kaynak,yerler
+PARK,12,10,kalın film 10,0603,1,0,0.02,genel; fiyat (T),R1
+PARK,12,100 0402,kalın film 100,0402,1,0,0.02,genel; fiyat (T),R5
+PARK,12,100n 0402,X7R 100n,0402,3,0,0.05,genel; fiyat (T),C6 C8 C10
+PARK,12,100n 50V,X7R / C0G 100n 50V,0603,1,0,0.05,genel; fiyat (T),C3
+PARK,12,10k 0402,kalın film 10k,0402,2,0,0.02,genel; fiyat (T),R3 R4
+PARK,12,10n 0402,X7R 10n 50V,0402,1,0,0.05,genel; fiyat (T),C5
+PARK,12,15n 0402,X7R 15n 50V,0402,1,0,0.05,genel; fiyat (T),C9
+PARK,12,1u 25V,X7R / C0G 1u 25V,0603,1,0,0.05,genel; fiyat (T),C1
+PARK,12,200 1/4W,"200 Ω, darbe dayanımlı 0805 [?]",0805,1,0,[?],,R2
+PARK,12,2u2 10V,X7R / C0G 2u2 10V,0603,1,0,0.05,genel; fiyat (T),C2
+PARK,12,2u2 25V,X7R / C0G 2u2 25V,0603,1,0,0.05,genel; fiyat (T),C4
+PARK,12,330p 50V 0402,C0G 330p 50V,0402,1,0,0.05,genel; fiyat (T),C7
+PARK,12,STM32C011F6U6TR,STM32C011F6U6TR,UFQFPN-20,1,0,1.63,LCSC; DigiKey 17075954,U2
+PARK,12,TPS70933DRVR,TPS70933DRVR,WSON-6 2x2,1,0,[?],,U3
+PARK,12,TUSS4470TRTJR,TUSS4470TRTJR,WQFN-20,1,0,3.62,alisveris-listesi.md,U1
+PARK,12,UTR-1440K-TT-R,UTR-1440K-TT-R,"UTR Ø14,4",1,0,9.37,alisveris-listesi.md,BZ1
+PARK,12,lehim pedi x3,(ped),ped-mini,1,0,0,,J1
+PARK,12,ölçüm pedi x3 küçük,"(ped) 1,3 mm aralık",ped-küçük,1,0,0,,TP_SWD
+YAN_L,1,100n,X7R / C0G 100n,0603,1,0,0.05,genel; fiyat (T),C1
+YAN_L,1,10u 50V,GRM32ER71H106KA12L,1210,1,0,[?],,C2
+YAN_L,1,220u 16V,EEE-FK1E221P,D8 SMD,1,0,0.85,"Panasonic FK 25 V, Ø 8 × 10,2, 0,16 Ω, 600 mA; DigiKey 765969 (arama alıntısı). 16 V’luk EEE-FK1C221P Ø 8 × 6,2’dir, kartın pedine uymaz",CE1
+YAN_L,1,330,kalın film 330,0603,1,0,0.02,genel; fiyat (T),R1
+YAN_L,1,B3B-XH-A,B3B-XH-A,XH-3,2,0,[?],JST,YL_P1 YL_P2
+YAN_L,1,NF 2x4 L yatık,105314-1208,NF 2x4Y,1,0,[?],"yatık (90°), siyah; DigiKey 6131620, 0,38 µm altın",X3L
+YAN_L,1,lehim pedi x3,(ped),ped-mini,1,0,0,,YL_LED
+YAN_R,1,100n,X7R / C0G 100n,0603,1,0,0.05,genel; fiyat (T),C1
+YAN_R,1,10u 50V,GRM32ER71H106KA12L,1210,1,0,[?],,C2
+YAN_R,1,220u 16V,EEE-FK1E221P,D8 SMD,1,0,0.85,"Panasonic FK 25 V, Ø 8 × 10,2, 0,16 Ω, 600 mA; DigiKey 765969 (arama alıntısı). 16 V’luk EEE-FK1C221P Ø 8 × 6,2’dir, kartın pedine uymaz",CE1
+YAN_R,1,330,kalın film 330,0603,1,0,0.02,genel; fiyat (T),R1
+YAN_R,1,B3B-XH-A,B3B-XH-A,XH-3,2,0,[?],JST,YR_P1 YR_P2
+YAN_R,1,NF 2x4 R yatık,105314-2208,NF 2x4Y,1,0,[?],"yatık, doğal; numara L’nin (105314-1208) eşi [?]",X3R
+YAN_R,1,lehim pedi x3,(ped),ped-mini,1,0,0,,YR_LED
+BURUN,1,100n,X7R / C0G 100n,0603,2,0,0.05,genel; fiyat (T),C1 C2
+BURUN,1,5k1,kalın film 5k1,0603,2,0,0.02,genel; fiyat (T),R1 R2
+BURUN,1,"SSD1306 0,91""","0,91"" SSD1306 128 × 32 I2C modülü",OLED,1,0,[?],alisveris-listesi.md,J_OLED
+BURUN,1,TSW 2x6,TSW-106-07-G-D,TSW 2x6,1,0,[?],Samtec; 12. pim kesilir,X9
+BURUN,1,USB4105-GF-A,USB4105-GF-A,USB-C,1,0,0.78,DigiKey 11198441,J_USB
+BURUN,1,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,1,0,0.36,DigiKey 1040559,U1
+BURUN,1,ana düğme (LED’li),[?] LED’li basmalı düğme,düğme,1,0,[?],alisveris-listesi.md,J_DUGME
+PORT,1,100n 0402,X7R 100n,0402,8,0,0.05,genel; fiyat (T),C1 C2 C3 C4 C5 C6 C7 C8
+PORT,1,10u 16V,X7R / C0G 10u 16V,0805,1,0,0.15,genel; fiyat (T),C9
+PORT,1,Adafruit 5470,Adafruit 5470,manyetik,1,0,[?],"9 pim, 2,2 mm; 8 hat: 1. ve 6. hat çift pim (guc-karti-sema.md § 6.3); pim deliği doğrulanamadı [?]",PORT_FIS
+PORT,1,NF 1x8 yatık,105313-1208,NF 1x8Y,1,0,[?],yatık; KiCad kılıfı 105313-xx08,X5
+PORT,1,"PTC 0,5 A 1206",MF-NSMF050-2,1206,1,0,[?],"Bourns, LCSC C75464; 0,5 A tutma, 1 A atma, 13,2 V; 60 °C’de ≈ 0,35 A tutar",PTC1
+PORT,1,WS2812B-2020,WS2812B-2020,2020,8,0,[?],bacak sırası: Worldsemi V6 V1.2,LD1 LD2 LD3 LD4 LD5 LD6 LD7 LD8
+PORT,1,lehim pedi x3,(ped),ped-mini,1,0,0,,R_HALKA
+MODUL,1,100,kalın film 100,0603,0,1,0.02,genel; fiyat (T),R2
+MODUL,1,100n,X7R / C0G 100n,0603,2,0,0.05,genel; fiyat (T),C4 C5
+MODUL,1,10k,kalın film 10k,0603,1,0,0.02,genel; fiyat (T),R1
+MODUL,1,10u 16V,X7R / C0G 10u 16V,0805,2,0,0.15,genel; fiyat (T),C1 C3
+MODUL,1,1u,X7R / C0G 1u,0603,0,1,0.05,genel; fiyat (T),C6
+MODUL,1,1u 25V,X7R / C0G 1u 25V,0603,1,0,0.05,genel; fiyat (T),C2
+MODUL,1,AP2112K-3.3,AP2112K-3.3TRG1,SOT-23-5,1,0,[?],"Diodes; bacak sırası bilinen: 1 VIN, 2 GND, 3 EN, 4 NC, 5 VOUT; veri sayfasından bakılacak [?]",U1
+MODUL,1,B6B-PH-K-S,B6B-PH-K-S,PH-6,1,0,[?],JST,J_EK
+MODUL,1,BAT54,"BAT54 (SOT-23, tekli)",SOT-23,0,1,[?],,D3
+MODUL,1,M24C02,M24C02-WMN6TP,SOIC-8,1,0,[?],"ST; adresi E0–E2 ile seçilir. 24LC02B seçilmesin: E uçlarına bakmaz, 0x50–0x57’nin hepsini tutar",U2
+MODUL,1,TSOP38238,TSOP38238,Minicast,0,1,[?],"Vishay; 1 OUT, 2 GND, 3 VS; veri sayfasından bakılacak [?]",IR1
+MODUL,1,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,2,0,0.36,DigiKey 1040559,D1 D2
+MODUL,1,modül deliği 1x7,"(delik) 2,54 mm",Pin 1x7,1,0,0,hazır algılayıcı modülü ya da tel,J_MOD
+MODUL,1,ölçüm pedi x3,(ped),ped-mini,1,0,0,,TP_WP
+IR_TABANCA,1,100k,kalın film 100k,0603,2,0,0.02,genel; fiyat (T),R1 R4
+IR_TABANCA,1,100n,X7R / C0G 100n,0603,1,0,0.05,genel; fiyat (T),C2
+IR_TABANCA,1,10u 16V,X7R / C0G 10u 16V,0805,1,0,0.15,genel; fiyat (T),C1
+IR_TABANCA,1,330,kalın film 330,0603,1,0,0.02,genel; fiyat (T),R5
+IR_TABANCA,1,91 1206,kalın film 91 Ω 1 % 1/4 W,1206,2,0,0.03,genel; fiyat (T),R2 R3
+IR_TABANCA,1,AO3400A,AO3400A,SOT-23,2,0,[?],"1 G, 2 S, 3 D; kapı 2,5 V’ta açar; veri sayfasından bakılacak [?]",Q1 Q2
+IR_TABANCA,1,LED 5 mm kırmızı,"5 mm kırmızı, Vf ≈ 2 V (T)",LED 5 mm,1,0,0.1,genel,D2
+IR_TABANCA,1,TSAL6200,TSAL6200,LED 5 mm,1,0,[?],"Vishay 940 nm, 5 mm, sürekli en çok 100 mA; veri sayfasından bakılacak [?]",D1
+IR_TABANCA,1,tel pedi x4,(ped),ped x4,1,0,0,F_E5 kablosunun ucu,F_E5

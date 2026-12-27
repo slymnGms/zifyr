@@ -7,17 +7,23 @@
 //   R <bölge> <fan> <d/dk>     fan devri (takometre var)      D                 ekran satırları      X   arıza kodları
 //   K <bölge> <kanal> <yankı µs> <çınlama µs>   park dönüştürücüsü (yankı 0 = önü boş, çınlama 0 = yanıt yok)
 //   N <bölge> <takılı> <izlenen>   panel kontak maskeleri (hex)   G   şarj halkası + park çıkışları
+//   Y <açılış>                 ön kartta radyo, ön ve arka kartta kızılötesi alıcı var      H <paket hex>   havadan paket
+//   V <bölge> <kod> [gürültü]  alıcıya bir atış (irKare'nin süreleri IrCoz'dan geçer)
+//   (havaya çıkan her paket "A <ms> <hex>" satırıdır)
+//   E <bölge> <uçlar>          kit tanıma pedleri: bit 0 = A, bit 1 = B kapalı; -1 = bu kartta ped yok
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
 #include <sstream>
 #include <string>
 #include "../src/bolge.h"
+#include "../src/ir.h"
 
 using namespace bm;
 
 static Zone zones[3] = {Zone(N_F), Zone(N_M), Zone(N_R)};
 static uint32_t now_ms = 0;
+static int kit_bits[3] = {-1, -1, -1};
 static uint32_t park_echo[3][PARK_CH], park_ring[3][PARK_CH];
 
 // Dönüştürücülerin taklidi: dilim başında ateşlenen kanallara ayarlanmış yankıyı verir
@@ -33,6 +39,8 @@ static void hex(const uint8_t* p, int n) {
 }
 
 static void drain() {
+  uint8_t hava[RD_BOY];
+  while (zones[0].radyo().popHava(hava)) { printf("A %u ", now_ms); hex(hava, RD_BOY); printf("\n"); }
   for (int z = 0; z < 3; z++) {
     CanFrame f;
     while (zones[z].popTx(f)) {
@@ -67,10 +75,32 @@ int main() {
       in >> until;
       while (now_ms < until) {
         now_ms += until - now_ms < 5 ? until - now_ms : 5;
+        for (int i = 0; i < 3; i++) if (kit_bits[i] >= 0) zones[i].setKit((uint8_t)kit_bits[i], true);
         for (Zone& z : zones) z.step(now_ms);
         feedPark();
         drain();
       }
+    } else if (cmd == "Y") {
+      unsigned long n;
+      in >> n;
+      zones[0].radyo().basla((uint32_t)n);
+      zones[0].enableIrAlici(); zones[2].enableIrAlici();
+    } else if (cmd == "H") {
+      std::string h;
+      in >> h;
+      uint8_t p[64];
+      int n = 0;
+      for (; n < 64 && 2 * n + 1 < (int)h.size(); n++) p[n] = (uint8_t)strtoul(h.substr(2 * n, 2).c_str(), nullptr, 16);
+      zones[0].radyo().hava(p, n);
+    } else if (cmd == "V") {
+      int z, kod, gurultu = 0;
+      in >> z >> kod >> gurultu;
+      IrDarbe d[IR_DARBE];
+      IrCoz c;
+      irKare((uint8_t)kod, d);
+      if (gurultu) d[10].kapali_us = 1100;
+      for (const IrDarbe& a : d) { c.darbe(true, a.acik_us + 80u); if (c.darbe(false, a.kapali_us - 80u) && z >= 1 && z <= 3) zones[z - 1].irVurus(c.kod(), now_ms); }
+      drain();
     } else if (cmd == "P") {
       for (Zone& z : zones) {
         printf("PIX %c ", zoneLetter(z.zone()));
@@ -114,6 +144,10 @@ int main() {
       std::string present, known;
       in >> z >> present >> known;
       if (z >= 1 && z <= 3) zones[z - 1].setPanels((uint8_t)strtoul(present.c_str(), nullptr, 16), (uint8_t)strtoul(known.c_str(), nullptr, 16));
+    } else if (cmd == "E") {
+      int z, bits;
+      in >> z >> bits;
+      if (z >= 1 && z <= 3) { kit_bits[z - 1] = bits; if (bits < 0) zones[z - 1].setKit(0, false); }
     } else if (cmd == "G") {
       printf("RING %d ", zones[2].ringState());
       hex(zones[2].ringPixels(), 3 * RING_PX);

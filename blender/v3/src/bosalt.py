@@ -16,8 +16,10 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+import onbellek
 import ortak as o
 import tutucu as tt
+from fiziki_olcu import ESTOP
 
 PAY = .04                                           # cep / derz payi 0,4 mm
 GIRIS = (0.0, .08, .2, .4)
@@ -28,7 +30,8 @@ DIS_ET = .075                                       # dis yuzde en az 0,75 mm et
 PAY_DAR = .015                                      # panelin DAYANDIGI parca (iskelet kulagi, kendi vidasi) ve kapaga yapisik parcalar: temas yuzu acilmaz
 DAYANAK = re.compile(r'^(frame_kulak|insert_|liner_)')
 KAPAK = re.compile(r'^body_(deck|hood|hood_nose|airbrake|service|charge_flap)')      # menteseli: oteleme yolu yok
-DELER = re.compile(r'^(fincore_|finbase_|fin_fis_|vida_kanat_|alet_|vida_tail_[LR]_2)')      # dis yuzden gecmesi istenenler (yuzgec altinda / gorunur havsa bas)
+DELER = re.compile(r'^(fincore_|finbase_|fin_fis_|fin_rod_|vida_kanat_|alet_|yan_(yuva|kapak|kamera)_|vida_yankam_|vida_tail_[LR]_2)')      # dis yuzden gecmesi istenenler (yuzgec altinda / gorunur havsa bas)
+YAN_KAM = re.compile(r'^(yan_(yuva|kapak|kamera)_|vida_yankam_)')      # DELER'in yandan takilani: birim panelden SONRA distan girer, pencere disa dogru supurulur
 YALNIZ = os.environ.get('BAT_BOSALT', '')           # hizli deneme: yalniz bu panel kalibi
 
 # panel -> takma yonu (parcanin geldigi yon, birim). Kilavuzdaki 'yon' ile ayni olmali.
@@ -42,7 +45,7 @@ UZUN_YOL = [(r'^body_haunch_', r'^frame_kulak_haunch', 5.0), (r'^body_haunch_', 
 AGIZ = re.compile(r'^led_')                          # difuzor kabuktaki kendi yariginda durur: dis yuze acilan agiz zaten orada, yalniz iceride kalan dudak kesilir
 SIRA = [r'^body_bumper_F$', r'^body_bumper_F[LR]$', r'^body_nose_', r'^body_side_', r'^body_haunch_', r'^body_bumper_R$', r'^body_bumper_R[LR]$', r'^body_tail_C$', r'^body_tail_[LR]$',
         r'^body_deck$', r'^body_airbrake$', r'^body_hood_nose$', r'^body_hood$', r'^body_service', r'^body_charge_flap$']
-ATLA = re.compile(r'^(kb_|fis_|spiral_|win_|cam_glass_|body_|fin_[LR]$|wheel_|battery|pil_|LED|led_dot)')
+ATLA = re.compile(r'^(kb_(?!yan_[LR]_kamera$)|fis_|spiral_|win_|yan_tipa_|cam_glass_|body_|fin_[LR]$|wheel_|battery|pil_|tampon_yumusak|LED|led_dot)')
 
 
 def _sira(ad):
@@ -226,10 +229,13 @@ def _disbukey(v, f):
 
 
 def _hacim(v, f):
-    h = 0.0
+    h, w = 0.0, np.asarray(v, float).tolist()
     for p in f:
+        ax, ay, az = w[p[0]]
         for i in range(1, len(p) - 1):
-            h += np.dot(v[p[0]], np.cross(v[p[i]], v[p[i + 1]])) / 6
+            bx, by, bz = w[p[i]]
+            cx, cy, cz = w[p[i + 1]]
+            h += (ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)) / 6
     return h
 
 
@@ -241,14 +247,36 @@ def _kapali(f):
     return all(k.get((b, a), 0) == n for (a, b), n in k.items())
 
 
+_ALAN = {}
+
+
 def _sisir(v, f, pay):
     """Kapali kati parcayi yuz duzlemlerine gore `pay` kadar buyut."""
+    return v + _alan(v, f) * pay
+
+
+def _alan(v, f):
+    """Kose basina sisme yonu (pay = 1). Ayni ag defalarca sorulur: bir kez hesaplanir."""
+    k = (v.tobytes(), hash(tuple(map(tuple, f))))
+    if k not in _ALAN:
+        _ALAN[k] = _alan_hesap(v, f)
+    return _ALAN[k]
+
+
+def _alan_hesap(v, f):
     ns = [[] for _ in v]
-    for p in f:
-        a = v[p[0]]
-        n = np.zeros(3)
+    w = v.tolist()
+    for p in f:                                              # np.cross ucgen basina 15 kat yavas: ayni islemler ayni sirayla (sonuc bit bit ayni)
+        ax, ay, az = w[p[0]]
+        n0 = n1 = n2 = 0.0
         for i in range(1, len(p) - 1):
-            n += np.cross(v[p[i]] - a, v[p[i + 1]] - a)
+            bx, by, bz = w[p[i]]
+            cx, cy, cz = w[p[i + 1]]
+            bx, by, bz, cx, cy, cz = bx - ax, by - ay, bz - az, cx - ax, cy - ay, cz - az
+            n0 += by * cz - bz * cy
+            n1 += bz * cx - bx * cz
+            n2 += bx * cy - by * cx
+        n = np.array((n0, n1, n2))
         L = np.linalg.norm(n)
         if L < 1e-12:
             continue
@@ -256,11 +284,11 @@ def _sisir(v, f, pay):
         for i in p:
             if all(n @ m < .999 for m in ns[i]):
                 ns[i].append(n)
-    out = v.copy()
+    out = np.zeros((len(v), 3))
     for i, m in enumerate(ns):
         if m:
             d = np.linalg.lstsq(np.array(m), np.ones(len(m)), rcond=None)[0]
-            out[i] += d * pay * min(1.0, 2.0 / max(np.linalg.norm(d), 1e-9))
+            out[i] = d * min(1.0, 2.0 / max(np.linalg.norm(d), 1e-9))
     return out
 
 
@@ -350,7 +378,11 @@ def _kes(v, f, mi, mats, kesiciler, coz='EXACT'):
     return V, F, MI
 
 
+_kes_guvenli = onbellek.hatirla(_kes_guvenli, (_kes_guvenli, _kes, _sisir, _alan, _alan_hesap, _hacim, _kapali, _mesh_ob))
+
+
 def calistir():
+    onbellek.dagit('bosalt')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     raw = o.bvh_of(o.build_surface())
     nes, gov = {}, {}
@@ -372,7 +404,7 @@ def calistir():
     engel, acik = {}, []
     for ad, ob in nes.items():
         for v, f, _m in _parcalar(ob):
-            if len(f) >= 4 and not _kapali(f) and DELER.search(ad):      # arka agzi acik yaka (finbase): disbukey zarfi kesici olur
+            if len(f) >= 4 and not _kapali(f) and DELER.search(ad):      # arka agzi acik yaka: disbukey zarfi kesici olur (2026-12-27'den beri finbase kapali kati, kendisi keser)
                 v, f = _zarf(v)
             if len(f) < 4 or not _kapali(f):
                 acik.append(ad)
@@ -387,9 +419,15 @@ def calistir():
             v = np.array([c + (.35 * np.cos(q), .35 * np.sin(q), z) for z in (0, 5.0) for q in a])
             f = [tuple(range(13, -1, -1)), tuple(range(14, 28))] + [(k, (k + 1) % 14, 14 + (k + 1) % 14, 14 + k) for k in range(14)]
             engel['alet_%s_%s' % (t['ek']['koridor'], t['id'])] = [(v, f, v.min(0), v.max(0))]
+    # acil durdurma dugmesinin agzi: yalniz guverte kapaginda. Ortak dis yuzeyde (o.service_holes) delinirse uzaktaki panellerin de siniri oynar
+    c, r = (ESTOP['x'], ESTOP['s'] - o.HL, 0.0), ESTOP['bas_r'] + ESTOP['pay'] - PAY_DAR
+    a = [2 * np.pi * k / 36 for k in range(36)]
+    v = np.array([np.array(c) + (r * np.cos(q), r * np.sin(q), z) for z in (12.0, 15.0) for q in a])
+    f = [tuple(range(35, -1, -1)), tuple(range(36, 72))] + [(k, (k + 1) % 36, 36 + (k + 1) % 36, 36 + k) for k in range(36)]
+    engel['alet_body_deck_estop'] = [(v, f, v.min(0), v.max(0))]
     if acik:
         print('BOSALT: acik (kati olmayan) parcasi olan nesneler, kesici degil:', sorted(set(acik)))
-    sonuc, rapor, uyari, kabuk = {}, [], [], {}
+    sonuc, rapor, uyari = {}, [], []
     bagli = {}                                               # panel -> ona tutucuyla bagli parcalar (temas yuzu: dar pay, uzun supurme yok)
     for m_ in o.anchors_load().values():
         for t_ in ((m_.get('baglanti') or {}).get('tutucular') or []) if isinstance(m_, dict) else []:
@@ -399,28 +437,37 @@ def calistir():
                     if t_.get('vida'):                   # panele giren vidanin deligi vida capinda
                         bagli[a_].add(t_['vida'])
     t0 = time.time()
-    for ad in sorted(gov, key=_sira):
-        if YALNIZ and not re.search(YALNIZ, ad):
-            continue
-        ob = gov[ad]
+    sira = [ad for ad in sorted(gov, key=_sira) if not YALNIZ or re.search(YALNIZ, ad)]
+    parcalar = {ad: _parcalar(gov[ad]) for ad in sira}
+    kabuklar = {ad: [(v, f, v.min(0), v.max(0)) for v, f, _mi in parcalar[ad] if _kapali(f) and _hacim(v, f) > 0] for ad in sira}      # kesilmemis hali: cozucu icin yalin
+    for ad in sira[::-1] if onbellek.PAY else sira:          # yardimci surec sondan baslar, ana surecle ortada bulusur
+        ob, kabuk = gov[ad], {a_: kabuklar[a_] for a_ in sira[:sira.index(ad)]}      # yalniz once takilan paneller keser
         yon = np.array(next(y for r, y in YON if re.search(r, ad)), float)
         mats = list(ob.data.materials)
-        pr = _parcalar(ob)
+        pr = parcalar[ad]
         lo, hi = np.min([v.min(0) for v, _f, _m in pr], 0) - .5, np.max([v.max(0) for v, _f, _m in pr], 0) + .5
         aday = [(e, v, f) for e, ps in list(engel.items()) + list(kabuk.items()) for v, f, a0, a1 in ps if np.all(a1 >= lo) and np.all(a0 <= hi) and (not e.startswith('alet_') or ad[:-2] in e)]
         yeni, sayac = [], {}
-        for v, f, mi in pr:
+        for v, f, mi in pr[::-1] if onbellek.PAY else pr:
             if _kapali(f) and _hacim(v, f) < 0:                             # ters yonlu kati: cozucu farki degil kesisimi verir
                 f = [p[::-1] for p in f]
             a0, a1 = v.min(0), v.max(0)
             kes, bv = [], None
             for e, q, g in aday if _kapali(f) else []:
                 kendi = e.startswith('vida_%s_' % ad[5:])                      # panelin kendi vidasi panel oturduktan sonra takilir: takma yonunde yarik acilmaz
-                if kendi:
+                if kendi or e.startswith('kb_yan_'):                          # serit kablo da panelden sonra, yuvanin penceresinden girer
                     kesici = [(0.0, q, g)]
                 elif e.startswith('body_'):
                     kesici = [(d, q - yon * d, g) for d in GIRIS[:2]]
-                elif DELER.search(e):                                           # yuzgec takimi panelden sonra ustten iner: gecis agzi
+                elif YAN_KAM.search(e):
+                    kesici = [(0.0, q, g)]
+                    for d0, d1 in ((0.0, .4), (.4, 1.0), (1.0, 2.0), (2.0, 4.0)) if _disbukey(q, g) else ():
+                        hv, hf = _zarf(np.concatenate([q + yon * d0, q + yon * d1]))
+                        if len(hf) >= 4 and _kapali(hf):
+                            kesici.append((d0, hv, [p_[::-1] for p_ in hf] if _hacim(hv, hf) < 0 else hf))
+                elif e.startswith('fin_rod_'):        # servolu yuzgecin itme teli: parkta 4 mm asagi, 0,7 mm one iner (egik parcasi agizda yana kayar)
+                    kesici = [(0.0, q + np.array((0, y_, -.1 * k_)), g) for k_ in range(5) for y_ in ((0.0, -.07) if k_ else (0.0,))]
+                elif DELER.search(e):                 # yuzgec takimi panelden sonra ustten iner: gecis agzi
                     kesici = [(d, q + np.array((0, 0, d)), g) for d in GIRIS]
                 elif KAPAK.search(ad) or DAYANAK.search(e) or e in bagli.get(ad, ()) or not _disbukey(q, g):
                     kesici = [(d, q - yon * d, g) for d in GIRIS]              # panel yon*d kadar disaridayken engel panele gore -yon*d'de
@@ -447,6 +494,7 @@ def calistir():
                     else:
                         d0 += .15
                         kesici.append((d0, q - yon * d0, g))
+                g0 = g
                 for d, qq, g in kesici:
                     if np.any(qq.max(0) < a0 - .01) or np.any(qq.min(0) > a1 + .01):
                         continue
@@ -466,22 +514,30 @@ def calistir():
                                 h = raw.find_nearest(Vector(p), 2.0)
                                 if h[0] is not None:
                                     ince = min(ince, (h[0] - Vector(p)).dot(h[1]))
-                    if ince < DIS_ET and not e.startswith('body_') and not DELER.search(e) and not AGIZ.search(e):
+                    if ince < DIS_ET and not e.startswith('body_') and not DELER.search(e) and not AGIZ.search(e) and not (e.startswith('kb_yan_') and ad.startswith('body_side_')):      # seridin panelden cikan ucu yuvanin penceresinin icinde
                         uyari.append('%s <- %s (d %.2f): dis yuze %.1f mm kaliyor, kesilmedi' % (ad, e, d, ince * 10))
                         continue
-                    kes.append((e, d, _sisir(qq, g, PAY_DAR if (kendi or AGIZ.search(e) or e.startswith('body_') or KAPAK.search(ad) or DAYANAK.search(e) or e in bagli.get(ad, ())) else PAY), g))
+                    pay_ = PAY_DAR if (kendi or AGIZ.search(e) or e.startswith('body_') or KAPAK.search(ad) or DAYANAK.search(e) or e in bagli.get(ad, ())) else PAY
+                    kes.append((e, d, qq + _alan(q if g is g0 else qq, g) * pay_, g))      # otelenmis kopyanin sisme yonu asil parcaninkidir
                     sayac[e] = sayac.get(e, 0) + 1
             if not kes:
                 yeni.append((v, f, mi))
                 continue
-            V, F, MI = _kes_guvenli(v, f, mi, mats, kes, uyari, ad)
+            r = _kes_guvenli(v, f, mi, mats, kes, uyari, ad)
+            if onbellek.PAY:
+                continue
+            V, F, MI = r
             if len(F):
                 yeni.append((V, F, MI))
+        if onbellek.PAY:                                     # yardimci surec: yalniz kesimleri hesaplar
+            continue
         if sayac:
             rapor.append((ad, sayac))
         print('BOSALT %s: %d parca, %.1f s' % (ad, len(pr), time.time() - t0), flush=True)
-        kabuk[ad] = [(v, f, v.min(0), v.max(0)) for v, f, _mi in pr if _kapali(f) and _hacim(v, f) > 0]      # kesilmemis hali: cozucu icin yalin
         sonuc[ad] = _temizle(ad, yeni, uyari)
+    if onbellek.PAY:
+        return
+    onbellek.ozet('bosalt')
     gp = os.path.join(o.OUT_DIR, 'govde.blend')
     bpy.ops.wm.open_mainfile(filepath=gp)
     for ad, yeni in sonuc.items():

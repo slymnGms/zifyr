@@ -1,6 +1,6 @@
 # Zifyr kablo demeti (eski düzen)
 
-> **Kablolamada kullanma.** Bu belge önceki kablo düzenlerinin kaydıdır. Geçerli düzen: [`mimari-tur3.md`](mimari-tur3.md) ve [`elektrik/fisler.md`](elektrik/fisler.md).
+> **Kablolamada kullanma.** Bu belge önceki kablo düzenlerinin kaydıdır. Geçerli düzen: [`mimari-tur3.md`](mimari-tur3.md) ve [`elektrik/fisler.md`](elektrik/fisler.md). Ucuz ek parçaların kabloları (`F_EK`, `R_EK`, `J_ISIM`, `J_ISIE`, `X6_ISI`, `K_SES`, `K_SPK`): [eksik-donanim.md](eksik-donanim.md#ucuz-parçalar-yeri-hazır).
 
 Amaç: her modül birkaç fişle sökülsün, her kablo tek başına değiştirilebilsin, güç ve sinyal ayrı yollardan geçsin.
 
@@ -113,7 +113,7 @@ fişi çıkar. Model: `blender/v3/src/iskelet.py` (kartlar, soketler), `kablolar
 
 ### Bölge kartları (yazılım bu tabloyu esas alır)
 
-> 2026-12-22: fiş / soket sütunları 2. turda değişti (kartta kablo fişi yok, yükler ray kartı + panel kontağından). Kanal atamaları aynı; farklar: fan + giriş SHT40 `ZONE_M`’de, park sensörleri eklendi, şarj halkası `ZONE_R LED3`. Güncel bağlantı için aşağıdaki “2. tur” bölümüne bakın.
+> 2026-12-22: fiş / soket sütunları 2. turda değişti (kartta kablo fişi yok, yükler ray kartı + panel kontağından). Kanal atamaları aynı; farklar: fan + giriş SHT40 `ZONE_M`’de, park sensörleri eklendi, şarj halkası `ZONE_R LED0` zincirinin ucunda. Güncel bağlantı için aşağıdaki “2. tur” bölümüne bakın.
 
 MCU üçünde de aynı: **ESP32-S3-MINI-1** (TWAI = CAN 2.0B, 4 RMT çıkışı = 4 LED hattı, LEDC = servo/fan PWM, yerleşik USB =
 teşhis konsolu; projedeki öbür kartlarla aynı araç zinciri). Piksel sayısı 2026-12-23’te gerçek şeride göre değişti: 288 piksel, zincir 0–3,
@@ -192,7 +192,7 @@ Protokolün kesin hâli: [`pi/can_protokol.md`](pi/can_protokol.md) (kimlik plan
 
 ### Şasi tarafındaki Pi pinleri (şarj durumu, sürüş izni)
 
-Şarj kulesi şasidedir; durum uçları taşıyıcı karttan Pi GPIO’suna gelir (`config.json → can.charge`). Pinler Pi 5’te boş olanlardan seçildi: I2C (2, 3), SPI0 + MCP2515 (8–11, kesme 25), UART (14, 15), I2S (18, 19, 21), sonarlar (5, 6, 16, 17, 23, 24, 26, 27) ve GPIO 12 ile çakışmaz.
+Şarj kulesi şasidedir; durum uçları taşıyıcı karttan Pi GPIO’suna gelir (`araclar/zifyr.json → can.charge`). Pinler Pi 5’te boş olanlardan seçildi: I2C (2, 3), SPI0 + MCP2515 (8–11, kesme 25), UART (14, 15), I2S (18, 19, 21), sonarlar (5, 6, 16, 17, 23, 24, 26, 27) ve GPIO 12 ile çakışmaz.
 
 | Hat | BCM | Başlık pini | Yön | Düzey | Kaynak / anlam |
 |---|---|---|---|---|---|
@@ -237,12 +237,12 @@ deliğe girer: panel ± 1 mm kaçık otursa da pimler pede denk gelir. Kule boyu
 | `K_FR` | yuzgec R (20 px): 5 V, 2 x GND, veri, veri donusu | 5 | ZONE_R LED2 | 1,3 A | `body_haunch_R` |
 | `K_PFR` | on tampon takimi sag: park sensorleri 5 V, GND, IO x 4 (F1..F4), yedek | 7 | ZONE_F PARK0..3 | 0,3 A | `body_bumper_F` |
 | `K_RR` | arka tampon R: park sensorleri 5 V, GND, IO x 2, yedek | 5 | ZONE_R PARK2..3 | 0,1 A | `body_bumper_RR` |
-| `K_L4` | LED arka zinciri (50 px) 2 x 5 V, 2 x GND, veri + sarj portu halkasi verisi | 6 | ZONE_R LED0 + LED3 | 3,2 A | `carrier_rear` |
+| `K_L4` | LED arka zinciri (50 px) 2 x 5 V, 2 x GND, veri; ucunda sarj portu halkasi (8 px) | 5 | ZONE_R LED0 | 3,5 A | `carrier_rear` |
 | `K_FAN` | emis fani (12 V, PWM, takometre) + giris SHT40 (3V3, GND, SDA, SCL) | 7 | ZONE_M FAN0 + I2C0 | 0,3 A | `kopru_kanali` |
 
 Toplam 11 kontak, 64 pim. `K_FAN` emiş fanı + giriş SHT40’ı köprü kanalındaki ara karttan alır (fan başlığı `ZONE_F`’ten
-`ZONE_M FAN0`’a taşındı: yazılımda fan ve giriş sıcaklığı düğüm 2’ye geçer). Şarj portu ışık halkası `K_L4`’ün 6. piminden ayrı küçük
-zincirdir (`ZONE_R LED3`, 8 piksel; 288 piksellik mantıksal sıra **değişmedi**).
+`ZONE_M FAN0`’a taşındı: yazılımda fan ve giriş sıcaklığı düğüm 2’ye geçer). Şarj portu ışık halkası arka stop bandının ucundan beslenir
+(`ZONE_R LED0`, 50.–57. piksel, 2026-12-25: ayrı kablosu kalktı; 288 piksellik mantıksal sıra **değişmedi**).
 
 **Gövdede kalan 12 kablo** (hepsi cihazın kendi kuyruğu ya da hareketli parça demeti):
 
@@ -289,7 +289,7 @@ yol çizilmedi.
 şaside onlara kart gerekmez. Hall sensörü taşıyıcı kartta kaldı (`H1`). Eski dört HC‑SR04, braket kanatları ve iki sonar demeti
 (`S123`, `S4`) modelden çıkarıldı; taşıyıcı kart alt soketleri K1–K5 oldu. Pi’de boşalan pinler: GPIO 5, 6, 16, 17, 23, 24, 26, 27.
 
-#### Park sensörleri (12): bağlantı ve `config.json`
+#### Park sensörleri (12): bağlantı ve `araclar/zifyr.json`
 
 Ayrıntı: [`park-sensorleri.md`](park-sensorleri.md). Sensör başına 3 hat (5 V, GND, IO); panelin içinde kısa lehimli kuyrukla panelin
 ped kartına gider, oradan kontakla iskelete. Yan sensörler yan panelin düz yüzünde, iki tekerin arasında (omuz panelinde ve arka tampon
@@ -353,8 +353,8 @@ kablosu iner (2 × 18 AWG + 4 × 24 AWG); pilin XT60’ı ve XH‑4 denge fişi 
   fiş takılıyken sürüş kilitli.
 - **`CHG_DONE` (GPIO 20) ve `CHG_FAULT` (GPIO 13) kalktı:** şarj durumu INA226’dan okunur (akım > 0,1 A = şarj ediyor; akım < 0,1 A ve
   gerilim ≥ 12,5 V = dolu; gerilim > 12,65 V ya da pil NTC’si 0–45 °C dışı = hata).
-- **Port ışık halkası:** 8 piksel, `ZONE_R LED3` (ayrı küçük zincir). Beyaz = kapak açık, fiş yok · mavi = bağlandı / hazırlanıyor ·
-  yeşil nabız = şarj ediyor · sabit yeşil = dolu · amber = hata / sıcaklık.
+- **Port ışık halkası:** 8 piksel, `ZONE_R LED0` zincirinin son 8 pikseli (stop bandından sonra). Yarım halka beyaz = kapak açık, fiş yok · aralıklı mavi = bağlandı / hazırlanıyor ·
+  yeşil nabız = şarj ediyor · tam halka sabit yeşil = dolu · yanıp sönen amber = hata / sıcaklık. Biçimler renk seçemeyen göz içindir.
 - **Kapak:** mikro servo (3,7 g sınıfı) `ZONE_R SRV3`; telefon / 3B sayfadaki “Şarj kapağını aç” ve fiş yaklaşınca (Hall anahtarı
   mıknatısı görür) açılır. `charge_flap` rig özelliği aynı. **Servo ve Hall anahtarı henüz modellenmedi** (yalnız belge).
 
@@ -407,7 +407,7 @@ Bu dosyanın üst bölümleri 2. turu anlatır. Güncel topoloji `mimari-tur3.md
 
 | Sınıf | Adet | Toplam | Not |
 |---|---|---|---|
-| Saha (modüller arası) | 12 | 211 cm | X1, X2, X5, U1 kanalda; U2, X3L, X3R, X4L, X4R, X6, X7, X9 kanal dışı |
+| Saha (modüller arası) | 11 | 214 cm | X1, X2, X5, U1 kanalda; U2, X3L, X3R, X4L, X4R, X6, X7 kanal dışı |
 | Modül içi | 23 | 191 cm | 8 cm'den uzunların en uzunu F_P1 / F_P4 13,4 cm; yüzgeç kartı ve LED ara kablosu kalktı (X4 doğrudan yüzgeç fişine) |
 | Şasi | 10 | 127 cm | Üç motor fazı ayrı sayıldı; en uzun J_HALL 19,8 cm |
 

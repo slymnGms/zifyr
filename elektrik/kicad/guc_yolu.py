@@ -59,6 +59,9 @@ def coz(D, a, b, tel=None, harita=False):
         if rz <= 1e-10 * ilk: break
         q = L(p) * ic; al = rz / (p * q).sum(); v += al * p; r -= al * q; z = r / k; y = (r * z).sum(); p = z + y / rz * p; rz = y
     I = (L(v) * A).sum()
+    if harita == 'isi':                                                       # hücre başına W, 1 A için (köprü telinin kendi ısısı hariç, payı ayrı döner)
+        W = np.zeros(m.shape); q = gx * (v[:, :, 1:] - v[:, :, :-1]) ** 2 / 2; W[:, :, 1:] += q; W[:, :, :-1] += q; q = gy * (v[:, 1:] - v[:, :-1]) ** 2 / 2; W[:, 1:] += q; W[:, :-1] += q; q = gz * (v[1:] - v[:-1]) ** 2 / 2; W[1:] += q; W[:-1] += q
+        return 1 / I, W / I / I / 1e3, (gt * abs(v[U[0]].mean() - v[U[1]].mean()) / I if tel else 0)
     if harita: return 1 / I, v, m, (gt * (v[U[0]].mean() - v[U[1]].mean()) / I if tel else 0)
     jx = np.zeros(m.shape); jx[:, :, :-1] = gx * (v[:, :, 1:] - v[:, :, :-1]); jy = np.zeros(m.shape); jy[:, :-1] = gy * (v[:, 1:] - v[:, :-1]); J = np.hypot(jx, jy) / I / H; J[A | B] = 0
     dl = max((abs(gz[k, int(y / H), int(x / H)] * (v[k + 1, int(y / H), int(x / H)] - v[k, int(y / H), int(x / H)])) / I, x, y) for x, y, d in D['delik'] for k in range(3)) if D['delik'] else (0, 0, 0)
@@ -85,7 +88,7 @@ if __name__ == '__main__':
     ser = dict(alan=[[0, [(10, 10), (50, 10), (50, 20), (10, 20)], []]], yol=[], delik=[], pad=[['a', '1', [0], 9.5, 10, 10, 20, 0], ['b', '1', [0], 50, 10, 50.5, 20, 0]])
     r = coz(ser, ('a',), ('b',))[0]; assert abs(r - 4 * RS) < .05, r                          # 40 × 10 mm şerit = 4 kare
     DOK = json.load(open(sys.argv[1]))
-    with ProcessPoolExecutor(6, initializer=kur, initargs=(DOK,)) as ex: S_ = list(ex.map(yap, range(len(ISLER))))
+    with ProcessPoolExecutor(3, initializer=kur, initargs=(DOK,)) as ex: S_ = list(ex.map(yap, range(len(ISLER))))
     print('sınama: 4 karelik şerit %.3f mΩ (beklenen %.3f)' % (r, 4 * RS)); print('%-7s %-18s %4s %8s %8s %7s  %-26s %s' % ('ağ', 'yol', 'A', 'mΩ', 'mV', 'W', 'en yoğun yer', 'en yüklü delik'))
     for (ag, amp, a, b), (R, J, (l, x, y), dl, it) in zip(ISLER, S_):
         print('%-7s %-18s %4d %8.2f %8.1f %7.2f  %4.1f A/mm %s (%.0f,%.0f)%s  %.1f A (%.0f,%.0f)' % (ag, a[0][:6] + ' → ' + b[0][:7], amp, R, R * amp, R * amp * amp / 1e3, J * amp, 'F12B'[l], x, y, ' ' * 3, dl[0] * amp, dl[1], dl[2]))

@@ -23,6 +23,9 @@ Ortam : BAT_BAGLANTI, BAT_MONTAJ_JSON, BAT_TEST_OUT (dosya yolları);  BAT_TEST_
   7 hareket  BAT_Kontrol: fin, airbrake, shield, hood_nose, hood_mid, hood_deck, rear_service, charge_flap 0 → 1 süpürülür;
              hareket eden parça durana (ve başka hareketliye) 0,3 mm'den derin girmemeli. Opsiyonu kapalı (baglanti → opsiyon)
              fin / airbrake / shield ölçülmez: parça sabit ya da yok.
+  8 kopuk    Her baskı parçası tek gövde, her pirinç yuva o gövdede (kopuk_ada.py).
+  9 lastik   Dört lastiğin dönen zarfı, direksiyon (tam sol … tam sağ) × süspansiyon (sürüş yüksekliği … tam sıkışma) taramasında
+             tekerlekle oynamayan her parçaya en az 2 mm uzak (teker_pay.py).
 Kablolar (kb_, fis_, spiral_) esnektir: yol ve hareket ölçümünde engel sayılmaz; kaput kablosu (X7) hareket ölçümünde ayrıca izlenir.
 Koordinat: model çerçevesi cm (x sol, s burundan kuyruğa, z yukarı); Blender y = s − 28,8.
 """
@@ -41,6 +44,9 @@ from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 V3 = os.path.join(HERE, '..')
 KOK = os.path.join(V3, '..', '..')
+sys.path.insert(0, HERE)
+import kopuk_ada   # noqa: E402
+import teker_pay   # noqa: E402
 HL = 28.8 - bpy.data.objects['chassis_plate'].matrix_world.translation.y      # montaj.blend'de rig bütün aracı dingil ortasına kaydırır (şimdi 2,5 mm): sabit değil, modelden okunur
 TOL = 0.03            # cm: 0,3 mm
 ALET_R, ALET_BOY, VIDA_BAS = 0.3, 8.0, 0.35
@@ -163,6 +169,36 @@ def derinlik(bvh_a, a_v, bvh_b, b_v, lo, hi, en_cok=260):
     return en
 
 
+def kenar_noktalari(v, polys, ks, lo, hi, en_cok=400):
+    """Kesişen yüzlerin kenarları üstünde 0,8 mm aralıklı noktalar (ortak kutu içinde)."""
+    out, gor = [], set()
+    for k in ks:
+        f = polys[k]
+        for a, b in zip(f, tuple(f[1:]) + (f[0],)):
+            e = (min(a, b), max(a, b))
+            if e in gor:
+                continue
+            gor.add(e)
+            pa, pb = v[a], v[b]
+            dl = pb - pa
+            t0, t1 = 0.0, 1.0
+            for i in range(3):                       # kenarı ortak kutuya kırp
+                if abs(dl[i]) < 1e-9:
+                    if pa[i] < lo[i] or pa[i] > hi[i]:
+                        t0, t1 = 1.0, 0.0
+                    continue
+                u0, u1 = sorted(((lo[i] - pa[i]) / dl[i], (hi[i] - pa[i]) / dl[i]))
+                t0, t1 = max(t0, u0), min(t1, u1)
+            if t0 >= t1:
+                continue
+            n = max(2, int(np.linalg.norm(dl) * (t1 - t0) / .08) + 1)
+            out.append(pa + dl * np.linspace(t0, t1, n)[:, None])
+    if not out:
+        return np.zeros((0, 3))
+    out = np.vstack(out)
+    return out[:: max(1, len(out) // en_cok)]
+
+
 def carp(m, d, s, bvh_m=None):
     """m parçası d kadar kaymışken s'ye girme derinliği (cm); kutular ayrıksa 0."""
     lo, hi = np.maximum(m.lo + d, s.lo), np.minimum(m.hi + d, s.hi)
@@ -170,9 +206,14 @@ def carp(m, d, s, bvh_m=None):
         return 0.0, bvh_m
     if bvh_m is None:
         bvh_m = m.kaymis(d) if np.any(d) else m.bvh
-    if not bvh_m.overlap(s.bvh):
+    ust = bvh_m.overlap(s.bvh)
+    if not ust:
         return 0.0, bvh_m
-    return derinlik(bvh_m, m.v + d, s.bvh, s.v, lo, hi), bvh_m
+    v = m.v + d
+    dp = derinlik(bvh_m, v, s.bvh, s.v, lo, hi)
+    if dp <= TOL:                                    # ince bir kol bir levhayı boydan boya keserse hiçbir KÖŞE içeride kalmaz: kesişen yüzlerin kenarlarına da bak
+        dp = max(dp, derinlik(bvh_m, kenar_noktalari(v, m.polys, {a for a, _ in ust}, lo, hi), s.bvh, kenar_noktalari(s.v, s.polys, {b for _, b in ust}, lo, hi), lo, hi, 400))
+    return dp, bvh_m
 
 
 # ---------------------------------------------------------------- montaj sırasını oynat
@@ -180,7 +221,7 @@ MOD = MJ['moduller']
 MOD_OF = {n: m for m, d in MOD.items() for n in d['dugum']}
 ADIMLAR = [a for a in MJ['adimlar'] if a['bolum'] == 'montaj']
 TASINAN = {it['modul'] for a in ADIMLAR for it in a['alt'] if it['tur'] == 'tasi' and not it.get('ters')}
-SONUC = {k: [] for k in ('tutunma', 'tutucu_aralik', 'yol', 'ic_ice', 'alet', 'eksiksiz', 'kablo', 'hareket', 'kit_yol', 'kit_ic_ice', 'kit_alet')}
+SONUC = {k: [] for k in ('tutunma', 'tutucu_aralik', 'yol', 'ic_ice', 'alet', 'eksiksiz', 'kablo', 'hareket', 'kopuk', 'lastik', 'kit_yol', 'kit_ic_ice', 'kit_alet')}
 # Hazır alınan şasi kiti: 'hazir' aşamalı tutucuların parçaları + şasi tabanı. Kitin kendi iç parçaları arasındaki yol / alet / iç içelik
 # ayrı 'kit' başlığında bilgi olarak yazılır (kit fabrikada monte gelir, ölçüleri bizim değil); bizim parçamızla kit arası hata kalır.
 TUT_BAG = {t['id']: t for t in BAG.get('tutucular', [])}
@@ -272,6 +313,8 @@ def yol_pozlu(a, it, ns, duran, etiket):
                 for s in duran:
                     if np.any(np.maximum(m.lo, s.lo) > np.minimum(m.hi, s.hi)):
                         continue
+                    if abs(q['aci']) <= max([g.get('yay_aci', 0) for g in CIFT.get(frozenset((n, s.ad)), ())] or [0]):
+                        continue                      # yaylı mandal: tutucu kaydındaki yay_aci'ye kadar esneyerek geçer (açılma payı: pil_yol_test 4)
                     dp, _ = carp(m, np.zeros(3), s)
                     if dp > max(TOL, icice.get((n, s.ad), 0) + TOL) and dp > kotu.get((n, s.ad), (0, 0))[0]:
                         kotu[(n, s.ad)] = (dp, float(np.linalg.norm(q['d'])), q['aci'])
@@ -521,6 +564,8 @@ def uc_kontrol(a, D, kab, u, e, etiket):
             if loc[0] is not None and loc[3] > 0.5:
                 hata('kablo', a['id'], alt=etiket, kablo=kab, uc=u, uzak_mm=round(loc[3] * 10, 1),
                      neden='%s: %s ucu %s parçasından %.0f mm uzakta; fiş soketine değmiyor' % (kab, u, e['parca'], loc[3] * 10))
+    elif e['durum'] == 'park' and e.get('bant'):
+        return                                                       # tezgâhta takılan kuyruk kablosu: boş ucu modüle bantlanır (adımın adında yazar)
     elif e['durum'] == 'park':
         if not e.get('p'):
             hata('kablo', a['id'], alt=etiket, kablo=kab, uc=u, neden='%s: %s ucunun yeri veride yok (nokta 0,0,0); park klipsi ölçülemedi' % (kab, u))
@@ -769,7 +814,7 @@ def hareket():
 
 # ---------------------------------------------------------------- bile bile bozma (test testi)
 def kir():
-    """BAT_TEST_KIR=tutucu:<id ön eki> | kablo:<ad> | yol:<adım>:<düğüm> | alet:<tutucu> | dugum:<ad> | kaydir:<düğüm>:<dx>,<ds>,<dz>"""
+    """BAT_TEST_KIR=tutucu:<id ön eki> | kablo:<ad> | yol:<adım>:<düğüm> | alet:<tutucu> | dugum:<ad> | kaydir:<düğüm>:<dx>,<ds>,<dz> | kopuk:<nesne> | lastik:<nesne>"""
     if not KIR:
         return
     tur, _, arg = KIR.partition(':')
@@ -806,6 +851,12 @@ def kir():
         d = np.array([float(c) for c in v.split(',')])
         P[n].v += d
         P[n].lo, P[n].hi, P[n]._bvh = P[n].lo + d, P[n].hi + d, None
+    elif tur == 'kopuk':                     # tek baskının bir üyesini gövdesinden 3 cm ayır
+        OBJ[arg].matrix_world.translation.z += 3
+        bpy.context.view_layer.update()
+    elif tur == 'lastik':                    # tekerin önündeki bir parçayı 5 mm geriye, lastiğe doğru it
+        OBJ[arg].matrix_world.translation.y += .5
+        bpy.context.view_layer.update()
     else:
         sys.exit('HATA: BAT_TEST_KIR tanınmadı: ' + KIR)
     print('BİLE BİLE BOZULDU:', KIR)
@@ -816,8 +867,19 @@ D = oynat()
 tutucu_aralik(D)
 if not YALNIZ:
     hareket()
+    SAYI['baski'], _k = kopuk_ada.tara(OBJ, BAG.get('tutucular', []))
+    for k_ in _k:
+        hata('kopuk', None, **k_)
+    _t = teker_pay.tara(OBJ)
+    SAYI['lastik'] = len(_t)
+    SAYI['lastik_en_az_mm'] = round(min((q_[0] for q_ in _t.values()), default=-99), 2)
+    if len(_t) < 40 or {c_ for c_, _n in _t} != set(teker_pay.KOSE):      # tarama boş dönerse geçti sayılmasın
+        hata('lastik', None, neden='lastik taraması eksik: %d çift' % len(_t))
+    for (c_, n_), q_ in sorted(_t.items(), key=lambda w_: w_[1][0]):
+        if q_[0] < teker_pay.PAY_MM:
+            hata('lastik', None, parca=n_, neden='wheel_%s ↔ %s %.2f mm (direksiyon %+.2f, süspansiyon %.2f)' % (c_, n_, *q_[:3]), mm=round(q_[0], 2))
 
-OLCUT = [('1 tutunma', ['tutunma', 'tutucu_aralik']), ('2 yol', ['yol']), ('3 alet', ['alet']), ('4 eksiksiz', ['eksiksiz']), ('5 kablo', ['kablo']), ('7 hareket', ['hareket'])]
+OLCUT = [('1 tutunma', ['tutunma', 'tutucu_aralik']), ('2 yol', ['yol']), ('3 alet', ['alet']), ('4 eksiksiz', ['eksiksiz']), ('5 kablo', ['kablo']), ('7 hareket', ['hareket']), ('8 kopuk', ['kopuk']), ('9 lastik', ['lastik'])]
 ozet = {ad: dict(gecti=not any(SONUC[k] for k in ks), hata=sum(len(SONUC[k]) for k in ks)) for ad, ks in OLCUT}
 cikti = dict(model=bpy.data.filepath, baglanti=BAG_YOL, montaj=P_MONTAJ, bozma=KIR or None, yalniz=sorted(YALNIZ) or None, sayi=SAYI,
              taslak='TAHMIN' in str(BAG.get('_durum', '')).upper(), ozet=ozet, gecti=all(o['gecti'] for o in ozet.values()), sure_s=round(time.time() - T0, 1),

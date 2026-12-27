@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zifyr: mürettebat</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="/s/panel.webmanifest">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<link rel="apple-touch-icon" href="/s/gorsel/simge-192.png">
+<script type="module" src="/s/surus-tema.js"></script>
+<link rel="stylesheet" href="/s/yetki.css">
+<link rel="stylesheet" href="/s/murettebat.css">
+</head>
+<body class="mur">
+<main aria-busy="true" id="ana">
+  <header><a class="geri" href="/murettebat" id="geri" hidden><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 4L7 12L15 20"/></svg>Davet</a><span class="marka" id="marka">Zifyr</span><span id="durum" role="status">Bağlanıyor</span></header>
+  <section class="gorev" id="gorev">
+    <h1 id="gBaslik">Mürettebat</h1>
+    <p id="gMetin">Sürücü bir görev başlatınca burada görünür.</p>
+    <p class="telsiz" id="telsiz" role="log" hidden></p>
+    <div class="hedefler" id="hedefler" role="group" aria-label="Sıradaki hedef" hidden></div>
+    <div class="ikili" id="karar" hidden><button class="ana" id="isaretle">İşaretle</button><button class="ikinci" id="hayir">Hayır</button></div>
+  </section>
+  <section class="radar" aria-labelledby="rBaslik">
+    <h2 id="rBaslik">Radar</h2>
+    <svg id="radar" viewBox="-2.1 -2.1 4.2 4.2" role="img" aria-label="Aracın çevresindeki engeller"></svg>
+    <p id="rNot"></p>
+  </section>
+  <section class="enerji" id="enerji" aria-labelledby="eBaslik">
+    <h2 id="eBaslik">Enerji <span id="bos"></span></h2>
+  </section>
+  <button class="ikinci" id="far" aria-pressed="false" hidden>Farı aç</button>
+  <p class="hata" id="hata" role="alert" hidden></p>
+  <footer><button id="motor" data-basma="yok" aria-label="Aracı durdur">STOP</button></footer>
+</main>
+<section class="kapak" id="koltuk" role="alert" hidden><h1>Koltukta başkası var</h1><p id="kMetin"></p><button class="ana" id="al">Koltuğa geç</button></section>
+<section class="kapak" id="bitti" role="alert" hidden><h1>Görevin bitti</h1><p>Yeniden katılmak için araç sahibinden yeni davet iste.</p></section>
+<script type="module" src="/s/murettebat.js"></script>
+</body>
+</html>

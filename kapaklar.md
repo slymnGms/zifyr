@@ -24,7 +24,7 @@ uygulandı (`blender/v3/src/iskelet.py`, `govde.py`, `rig.py`; sözleşme: `blen
 istasyonu. Port: Ø16 mm manyetik, kendiliğinden hizalanan konnektör, 2 güç pimi (5 A sınıfı) + 4 denge ucu (B−, B1, B2, B+) + “fiş takılı”
 pimi; mıknatıs kutuplu olduğundan ters takılmaz. Karşılığı: aynı manyetik fişli kablonun ucunda **harici akıllı denge şarj cihazı**
 (ISDT / ToolkitRC sınıfı, 3S LiPo, 2–4 A ≈ 0,4–0,8 C). Dengelemeyi, hücre gerilimi sınırını, süre sınırını ve kendi sıcaklık korumasını
-cihaz yapar; araç yalnız INA226 ile akım / gerilimi ve pil NTC’sini izler. **Işık halkası** (8 piksel, `ZONE_R LED3`): beyaz = kapak açık,
+cihaz yapar; araç yalnız INA226 ile akım / gerilimi ve pil NTC’sini izler. **Işık halkası** (8 piksel, `ZONE_R LED0`, arka stop zincirinin son 8 pikseli): beyaz = kapak açık,
 fiş yok · mavi = bağlandı / hazırlanıyor · yeşil nabız = şarj ediyor · sabit yeşil = dolu · amber = hata ya da sıcaklık. **Kapak:**
 mikro servo (`ZONE_R SRV3`) ile motorlu; telefondan / 3B sayfadan “Şarj kapağını aç” ve fiş yaklaşınca açılır; `charge_flap` rig
 özelliği aynı (servo henüz modellenmedi). **Sürüş kilidi:** fiş takılıyken `CHG_PRESENT` (Pi GPIO 22) `DRIVE_EN` hattını donanımdan
@@ -43,7 +43,7 @@ Görseller: `blender/v3/previews/20_iskelet.jpg`, `21_servis_v.jpg`, `22_burun_k
 
 Durum: **karar verildi, yukarıya bak** (2026-12-21). Bu bölüm karar öncesi önerilerin kaydıdır. Seçenekler gerçek v3 modelinin üstünde
 
-Amaç: araç büyüdü (1:8, 57,6 × 32,5 × 15,7 cm), artık hareket eden ve açılan parçalar sığıyor. Üç kaynaktan fikir alındı:
+Amaç: araç büyüdü (1:8, 57,6 × 32,5 × 14,5 cm), artık hareket eden ve açılan parçalar sığıyor. Üç kaynaktan fikir alındı:
 F-22 Raptor (açılır yapılar ve kenar düzeni), dizüstü bilgisayarlar (servis kapağı), otomobiller (ECU ve teşhis fişi).
 Daha önce çıkarılanlar (taret, dart, tavan kapağı mekanizması, vinç, duman, drone, projektör) geri önerilmedi.
 
@@ -87,7 +87,7 @@ Servolar mevcut 6 V / 8 A servo düşürücüsünden beslenir; servo kartında 1
 
 | # | Öneri | Ne yapar | Yer | Servo | ≈ g | Akım | Zorluk | ≈ $ |
 |---|---|---|---|---|---|---|---|---|
-| H1 | **Yan sensör bölmesi kapakları** (önerilen) | Yan kamera, IR alıcı ve mesafe sensörü pencerelerini zikzak kenarlı kapak örter; sürüşte 78° yukarı açılır. İşlev: mercek koruması + gizlilik modu | İki yan panel, üst faset, 11 × 1,8 cm | 2 × 9 g | 34 | hareket 0,4 A | 3 | 8 |
+| H1 | **Yan sensör bölmesi kapakları** (önerilen) | IR alıcı ve mesafe sensörü pencerelerini zikzak kenarlı kapak örter; sürüşte 78° yukarı açılır. İşlev: mercek koruması + gizlilik modu | İki yan panel, üst faset, 11 × 1,8 cm | 2 × 9 g | 34 | hareket 0,4 A | 3 | 8 |
 | H2 | Burun silah bölmesi | IR tabancasının önünde ortadan zikzakla ayrılan iki kanat; atıştan önce açılır, sonra kapanır | Burun, 2,3 × 2,2 cm | 1 × 9 g | 16 | 0,2 A | 4 | 5 |
 | H3 | **Birleşik hava freni** | Yeni parça yok: sert frende hava freni 50° + iki yüzgeç 14°. Yalnız yazılım | Kuyruk (mevcut) | 0 | 0 | — | 1 | 0 |
 | H4 | Kuyruk nozulu lamelleri | Kuyruk altında iki yatay lamel, gazla açılır, içi kırmızı yanar. Yalnız görsel | Kuyruk ortası, sonarın altı, 9 cm | 1 × 9 g | 22 | 0,2 A + 6 LED 0,36 A | 3 | 6 |
@@ -223,12 +223,14 @@ olup olmadığını söyler.
 |---|---|---|---|
 | P-010 | Batarya düşük (< 10,5 V) | U | akım / gerilim sensörü |
 | P-011 | Batarya kritik (< 9,9 V): motor kesilir | K | akım / gerilim sensörü |
-| P-021 | Aşırı akım (sınırın üstünde 2 sn) | U | akım / gerilim sensörü |
+| P-013 | Pil çok sıcak (≥ 60 °C): sürüş kilitli | K | pil NTC’si |
+| P-021 | Aşırı akım (30 sn ortalama > 30 A ya da 15 sn > 50 A): gaz kısıldı | U | akım / gerilim sensörü |
 | P-030 | Motor sürücüsü hazır değil | K | dolaylı (hall sensöründe hız yok) |
 | P-031 | Gaz var, teker dönmüyor (kilitlenme) | K | hall sensörü |
 | P-040 | Pi beslemesi düşük | U | Pi'nin kendi düşük gerilim bayrağı |
 | P-041 | Pi sıcak (> 80 °C) | U | Pi sıcaklık sensörü |
 | P-050 / P-051 | LED hattı A / B akım sınırına takıldı | B | yazılım hesabı (ölçüm değil) |
+| P-053 | Motor güç anahtarı kapanmıyor: pili ayır | K | güç kartı |
 | P-052 | Servo hattı 6 V yok | K | şimdilik yok: gerilim bölücü gerekir |
 | C-010 | Direksiyon servosu yanıt vermiyor | K | şimdilik yok: geri beslemeli servo gerekir |
 | C-021…C-024 | Sonar yanıt vermiyor (ön sol, ön orta, ön sağ, arka) | U | yankı zaman aşımı |

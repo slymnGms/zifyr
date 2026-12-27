@@ -73,8 +73,8 @@ IN+ pil tarafında: deşarj +, şarj −. Yazılımdaki `current_sign: −1` de�
 | 1 DGATE | Q1A kapısı |
 | 2 A | EV_F |
 | 3 VSNS, 4 SW | birbirine ve VS’ye |
-| 5 OV | GND: aşırı gerilimde kesme yok. **[?]** Belgede kullanılmayan OV’nin GND’ye bağlanacağı yazmıyor; padde 0 Ω + boş üst direnç yeri bırak |
-| 6 EN/UVLO | V_ON’dan 10 kΩ, GND’ye 100 kΩ |
+| 5 OV | 0 Ω ile GND: aşırı gerilimde kesme yok. LM7480 belgesi kullanılmayan OV’yi yazmıyor, aynı ailenin LM74502 belgesi GND der [K3]. Boş üst direnç yeri (R116) var |
+| 6 EN/UVLO | V_ON’dan 56 kΩ 1 %, GND’ye 10 kΩ 1 %: pil 7,5 V’un altına inince kapanır (7,1–7,8), 8,1 V’ta (7,8–8,5) açılır |
 | 7 GND | GND |
 | 8 HGATE | Q1B kapısı; ayrıca 1 kΩ + 47 nF seri → GND (yumuşak açma) |
 | 9 OUT | VBAT |
@@ -84,6 +84,7 @@ IN+ pil tarafında: deşarj +, şarj −. Yazılımdaki `current_sign: −1` de�
 | RTN (alt pad) | **boşta, GND’ye bağlanmaz**; bağlanırsa ters gerilim koruması çalışmaz |
 
 - Kapasitör dolum akımı = I_HGATE × C_yük / 47 nF. 1500 µF (T) için: tipik 55 µA’de 1,8 A, 11 ms; en yüksek 75 µA’de 2,4 A. Hedef ≤ 5 A: C_yük 3100 µF’a kadar tutar.
+- **Pilin yazılımsız koruması bu bölücüdür.** Önceki 10 k / 100 k değerleriyle yazılım donarsa pil sonuna kadar boşalırdı. VBAT düşünce V3_ANA ve KILL̅ de düşer, LTC2954 her şeyi kapatır ve kapalı kalır. Ani akımda pil 7,5 V’a çökerse araç sürerken de kapanır: soğuk pille denenir (bölüm 7, adım 5b).
 - Q1A, Q1B: CSD18510Q5B, en çok 0,96 mΩ. 14 A’de MOSFET başına ≈ 0,3 W (sıcakta × 1,6 (T)).
 - VBAT’ta SMBJ16A + 10 µF + 100 nF.
 - Kapalıyken `Q1_D` düğümünde pil gerilimi vardır (Q1A gövde diyotu); VBAT ölüdür.
@@ -92,9 +93,9 @@ IN+ pil tarafında: deşarj +, şarj −. Yazılımdaki `current_sign: −1` de�
 
 **V_ESC_ON.** Q6 DMP4065S: S = V_ON, D = V_ESC_ON, kapı 100 kΩ ile V_ON’a, 33 kΩ ile Q8’in drain’ine. Q8 BSS138: G = `CHG_PRESENT_N`, S = GND. Şarj fişi takılıyken hat 0 V olur, çekiş **donanımla** kapanır. V_ESC_ON’da 2,2 kΩ boşaltma direnci (12,6 V’ta 72 mW).
 
-**Ön dolum.** V_ESC_ON → D2 Schottky ≥ 1 A 40 V → 2 × 47 Ω 2512 2 W **paralel** → PTC1 0,2 A → `ESC_P`.
+**Ön dolum.** V_ESC_ON → D2 B140-13-F (1 A 40 V) → 2 × 47 Ω 2512 2 W **paralel** → PTC1 0,2 A → `ESC_P`.
 
-- Tepe akım ≈ 0,54 A. PTC 0,2 A tutar, 0,4 A’de atar: ESC kısa devreyse dirençler ısınıp yanmadan akım düşer. PTC atana kadar toplam ≈ 6 W; direncin birkaç saniyelik aşırı yük dayanımı **[?]**.
+- Tepe akım ≈ 0,54 A. PTC 0,2 A tutar, 0,4 A’de atar: ESC kısa devreyse dirençler ısınıp yanmadan akım düşer. PTC atana kadar toplam ≈ 6 W, direnç başına ≈ 3 W. **Direnç buna dayanır:** Yageo’nun sınaması 5 sn boyunca 2,5 × anma gerilimidir (24 V, 12 W); bizde en çok 12,6 V [K37]. Akım 0,4 A’in altında kalıp PTC atmazsa direnç başına ≤ 1,9 W, yani 2 W anmanın içinde. PTC’nin 0,5 A’deki atma süresi belgede yok (yalnız 8 A’de 0,02 sn) [K38]: adım 8’de ölçülür.
 - 940 µF (kart) + 2040 µF (aday ESC, üretici broşürü [K18]) = 2980 µF: 6,2 V’a en geç ≈ 80 ms (pil 9,9 V).
 - Bu sırada ESC ≈ 0,14 A’den çok çekerse eşiğe ulaşılmaz ve Q2 açılmaz. ESC’nin boşta akımı ölçülecek.
 
@@ -114,6 +115,7 @@ IN+ pil tarafında: deşarj +, şarj −. Yazılımdaki `current_sign: −1` de�
 - V_ESC_ON düşünce D3, EN’i ≈ 0,3 V’a indirir ve Q2 birkaç ms’de kapanır.
 - Kayıp: 30 A’de MOSFET başına ≈ 0,09 W, 60 A’de ≈ 0,35 W (sıcak (T)).
 - ESC_P’de 2 × 470 µF 25 V + 2 × 10 µF 50 V. Bu dalda hızlı elektronik aşırı akım kesmesi **yok**, yalnız F0 var.
+- **Açıkken sert ESC kısa devresi:** ESC_P çökerken kapı 47 nF ile ≈ 24 V’ta kalır; Q2’nin V_GS sınırı ± 20 V, LM74502’nin GATE–SRC sınırı 15 V. TI’ın örnek devresi de böyledir. Q2 ve U4 bozulabilir, F0 yangını önler. Kapı–kaynak arasına 15 V Zener bir sonraki kart sürümünün işidir.
 
 ### 2.5 Direksiyon 5,4 V (hat adı `V6_S` kaldı): F4, LM62460
 
@@ -325,10 +327,13 @@ Karşılaştırıcının histerezisi ≈ 0,3 °C’dir: sınırda şarj açılı
 | X0 yarım: VBAT pimlerinden biri değmiyor | 14 A üç pime kalır, 4,7 A | görünmez (ısı) | 6 A’in altında; %80 payla (4,8 A) sınırda, park yükü eklenirse aşar |
 | X0 yarım: GND eksik | dönüş akımı kalan GND ve SGND’ye kayar | görünmez | `SGND` hattı ısınır; takılma yüksekliği ölçülür |
 | X0 yarım: BTN değmiyor | araç açılmaz | görülür | yok |
-| İstasyonda `CHG_P` / `CHG_N` ters bağlı | SMBJ16A ters yönde iletir, şarj cihazı kısa devre görür; Q3 açıksa pil de ters uca akar | F3 atar, cihazın kendi koruması **[?]** | **karta özel koruma yok**: kablo ilk kullanımda ölçülür |
+| İstasyonda `CHG_P` / `CHG_N` ters bağlı | SMBJ16A ters yönde iletir, şarj cihazı kısa devre görür; Q3 açıksa pil de ters uca akar | F3 atar. Bazı cihazlar ters bağlantıyı tanıyıp başlamaz [K39]; cihaz seçilmedi, **koruma var sayılmaz** | **karta özel koruma yok**: kablo ilk kullanımda ölçülür |
 | İstasyonda denge telleri karışık | hücreler sigortalar üzerinden birbirine kısa kalır | 1 A denge sigortaları | sigorta değişir; bağlamadan önce ölç |
 | `CHG_PRESENT` pimi kısa değil (aday fişte görünmüyor) | ayrılma sırası rastgele; Q3 ≈ 2–3 ms (T) sonra kapanır, güç pimi akım altında ayrılabilir | – | ark, pim aşınması: önce şarj cihazı durdurulur |
 | Şarj güç pimi çiftinden biri değmiyor | 3 A tek pime kalır (anma 3 A) | görünmez (ısı) | akımı 2 A’de tut ya da sıcaklığı ölç |
+| BQ2947’nin B− teli kopuk | yonganın eksi ucu (VSS) yalnız bu tele bağlı: alt hücre gerçekte olduğundan düşük okunur, **alt hücrenin aşırı gerilim koruması kaybolabilir** (T; TI bu durumu yazmıyor [K6]) | ESP32, yalnız araç açıkken | adım 10c: J_BAL-1’i ayır, alt hücreyi 4,40 V yap, 5 sn içinde Q3C_G kapanıyor mu yaz |
+| `CHG_PRESENT` yanlışlıkla 12,6 V’a bağlı | 1 MΩ üzerinden V33A’yı 3,3 V’un üstüne itebilir (≤ 10 µA) | görünmez | çift hata; D7 15 V’a kadar tutmaz |
+| Yazılım donar, pil boşalır | U3 7,5 V’ta keser, LTC2954 kapalı kilitler | araç kapanır | kapalıyken 15–25 µA akmaya devam eder |
 | ESC kısa devre | ön dolum eşiğe varmaz, Q2 açılmaz | ESC_P < 5,8 V | sürüşte olursa yalnız F0 |
 
 “Çalışırken görünmez” satırları için **aylık sınama**: NTC fişini çek → şarj kesilmeli (Q3a/b). Tak, denge fişini çek → şarj yine kesilmeli (Q3c).
@@ -336,7 +341,7 @@ Karşılaştırıcının histerezisi ≈ 0,3 °C’dir: sınırda şarj açılı
 ### Bilinen sınırlar
 
 - Port, fiş takılıyken pil gerilimindedir. `CHG_PRESENT` ile `CHG_N`’yi metal bir şey köprülerse port fiş yokken de canlanır; F3 5 A ile sınırlıdır. Porta kapak gerekir.
-- Akıllı şarj cihazının başlamak için pil gerilimini görmesi beklenir; seçilen cihazın belgesinde **[?]**.
+- Akıllı şarj cihazı başlamak için pil gerilimini ister; örnek bir kılavuzda “pil yok” ve “gerilim yanlış” ayrı hatadır [K39]. Kart bunu sağlar: fiş takılınca Q3 açılır, port ≈ 0,1 sn sonra pil gerilimindedir. Cihaz seçilince adım 15’te denenir.
 - Q2 yolunda milisaniyelik kısa devre kesmesi yok.
 - Denge sigortalarının (451) kesme akımı 125 V’ta 50 A, 32 V DC’de 300 A [K31]. Denge teli ve fişlerin direnci akımı ≈ 60 A ile sınırlar (T): yeter.
 
@@ -361,11 +366,11 @@ Aşağıdakiler tasarım kararıdır, **işlenmedi**:
 | 9 | denge sigortası “466/467 sınıfı” | 0451001.MRL | gövde 2410, 0466’dan büyük; yer hesabı |
 | 10 | LTC2954 INT̅ | X0’da pimi yok | düğme olayını ESP32 kendi okur; gerekmez |
 | 11 | `CHG_PRESENT_N` | araç kapalıyken de 3,3 V’ta (1 MΩ) | ANA KART’taki seri Schottky **zorunlu** |
-| 12 | F0 “M5” cıvatalı | kart üstü M5 saplama gerekir | parça bulunamadı |
+| 12 | F0 “M5” cıvatalı | kart üstü M5 saplama | Würth 7461383, pres geçme [K34] |
 | 13 | guc-ve-sarj.md: `CHG_PRESENT` pimi **kısa** | aday fişin çiziminde bütün pimler eşit | istasyon yarısındaki pim kısaltılır ya da fiş değişir |
 | 14 | guc-ve-sarj.md: denge akarken fark ≤ 20 mV | hat başına ≈ 0,16 Ω (sigorta 78 + fiş 50 + X0 10 + X5 ≈ 20 mΩ): 0,5 A’de **≈ 80 mV** | 20 mV ancak ≤ 0,13 A’de tutar. Sınır ya “denge dururken” diye yazılmalı ya da denge akımı düşürülmeli |
 | 15 | `J_STEER` 2,3 A | DS3225: 5 V’ta 2,1 A, 6,8 V’ta 2,9 A [K24] | **çözüldü:** hat 5,4 V’a indirildi, en çok ≈ 2,35 A (sınır 2,4 A) |
-| 16 | PORT_FIS gövdesi 26 mm | aday fiş 36 × 8 mm | port yuvası ve 3B model |
+| 16 | PORT_FIS gövdesi 26 mm | aday fiş 36 × 8 mm | **çözüldü:** netlist, port yuvası ve 3B model 36 × 8 mm |
 
 ## 6. Parça listesi
 
@@ -391,11 +396,11 @@ Fiyatlar ABD doları, en küçük adet. **LCSC** = lcsc.com ürün araması, 23 
 | 3 bölücü anahtarı | Diodes BSS8402DW-7-F | SOT-363 | 3 | 0,31 | bulunamadı | LCSC araması |
 | RS1 | Bourns CSS4J-4026R-L500F | 4026 | 1 | 0,71 | LCSC **0**; Arrow 774 (2) | LCSC C2076423 |
 | F0 | Littelfuse 0498060.M-CN | MIDI, M5 | 1 | 0,70 | 180 | LCSC C411795 |
-| F0 saplaması | kart üstü M5, ≥ 60 A | – | 2 | bulunamadı | bulunamadı | – |
+| F0 saplaması | Würth 7461383, M5, 180 A | pres geçme, 16 pim | 2 | bakılmadı | bakılmadı | [K34] |
 | F1 | Littelfuse 0287020 (ATO, standart boy) | bıçak, yatık | 1 | bulunamadı | bulunamadı | Mouser’da sayfası var |
 | F3 | Littelfuse 0297005.WXNV | mini bıçak | 1 | 0,10 | 8.820 | LCSC C151093 |
 | F1 yuvası | Keystone 3550 klips (30 A) (3) | delikli, yatık | 2 | bulunamadı | bulunamadı | Future Electronics |
-| F3 yuvası | Keystone 3549-2 (20 A) (3) | delikli, yatık | 1 | 1,38 | 9.195 | DigiKey 36-3549-2-ND |
+| F3 yuvası | Keystone **3549** çıplak klips (3) | delikli, yatık | 2 | bakılmadı | bakılmadı | [K35]. 3549-2 yuvası 17,8 mm geniş, sığmaz |
 | F4 | Littelfuse 0451004.MRL | 2410 | 1 | 0,25 | 7.060 | LCSC C27515 |
 | F_BP, B2, B1, BN | Littelfuse 0451001.MRL | 2410 | 4 | 0,22 | 8.045 | LCSC C3099 |
 | L1 | Coilcraft XAL7070-472MEC | 7 × 7 mm | 1 | 6,88 | 1.397 | LCSC C3911513 |
@@ -405,7 +410,7 @@ Fiyatlar ABD doları, en küçük adet. **LCSC** = lcsc.com ürün araması, 23 
 | D3, V33C_G diyodu | Diodes BAT54-7-F | SOT-23 | 2 | 0,04 | 29.820 | LCSC C106920 |
 | 10 µF 50 V X7R | Murata GRM32ER71H106KA12L | 1210 | 7 | 0,28 | 14.175 | LCSC C77102 |
 | 47 µF 16 V X5R | Murata GRM32ER61C476KE15L | 1210 | 4 | 0,25 | 39.085 | LCSC C77101 |
-| 470 µF 25 V **[?]** | seçilmedi: dik, Ø 8 × 11,5 (6.2.2). EEUFR1E471Y Ø 8 × 15’tir, 12 mm sınırına sığmaz | Ø 8 × 11,5 | 3 | – | – | – |
+| 470 µF 25 V | JIERR PH25V470M8X11 polimer, 16–20 mΩ, 1,6 A dalgalanma, 125 °C’de 2000 saat. Sızıntısı okunamadı ama **önemi yok**: üçü de kapalı araçta gerilimsizdir. Bu sınıf için yazılan 0,2 × C × V bile 2,4 mA eder (T); ön dolumun 0,14 A payı yanında küçük. Stok ve fiyat siparişte bakılacak. Yedek: Rubycon 25PX470MEFC8X11.5 (düşük ESR değil) | Ø 8 × en çok 11,5 | 3 | [?] | [?] | LCSC C49232874; yedek C88730 |
 | J_BAT | Amass XT60PW-M | yatık | 1 | 0,59 | 81.559 | LCSC C98732 |
 | J_ESC | Amass XT60PW-F | yatık | 1 | 0,65 | 81.509 | LCSC C428722 |
 | Köprü teli W1–W2 | 12 AWG silikon, ≈ 60 mm (6.2.2) | elle lehim | 1 | – | – | – |
@@ -415,14 +420,18 @@ Fiyatlar ABD doları, en küçük adet. **LCSC** = lcsc.com ürün araması, 23 
 | J_ESCS | JST S3B-PH-K-S (yandan) | PH | 1 | bakılmadı | bakılmadı | |
 | J_NTC | JST S2B-PH-K-S (yandan) | PH | 1 | bakılmadı | bakılmadı | |
 | Pil NTC’si | TDK B57861S0103F040 | telli | 1 | 0,48 | 10.237 | LCSC C209896 (4) |
-| D2, 2 × 47 Ω 2512, ESD, J_STEER | seçilmedi | – | – | bulunamadı | bulunamadı | değer ve sınıf şemada |
+| D2 | Diodes B140-13-F | SMA | 1 | bakılmadı | bakılmadı | LCSC C15759 |
+| D7 / D4 | Nexperia PESD15VL1BA / PESD5V0S1BA, çift yönlü | SOD-323 | 1 + 1 | bakılmadı | bakılmadı | LCSC C85378 / – |
+| K1 | Panasonic AQY212S, 60 V 0,5 A, LED en çok 3 mA ister [K33] | SOP-4, 2,54 mm | 1 | bakılmadı | bakılmadı | yalnız ESC kendiliğinden açılıyorsa dizilmez |
+| 2 × 47 Ω 2 W | Yageo RC2512FK-7W47RL; 5 sn aşırı yük yeter (2.4) | 2512 | 2 | bakılmadı | bakılmadı | Avnet listesi |
+| J_STEER | 1 × 3 yatık 2,54 mm iğne | – | 1 | bakılmadı | bakılmadı | genel parça |
 | Küçük R ve C (0603) | değerler şemada | 0603 | – | bakılmadı | bakılmadı | – |
 
 Fiyatı bulunanların toplamı ≈ **67 USD** (LM74502 hariç, dizgi ve PCB hariç). En pahalısı altı MOSFET: ≈ 16 USD.
 
 1. DigiKey’in ABD sayfası açıldı, tek adet fiyatı okunamadı. Web arama özetinde bölge sayfalarına göre 1,82–2,50 USD ve ≈ 10.000 stok görünüyor; tarihsiz, kesin sayılmaz.
 2. Arrow: web arama özeti, tarihsiz (0,71 USD). LCSC fiyatı stok olmadan listeleniyor.
-3. 3568 dik yuvadır, bıçakla 12 mm’ye sığması beklenmez; bırakıldı. 3550’nin yalıtkanlı hali 3550-2 (20 A), DigiKey UK’de 1,30 GBP, 5.981 adet. 3549-2’nin yüksekliği okunamadı (6.2).
+3. 3568 dik yuvadır, bıçakla 12 mm’ye sığması beklenmez; bırakıldı. 3550’nin yalıtkanlı hali 3550-2 (20 A), DigiKey UK’de 1,30 GBP, 5.981 adet. 3549-2 5,8 mm yüksek, 17,8 mm geniştir; Q2 ile kat levhası arasına sığmadığı için aynı delikli çıplak klips (3549) seçildi.
 4. B(25/100) = 3988 K; şema ve yazılım 3950 kullanıyor. Eşikler 0,1 °C ve 44,7 °C olur, yani fark önemsiz. **Pilin içinden gelen NTC varsa o kullanılır, B değeri ölçülür.**
 
 ### 6.1 Aday parçalar (23 Aralık 2026; alınmadı, ölçülmedi)
@@ -433,17 +442,17 @@ Fiyatı bulunanların toplamı ≈ **67 USD** (LM74502 hariç, dizgi ve PCB hari
 | | **Elektronik güç düğmesi: kısa bas aç, uzun bas kapat** [K19] | Kendiliğinden açıldığını yazan belge yok. **Açılmadığı varsayılır**, düğmeye kart basar (aşağıda) |
 | | gaz kablosunun kırmızı teli 6 / 7,4 V verir [K19] | kartı **beslemez**; yalnız “ESC açık mı” ölçümü için kullanılır |
 | | pil fişi | ESC çıplak telli gelir (10 AWG, 150 mm) [K25]; XT60 biz lehimleriz |
-| Motor 4274SL 2000 kV | akımı ölçülmedi | INA226 164 A’e kadar ölçer; F0’ın 100 A / 2 sn dayanımı **[?]** |
+| Motor 4274SL 2000 kV | akımı ölçülmedi | INA226 164 A’e kadar ölçer. **F0 100 A’e 2 sn dayanır:** Littelfuse tablosunda %200 akımda (120 A) en az 5 sn açmaz, %150’de (90 A) en az 90 sn [K34]. RS1 de dayanır: 100 A’de 5 W = anma; sınaması 5 sn 25 W, yani ≈ 220 A [K40] |
 | Servo DS3225 | kilitli akım 5 V’ta 2,1 A, 6,8 V’ta 2,9 A [K24]; ara değer 6 V’ta ≈ 2,5 A, 5,4 V’ta ≈ 2,3 A | **Hat 5,4 V’a indirildi, servo kendi fişiyle takılır.** Bedel: tork 26,4 → 25,3 kg·cm (hesap). Servo 4,8–6,8 V kabul eder. Başka bir kopya 1,9 / 2,3 A yazıyor; yüksek olan alındı |
-| Pil Profuse 3S 5400 mAh, XT60 | 3 A şarj = 0,56 C | uygun. JST-XH denge fişi **[?]**: J_BAL buna bağlı |
+| Pil Profuse 3S 5400 mAh, XT60 | 3 A şarj = 0,56 C | uygun. JST-XH denge fişi satıcı sayfasında doğrulanamadı; benzer 3S pillerde yaygın. **Elde pil varken:** 4 uç, uçlar arası 2,5 mm, 1. uç (siyah) ile 2. uç arası ≈ 3,7–4,2 V |
 
 **ESC’yi açma: karar.** ESC’nin açılışı belgeye bağlı bırakılmaz; tasarım iki durumda da çalışır:
 
-- `J_ESC_SW` (2 bacak) ESC düğmesinin iki teline paralel. Arasında yalıtımlı katı hâl röle (PhotoMOS sınıfı, ≥ 60 V, parça seçilmedi); düğme hattının gerilimi ve yönü önemsizdir. BSS138 kullanılmaz.
+- `J_ESC_SW` (2 bacak) ESC düğmesinin iki teline paralel. Arasında yalıtımlı katı hâl röle (Panasonic AQY212S; LED 330 Ω ile ≈ 6 mA (T)); düğme hattının gerilimi ve yönü önemsizdir. BSS138 kullanılmaz.
 - TCA9534 **P5** röleyi 0,3 sn kapatır = kısa basış. Yalnız ESC kapalıyken: açıkken tekrar basılmaz.
 - “ESC açık mı”: J_ESCS-2 (BEC, 6 V’a ayarlı) → 100 kΩ / 75 kΩ → **P6**. 6 V’ta 2,57 V, 7,4 V’ta 3,17 V (P6 eşiği 2,31 V). BEC başka hiçbir yere bağlanmaz.
 - Kapatma ayrıca gerekmez: Q2 beslemeyi keser. ESC kapalıyken de az akım çektiği için bu zaten gerekli.
-- P5 / P6 yazılımı **yazılmadı**. Masada ilk iş: kapalı ESC’yi pile tak, açılıyor mu bak. Açılıyorsa röle dizilmez.
+- P5 / P6 yazılımı yazıldı (`pi/bolge/src/escac.h`; masaüstü testi geçti, kartta denenmedi). Masada ilk iş: kapalı ESC’yi pile tak, açılıyor mu bak. Açılıyorsa röle dizilmez.
 
 **Park sensörleri pil hattına geçerse X0 payı.** Şimdi 5 V’tan 12 × 25 mA (T) çekiyorlar, bu VBAT’ta ≈ 0,17 A’dir. `I_park` = pil hattından ölçülecek toplam akım:
 
@@ -493,14 +502,14 @@ Altın ile kalay çiftlenmez: Molex açıkça yasaklıyor [K28]. **Karar: kalay 
 |---|---|---|---|---|
 | **F1:** ATO 20 A (0287020) + Keystone 3550 | yuva **6,2 mm** (3550-2 çizimi) [K29] | 1000 A | 520 A²s [K30] | **seçildi.** 10 A’lik daldan ≥ 4 kat geç atar |
 | F1: SMD 0456020.ER | 3,1 mm | 1000 A | **18 A²s** [K32] | olmaz: alt daldaki 5 A (25) ve 10 A (93–122 A²s) bıçaktan **önce** atar, lehimlidir |
-| **F3:** mini 5 A (0297005) + Keystone 3549-2 | okunamadı **[?]** | 1000 A | 25 A²s | **ilk aday** |
-| F3 yedek: ATO 5 A + 3550-2 | 6,2 mm [K29] | 1000 A | bakılmadı | 3549-2 sığmazsa |
+| **F3:** mini 5 A (0297005) + 2 × Keystone 3549 klips | klips ≤ 5,8 mm [K35] | 1000 A | 25 A²s | **seçildi** |
+| F3 yedek: ATO 5 A + 3550-2 | 6,2 mm [K29] | 1000 A | bakılmadı | yedek |
 | F3: SMD 0451005.MRL | 2,7 mm | 300 A [K31] | – | olmaz: kesme akımı düşük |
 
 - F1’de 15,4 A en yüksek (hepsi açıkken 18,8 A). 3550-2’nin 20 A sınırına çok yakın; bu yüzden aynı ailenin 30 A’lik çıplak klipsi. Klipsler pil geriliminde: **üstüne yalıtkan kapak şart**.
 - Sigortanın gövdesi 5,1 mm kalın; yuvayla toplam ≈ 8 mm’yi geçmesi beklenmez (hesap, numuneyle ölçülecek).
 - **Yer (3D modele işlendi, sığıyor):** F1 X0’ın sol önünde, F3 sağ önünde; ikisinin üstünde ANA KART’a 8,3 mm kalıyor. Sigortalar yana, F1 sola ve F3 sağa çekilir; yolu yalnız kat levhası kapatır, yani **sigorta gövde kaldırılınca değişir**. 6 V düşürücü, şönt, dört denge sigortası ve sol vida geriye, `J_STEER` 6 mm öne kaydı.
-- F3 yuvası modelde 12,5 × 10 × 7 mm **varsayımla** çizildi; 3549-2’nin gerçek ölçüsü gelince düzeltilir. Yedek (ATO 5 A + 3550-2) buraya denenmedi, daha büyüktür.
+- F3 yuvası 3D modelde hâlâ eski varsayımla (12,5 × 10 × 7 mm) çizili; karttaki yeri ve delikleri artık Keystone çiziminden (6.2.2). Yedek: ATO 5 A + 3550-2.
 - **Kart alanı:** önceki “%96 dolu” hesabı alt yüzü saymıyordu; yerleşim denemesi 6.2.1’de.
 - I²t değerleri arama sonuçlarındaki veri sayfası özetlerinden; siparişten önce belgenin kendisinden okunur.
 
@@ -538,7 +547,7 @@ Kaynak: [`kicad/guc_devre.py`](kicad/guc_devre.py) (219 öğe, 124 ağ, bacak ba
 - **Motorun gidişi ve dönüşü** sağ şeritte üst üstedir; halka alanı küçük kalır.
 - **Üç 470 µF da dik** (Ø 8 × 11,5): yatık sığmıyor.
 - **Dört Q2 elle sabitlendi:** J_ESC’in dibinde, iki yüzde simetrik. Serbest bırakılınca 45 mm dağılıyorlardı; akım eşit bölünmezdi. Kapı yolları 2–24 mm; Q2 sürekli açık bir anahtar, PWM yapmaz.
-- **6 V düşürücü elle dizildi:** anahtarlama ağları kısa (U5_CB 8, U5_RB 2, U5_SW 14 mm). Test uzamalarını yakalar.
+- **6 V düşürücü elle dizildi:** anahtarlama ağları kısa (U5_CB < 12, U5_RB < 8, U5_SW ≤ 20 mm). `yol.py` bunu seçimde sayar, test de sınar.
 - **Dar aralıklı kılıfların padleri inceltildi** (VSSOP, SOT-23-8): 2 oz bakırda padler arası en az 0,2 mm kalsın diye.
 - **XT60:** KiCad kılıfında pad 1 **eksi**. Eşleme `kilif.py`’de çevrilir, `test_kicad_kart.py` kılıftaki + işaretine bakarak sınar.
 - **X0:** delikler Molex SDA-42385 s. 1’den (4,20 / 5,50 mm, Ø 1,40; iki Ø 3,00 sabitleme deliği, 55,60 mm). Mini-Fit Jr. kılıfı kullanılamaz: ikinci sıra ters tarafta kalır.
@@ -549,11 +558,11 @@ Direnç, çizilen gerçek bakırdan hesaplandı (`guc_yolu.py`; oda sıcaklığ�
 
 | 60 A yolu | mΩ | 60 A’de kayıp |
 |---|---|---|
-| Pil artı: J_BAT → F0 → RS1 | 0,15 | 0,5 W |
-| P: RS1 → Q2 | 0,82 | 3,0 W |
-| ESC_P: Q2 → J_ESC | 0,15 | 0,5 W |
-| ESC_N: J_ESC → J_BAT, köprü teliyle | 1,25 | 4,5 W |
-| **Toplam** | **2,38** | **8,6 W** (40 A’de 3,8 W, 30 A’de 2,1 W) |
+| Pil artı: J_BAT → F0 → RS1 | 0,15 | 0,55 W |
+| P: RS1 → Q2 | 0,82 | 2,95 W |
+| ESC_P: Q2 → J_ESC | 0,13 | 0,47 W |
+| ESC_N ve BAT_N: J_ESC → J_BAT, köprü teliyle | 1,22 | 4,4 W |
+| **Toplam** | **2,32** | **8,3 W** (40 A’de 3,7 W, 30 A’de 2,1 W) |
 
 **Köprü teli (W1–W2):** motorun eksi dönüşüne paralel 12 AWG silikon tel, kartın üstünde.
 
@@ -564,16 +573,43 @@ Direnç, çizilen gerçek bakırdan hesaplandı (`guc_yolu.py`; oda sıcaklığ�
 - Daha öne uzatılamaz: braketin kirişi kartın üstünü y 54–69 arasında kapatıyor.
 - Hesap: tel 5,2 mΩ/m ve 60 mm; lehim noktaları hesapta yok. Güzergâh 3D modelde denendi, gerçek parçayla denenmedi.
 
-**Isı benzetimi yok**, bu yüzden sürekli 60 A’e uygun sayılmaz.
+**Isı benzetimi** ([`kicad/isi.py`](kicad/isi.py); 4 kat, akım dağılımı gerçek bakırdan, parça kayıpları dahil). Hepsi (T): 45 °C hava (30 °C gün + araç içi 15 °C), fanla 0,5 m/s. Kablo ve braketin çektiği ısı sayılmadı. Akım, INA226’nın gördüğü pil akımıdır.
 
-**Güç delikleri:** 3–4 A’lik hatlarda ana akım en az iki delikten geçer (en yüklüsü 1,8 A). Çizici eş deliği yolun parçası sayar; Q3_S’nin iki eşi `elle.py` ile eklendi, yerleşim değişirse yeniden bakılır.
+| Pil akımı (elektronik payı) | Isı | En sıcak yer | Q2 kavşağı | X0 lehimi |
+|---|---|---|---|---|
+| 25 A (5 A) | 3,6 W | 74 °C, F0 | 66 °C | 65 °C |
+| 30 A (5 A), fanlı / fansız | 5,2 W | 86 / 95 °C, F0 | 75 / 83 °C | 73 / 81 °C |
+| 40 A (5 A), fanlı / fansız | 9,3 W | 117 / 128 °C, F0 | 99 / 110 °C | 94 / 104 °C |
+| 60 A (5 A), kararlı | 23 W | **200 °C: olmaz** | 172 °C | 153 °C |
+| 25 A (14 A: X0’da pim başına 3,5 A) | 6,3 W | 108 °C, L1 / U5 | 82 °C | 80 °C |
+| masada 25 °C hava, 20 A (5 A) | 2,4 W | 53 °C, L1 | 45 °C | 46 °C |
 
-**Sipariş öncesi kalan:**
+- **Sürekli sınır 30 A.** Kart 105 °C’ye 36 A’de varır (fansız 33 A; kötümser varsayımlarla 32–34 A). XT60’ın sürekli anması da 30 A’dir, 60 A en çok 1 dakika [K36]. Littelfuse’ün genel kuralı (MIDI’ye özel değil) oda sıcaklığında anmanın %75’idir: F0 için 45 A. Modelde sürüşün en kötü toplamı 25 A.
+- **F0 kapağı:** iki saplamayı örten PC kapak F0’ı 25 A’de ≈ 2, 30 A’de ≈ 3 °C ısıtır; o alandan hiç ısı çıkmasa 5 °C. Sınır 30 A’de kalır (`../kaplama.md`).
+- **Kısa süre:** 30 A’le ısınmış kartta 60 A en çok ≈ 20 sn, 80 A ≈ 5–10 sn. 100 A 2 sn: en sıcak 104 °C (RS1), MOSFET 89 °C.
+- 14 A elektronik payı servo kilitliyken geçici en kötü hâldir; o payla sürekli sınır 22 A’e iner (U5 / L1). Bir VBAT pimi eksikken (4,7 A/pim) lehim sıcaklığı 1 °C’den az değişir; temasın kendi ısınması hesapta yok.
+- **Ağ sıklığı:** 1,0 ve 0,5 mm ızgara arası fark ≤ 1 °C; 0,25 mm’de 40 A sonucu 116,5 °C (116,9’a karşı). Giren ve çıkan ısı eşit.
+- **En belirsiz sayılar:** XT60 ve saplama temas direnci, araç içi hava sıcaklığı ve hızı. Masadaki 20 A sınaması (adım 14) modeli doğrular ya da çürütür: beklenen 53 °C.
 
-- Q1 ve Q2 padlerindeki delikler dolgulu ve kapaklı istenecek; yoksa lehim deliğe akar.
-- 76 uyarının hepsi baskı yazılarında.
-- **3D modele işlendi:** parçalar, fiş ağızları, vidalar ve köprü teli `yerles.json`’dan gelir. Yerleşim değişince `python3 kicad/modele.py` çalıştırılır, 3D model yeniden üretilir; test bayat kalanı yakalar.
-- **[?] kılıflar:** F3 yuvası (varsayım), F1’in küçük deliği, F0 cıvata aralığı, RS1 ve U3 padleri, Q3 padi, K1.
+**Güç delikleri:** 3–4 A’lik hatlarda ana akım en az iki delikten geçer (en yüklüsü 1,9 A); 60 A yolunda en yüklü delik 4,6 A. Çizici eş deliği yolun parçası sayar; Q3_S’nin eşi `elle.py` ile eklendi, yerleşim değişirse yeniden bakılır.
+
+**Kılıflar üretici çizimine çekildi** (23 Aralık 2026 gözden geçirmesi). Yerleşimde üç parça oynadı, bütün yollar yeniden çizildi:
+
+| Parça | Ne değişti |
+|---|---|
+| RS1 | gerçek boyu 3 mm’dir (1 mm sayılmıştı), alt yüzden sarkar ve braket koluna girerdi: 0,6 mm geriye alındı, arada 0,5 mm var (3D modelde bakılmalı) |
+| F0 | M5 delik yerine 2 × 16 pres geçme delik, merkezler 30 mm |
+| F3 | iki 3549 klips: 7,5 × 10,2 mm, Ø 1,93 / 1,17; 1,1 mm sağa, 0,5 mm öne |
+| K1 | AQY212S padi (2,54 mm aralık); 0,4 mm sola |
+| Q1, Q2 | TI’ın önerdiği akaç, kaynak ve krem açıklığı |
+| Q3, U3 | Diodes ve TI padleri |
+| F1 | ölçüler [K29]; küçük deliğin çapı çizimde yazmıyor. Bacak 1,55 mm geniş, sac ≈ 0,4 mm: köşegen ≈ 1,6 mm, **1,8 mm delik yeter** (T) |
+
+**Zifyr çizgisi:** `kicad/tarz.py` ön yüze büyük ZIFYR, kart adı ve iki hız çizgisi demeti, arka yüze ZIFYR basar. Harf boyu önde 5,4, arkada 4 mm. `kart.py` kendiliğinden çağırır; tek başına KiCad’in Python’uyla koşulabilir ve yalnız kendi baskısını yeniler. Baskı pad, delik, parça alanı ve yazıların çevresinde kesilir, en ince ayrıntısı 0,15 mm. Yalnız beyaz baskıdır, maske siyahtır: bakır, maske açıklığı, delik ve kart ölçüsü değişmez (gerber dosyaları önce ve sonra aynı). Öteki kartlardaki altın imza burada kullanılmadı, çünkü açık bakır pil düzleminde kısa devre yolu olur.
+
+**Üretim paketi:** `python3 kicad/uretim.py <kicad-cli>` → [`kicad/uretim/`](kicad/uretim/URETIM.md): gerber, delik, malzeme listesi, dizgi yerleri, üretim notu. Denetimde hata varsa üretmez. Sipariş izni değildir.
+
+**Sipariş öncesi kalan:** [`kicad/README.md`](kicad/README.md). 76 KiCad uyarısının hepsi baskı yazılarında. Yerleşim değişince `modele.py` ve `uretim.py` yeniden koşulur, 3D model yeniden üretilir; testler bayat kalanı yakalar.
 
 ### 6.3 Şarj fişi adayı: Adafruit 5470
 
@@ -599,9 +635,10 @@ Gerekenler: 0–15 V akım sınırlı kaynak, multimetre, osiloskop, 10 kΩ pota
 | 3 | 12 V, 0,1 A | KILL̅’e dışarıdan 3,3 V, `PWR_BTN`’i GND’ye 0,5 sn | V_ON ≈ 12 V. KILL̅’i bırak → V_ON düşer |
 | 4 | 12 V, 0,1 A | KILL̅ boşta, düğmeye bas | 0,40–0,65 sn sonra kendiliğinden kapanır. Süreyi yaz |
 | 5 | 12 V, 0,3 A | F1’i tak, aç. X0 boş | VBAT 12 V; HGATE − VBAT > 8 V; VBAT yükselişi rampalı |
+| 5b | 12 → 7 V, 0,3 A | açıkken kaynağı yavaşça indir | 7,1–7,8 V arasında VBAT kesilir, araç kapanır ve gerilim yükselince **kendiliğinden açılmaz** |
 | 6 | 12 V, 1 A | V6_S yüksüz, sonra 10 Ω yük | 5,28–5,57 V; dalgalanma < 60 mV (T) |
 | 7 | 12 V, 1 A | CHG_PRESENT’i bırak, ESC yok; ESC_P’yi osiloskopla izle | 5,5–6,2 V’a dolar, sonra Q2 açılır; Q2_G − ESC_P > 8 V |
-| 8 | 12 V, 1 A | ESC_P’yi 1 Ω 10 W ile GND’ye bağla, aç | Q2 **açılmaz**; PTC birkaç saniyede akımı düşürür. Dirençlerin ısısına bak |
+| 8 | 12 V, 1 A | ESC_P’yi 1 Ω 10 W ile GND’ye bağla, aç | Q2 **açılmaz**. Atma süresini yaz: 5 sn’yi geçerse ya da direnç 120 °C’yi geçerse dur, PTC küçültülür |
 | 9 | 12 V, 0,3 A | V3_ANA = 3,3 V dışarıdan; I2C tara | 0x20, 0x41, 0x48. INA226 akımı kaynağınkiyle ± %3 |
 | 10a | 12 V, 0,3 A | F3’ü tak; üç 1 kΩ ile B1, B2, B+ yap; NTC yerine 10 kΩ. CHG_PRESENT’i GND’ye al | ≈ 0,1 sn sonra CHG_P ≈ 12 V |
 | 10b | aynı | potansiyometreyi 35 kΩ, 4,1 kΩ, açık, kısa yap | dördünde de Q3AB_G kapanır. 32 kΩ ve 4,6 kΩ’da açık |
@@ -611,7 +648,7 @@ Gerekenler: 0–15 V akım sınırlı kaynak, multimetre, osiloskop, 10 kΩ pota
 | 11 | LiPo, seri 5 A sigorta | 5, 6, 7 ve 10a tekrar | aynı sonuçlar; takarken kıvılcım yok |
 | 12 | LiPo | V3_ANA’yı ANA KART ile ver | V3_ANA’nın gelişi < 300 ms (sınır 400 ms) |
 | 13 | LiPo, F0 60 A | ESC takılı, tekerlek havada; Q2 açılışı | ESC_P akım tepesi ≤ 10 A, süre ≤ 5 ms |
-| 14 | – | 20 A yükte 10 dk | bakır ısı artışı ≤ 30 °C, MOSFET < 80 °C |
+| 14 | – | 20 A yükte 10 dk, sonra 30 A 10 dk (25 °C, açık masa) | ısı kamerasında en sıcak yer 20 A’de ≈ 53 °C, 30 A’de ≈ 77 °C (hesap). 15 °C’den çok aşarsa dur |
 | 15 | şarj cihazı | ≤ 1 A, gözetimli, LiPo torbasında | hücreler ESP32 ile multimetrede ± 10 mV |
 
 10a–10d’de Q3’ün kesip kesmediğini gövde diyotları gizleyebilir: **CHG_P’den pile doğru** 0,1 A akım sınırlı ikinci bir kaynakla (pilden 0,5 V yüksek) bak ve akımın sıfırlandığını gör. İki kaynağı bağlarken birincinin çıkışına 10 Ω yük koy; çoğu kaynak ters akım çekemez.
@@ -627,13 +664,13 @@ Gerekenler: 0–15 V akım sınırlı kaynak, multimetre, osiloskop, 10 kΩ pota
 ## 9. Çizimden önce kapanacaklar
 
 1. Q3 için 3 MOSFET ve TLV7042 kabulü (çelişki 1, 2).
-2. F0’ın karta bağlanması: M5 saplama parçası.
-3. X0: pim başına ısı ölçülecek. F1 / F3: 3549-2’nin yüksekliği okunacak (yerleşim modelde, 6.2).
+2. ~~F0’ın karta bağlanması~~: Würth 7461383. JLCPCB ve PCBWay pres geçme delikte ± 0,05 mm yazıyor [K41]; siparişte not olarak istenir, onay beklenir.
+3. X0: pim başına ısı ölçülecek.
 4. ~~DS3225 fişi~~: hat 5,4 V’a indirildi (6.1).
-5. ESC: düğme rölesinin parça numarası, P5 / P6 yazılımı, kapalıyken çektiği akım (6.1).
-6. LM74800 OV bacağının GND’ye bağlanması.
+5. ESC: P5 / P6 yazılımının kartta denenmesi, kapalıyken çektiği akım (6.1).
+6. ~~LM74800 OV bacağı~~: GND (2.3).
 7. ~~451 serisinin 32 V DC kesme akımı~~: 300 A [K31].
-8. D2, 47 Ω 2512 ve ESD parçalarının numarası.
+8. ~~47 Ω 2512’nin aşırı yükü; polimerin sızıntısı~~: yeter (2.4; bölüm 6). Polimerin stoğu siparişte bakılacak.
 9. Şarj fişi: kısa PRESENT pimi, ısı ve denge gerilim farkı (6.3, çelişki 14).
 
 10. Kart 60 × 99 mm, 4 kat: 3D modele işlendi; yollar KiCad’de çizildi (6.2.2).
@@ -674,3 +711,12 @@ Gerekenler: 0–15 V akım sınırlı kaynak, multimetre, osiloskop, 10 kΩ pota
 - K30 Littelfuse ATOF 287 (arama özeti): <https://www.littelfuse.com/assetdocs/littelfuse_datasheet_287_atof_r2.7.pdf?assetguid=43dcdce8-8ca2-426f-8998-7e566f048d40> · 297 MINI: <https://www.ficcorp.com/content/297-datasheet.pdf>
 - K31 Littelfuse 451/453 (arama özeti): <https://www.mouser.com/datasheet/2/240/Littelfuse_Fuse_451_453_Datasheet_pdf-468354.pdf>
 - K32 Littelfuse 0456020.ER (arama özeti): <https://www.lcsc.com/product-detail/C99552.html>
+- K33 Panasonic GU SOP4 1 Form A (ASCTB464E, 2026.1), s. 3 ve 10: <https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8522/semi_eng_gu_sop4_1a%20%282%29.pdf>
+- K34 Würth 7461383 (rev 001.005): <https://we-online.com/components/products/datasheet/7461383.pdf> · Littelfuse MIDI 498: <https://assets.rs-online.com/v1698936350/Datasheets/c8a51198efa4b4342490f17758b40ad0.pdf>
+- K35 Keystone K75 katalog s. 48 (3549, 3549-2): <https://www.keyelco.com/userAssets/file/K75p48.pdf>
+- K36 XT60 akım sınırı, sürekli 30 A, 1 dakikadan kısa 60 A (arama özeti, ikinci elden): <https://docs.holybro.com/power-module-and-pdb/power-module/connector-and-wire-rating>. Temas 0,55 mΩ: Amass XT60-M belgesi (arama özeti)
+- K37 Yageo RC serisi, kısa süreli aşırı yük sınaması (2,5 × anma gerilimi, 5 sn): <https://static.chipdip.ru/lib/458/DOC042458933.pdf>. Açılan sürüm standart 1 W içindir; 2 W’lık “7W” sürümde sınamanın aynı olduğu arama özetinden: <https://www.farnell.com/datasheets/3727334.pdf>
+- K38 Littelfuse 1812L (2023-01): <https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/1812LSeries_Polyswitch_(Littelfuse).pdf>. 0,20 A tutar, 0,40 A atar; 60 °C’de 0,14 A tutar
+- K39 Örnek cihaz: Turnigy 0620AC kılavuzu, hata tablosu (`CONNECT_REVERSE`, `DISCONNECT`, `CONNECT_ERRO`): <https://bluerobotics.com/wp-content/uploads/2017/05/BATTERY-CHARGER-0620AC-R1-Turnigy-Manual.pdf>
+- K40 Bourns CSS4J-4026 veri sayfası: <https://www.bourns.com/docs/product-datasheets/css4j-4026.pdf>
+- K41 Üretici sınırları: <https://jlcpcb.com/capabilities/pcb-capabilities>, <https://www.pcbway.com/capabilities.html>

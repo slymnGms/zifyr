@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zifyr: misafir sürüşü</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="/s/panel.webmanifest">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<link rel="apple-touch-icon" href="/s/gorsel/simge-192.png">
+<link rel="stylesheet" href="/s/yetki.css">
+</head>
+<body class="surus">
+<main>
+  <img id="kam" alt="Ön kamera görüntüsü" draggable="false" hidden>
+  <div class="golge" id="golge" hidden></div>
+  <header class="bilgi">
+    <span class="marka" id="ad" translate="no">Zifyr</span>
+    <span id="kalan" role="timer" aria-label="Kalan süre">–:––</span>
+    <span id="pil" aria-label="Batarya"></span>
+  </header>
+  <section class="orta">
+    <div id="hiz">0,0</div>
+    <p id="sinir">km/sa</p>
+    <p class="mesaj" id="mesaj" role="status"><b>Bağlanıyor</b></p>
+    <button id="korna" class="korna" hidden>Korna</button>
+  </section>
+  <div class="kumanda">
+    <div class="pedal" id="gaz" role="slider" tabindex="0" aria-label="Gaz: yukarı ileri, aşağı geri" aria-orientation="vertical" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-disabled="true"><span class="a">İleri</span><i></i><span class="z">Geri</span></div>
+    <button id="motor" aria-label="Motoru durdur">STOP</button>
+    <div class="pedal" id="dir" role="slider" tabindex="0" aria-label="Direksiyon: sola, sağa" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-disabled="true"><span class="a">Sol</span><i></i><span class="z">Sağ</span></div>
+  </div>
+  <section class="son" id="son" role="alert" hidden><h1 id="sonBaslik"></h1><p id="sonMetin"></p></section>
+</main>
+<script type="module" src="/s/misafir.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+ "_": "Sanal garajın seçenekleri (sanal-garaj.md). Her değerin kaynağı depodadır; bilinmeyen null kalır, uydurulmaz. Şasi ölçüleri blender/v3/sasiler ile aynıdır (tests/test_sanal_garaj.py karşılaştırır).",
+ "temel": {
+  "kutle_kg": 5.5, "direksiyon_derece": 24.0, "on_cikinti_m": 0.126, "yari_en_m": 0.163, "spur": 48, "dif": [43, 13], "yuk_kaybi": 0.15,
+  "motor_a": {"seyir": 8.0, "sert": 20.0}, "diger_a": 7.7, "olcu_v": 11.1, "motor_verim": 0.85, "esc_verim": 0.96, "motor_w": {"seyir": 13.3, "sert": 33.3},
+  "rezerv": 0.05, "kart_a": 30.0, "tau_s": 0.45, "hiz_siniri_mps": 8.0,
+  "kaynak": "Kütle, direksiyon açısı, çıkıntılar ve hızlanma: aracın profili ve benzetimdeki tahminler. Akımlar ve verimler: havalandırma hesabının kabulleri. Ana dişli 48, diferansiyel 43/13: alışveriş listesindeki varsayım."
+ },
+ "ilk": {"sasi": "hobao-gtse", "lastik": "gt-100", "motor": "4274sl-2000", "pinyon": "13", "pil": "3s-5000"},
+ "sasi": {
+  "hobao-gtse": {"ad": "Hobao Hyper GTS-E kısa şasi", "aks_mm": 329, "iz_mm": 265, "not": "Gövde bu şasiye göre çizildi.", "kaynak": "blender/v3/sasiler"},
+  "buggy-1-8": {"ad": "1:8 elektrikli buggy", "aks_mm": 325, "iz_mm": 262, "not": "GT lastikle modelde hiçbir yere değmiyor. Alt yükseklik ve amortisör kulesi ölçülmedi.", "kaynak": "blender/v3/sasiler"},
+  "remo-8085": {"ad": "Remo 8085", "aks_mm": 324, "iz_mm": 253, "not": "İz genişliği satıcı yazısından türedi, ölçülmeli.", "kaynak": "blender/v3/sasiler"},
+  "maverick-quantum-r": {"ad": "Maverick Quantum R Flux", "aks_mm": 322, "iz_mm": 233, "not": "Teker gövdeye 6,7 mm giriyor: iz genişletilmeden takılamaz.", "sigmaz": true, "kaynak": "blender/v3/sasiler"}
+ },
+ "lastik": {
+  "gt-100": {"ad": "1:8 GT lastik, 100 mm", "cap_mm": 100, "kaynak": "blender/v3/sasiler"},
+  "remo-109": {"ad": "Remo’nun kendi lastiği, 109,5 mm", "cap_mm": 109.5, "not": "Teker gövdeye 12,8 mm’ye kadar giriyor: çamurluk yeniden çizilmeden takılamaz.", "sigmaz": true, "kaynak": "blender/v3/sasiler"}
+ },
+ "motor": {
+  "4274sl-2000": {"ad": "QuicRun 4274SL, 2000 kV", "kv": 2000, "kaynak": "alisveris-listesi.md"},
+  "4074-2150": {"ad": "X-Car 4074, 2150 kV", "kv": 2150, "kaynak": "fiyatlar.md"},
+  "remo-3650": {"ad": "Remo’nun kendi motoru, 3650", "kv": null, "not": "Devri (kV) bilinmiyor.", "kaynak": "alisveris-listesi.md"}
+ },
+ "pinyon": {
+  "13": {"ad": "13 diş", "dis": 13, "kaynak": "alisveris-listesi.md"},
+  "18": {"ad": "18 diş", "dis": 18, "kaynak": "alisveris-listesi.md"}
+ },
+ "pil": {
+  "3s-5000": {"ad": "3S, 5000 mAh", "hucre": 3, "mah": 5000, "kaynak": "pi/araclar/zifyr.json"},
+  "3s-5400": {"ad": "3S, 5400 mAh", "hucre": 3, "mah": 5400, "kaynak": "alisveris-listesi.md"},
+  "2s-4200": {"ad": "Remo’nun kendi pili, 2S 4200 mAh", "hucre": 2, "mah": 4200, "not": "Kartlar ve pil koruması 3S’e göre: 2S pil onlara boş görünür, takılmaz.", "sigmaz": true, "kaynak": "alisveris-listesi.md"}
+ }
+}

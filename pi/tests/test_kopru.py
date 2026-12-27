@@ -1,12 +1,15 @@
 # -*- coding: utf-8 -*-
 """ANA KART köprüsü ve opsiyonlar. EspBridge'in ürettiği baytlar gerçek C++ çekirdeğine (bolge/masaustu/kopru_sim.cpp) gider,
 onun baytları geri okunur; CAN tarafında ön ve arka kart benzetimi (SimZone) vardır."""
+import contextlib
+import io
 import math
 import os
 import re
 import shutil
 import subprocess
 import tempfile
+import types
 import unittest
 
 from tests.ortak import BOLGE, PI, Kurulum, Saat, ayar, zifyr
@@ -22,7 +25,7 @@ class Kart:
     def __init__(self, yol, saat):
         self.p = subprocess.Popen([yol], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
         self.saat, self.t0 = saat, saat.t
-        self.usb, self.wire, self.s, self.kesik = b"", [], (0,) * 6, False
+        self.usb, self.wire, self.s, self.kesik = b"", [], (0,) * 8, False
 
     def cmd(self, satir):
         self.p.stdin.write(satir + "\n")
@@ -239,13 +242,223 @@ class Kopru(unittest.TestCase):
             self.ilerle(0.01)
         s = nav.summary()
         self.assertAlmostEqual(s["pitch"], 0.0, places=1)
-        self.assertAlmostEqual(nav.wheel_speed(), math.pi, delta=0.02)    # 20 darbe/sn, 2 mıknatıs, 100 mm
-        self.assertAlmostEqual(s["odo"], 59 * math.pi * 0.05, delta=0.1)
+        self.assertAlmostEqual(nav.wheel_speed(), 20 * nav.step, delta=0.02)    # 20 darbe/sn
+        self.assertAlmostEqual(s["odo"], 59 * nav.step, delta=0.1)
         self.kart.cmd("N 0 0 0 0 0 0 0 1 0 900000")          # kart yeniden başladı, IMU kopuk
         self.ilerle(0.06)
         self.assertEqual(nav.wheel_speed(), 0.0)
-        self.assertGreaterEqual(nav.summary()["odo"], 9.2)
+        self.assertGreaterEqual(nav.summary()["odo"], 59 * nav.step - 0.1)
         self.assertNotIn("pitch", nav.parts)
+
+    def guc_karti(self, acik=False, esc_p=True, alti_v=True):
+        g = (bm.TG_ESC_ACIK if acik else 0) | (bm.TG_ESC_P if esc_p else 0) | (bm.TG_6V if alti_v else 0)
+        self.kart.cmd(f"E 1 {g:x}")
+
+    def test_esc_sabitleri_iki_dilde_ayni(self):
+        with open(os.path.join(BOLGE, "src", "escac.h"), encoding="utf-8") as f:
+            metin = f.read()
+        for ad, v in re.findall(r"\b(ED_\w+) = (\d)", metin):
+            self.assertEqual(getattr(bm, ad), int(v), ad)
+        for ad, v in re.findall(r"\b(TG_\w+) = 0x(\w+)", metin):
+            self.assertEqual(getattr(bm, ad), int(v, 16), ad)
+        self.assertEqual(bm.ESC_DENEME, int(re.search(r"ESC_DENEME = (\d)", metin).group(1)))
+
+    def test_esc_acilir_sonra_gaz_verilir(self):
+        """Güç kartı var, ESC kapalı: izin gelince röle 0,3 sn basar; ESC açılmadan ve 2 sn nötr geçmeden gaz gitmez."""
+        self.kur()
+        self.guc_karti()
+        self.gaz = 1500
+        self.ilerle(3.0)
+        self.assertEqual((self.b.esc(), self.kart.s[7] & 0x20), (bm.ED_KAPALI, 0))   # Pi izin vermedi: basılmaz
+        self.assertIn("motor sürücüsü açılıyor", self.link.drive_lock())
+        self.b.esc_ac = True
+        basili = 0
+        for _ in range(100):
+            self.ilerle(0.01)
+            basili += bool(self.kart.s[7] & 0x20)
+        self.assertTrue(28 <= basili <= 32, basili)
+        self.guc_karti(acik=True)
+        self.gaz = 1700
+        self.ilerle(3.0)
+        self.assertEqual((self.kart.s[0], self.kart.s[3]), (NOTR, 1500))             # basılı gazla başlamaz
+        self.gaz = 1500
+        self.ilerle(2.3)
+        self.gaz = 1700
+        self.ilerle(0.1)
+        self.assertEqual((self.kart.s[0], self.kart.s[3], self.b.esc()), (ACIK, 1700, bm.ED_ACIK))
+        self.assertFalse([x for x in self.link.drive_lock() if "motor" in x])
+        self.guc_karti(acik=False)                                                    # ESC sürüşte kapandı
+        self.ilerle(0.3)
+        self.assertEqual((self.kart.s[3], self.b.esc()), (1500, bm.ED_KAPANDI))
+        self.assertIn("P-030", [d["code"] for d in self.link.dtc_list()])
+
+    def pilot(self):
+        nav = bm.BridgeNav(self.cfg, self.b)
+        p = bm.Pilot(self.cfg, bm.CarDrive(self.b, self.cfg), self.link, bm.ParkArray(self.cfg, sim=True), bm.Battery(None, self.cfg, True),
+                     bm.Turbine(self.cfg, enabled=False), nav)
+        p.armed_at, p.assist = 0.0, False                    # Pi'nin kendi beklemesi bitmiş
+        return p
+
+    def sur(self, p, sn, t):
+        """Pilot kartı sn boyunca t gazıyla sürer (kol gibi, 50 Hz)."""
+        for _ in range(int(round(sn / 0.02))):
+            p.command("pad", t, 0.0, False)
+            self.ilerle(0.02)
+
+    def test_kart_notr_beklerken_engel_gorunur(self):
+        """ESC açık, Pi hazır ama kart 2 sn'lik nötr beklemesinde: panel nedeni gösterir, sonra 'önce gazı bırak' der."""
+        self.kur()
+        self.guc_karti()
+        self.b.esc_ac = True
+        p = self.pilot()
+        self.sur(p, 1.5, 0.0)
+        self.guc_karti(acik=True)
+        self.sur(p, 0.5, 0.0)
+        self.assertEqual((self.kart.s[0], self.b.esc()), (NOTR, bm.ED_ACIK))
+        self.assertEqual(self.link.drive_lock(), [])
+        self.sur(p, 0.3, 0.9)
+        d = p.telemetry()
+        self.assertEqual((d["block"], d["armed"], d["release"], d["throttle"]), ("motor sürücüsü hazırlanıyor", False, False, 0))
+        self.sur(p, 2.3, 0.9)                                # gaz basılı kaldı: Pi nötr yolladığı için bekleme yine biter
+        d = p.telemetry()
+        self.assertEqual((self.kart.s[0], self.kart.s[3]), (ACIK, 1500))
+        self.assertEqual((d["block"], d["armed"], d["release"]), (None, True, True))
+        self.sur(p, 0.1, 0.0)
+        self.sur(p, 0.1, 0.9)
+        self.assertGreater(self.kart.s[3], 1520)
+
+    def test_kapanis_baslayinca_kol_da_gaz_veremez(self):
+        self.kur()
+        self.b.esc_ac = True
+        p = self.pilot()
+        self.sur(p, 3.0, 0.0)
+        self.sur(p, 0.2, 0.9)
+        self.assertGreater(self.kart.s[3], 1520)
+        hw = bm.Hardware.__new__(bm.Hardware)
+        hw.drive, hw.bridge = p.drive, self.b
+        p.kapaniyor = True                                   # build_app → gaz_kes
+        hw.gaz_kes()
+        self.ilerle(0.02)
+        self.assertEqual(self.kart.s[:2], (KAPALI, 0))
+        for t in (0.9, 0.0, 0.0, 0.9):                       # basılı tutmak da bırakıp yeniden basmak da çıkışı açmaz
+            self.sur(p, 1.5, t)
+            self.assertEqual((self.kart.s[:2], self.kart.s[3], p.out_t), ((KAPALI, 0), 0, 0.0))
+        self.assertEqual(p.telemetry()["block"], "sunucu kapanıyor")
+
+    def test_yavas_hiz_gaz_verirken_sifir_okunmaz(self):
+        """0,08 m/sn: darbeler 0,59 sn arayla. Motor iterken hız tutulur, gaz kesilince 0,4 sn'de sıfırlanır."""
+        self.kur()
+        p = self.pilot()
+        aralik = p.esp.step / 0.08
+
+        def oku(gaz, sn):
+            hiz = []
+            for k in range(int(sn / 0.02)):
+                self.saat.t += 0.02
+                t = k * 0.02
+                p.esp.nav(None, (int(t / aralik) + 5, int(aralik * 1e6), int(t % aralik * 1e6)), self.saat.t)
+                p.out_t = gaz
+                p.tick(0.02)
+                hiz.append(p.v)
+            return hiz[5:]
+        self.assertTrue(all(0.07 <= v <= 0.09 for v in oku(0.1, 3.0)))
+        p.esc_fwd = False
+        self.assertTrue(all(-0.09 <= v <= -0.07 for v in oku(-0.1, 3.0)))
+        p.esc_fwd = True
+        self.assertEqual(min(oku(0.0, 1.2)), 0.0)            # gaz kesik: eski süre
+        self.assertEqual(min(oku(-0.3, 1.2)), 0.0)           # fren: eski süre
+        p.out_t = 0.1
+        for yas, beklenen in ((1.4, 0.03), (1.6, 0.0)):      # takılan teker: önce düşer, 1,5 sn'de sıfır
+            self.saat.t += 0.06
+            p.esp.darbe_s = bm.DARBE_GAZ_S
+            p.esp.nav(None, (30, int(aralik * 1e6), int(yas * 1e6)), self.saat.t)
+            self.assertAlmostEqual(p.esp.wheel_speed(), beklenen, places=2)
+
+    def test_esc_acilmazsa_uc_denemede_durur(self):
+        self.kur()
+        self.guc_karti()
+        self.gaz, self.b.esc_ac = 1500, True
+        basis, once = 0, 0
+        for _ in range(1800):
+            self.ilerle(0.01)
+            r = self.kart.s[7] & 0x20
+            basis, once = basis + (1 if r and not once else 0), r
+        self.assertEqual((basis, self.b.esc()), (3, bm.ED_HATA))
+        self.assertIn("motor sürücüsü 3 denemede açılmadı", self.link.drive_lock())
+        self.assertTrue(self.link.summary()["esc"]["yeniden"])
+        self.b.esc_yeniden()
+        for _ in range(200):
+            self.ilerle(0.01)
+            r = self.kart.s[7] & 0x20
+            basis, once = basis + (1 if r and not once else 0), r
+        self.assertEqual(basis, 4)
+
+    def test_sarj_fisinde_esc_acilmaz_guc_girisleri(self):
+        self.kur()
+        self.kart.cmd("F 1")
+        self.guc_karti()
+        self.gaz, self.b.esc_ac = 1500, True
+        for _ in range(500):
+            self.ilerle(0.01)
+            self.assertFalse(self.kart.s[7] & 0x20)
+        self.kart.cmd("F 0")
+        self.guc_karti(acik=True, alti_v=False)
+        self.ilerle(1.0)
+        self.assertNotIn("P-052", [d["code"] for d in self.link.dtc_list()])       # süre ilk bakışta başlar (Pilot her tikte bakar)
+        self.ilerle(1.6)
+        self.assertIn("P-052", [d["code"] for d in self.link.dtc_list()])
+        self.assertIn("direksiyonun 6 V beslemesi yok", self.link.drive_lock())
+
+    def test_guc_karti_yokken_esc_elle(self):
+        """Hazır modüllü ilk araç: güç kartı yok. ESC durumu bilinmez, sürüş bu yüzden kilitlenmez; pil 'iyi' sayılmaz."""
+        self.kur()
+        self.gaz, self.b.esc_ac = 1500, True
+        self.ilerle(4.0)
+        self.assertEqual((self.b.esc(), self.kart.s[0], self.kart.s[7]), (bm.ED_OKUNMUYOR, ACIK, 0x02))
+        self.assertEqual(self.link.drive_lock(), [])
+        bat = bm.Battery(self.b, self.cfg, False)
+        bat.update(1.0)
+        self.assertEqual((bat.state, bat.summary()["v"]), ("unknown", None))
+        self.assertIsNone(self.b.guc_giris())
+
+    def denetim(self, ilk, park):
+        """--check'i gerçek kart çekirdeğiyle, sanal saatle çalıştırır; yazdığını döndürür."""
+        self.cfg["ilk_deneme"]["acik"], self.cfg["olculdu"] = ilk, {}
+        for z in self.zones.values():
+            z.park = [park] * bm.PARK_CH
+        self.ilerle(2.0)
+        link = bm.ZoneLink(self.cfg, bm.LightShow(self.cfg).lens, bus=self.b, clock=self.saat, thread=False)
+        link.close = lambda: None
+        self.link = link
+        saat = types.SimpleNamespace(monotonic=lambda: self.saat.t, sleep=self.ilerle, strftime=bm.time.strftime, time=bm.time.time)
+        eski = bm.time, bm.EspBridge, bm.ZoneLink
+        bm.time, bm.EspBridge, bm.ZoneLink = saat, lambda cfg: self.b, lambda *a, **k: link
+        self.b.wait_ready = lambda t: self.ilerle(0.5) or True
+        link.wait_ready = lambda t: self.ilerle(1.0) or True
+        cikti = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(cikti):
+                bm.tool_check(self.cfg)
+        finally:
+            bm.time, bm.EspBridge, bm.ZoneLink = eski
+        return cikti.getvalue()
+
+    def test_check_ilk_deneme(self):
+        self.kur()
+        m = self.denetim(True, "absent")
+        for parca in ("İLK DENEME KİPİ: gaz en çok %12", "GÜÇ KARTI yok", "araç engeli GÖRMEZ", "döngü turu", "ölçülmedi: tam gazdaki hız"):
+            self.assertIn(parca, m)
+        self.assertNotIn("✗ GÜÇ KARTI", m)
+        self.assertNotIn("bölge kartı yanıt vermiyor", m)
+
+    def test_check_normal_kip(self):
+        self.kur()
+        self.guc_karti()
+        m = self.denetim(False, "absent")
+        self.assertIn("sürüş kilitli kalır (sensörsüz sürüş yalnız", m)
+        self.assertIn("motor sürücüsü (ESC): ", m)
+        self.assertIn("denge fişi takılı mı", m)
+        self.assertFalse(self.kart.s[7] & 0x20)                                       # denetim ESC düğmesine basmaz
 
     def test_guc_kes(self):
         self.kur()
@@ -267,7 +480,7 @@ class Opsiyon(unittest.TestCase):
         k.ilerle(0.5, her_adim=p.update_zones)
 
     def test_ayar(self):
-        self.assertEqual(bm.DEFAULTS["opsiyon"], {ad: False for ad in bm.OPSIYONLAR})
+        self.assertEqual(bm.DEFAULTS["opsiyon"], {ad: False for ad in bm.OPSIYONLAR + bm.OPSIYON_EK + bm.OPSIYON_PI})
         self.assertEqual(bm.load_config(os.path.join(PI, "config.json"))["opsiyon"], bm.DEFAULTS["opsiyon"])
         self.assertFalse([n for n in bm.INPUT_NAMES if n.startswith("ir")])
         with open(os.path.join(PI, "zifyr.py"), encoding="utf-8") as f:

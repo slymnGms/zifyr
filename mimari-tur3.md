@@ -49,7 +49,7 @@ Bu bölüm §§ 3–4 ile çelişirse **bu geçerli**. Amaç başlangıç maliye
 | Hava freni servosu | opsiyonel, kapalı | Panel kapalı konumda iskelete vidalı, sabit; menteşe ve servo yuvası kalır |
 | Burun kalkanı (servo + kızak + plaka) | opsiyonel, kapalı | Hiçbiri üretilmez; ön modülde bağlantı kulağı kalır |
 | Ses (amfi + hoparlör) | opsiyonel, kapalı | Kartta boş yer, katta yuva |
-| LiDAR, yan kamera, yan ToF | sonraki sürüm | Yer ve pim ayrılmaz; X3’e zorlanmaz |
+| LiDAR, yan ToF | sonraki sürüm | Yer ve pim ayrılmaz; X3’e zorlanmaz |
 
 **ANA KART sadeleşir:** Pi HAT’ı ve pahalı kart değil, **ESP32-S3 taşıyıcısı**. GPS, IMU, hall, INA226 / güç kartı I2C, direksiyon ve ESC PWM’i bu ESP32’ye bağlanır; aynı ESP32 `ZONE_M`’dir (düğüm 2). Pi ile bağlantı seçenekleri:
 
@@ -61,7 +61,7 @@ Bu bölüm §§ 3–4 ile çelişirse **bu geçerli**. Amaç başlangıç maliye
 Kart 2 katlı, küçük; hazır ESP32-S3, GPS, IMU ve düşürücü modülleri sokete/lehime oturabilir (ucuzsa). Pi 5 V’u ayrı hazır düşürücüden alabilir.
 **Pil güvenliği ucuzlatılmaz:** ana sigorta, ters gerilim, denge hattı sigortaları, şarjda motor kilidi, pil ve kart sıcaklığı kalır.
 
-Opsiyon anahtarları tek yerde ve aynı adla: `sht40, su, kapak_algi, sarj_kapak_servo, yuzgec_servo, hava_freni, kalkan, ses` (hepsi `false`): `pi/config.json → opsiyon`, `elektrik/netlist.json → opsiyon`, `blender/v3/moduller.json → opsiyon`. Başlangıçta tek servo **direksiyondur**; `ZONE_R`’deki 6 V servo beslemesi de boş yer olur. Kapalı opsiyonun parçası modelde, kılavuzda, toplam fiyatta ve arızalarda görünmez; bağlantı yeri kalır.
+Opsiyon anahtarları tek yerde ve aynı adla: `sht40, su, kapak_algi, sarj_kapak_servo, yuzgec_servo, hava_freni, kalkan, ses` (hepsi `false`): `pi/araclar/zifyr.json → opsiyon`, `elektrik/netlist.json → opsiyon`, `blender/v3/moduller.json → opsiyon`. Başlangıçta tek servo **direksiyondur**; `ZONE_R`’deki 6 V servo beslemesi de boş yer olur. Kapalı opsiyonun parçası modelde, kılavuzda, toplam fiyatta ve arızalarda görünmez; bağlantı yeri kalır.
 
 ## 3. Modüller
 
@@ -73,12 +73,12 @@ Her modül **tezgâhta** tamamlanır, tek parça taşınır, vidayla bağlanır.
 | **M-İSKELET** | Boru, düğüm, çember, eşik, kablo kanalı, menteşe yanakları, bütün modül ve panel bağlantı kulakları | direkler (4 × M3) | X0 kör geçme |
 | **M-KAT** | Kat levhası, Pi 5, ANA KART (`ZONE_M` dahil), hoparlör, X0 gövde yarısı | iskeletin altına asılı (≥ 4 × M3) | – |
 | **M-ÖN** | Ön taşıyıcı, V bandı + hava girişi LED, ön kamera, IR tabancası, ön IR alıcı, kalkan + servo, F1–F4, `ZONE_F` | iskelet burun kirişi (≥ 4 × M3, ayarlı) | X1, U1 |
-| **M-BURUN PANELİ** | Ana düğme, teşhis ekranı, USB-C | iskelet T0 | X9 (`ZONE_F`’ye) |
-| **M-YAN L / R** | Yan ray, solungaç + eşik LED, 2 yan park sensörü, yan IR alıcı, ToF / yan kamera yeri | iskelet çemberleri + eşik (≥ 3 × M3) | X3L / X3R |
+| **M-BURUN PANELİ** | Ana düğme, teşhis ekranı, USB-C | `ZONE_F` (üç M2,5 dikme) | kablosuz: X9 kart-kart başlığı |
+| **M-YAN L / R** | Yan ray, solungaç + eşik LED, 2 yan park sensörü, yan IR alıcı, ToF yeri, yan ayna kamerası ([dikiz-ayna.md](dikiz-ayna.md#yan-aynalar)) | iskelet çemberleri + eşik (≥ 3 × M3) | X3L / X3R |
 | **M-YÜZGEÇ L / R** | Kaide, mil, bıçak, servo, kol, kaide + bıçak LED’i | iskelet arka kirişi (≥ 3 × M3) | X4L / X4R |
 | **M-ARKA** | Arka taşıyıcı, stop bandı LED, park kamerası, R1–R4, arka IR alıcı, hava freni servosu, şarj portu + ışık çerçevesi, SHT40, `ZONE_R` | iskelet kuyruk (≥ 4 × M3, ayarlı) | X2, U2, X5 (şarj) |
 | **M-HAVA** | Fan, filtre, köprü kanalı, giriş SHT40 | iskelet T1 | X6 |
-| **M-KAPUT** | Orta kaput kabuğu + kaput LED’i | menteşe | X7 (esnek) |
+| **M-KAPUT** | Orta kaput kabuğu + kaput LED’i | menteşe | X7 (esnek), LED şeridine lehimli |
 | **Paneller** | Yan L/R, omuz L/R, burun köşesi L/R, ön tampon + köşeler, kuyruk, arka tampon + köşeler, davlumbazlar | iskelet, her biri ≥ 3 nokta (≥ 2 vida + konum pimi) | **yok** |
 | **Açılan kapaklar** | Burun kaputu, güverte, hava freni, arka servis, şarj kapağı | menteşe + mıknatıs mandal | yok |
 | **Alt taban** | 4 panel, conta, drenaj, su sensörleri | alttan eşik insertlerine | X8L / X8R |
@@ -95,14 +95,14 @@ Her modül **tezgâhta** tamamlanır, tek parça taşınır, vidayla bağlanır.
 | X6 | ANA KART → hava modülü | kilitli, 7 pim | 12 V, fan PWM, takometre, 3V3, SDA, SCL, GND |
 | X7 | ANA KART → kaput | kilitli, 3–5 pim, silikon tel | 5 V, GND, veri |
 | X8L/R | ANA KART → su sensörü | 2 pim | iki elektrot |
-| X9 | `ZONE_F` → burun paneli | kilitli, 8 pim | NP hatları |
+| X9 | `ZONE_F` → burun paneli | 2 × 6 kart-kart başlık, kablosuz (12. uç anahtar) | NP hatları |
 | U1, U2 | Pi USB → ön / arka kamera | kilitli USB-A ya da kart üstü başlık | USB 2.0 |
 
 Kurallar: yakındaki iki fiş yanlış takılamaz (farklı pim sayısı ya da anahtar) ya da aynı pin düzenindedir; pil gerilimi taşıyan açık uç **dişi/korumalı** taraftadır; her hat kaynağında sigortalıdır (denge hatları dahil); `ANA KART` pil tarafında ters gerilim korumalıdır.
 
 ## 5. Kablo sınıfları ve hedefler
 
-- **Saha kablosu:** araç üstünde takılan ya da iki modül arasında giden. Hedef ≤ 12 adet, toplam ≤ 220 cm; X1, X2, U1, U2, X5 kanal içinde.
+- **Saha kablosu:** araç üstünde takılan ya da iki modül arasında giden. Hedef ≤ 12 adet, toplam ≤ 230 cm (25 Aralık’ta 220’den; X6 ve X7 fan ve kaput LED’inin telini de kapsıyor); X1, X2, U1, U2, X5 kanal içinde.
 - **Modül içi kablo:** tezgâhta modülün içinde kalan, taşıyıcıya klipsli. Hedef: tek parça ≤ 8 cm.
 - **Şasi kablosu:** pil ucu, ESC gücü, 3 motor fazı, direksiyon, ESC sinyali, hall. Hedef ≤ 8, hepsi şasi kanalında ya da doğrudan komşu; GÜÇ KARTI pil, ESC ve motorun arasında.
 - **Kapak açıkken görünen, kanalsız kablo:** ≤ 4 (X7 dahil).
@@ -115,7 +115,7 @@ Her adım tek yerde geçer (tezgâh ya da araç). Tezgâhta modül kendi altlı�
 
 1. M-ŞASİ (tezgâh, tekerler dahil) · 2. M-İSKELET (tezgâh, iki kızaklı altlık) · 3. M-KAT · 4. M-ÖN · 5. M-ARKA · 6. M-YÜZGEÇ L/R · 7. M-YAN L/R · 8. M-HAVA
 9. M-KAT iskelete → 10. hava, burun paneli, ön, arka, yüzgeç, yan modüller iskelete; her modül vidalanır **sonra** fişi takılır → 11. tezgâhta ışık ve sensör denemesi (panelsiz)
-12. İskelet şasiye iner, X0 kendiliğinden oturur, 4 vida → 13. alt taban alttan → 14. paneller (altta kalan flanş önce) → 15. kapaklar, X7 → 16. pil, deneme.
+12. İskelet şasiye iner, X0 söküm kolunun yataklarına elle bastırılarak oturur, 4 vida → 13. alt taban alttan → 14. paneller (altta kalan flanş önce) → 15. kapaklar, X7 → 16. pil, deneme.
 
 Söküm aynı sıranın tersidir; tek panel, komşusunu sökmeden ya da en çok bir komşuyla çıkar.
 
@@ -152,7 +152,7 @@ Her satırda iki seçenek ölçüyle tartıldı; seçilen modelde duruyor. Sayı
 
 | Konu | A | B | Seçilen ve neden |
 |---|---|---|---|
-| GÜÇ KARTI yeri | Kat levhasında, ANA KART'ın altında | Şaside ayrı brakette (99 × 60 mm), X0 ile kör geçme | B. Pil, ESC, motor kabloları şaside kalır (10 kablo, en uzunu 19,8 cm); gövde tek X0 fişiyle ayrılır. Eksi: X0 ≈ 100 N, iki konik pim + iki M3 direk gerekti. |
+| GÜÇ KARTI yeri | Kat levhasında, ANA KART'ın altında | Şaside ayrı brakette (99 × 60 mm), X0 ile kör geçme | B. Pil, ESC, motor kabloları şaside kalır (10 kablo, en uzunu 19,8 cm); gövde tek X0 fişiyle ayrılır. Eksi: X0 ≈ 100 N, iki konik pim, iki M3 direk ve bir söküm kolu gerekti. |
 | Katın asılması | 4 köşe vidası | 6 × M3 (4 köşe + 2 orta, alttan) | B. Orta askılar X0 kuvvetini iskelete verir; levha bükülmez. Eksi: iki vida daha. |
 | ANA KART | Pi üstünde HAT | 120 × 90 mm ESP32-S3 taşıyıcısı, Pi yanında (1 USB + 5 V) | B (§ 2b). Kart küçülmedi; Pi arka dilde, GNSS 20 mm ayakta. |
 | ZONE_R fişleri | Tek yüz, dik fişler | İki yüzlü kart + çerçeve perde | B. Dik fişler amortisör kulesine 14 mm'lik aralıkta çarpıyordu. Eksi: kart iki yüzlü dizilir. |
@@ -162,7 +162,7 @@ Her satırda iki seçenek ölçüyle tartıldı; seçilen modelde duruyor. Sayı
 | X7 kaput kablosu | Menteşe ekseninden düz geçiş | Pi üstünde yatay U ilmek, menteşe ekseninde (s 33,8) bölünür | B. 62° açıkken ≈ 1,9 cm bolluk. Eksi: kapak açıkken görünen 1 kablo; açık pozda ANA KART'a 0,3 mm değiyor. |
 | Pil ve ESC güç uçları | Çift damarlı tek kablo | İki ayrı 12 AWG tel, kat levhasında açık ön yarık | B. 5 × çap yarıçap tek telde sağlanır; yarık açık olduğu için kat inerken tel sıkışmaz. |
 | Kanal | İki kısa kanal | Tek hat, 11 mm genişlik, 3 parça (ön / orta / arka) | B. X1, X2, X5, U1 kanalda. U2 kanala sığmadı (USB fişi 12 mm), kule arkasından ayrı gider. |
-| Saha kablosunun sahibi | Ayrı "kablo" modülü | Kat ucundaki modül (X4 → arka, X9 → ön) | B. Düğüm `kb_<modül>_<ad>`; uçlar iskeletteki 24 park klipsinde bekler. |
+| Saha kablosunun sahibi | Ayrı "kablo" modülü | Kat ucundaki modül (X4 → arka) | B. Düğüm `kb_<modül>_<ad>`; uçlar iskeletteki 24 park klipsinde bekler. |
 | Vida kaydı `nokta` | İki parçanın arayüzü | Baş oturma yüzü (`arayuz` ayrıca yazılır) | B. Alet erişimi baştan ölçülür; arayüzden ölçünce vida kendi parçasına takılıyordu. |
 | Kayıtsız parçaların zinciri | En yakın parçaya bağla | Tabandan başlayıp en yakın TAKILI parçaya bağla, aralığı yaz | B. Zincir tabana ulaşır; aralık > 0,3 mm olanlar gizlenmez, `aralik_mm` ile raporlanır. |
 | Yüzgeç takımı | Taşıyıcıdan 11 cm konsol kol + teker üstünde göbek | Tekerin önünde iki göbek, iskelet kulağından 5 cm kol; arkada dil | B. Teker tam sıkışmada panele 1–3 mm kalıyor: teker üstündeki göbek ve vida tekere 0,5–6,3 mm giriyordu. Eksi: iki vida başı kaide üstünde görünür (mat siyah havşa). |
@@ -185,7 +185,7 @@ Her satırda iki seçenek ölçüyle tartıldı; seçilen modelde duruyor. Sayı
 | Yüzgeç kaidesi | 2 × M3 (s 41,0 ve 42,6) + arka dil | 1 × M3 (s 42,6) + panel ağzına gömülü taban + arka mıknatıs | B. s 41,0’da kaide 1 mm geniş, vida başı sığmaz. Dil üstten oturuşu engelliyordu. |
 | Yüzgecin iç zinciri | İtme pimi 3,6 mm, kabuğa 2,2 mm uzak | Pim kabuğun iç cidarına kadar uzar, yapışır; mil kaidenin kör yatağında | B. Eskisinde çekirdek ile kaide tezgâhta birbirine bağlı değildi. |
 | GÜÇ KARTI braketi | Vidalar tablanın altında | Tablada dört tornavida deliği, sigorta arka kenarda | B. Şasi vidalarına üstten girilir. |
-| Hava modülü kartı | Perdenin arkasında | Perdenin önünde, fişler kartın üst kenarında | B. Arkada modül üstten inerken T1 kirişine, fişler kart ortasındayken üst salıncağa değiyordu. |
+| Hava modülü kartı (25 Aralık’ta kalktı: fanın teli doğrudan X6’ya) | Perdenin arkasında | Perdenin önünde, fişler kartın üst kenarında | B. Arkada modül üstten inerken T1 kirişine, fişler kart ortasındayken üst salıncağa değiyordu. |
 | Kanal kapağı | Üstten geçme | Boyuna (s) sürülür | B. Ana kart kenarı ve askı kulakları üstten yolu kapatıyor. |
 | Arka servis ve şarj kapağı menteşesi | Menteşe kaydı yok | Derzin altında, iki iç yüze yapışık TPU film | B. Dışarıdan görünmez. Filmin yorulma ömrü denenmedi. |
 | X4 geçişi | Davlumbazı alttan dolaş | Davlumbaz iç duvarında üst kenara açık U yarık (17 mm, s 48,85–50,55, z 10,35 üstü) | B. Kablo dosyasındaki güzergâha uyar; X4L/R geçiş hatası kapandı. |

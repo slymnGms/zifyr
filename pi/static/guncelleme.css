@@ -1,0 +1,36 @@
+/* Zifyr yazılım güncelleme sayfası. Mat siyah, koyu gri, tek kırmızı. */
+:root { --zemin: #060708; --yuzey: #14171b; --yuzey2: #20242a; --cizgi: #2a2f36; --yazi: #eef1f5; --yazi2: #b4bac3; --dolu: #c4231a; --uyari: #ff8a80; --pah: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); color-scheme: dark; }
+/* Açık (güneş) tema: değerler panel/renk.py ile aynı, seçim surus-tema.js'ten */
+[data-tema=acik]:root { --zemin: #f1f3f5; --yuzey: #fbfcfd; --yuzey2: #d9dde2; --cizgi: #b4bbc4; --yazi: #0e1114; --yazi2: #363d46; --uyari: #9c160d; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--zemin); }
+body { color: var(--yazi); font: 17px/1.45 'Saira', 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+.sayfa { width: min(100%, 460px); min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; padding: calc(env(safe-area-inset-top) + 12px) 24px calc(env(safe-area-inset-bottom) + 24px); }
+.geri { min-height: 44px; margin-left: -8px; display: inline-flex; align-items: center; gap: 4px; color: var(--yazi); text-decoration: none; }
+main section { display: flex; flex-direction: column; gap: 16px; }
+h1 { margin: 0; font-size: clamp(1.7rem, 8vw, 2.1rem); line-height: 1.15; font-weight: 600; text-wrap: balance; outline: none; }
+h2 { margin: 0 0 4px; font-size: 1rem; font-weight: 400; color: var(--yazi2); }
+p { margin: 0; color: var(--yazi2); text-wrap: pretty; white-space: pre-line; overflow-wrap: anywhere; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--yazi); outline-offset: 2px; }
+.ana, .ikinci { min-height: 56px; padding: 12px 24px; font-weight: 600; font-size: 1.05rem; clip-path: var(--pah); }
+.ana { background: var(--dolu); color: #fff; }
+.ana:disabled { background: var(--yuzey2); color: var(--yazi2); cursor: default; transform: none; }
+.ikinci { background: var(--yuzey2); }
+.ana:focus-visible, .ikinci:focus-visible { outline-offset: -5px; } .ana:focus-visible { outline-color: #fff; }
+.yalin { min-height: 44px; margin-top: 8px; color: var(--yazi); text-align: left; text-decoration: underline; text-underline-offset: .2em; }
+.hata { color: var(--uyari); }
+p.hata::before, .hata li::before { content: '! '; font-weight: 700; }
+ul.hata { margin: 0; padding: 0; list-style: none; }
+progress { width: 100%; height: 6px; appearance: none; -webkit-appearance: none; border: 0; background: var(--cizgi); }
+progress::-webkit-progress-bar { background: var(--cizgi); }
+progress::-webkit-progress-value { background: var(--yazi); }
+progress::-moz-progress-bar { background: var(--yazi); }
+#alt { margin-top: auto; }
+dl { margin: 0; }
+dl div { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--cizgi); }
+dd { margin: 0; color: var(--yazi2); }
+.iskelet { height: 160px; background: var(--yuzey); clip-path: var(--pah); animation: soluk 1.4s ease-in-out infinite; }
+@keyframes soluk { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .iskelet { animation: none; } button { transition: none; } }

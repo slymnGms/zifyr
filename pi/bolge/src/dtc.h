@@ -42,6 +42,7 @@ class DtcStore {
     for (DtcEntry& e : e_)
       if (e.code && !(e.status & DTC_ACTIVE) && (!code || e.code == code)) e = DtcEntry();
   }
+  const DtcEntry& at(int i) const { return e_[i]; }
   bool anyActive() const {
     for (const DtcEntry& e : e_) if (e.code && (e.status & DTC_ACTIVE)) return true;
     return false;

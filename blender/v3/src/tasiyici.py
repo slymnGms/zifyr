@@ -10,8 +10,10 @@ import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
+import bolge_pcb
 import demet
 import iskelet_olcu as isk
+import algilayici
 import moduller
 import ortak as o
 import tutucu as tt
@@ -161,24 +163,41 @@ def led_uclari(slots, pred, bvh=None):
     return out
 
 
-def kart(coll, ad, c, R, w, l, col='pcb_zone'):
-    """Kart: yerel X = genislik, Y = boy, Z = ust yuz normali; c = ust yuz merkezi."""
+def kart(coll, ad, c, R, w, l, col='pcb_zone', dis=None):
+    """Kart: yerel X = genislik, Y = boy, Z = ust yuz normali; c = ust yuz merkezi. dis: dis hat (yerel cm), yoksa dikdortgen."""
     M = Matrix.Translation(c) @ R.to_4x4()
     g = G(ad, coll, M)
-    g.box((0, 0, -.08), (w, l, .16), col)
+    if dis:
+        g.prism(dis, -.16, 0, col)
+    else:
+        g.box((0, 0, -.08), (w, l, .16), col)
     return g
 
 
-def mcu(g, x, y, can=(1.35, 0.0)):
-    g.box((x, y, .05), (1.56, 1.76, .1), 'pcb_black')                       # ESP32-S3-MINI-1
-    g.box((x, y - .15, .22), (1.3, 1.25, .24), 'silver')
-    g.box((x + can[0], y + can[1], .09), (.5, .4, .18), 'chip')              # CAN alici-verici
+def bolge_kart(coll, ad, z, c, R):
+    """ZONE_F / ZONE_R: dis hat, fisler ve butun govdeler cizilmis karttan (bolge_pcb). Arka yuzdeki fisin 'yukari' ekseni karttan disari."""
+    K = bolge_pcb.kart(z)
+    yer = lambda u, v: ((u - K.en / 2) / 10, (v - K.boy / 2) / 10)
+    g = kart(coll, ad, c, R, K.en / 10, K.boy / 10, dis=[yer(*q) for q in K.dis])
+    for _r, u0, u1, v0, v1, h, m in K.parcalar():
+        g.box((*yer((u0 + u1) / 2, (v0 + v1) / 2), h / 20), ((u1 - u0) / 10, (v1 - v0) / 10, h / 10), m)
+    for u, v, alt in K.kuyruk():                                           # delikli bacagin obur yuze cikan ucu
+        g.box((*yer(u, v), KUYRUK[z] / 20 if alt else -.16 - KUYRUK[z] / 20), (.07, .07, KUYRUK[z] / 10), 'silver')
+    fis = [(s_, r_, t_) for s_, (r_, t_) in bolge_pcb.FIS[z].items()] + [(s_, r_, t_) for s_, (r_, t_, o_) in bolge_pcb.EK[z].items() if moduller.OPSIYON[o_]]
+    for s_, r_, t_ in fis:
+        q = K.soket(r_)
+        w, d, h = (v / 10 for v in q['govde'])
+        yz, n = (-.16, -Z) if q['alt'] else (0.0, Z)
+        gv = (w, d, h) if 'sok' in demet.FIS[t_] else None                 # servo basligi: yalniz pinler
+        if q['yon']:
+            soket(g, s_, t_, Vector((*yer(*q['agiz']), yz)) + n * h / 2, X * q['yon'] if abs(q['yon']) == 1 else Y * (q['yon'] // 2), n, govde=gv)
+        else:
+            soket(g, s_, t_, Vector((*yer(*q['agiz']), yz)) + n * d, n, Y if q['en_u'] else X, govde=gv)
+    g.done()
+    return K, lambda sx, sy: yer(*max(K.vida, key=lambda q: sx * q[0] + sy * q[1]))
 
 
-def buck(g, x, y, w=1.0):
-    g.box((x, y, .25), (w, w, .5), 'chip')
-    g.cyl((x - w * .95, y, .35), .28, .7, 'cap', seg=12)
-    g.box((x, y + w * .85, .12), (.9, .35, .24), 'fuse')
+KUYRUK = {'F': 1.8, 'R': 1.0}                                              # mm; ZONE_R'de kesilir (bolge_yer.KUYRUK), ZONE_F'de fisin kendi bacak boyu (T)
 
 
 def kenar_soket(g, liste, yon, kenar, u=Z):
@@ -198,21 +217,25 @@ def on(g, coll, slots, bars):
     """M-ON: taban tabla (ZONE_F) + dik perde (kamera) + V bandi kanat kirisleri + iskelet pabuclari."""
     ZF = isk.ZF
     zf0, zf1 = ZF['s']
-    zt = ZF['z'] - .16 - .34                                              # tabla ust yuzu 2.80
+    zt = isk.TABLA_Z                                                      # tabla ust yuzu 2.80
     g.box(Q(0, (4.75 + 9.95) / 2, zt - .08), (2 * ZF['hw'] + .5, 9.95 - 4.75, .16), C)
     for sg in (1, -1):
-        for s_ in (zf0 + .3, zf1 - .3):
-            g.cyl(Q(sg * (ZF['hw'] - .3), s_, zt + .17), .2, .34, C, seg=8)
-            g.cyl(Q(sg * (ZF['hw'] - .3), s_, zt + .2), .13, .3, 'brass', seg=6)
+        # ZONE_F'nin dort kose direkleri: ondekiler perdenin ustunde, arkadakiler T0 kollarindan iceri uzanan cubukta. Kartin alti kablolar icin bos.
+        xk, zk = ZF['hw'] - .3, ZF['z'] - .16
+        g.box(Q(sg * xk, (4.75 + zf0 + .55) / 2, 6.7), (.8, zf0 + .55 - 4.75, .4), C)
+        g.bar(Q(sg * 4.72, 8.82, 7.3), Q(sg * 3.95, 8.82, 7.3), .3, .36, C)
+        g.bar(Q(sg * 4.05, 8.82, 7.3), Q(sg * xk, zf1 - .3, 7.3), .3, .36, C)
+        for s_, z_ in ((zf0 + .3, 6.7), (zf1 - .3, 7.2)):
+            g.cyl(Q(sg * xk, s_, (z_ + zk) / 2), .22, zk - z_, C, seg=12)
+            g.cyl(Q(sg * xk, s_, zk - .15), .13, .3, 'brass', seg=6)
     PS = 4.9
     zb1 = 6.9
     # dik perde: ortasi acik (34 mm). Kamera kendi braketiyle (kam_braket_on) bu agizdan ARKADAN girer, 2 x M2.5 ile perdeye vidalanir:
     # baska kamera denenecekse yalniz braket basilir. Kablo agzin altindan gecer.
     for sg in (1, -1):
         g.box(Q(sg * 2.76, PS, (zt - .16 + zb1) / 2), (2.08, .3, zb1 - zt + .16), C)
-        g.box(Q(sg * 1.95, PS, zb1 + .1), (.46, .3, .9), C)
     g.box(Q(0, PS, (zt - .16 + 3.6) / 2), (3.6, .3, 3.6 - zt + .16), C)
-    g.box(Q(0, PS, 7.35), (4.36, .3, .4), C)                              # ust kopru: kamera cikis yolunun ustunde
+    # ust kopru yok: kameranin cikis yolu (z 7,0'a kadar) ile one bakan fislerin (z 7,1'den yukari) arasina sigmiyor. Iki yanagi kamera braketi (z 5,5) ve ZONE_F'nin vidalari baglar.
     for sg in (1, -1):
         g.bar(Q(sg * 3.65, PS + .15, 5.2), Q(sg * 3.65, 7.6, zt), .3, .3, C)   # kosebent: ZONE_F kose vidasinin (x 3,2) tornavida ekseninin disinda
     wins = o.windows()
@@ -237,6 +260,8 @@ def on(g, coll, slots, bars):
         kb.cyl((sx * 1.05, ya - .75 - .08, sz * 1.05), .2, .16, 'steel', d=Y, seg=6)
         tt.bagla(coll, 'v_kamon_%d' % (i + 1), 'camera_front', 'kam_braket_on', p, -ek_, 'M2x12', 'tezgah', t=.3,
                  somun='M2 somun kartin on yuzunde; tornavida arkadan')
+    if moduller.OPSIYON['ir_alici']:
+        algilayici.ir_kol(kb, Matrix.Identity(4), 'on', ya + .30)
     kb.done()
     # iskelet pabuclari: altta burun besigi ayaklarina (alttan), ustte T0 koprusunun on yuzune (onden). Ayar yarigi +-1 mm.
     for i, sg in enumerate((1, -1)):
@@ -248,36 +273,68 @@ def on(g, coll, slots, bars):
         g.box(Q(sg * 4.1, 8.6, zt - .15), (1.2, .6, .3), C)
         tt.pabuc(g, pt, Y, kok=pt - Y * .15 - Z * .5, t=.3, mat=C)
         tt.bagla(coll, 'v_on_%d' % (i + 3), 'carrier_front', 'frame_kulak_on', pt, Y, 'M3x8', 'tezgah', t=.3, ayar='yarik +-1 mm (z)')
-    kok = [Q(sg * 3.4, PS, z_) for sg in (1, -1) for z_ in (6.7, 3.9)] + [Q(sg * 1.95, PS, 7.35) for sg in (1, -1)]
+    kok = [Q(sg * 3.4, PS, z_) for sg in (1, -1) for z_ in (6.7, 3.9)] + [Q(sg * 1.95, PS, 6.75) for sg in (1, -1)]
     uc = led_uclari(slots, lambda s: s['chain'] == 0)
     for ib in bars:
         q, n = ib['guide'], ib['n']
         c = sum(q, Vector()) / len(q)
         if ib['sid'] == 'FC':                                              # orta hava girisi rafi: kol kameranin ALTINDAN sag perdeye gider (V bandina baglanan kol seridin ve kameranin takma yolunu kesiyordu)
-            a_ = c - n * .46 - X * 1.6
-            a_.z -= .16
-            g.bar(a_, Q(-2.0, PS, a_.z), .36, .35, C)
+            for sg in (1, -1):                                             # iki yandan: baski x = 0'da bolunuyor, tek kolla rafin sag yarisi bosta kaliyordu
+                a_ = c - n * .46 + X * sg * 1.6
+                a_.z -= .16
+                g.bar(a_, Q(sg * 2.0, PS, a_.z), .36, .35, C)
             continue
         uc.append((c - n * .66,))
-    KUTU[:] = KUTU_ON
+    KUTU[:] = KUTU_ON + [(Vector((-2.2, Q(0, 2.2, 0).y, 7.0)), Vector((2.2, Q(0, 4.7, 0).y, 8.0)))]      # one bakan uc fisin takma yolu (25 mm)
     gw_ = o.small_windows()['gun']
     sensor_pedleri(g, 'carrier_front', agac(g, kok, uc), ek=[('ir_gun', sum(gw_['quad'], Vector()) / 4, gw_['n'])])
     KUTU[:] = []
     A = {}
-    # ZONE_F (70 x 45 mm): tablada yatay
-    gk = kart(coll, "zone_F", Q(0, (zf0 + zf1) / 2, ZF['z']), Matrix.Identity(3), 7.0, 4.5)
-    mcu(gk, -1.9, .9, can=(1.35, -1.2))                                    # CAN cipi ve dusurucu, ZF_X9 soketine yer acmak icin kaydi
-    buck(gk, 2.2, -.35)
-    # ZF_X9, burun panelindeki NP_X9 (x 0, s 8,55; asagi bakar) ile AYNI EKSENDE: X9 4 cm duz ara kablo (eskiden 6,7 mm kaciklik 15 cm'lik dongu istiyordu)
-    # fisler kartin USTUNDE dik: burun kaputu acikken yukaridan takilir (kenar fisi on diferansiyele / tampona carpiyordu)
-    for ad, tip, x_, y_ in (('ZF_X1', 'mf8', 2.1, 1.55), ('ZF_X9', 'nf8', 0.0, .9), ('ZF_FL1', 'nf5', -1.9, 1.55),
-                            ('ZF_FP1', 'xh3', 2.35, -1.6), ('ZF_FP2', 'xh3', 1.27, -1.6), ('ZF_FE5', 'xh4', 0.0, -1.6), ('ZF_FP3', 'xh3', -1.27, -1.6), ('ZF_FP4', 'xh3', -2.35, -1.6)) + \
-            ((('ZF_FE1', 'servo', -2.9, .1),) if moduller.OPSIYON['kalkan'] else ()):
-        soket(gk, ad, tip, (x_, y_, demet.FIS[tip]['sok'][1] if 'sok' in demet.FIS[tip] else .87), Z, Y)
-    gk.done()
-    for i, (sg, s_) in enumerate(((1, zf0 + .3), (-1, zf0 + .3), (1, zf1 - .3), (-1, zf1 - .3))):
-        tt.bagla(coll, 'v_zonef_%d' % (i + 1), 'zone_F', 'carrier_front', Q(sg * (ZF['hw'] - .3), s_, ZF['z']), -Z, 'M2.5x6', 'tezgah', t=.16)
+    # ZONE_F (70 x 45 mm): yatay, yukarida. Kablo fisleri kartin ALTINDA yatik, kenardan disari bakar: burun kaputu acikken yandan takilir; ustu burun paneline kalir
+    K, kose = bolge_kart(coll, "zone_F", 'F', Q(0, (zf0 + zf1) / 2, ZF['z']), Matrix.Identity(3))
+    assert abs(K.en - 20 * ZF['hw']) < .01 and abs(K.boy - 10 * (zf1 - zf0)) < .01, 'ZONE_F olcusu iskelet_olcu.ZF ile uyusmuyor'
+    for i, (sx, sy) in enumerate(((1, -1), (-1, -1), (1, 1), (-1, 1))):
+        p_ = kose(sx, sy)
+        tt.bagla(coll, 'v_zonef_%d' % (i + 1), 'zone_F', 'carrier_front', Q(p_[0], (zf0 + zf1) / 2 + p_[1], ZF['z']), -Z, 'M2.5x6', 'tezgah', t=.16)
+    burun_paneli(coll, K)
     return A
+
+
+def burun_paneli(coll, K):
+    """M-BURUN: 60 x 24,5 mm kart (22 mm + kosede 7,5 x 2,5 mm kulak), ZONE_F'nin uzerinde duz. X9 (2 x 6, 2,54 mm) kablosuz gecer; uc dikme hem hizalar hem titresimde fisi yukten kurtarir.
+    Dikmeler karta tezgahta, kart modulden ayriyken alttan M2,5 x 5 ile baglanir: modulde tornavida yolu yoktur, gerekmez."""
+    ZF, PN = isk.ZF, isk.PANEL
+    ps0, ps1 = PN['s']
+    L_, zp, za = ps1 - ps0, PN['z'], ZF['z'] + isk.ARA_X9                       # panel ust yuzu, alt yuzu
+    M = Matrix.Translation(Q(0, (ps0 + ps1) / 2, zp))
+    yer = lambda u, v, z: Q(u / 10 - ZF['hw'], ZF['s'][0] + v / 10, z)
+    d = G("burun_dikme", coll)
+    g = G("nose_panel", coll, M)
+    hw_, (ke, kb) = PN['hw'], isk.PANEL_KULAK
+    g.prism([(-hw_, -L_ / 2), (hw_, -L_ / 2), (hw_, L_ / 2), (-hw_ + ke, L_ / 2), (-hw_ + ke, L_ / 2 + kb), (-hw_, L_ / 2 + kb)], -.16, 0, 'pcb_black')
+    g.box((-1.05, -.45, .1), (3.8, 1.2, .2), 'pcb_blue')                      # 0.91" OLED modulu
+    g.box((-.85, -.45, .26), (2.3, .75, .12), 'screen')
+    g.cyl((1.5, -.1, .22), .62, .44, 'alu', seg=20)                           # ana anahtar: isikli basmali dugme
+    g.cyl((1.5, -.1, .47), .46, .1, 'led_green', seg=20)
+    g.box((2.64, 0, .16), (.74, .9, .32), 'silver')                           # USB-C teshis portu: arac soluna bakar
+    g.done()
+    for i, (u, v) in enumerate(K.vida[4:]):                                   # M2,5 disi-disi 11 mm dikme: ZONE_F'ye alttan, panele ustten M2,5 x 5
+        d.cyl(yer(u, v, (ZF['z'] + za) / 2), .27, za - ZF['z'], 'brass', seg=6)
+        moduller.tutucu('g_dikme_%d' % (i + 1), 'gecme', 'burun_dikme', 'zone_F', (u / 10 - ZF['hw'], ZF['s'][0] + v / 10, ZF['z']), -Z, 'alttan M2,5 x 5, kart modulden ayriyken', 'tezgah')
+        tt.bagla(coll, 'v_burun_%d' % (i + 1), 'nose_panel', 'burun_dikme', yer(u, v, zp), -Z, 'M2.5x5', 'arac', t=.16)
+    d.done()
+    u, v = K.T.MODEL['X9']
+    c = yer(u, v, za)
+    g = G("nose_panel_port", coll)                                            # X9 erkek yarisi: 2,54 mm yalitkan + 5,84 mm pimler, asagi bakar
+    g.box(c - Z * .127, (1.52, .5, .254), 'chip')
+    for i in range(6):
+        for j in (-1, 1):
+            if (i, j) != K.x9_kesik:                                          # 12. pim kesik: kart ters cevrilirse tipali delige pim gelir
+                g.box(c + X * (.254 * (i - 2.5)) + Y * (.127 * j) - Z * .419, (.064, .064, .838), 'gold')
+    g.done()
+    moduller.tutucu('l_burun_port', 'yapistirma', 'nose_panel_port', 'nose_panel', (c.x, o.s_of(c), c.z), (0, 0, 1), 'lehim (kart altinda erkek baslik)', 'tezgah')
+    moduller.tutucu('g_x9', 'gecme', 'nose_panel_port', 'zone_F', (c.x, o.s_of(c), ZF['z'] + .851), (0, 0, 1), 'pimler sokette: 2 x 6, 2,54 mm', 'arac')
+    moduller.fis('X9', ('zone_F', (c.x, o.s_of(c), ZF['z'] + .851), (0, 0, 1)), ('nose_panel', (c.x, o.s_of(c), ZF['z'] + .851), (0, 0, -1)), 'baslik', 12, 'arac', sinif='saha', not_='kart-kart, kablosuz')
 
 
 def arka(g, coll, slots):
@@ -291,7 +348,7 @@ def arka(g, coll, slots):
         p3 = Q(sg * 6.6, isk.S_T3, z3)
         g.bar(Q(sg * 6.6, sm, kz1 - .1), Q(sg * 6.6, 48.3, z3 + .15), .5, .3, C)
         g.bar(Q(sg * 6.6, 48.3, z3 + .15), Q(sg * 6.6, isk.S_T3 - .4, z3 + .15), .9, .3, C)
-        tt.bagla(coll, 'v_arka_%d' % (i + 1), 'carrier_rear', 'frame_nodes', p3, -Z, 'M3x8', 'tezgah', t=.3, ayar='yarik +-1 mm (s)')
+        tt.bagla(coll, 'v_arka_%d' % (i + 1), 'carrier_rear', 'frame_nodes_T3', p3, -Z, 'M3x8', 'tezgah', t=.3, ayar='yarik +-1 mm (s)')
         pl = Q(sg * 7.4, sm, kz0)
         tt.bagla(coll, 'v_arka_%d' % (i + 3), 'carrier_rear', 'frame_kulak_arka', pl, -Z, 'M3x10', 'tezgah', t=kz1 - kz0, ayar='yarik +-1 mm (s)')
     ZR = tt.ZR
@@ -323,6 +380,8 @@ def arka(g, coll, slots):
         pa = Vector((sx * .95, y0, 6.4))
         tt.kulak(g, pa, -Y, None, olcu='M2', L=.35, mat=C)
         tt.bagla(coll, 'v_kamarka_%d' % (k + 3), 'kam_braket_arka', 'carrier_rear', pa, -Y, 'M2x8', 'tezgah', t=round(yb - y0, 3))
+    if moduller.OPSIYON['ir_alici']:
+        algilayici.ir_kol(kb, Mc, 'arka', ya + .30)
     kb.done()
     # sarj portu koprusu: kiristen arkaya, port kartinin iki vida gobegi
     el = o.anchors_load().get('elektronik', {})
@@ -338,32 +397,20 @@ def arka(g, coll, slots):
     fx, fs, fz = tt.FREN_VIDA
     kose_ = [(Q(sg * 12.0, 52.3, 6.9), Q(sg * 13.8, 54.5, 9.0)) for sg in (1, -1)]      # stop bandi ucu ile R1 / R4 pedi arasi: dogrudan inen kol kabuktan disari cikar
     kose_ += [(Q(sg * 5.0, 52.4, 6.9), Q(sg * 8.0, 54.5, 9.0)) for sg in (1, -1)]         # stop bandi kolu ile R2 / R3 pedi arasi: ayni neden
-    KUTU[:] = kose_ + [(Q(-2.0, s0p - 1.95, zkp - 1.0), Q(4.6, s0p + .75, zkp + 1.3)), (Q(fx - .3, fs, fz - .3), Q(fx + .3, 58.0, fz + .3)),
+    KUTU[:] = kose_ + [(Q(-2.0, s0p - 1.95, zkp - 1.0), Q(5.05, s0p + .75, zkp + 1.3)), (Q(fx - .3, fs, fz - .3), Q(fx + .3, 58.0, fz + .3)),
                (Q(fx - .3, fs, fz - .3), Q(fx + .3, fs + .3, 11.0))]         # hava freni kulagi + tornavida yolu
     sensor_pedleri(g, 'carrier_rear', agac(g, kok, led_uclari(slots, lambda s: s['chain'] == 3)))
     KUTU[:] = []
-    # ZONE_R (80 x 50 mm): perdenin on yuzunde dik; yerel X = +x, Y = z, ust yuz one (-s) bakar
+    # ZONE_R (80 x 47 mm): perdenin on yuzunde dik; yerel X = +x, Y = z, ust yuz one (-s) bakar
+    # IKI YUZLU kart (kule ile perde arasi 14 mm: dik fis sigmaz). ON yuz: yalniz tezgahta takilan iki sol fis (stop bandi, R1).
+    # ARKA yuz (perde cercevesinin icinden): X2, yuzgecler, R2-R4; aracta takilip sokulen fislerin hepsi arka servis agzindan gorunur.
     R = Matrix((X, Z, -Y)).transposed()
     cz = Q((x0 + x1) / 2, sf, (z0 + z1) / 2)
-    gk = kart(coll, "zone_R", cz, R, x1 - x0, z1 - z0)
-    mcu(gk, -1.6, .6)
-    buck(gk, 2.2, -1.4)
-    buck(gk, -.2, -1.4, .8)
-    # fisler kartin yuzunde dik, one bakar (kart dik durdugu icin kenar fisinin ustunde / yaninda kablo donusune yer yok)
-    OP = moduller.OPSIYON
-    # IKI YUZLU kart (kule ile perde arasi 14 mm: dik fis sigmaz). ON yuz: X2 (kanaldan gelir, +x'e yatik) + stop bandi (sol kenar).
-    # ARKA yuz (perde cercevesinin icinden): yuzgec, park sensorleri, sarj halkasi: bunlarin hepsi perdenin arkasina gider.
-    soket(gk, 'ZR_X2', 'mf8', (1.76, 1.2, demet.FIS['mf8']['sok'][2] / 2), X, Z)          # (1.65'ti: kablo sol ust kose vidasinin basina 0,2 mm giriyordu)
-    kenar_soket(gk, (('ZR_RL4', 'nf5', -.1),), 'x+', 4.0)
-    for ad, tip, sx_, y_ in (('ZR_X4L', 'nf6d', 1, 1.3), ('ZR_RP1', 'xh3', 1, .2), ('ZR_RP2', 'xh3', 1, -.95),
-                             ('ZR_X4R', 'nf6e', -1, 1.3)):
-        soket(gk, ad, tip, (1.6 if sx_ > 0 else -3.6, y_, -.16 - demet.FIS[tip]['sok'][2] / 2), X * sx_, -Z)
-    for ad, y_ in (('ZR_RRING', .42), ('ZR_RP3', -.3), ('ZR_RP4', -1.02)):          # sag sutun: XH dik durur (dar yuzu 6 mm)
-        soket(gk, ad, 'xh3', (-3.6, y_, -.16 - demet.FIS['xh3']['sok'][0] / 2), -X, Y)
-    kenar_soket(gk, ((('ZR_RE2', 'servo', 1.6),) if OP['hava_freni'] else ()) + ((('ZR_RE8', 'servo', .6),) if OP['sarj_kapak_servo'] else ()) + ((('ZR_RTC', 'ph4', -.5),) if OP['sht40'] else ()), 'x-', 4.0)
-    gk.done()
+    K, kose = bolge_kart(coll, "zone_R", 'R', cz, R)
+    assert abs(K.en - 10 * (x1 - x0)) < .01 and abs(K.boy - 10 * (z1 - z0)) < .01, 'ZONE_R olcusu tutucu.ZR ile uyusmuyor'
     for i, (sx, sz) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
-        p = cz + X * sx * ((x1 - x0) / 2 - .3) + Z * sz * ((z1 - z0) / 2 - .3)
+        p_ = kose(sx, sz)
+        p = cz + X * p_[0] + Z * p_[1]
         g.rod(p + Y * .16, Vector((p.x, Q(0, PS - .15, 0).y, p.z)), .2, C, seg=8)
         tt.bagla(coll, 'v_zoner_%d' % (i + 1), 'zone_R', 'carrier_rear', p, Y, 'M2.5x6', 'tezgah', t=.16)
 
@@ -385,7 +432,8 @@ def yan(g, coll, slots, sg, bvh):
             for dz_ in (-zy, 0, zy):
                 du = max(du, x0_ + (x1_ - x0_) * f_ + .45 - wall(S0 + (S1 - S0) * f_, z + dz_))
         return x0_ - du, x1_ - du
-    xu0, xu1 = wall(S0, ZU) - 1.0, wall(S1, ZU) - 1.0        # (ray_x ile iceri kaydirmak cemberlere 2,3 mm giriyordu: panel cebi bosalt.py'de)
+    RP = .76                                                  # ray ekseni ile kabuk arasi: 1,0 idi; yan kartin dik XH fisi bos modul kutusuna (|x| 10,4) girmesin diye 2,4 mm disarida
+    xu0, xu1 = wall(S0, ZU) - RP, wall(S1, ZU) - RP        # (ray_x ile iceri kaydirmak cemberlere 2,3 mm giriyordu: panel cebi bosalt.py'de)
     xl0, xl1 = wall(S0, ZL) - 1.15, wall(S1, ZL) - 1.15       # (ray_x ile iceri almak on / arka cemberlere 2,3 mm giriyor: iki kez denendi)
     a0, a1 = Q(sg * xu0, S0, ZU), Q(sg * xu1, S1, ZU)
     b0, b1 = Q(sg * xl0, S0, ZL), Q(sg * xl1, S1, ZL)
@@ -393,7 +441,7 @@ def yan(g, coll, slots, sg, bvh):
     g.bar(b0, b1, .25, .8, C)
     for a, b in ((a0, b0), (a1, b1)):
         zs = (7.2, 5.6)
-        pts = [a] + [Q(sg * (wall(o.s_of(a), z_) - 1.0), o.s_of(a), z_) for z_ in zs] + [b]
+        pts = [a] + [Q(sg * (wall(o.s_of(a), z_) - (RP if z_ > 7 else 1.0)), o.s_of(a), z_) for z_ in zs] + [b]
         for p, q in zip(pts, pts[1:]):
             g.bar(p, q, .8, .25, C)
     kok = [a0 + (a1 - a0) * t for t in (0, .25, .5, .75, 1)] + [b0 + (b1 - b0) * t for t in (0, .25, .75, 1)]          # alt rayin ortasi yan vidanin: esik kolu oradan cikmaz
@@ -422,15 +470,15 @@ def yan(g, coll, slots, sg, bvh):
     # ON kenar: X3 (ANA KART'in on kenarindan U donusuyle gelir) + on sensor (dik duran XH); ARKA kenar: arka sensor; LED lehimi alt kenarda
     sr = 1 if sg > 0 else -1
     soket(gk, 'Y%s_X3' % sd, 'nf8d' if sg > 0 else 'nf8e', (-sr * 2.25, .3, demet.FIS['nf8d']['sok'][2] / 2), -X * sr, Z)
-    # sensor fisleri kenarda degil kartin ORTASINDA sirt sirta (dik duran XH): kablo kart yuzu boyunca gider, sensore tek S ile iner
-    # (kenardayken 5 cm kabloda 5 x cap yaricap + 1.5 cm kuyruk sigmiyordu)
-    soket(gk, pf, 'xh3', (-sr * .45, -.58, demet.FIS['xh3']['sok'][0] / 2), -X * sr, Y)
-    soket(gk, pr, 'xh3', (sr * 1.3, -.58, demet.FIS['xh3']['sok'][0] / 2), X * sr, Y)
+    # sensor fisleri DIK (B3B-XH-A, 7 mm; elektrik/modul/kicad/yan_*.kicad_pcb): kablo ice dogru cikar, sensore tek S ile iner
+    for ad_, x_ in ((pf, -.05), (pr, 1.025)):
+        soket(gk, ad_, 'xh3', (sr * x_, -.535, .70), Z, Y, govde=(.99, .70, .575))
+    gk.cyl((sr * .93, .28, .51), .4, 1.02, 'cap', seg=20)                    # 220 uF, O8 x 10,2 mm
     kenar_soket(gk, (('Y%s_LED' % sd, 'lehim', -sr * 1.0),), 'y-', .9)
     gk.done()
     for i, t in enumerate((-1.9, 1.9)):
         p = cz + Y * sg * t - (Z * .62 if sg * t < 0 else Z * 0)             # on uctaki vida X3 soketinin altinda (soket govdesi tornavida ekseninin disinda)
-        g.rod(p + X * sg * .16, p + X * sg * .33, .2, C, seg=8)
+        g.rod(p + X * sg * .16, p + X * sg * .55, .2, C, seg=8)            # gobek ray kirisinin ICINDE biter: .33'te arka gobek kirise 0,1 mm kala havada kaliyordu
         tt.bagla(coll, 'v_yan_%s_%d' % (sd, i + 4), 'yan_karti_' + sd, 'carrier_side_' + sd, p, X * sg, 'M2x5', 'tezgah', t=.16)
 
 
@@ -465,7 +513,7 @@ class Taban:
         return co, n, d
 
 
-def aski(coll, g, taban, tad, p, vid, olcu='M2x6', w=.45, h=.25, m=C, maks=6.0, govde=None):
+def aski(coll, g, taban, tad, p, vid, olcu='M2x6', w=.45, h=.25, m=C, maks=6.0, govde=None, uygun=None):
     """g (dunya p noktasindan) tasiyici `tad`a kol + kokte vida. Doner: kok noktasi.
     Vida ARKADAN: basi tasiyicinin oteki yuzunde, kolun ucundaki inserte girer; tornavida tasiyicinin arkasindan gelir (onden girseydi
     tornavida ekseni cihazin govdesinden gecerdi). Kol, en yakin noktaya degil, bu sarti saglayan EN YAKIN noktaya gider:
@@ -517,7 +565,7 @@ def aski(coll, g, taban, tad, p, vid, olcu='M2x6', w=.45, h=.25, m=C, maks=6.0, 
         if c_ is None or not (.05 < c_[0] <= .6) or c_[1] > 0:
             continue
         q = hh[0] + e * c_[0]
-        if not yol_bos(q, e):
+        if (uygun is not None and not uygun(q, e)) or not yol_bos(q, e):
             continue
         en = (hh[3], hh[0].copy(), e.copy(), c_[0], q)
     if en is not None:

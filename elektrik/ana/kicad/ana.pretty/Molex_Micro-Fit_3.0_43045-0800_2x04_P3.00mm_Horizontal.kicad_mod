@@ -1,0 +1,321 @@
+(footprint "Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Molex Micro-Fit 3.0 Connector System, 43045-0800 (alternative finishes: 43045-080x), 4 Pins per row (https://www.molex.com/pdm_docs/sd/430450201_sd.pdf)")
+	(tags "connector Molex Micro-Fit_3.0 horizontal")
+	(property "Reference" "REF**"
+		(at 4.5 -10.12 0)
+		(layer "F.SilkS")
+		(uuid "25de6522-bfa6-4de5-abd4-46a51b075ff6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal"
+		(at 4.5 5.7 0)
+		(layer "F.Fab")
+		(uuid "ef997735-480e-4f39-865a-3e4b62a58d57")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ab6ea363-dcf4-4efe-a123-d0c9e81d28c7")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "869bbf80-1205-4756-b06d-b58e83c23ebe")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "KiLib_Generator" "connector/Molex"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "bd114b68-7adc-4549-a58c-964b8c2033e6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -3.685 -8.03)
+		(end -2.685 -9.03)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "bc74c77f-41c0-43b9-ae96-dc7511b15ee9")
+	)
+	(fp_line
+		(start -3.685 1.1)
+		(end -3.685 -8.03)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "194150ec-098d-4495-b485-a47a7289c682")
+	)
+	(fp_line
+		(start -2.685 -9.03)
+		(end 11.685 -9.03)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "0966e872-5122-4dbf-8b63-122855af30c5")
+	)
+	(fp_line
+		(start 11.685 -9.03)
+		(end 12.685 -8.03)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "e1b00337-e3a4-4d40-ad2d-aa412ddf4e5a")
+	)
+	(fp_line
+		(start 12.685 -8.03)
+		(end 12.685 1.1)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "484da47d-655d-4268-918c-99fd818abda8")
+	)
+	(fp_line
+		(start 12.685 1.1)
+		(end -3.685 1.1)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "900b39fa-0a19-458f-866b-a95e43464091")
+	)
+	(fp_poly
+		(pts
+			(xy -3.825 -9.17) (xy 12.825 -9.17) (xy 12.825 1.24) (xy 10 1.24) (xy 10 4) (xy -1 4) (xy -1 1.24)
+			(xy -3.825 1.24)
+		)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "ae085817-7c73-4e28-8aa6-749f8e7d2f0b")
+	)
+	(fp_line
+		(start -3.575 -7.92)
+		(end -2.575 -8.92)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "463f96db-f6e0-471e-95fc-b3fc37a184ab")
+	)
+	(fp_line
+		(start -3.575 0.99)
+		(end -3.575 -7.92)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "0c4497a0-c26e-4499-9b83-e6c3b5821a8f")
+	)
+	(fp_line
+		(start -2.575 -8.92)
+		(end 11.575 -8.92)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "591959f3-4833-4295-a3f8-7a71686b4104")
+	)
+	(fp_line
+		(start -0.75 0.99)
+		(end 0 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "ea212b9f-5a7a-4275-85d3-bec7451c5a70")
+	)
+	(fp_line
+		(start 0 0)
+		(end 0.75 0.99)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "3b3d9428-68e9-4a09-9f09-b306bc251f73")
+	)
+	(fp_line
+		(start 11.575 -8.92)
+		(end 12.575 -7.92)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "20ba0c5c-cca6-4e79-a38d-82efbc553d9a")
+	)
+	(fp_line
+		(start 12.575 -7.92)
+		(end 12.575 0.99)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "850443df-6367-42eb-ae6f-1b8401a57d37")
+	)
+	(fp_line
+		(start 12.575 0.99)
+		(end -3.575 0.99)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "597eac46-7926-4cc7-88d7-4907db570713")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 4.5 -8.22 0)
+		(layer "F.Fab")
+		(uuid "137938ae-ba8b-46b3-a95e-58aba4300fdf")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "" np_thru_hole circle
+		(at 2.16 -4.32)
+		(size 3 3)
+		(drill 3)
+		(layers "*.Cu" "*.Mask")
+		(uuid "41570941-fdaf-4e72-9768-14e4343a9ba7")
+	)
+	(pad "" np_thru_hole circle
+		(at 6.86 -4.32)
+		(size 3 3)
+		(drill 3)
+		(layers "*.Cu" "*.Mask")
+		(uuid "d75cf7d7-0241-4fec-b888-ad774f379a50")
+	)
+	(pad "1" thru_hole roundrect
+		(at 0 0)
+		(size 1.5 1.5)
+		(drill 1.02)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(roundrect_rratio 0.166667)
+		(uuid "07ce649a-4159-4d9b-b94a-f289ffc56cc5")
+	)
+	(pad "2" thru_hole circle
+		(at 3 0)
+		(size 1.5 1.5)
+		(drill 1.02)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "018b0e5a-be4a-494c-8796-79ccddc485c1")
+	)
+	(pad "3" thru_hole circle
+		(at 6 0)
+		(size 1.5 1.5)
+		(drill 1.02)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "ac578c7c-db12-422a-9b69-0ea2159c24c9")
+	)
+	(pad "4" thru_hole circle
+		(at 9 0)
+		(size 1.5 1.5)
+		(drill 1.02)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "94d45609-ee2f-4797-a8bc-82d8581e2287")
+	)
+	(pad "5" thru_hole circle
+		(at 0 3)
+		(size 1.5 1.5)
+		(drill 1.02)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "a4b4583b-b583-4d7e-b384-dfc9e1104a67")
+	)
+	(pad "6" thru_hole circle
+		(at 3 3)
+		(size 1.5 1.5)
+		(drill 1.02)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "7f32a91c-d1d0-4b6c-a39c-bf1ab2128ea3")
+	)
+	(pad "7" thru_hole circle
+		(at 6 3)
+		(size 1.5 1.5)
+		(drill 1.02)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "96434e36-281a-4a9b-a13a-64f081a26b02")
+	)
+	(pad "8" thru_hole circle
+		(at 9 3)
+		(size 1.5 1.5)
+		(drill 1.02)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "2a339dba-2ecb-47d2-a14c-d8c663b1d2c8")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Connector_Molex.3dshapes/Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

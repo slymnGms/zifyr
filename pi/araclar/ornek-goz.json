@@ -1,0 +1,15 @@
+{
+  "_not": "ÖRNEK: yalnız kamera (Göz paketi). Araç kendi kumandasıyla sürülür, elektroniğine dokunulmaz; bu sunucu motora hiç komut üretmez. ÖRNEK DEĞER yazan sayıları ölçüp değiştir (README.md).",
+  "kimlik": {"ad": "Örnek araç (göz)", "sinif": "B", "olcek": "1:10"},
+  "donanim": {"kartlar": [], "kamera": {"on": true, "arka": false}, "teker_hizi": false, "imu": false, "gps": false,
+              "pil_olcumu": false, "sarj": false, "isik": []},
+  "_drive": "yok: sürüş çıkışı yoktur, telefondan ya da koldan ne gelirse gelsin.",
+  "drive": "yok",
+  "_geometry": "ÖRNEK DEĞER, cetvelle ölç (m). Yalnız görüntüdeki çizgiler için.",
+  "geometry": {"wheelbase_m": 0.257, "front_m": 0.345, "rear_m": 0.085, "half_width_m": 0.145, "body_half_m": 0.095, "max_steer_deg": 25, "v_full_mps": 8.0},
+  "sonars": [],
+  "camera": "auto",
+  "rear_camera": "",
+  "_konfor": "ÖRNEK DEĞER: ön kameranın yeri (açıklaması ornek-kamera.json'da).",
+  "konfor": {"cizgi": {"kalibre": false, "on": {"y": 0.12, "z": 0.10, "egim": 7.0, "fov": 66.0}}}
+}

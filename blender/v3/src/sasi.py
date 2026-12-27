@@ -31,12 +31,14 @@ MOTOR_LANE_X = 6.35            # motor kablo yolu (motorun sol yani, yan koruman
 MOTOR_TAB_DZ = (-.85, -.2, .45)  # uc faz ucu (alt, orta, ust): yol yukseklikleri CZ + dz
 TOWER_OFF = 2.2               # kule, aksin bu kadar onunde (on) / arkasinda (arka)
 ARM_IN = (3.3, 2.15)          # alt salincak ic mentesesi (x, z)
-ARM_OUT = (10.55, 2.9)        # dis pim
+# Tekerin x'ine bagli dort olcu iz genisliginden turer: kit gelince yalniz ortak.KIT['track'] degisir (baski.md, 'Iz genisligi')
+ARM_OUT = (round(o.KINGPIN_X - .45, 4), 2.9)        # dis pim
+DK = o.KINGPIN_X - 11.0       # tasiyici / mafsal parcalari izle birlikte kayar
 ARM_L = ARM_OUT[0] - ARM_IN[0]
 SHOCK_TOP = (5.0, 10.3)       # kule uzerindeki ust baglanti (x, z)
-SHOCK_BOT = (9.0, 3.35)       # salincak uzerindeki alt baglanti
+SHOCK_BOT = (round(o.KINGPIN_X - 2.0, 4), 3.35)       # salincak uzerindeki alt baglanti
 ULINK_IN = (3.7, 7.25)
-ULINK_OUT = (10.45, 7.15)
+ULINK_OUT = (round(o.KINGPIN_X - .55, 4), 7.15)
 ALT_KULAK_Z = o.TUB_Z + .32         # alt panel (2 mm) + 1.2 mm gobek: insertli kulaklarin alt yuzu
 PIL_S0 = 19.45                # pilin on yuzu: arkada ana disliye (s 33.65) 3 mm, onde direksiyon servosuna 8 mm
 BATT = dict(x=(-7.0, -2.3), s=(PIL_S0, PIL_S0 + K['lipo'][1]), z=(o.TUB_TOP + 0.3, o.TUB_TOP + 0.3 + K['lipo'][2]))
@@ -45,9 +47,10 @@ SERVO_C = (-3.3, 17.6)        # servo ENINE yatar (uzun kenari x boyunca): boyun
 XT_X, XT_Z = 9.0, 6.5         # pil XT60 soketi (giris karti): agiz arkaya bakar
 P2_X = 7.15                   # anahtar -> dagitim guc yolu (sol yan korumanin ustu)
 DIST = dict(x=(3.5, 7.6), s=(15.9, 18.3), z=2.9, kat=(4.4, 17.0), q=(6.4, 16.6))   # dagitim karti (ust yuz z)
-HALL_Z = 3.75
+HALL_X = -1.25                 # hall sensoru: yuzu eksenden 9,5 mm; miknatis kosesi 7,9 mm yaricapta doner (bosluk ~1,6 mm, makaronla ~1,1)
 KART = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../elektrik/kicad/model.json')))      # guc kartinin gercek yerlesimi: elektrik/kicad/modele.py yazar (cm, x / s)
 SV1_Z = 3.6                   # direksiyon servosu kablo cikisi = sag yoldaki serit yuksekligi
+PIL_DIL = .30                 # besigin arka dili pilin arka yuzunden bu kadar geri uzar
 XT_S = 31.8                   # XT60 + anahtar braketi (sol kapagin arkasi)
 CORNERS = (('FL', 1, True), ('FR', -1, True), ('RL', 1, False), ('RR', -1, False))
 
@@ -60,20 +63,73 @@ def pil_yolu():
     xm, h = (x0 + x1) / 2, z1 - z0
     son = 50.0
     poz = [dict(aci=0.0, p=[xm, s1, z0])]
-    for a_ in (3, 6, 10, 15, 20, 25, 30, 35, 40, 45, son):                      # kaldirma: arka-ust kose s1 - 1 mm'de kalir
+    # once on mandal cozulur ve on uc kalkar (besik on duvari asana kadar yerinde doner), sonra one kayinca arka dil yuvasindan cikar
+    for a_, k_, h_ in ((1.5, .04, 0), (2.2, .04, .005), (3, .10, .01), (4.5, .20, .04), (6, .31, .28 + PIL_DIL * .105)):
+        poz.append(dict(aci=float(a_), p=[xm, s1 - k_, z0 + h_]))
+    for a_ in (10, 15, 20, 25, 30, 35, 40, 45, son):                         # kaldirma: arka-ust kose s1 + 1,6 mm'de kalir (ana disliye 2,4 mm)
         t = math.radians(a_)
-        poz.append(dict(aci=float(a_), p=[xm, s1 - .1 - h * math.sin(t), z0 + min(.25, .05 * a_)]))
+        poz.append(dict(aci=float(a_), p=[xm, s1 + .16 - h * math.sin(t), z0 + .28 + PIL_DIL * math.sin(t)]))
     t = math.radians(son)
     ps, pz = poz[-1]['p'][1:]
     for k in range(1, 9):                                                      # cekme: 50 derece egik eksen boyunca 16 cm
         poz.append(dict(aci=son, p=[xm, ps - 2.0 * k * math.cos(t), pz + 2.0 * k * math.sin(t)]))
     p0 = [round(c, 3) for c in poz[0]['p']]
     poz = [dict(d=[round(a - b, 3) for a, b in zip(q['p'], p0)], eksen=[1, 0, 0], aci=round(-q['aci'], 1), merkez=p0) for q in poz]
-    return dict(kontrol=dict(hood_mid=1.0), dugum=['battery_lipo', 'pil_kayis'], esnek=['kb_pil_', 'fis_pil_', 'klips_pil_'], pozlar=poz,
-                once=['J_BAT', 'J_BAL', 'J_NTC'], tutma=dict(kayis_ucu=[round(xm - .4, 3), s0, 8.8], yon=[0, -.64, .77]),
+    return dict(kontrol=dict(hood_mid=1.0), dugum=['battery_lipo', 'pil_kayis', 'pil_besik', 'pil_mandal', 'pil_kilif'], yay=dict(parca='pil_mandal', karsi='battery_tray', aci=3.0), esnek=['kb_pil_', 'fis_pil_', 'klips_pil_'], pozlar=poz,
+                once=['J_BAT', 'J_BAL', 'J_NTC'], tutma=dict(kayis_ucu=[round(xm, 3), round(s0 - .23, 3), 8.8], yon=[0, -.64, .77]),
                 birim='cm, derece', eksen_takimi='model (x sol +, s burundan kuyruga, z yukari); Blender y = s - 28.8, donus yonu ayni (sag el)',
                 not_='Oturus pozundan disari dogru. Parca merkez cevresinde eksen ekseninde aci derece doner, sonra d kadar otelenir: T(d) @ T(merkez) @ R(eksen, aci) @ T(-merkez). '
-                     'Eksi aci = on uc (burun tarafi) yukari. kontrol = acik kapak; once = once cekilecek fisler. Pil kayisin sari dilinden tutulup onu kaldirilir.')
+                     'Eksi aci = on uc (burun tarafi) yukari. kontrol = acik kapak; once = once cekilecek fisler. Pil iki sari koldan tutulur: kollar birbirine sikilinca on mandal cozulur, onu kaldirilir. yay = donus aci dereceye varana kadar esneyip gecen mandal cifti.')
+
+
+MAN_X = -4.65                                     # on mandalin ortasi
+DIL_X = (-6.30, -4.70)                            # arka dil: pilin ortasindan (x -4,65) disarida, ters takilamaz
+
+
+def KEMER_S(bs):
+    return bs[0] + 3.0, bs[1] - 4.6
+
+
+def _yz(g, nokta, x0, x1, m):
+    """(s, z) cokgeni x boyunca uzatilir."""
+    a = [g.bm.verts.new(Q(x0, s, z)) for s, z in nokta]
+    b = [g.bm.verts.new(Q(x1, s, z)) for s, z in nokta]
+    n, mi = len(a), g.mi(m)
+    y = [g.bm.faces.new(a[::-1]), g.bm.faces.new(b)] + [g.bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i])) for i in range(n)]
+    for f in y:
+        f.material_index = mi
+    bmesh.ops.recalc_face_normals(g.bm, faces=y)
+
+
+def pil_besigi(coll, bx, bs, bz):
+    """Tek baski PETG (STL'de iki nesne birlesir): taban + on plaka + arka dudak ve dil; on yuzde yayli mandal + sari kol."""
+    x0, x1 = -6.33, bx[1] - .05                                              # yan korumanin (x -6,4, ust yuz z 1,75) icinde
+    alt = o.TUB_TOP + .155                                                      # tablanin 0,05 mm ustu
+    g = G("pil_besik", coll)
+    ks = [c for s in KEMER_S(bs) for c in (s - 1.05, s + 1.05)]
+    kenar = [bs[0] - .12, *ks, bs[1] + .08]
+    prof = [(kenar[0], alt)]
+    for a, b in zip(ks[::2], ks[1::2]):                                         # kemer oluklari: taban orada 0,3 mm daha ince degil, 0,7 mm yukarida
+        prof += [(a, alt), (a, bz[0] - .03), (b, bz[0] - .03), (b, alt)]
+    prof += [(kenar[-1], alt), (kenar[-1], bz[0] + .6), (bs[1], bz[0] + .6), (bs[1], bz[0]), (bs[0], bz[0]), (bs[0], bz[1] - .06), (kenar[0], bz[1] - .06)]
+    _yz(g, prof, x0, x1, 'petg_frame')
+    _yz(g, [(bs[1] + .02, alt + .04), (bs[1] + PIL_DIL - .06, alt + .04), (bs[1] + PIL_DIL, alt + .09), (bs[1] + PIL_DIL, alt + .24), (bs[1] + PIL_DIL - .05, alt + .275), (bs[1] + .02, alt + .275)], *DIL_X, 'petg_frame')
+    g.done()
+    g = G("pil_mandal", coll)
+    # Kiskac: iki kol orta omurgaya 3,5 mm yuksek boyunla bagli. Ustte sikilinca (kol basina 2,5 mm) altta tirnaklar disari acilir (1,3 mm).
+    # Pil ziplarsa dudak tirnagi asagi iter, boyun kolu ICERI dondurur: yuk altinda daha siki kapanir.
+    ya, yb, uc = bs[0] - .32, bs[0] - .14, o.TUB_TOP + .43
+    def kutu(xa, xb, za, zb, m='petg_frame', sa=ya, sb=yb):
+        xa, xb = sorted((xa, xb))
+        g.box(Q((xa + xb) / 2, (sa + sb) / 2, (za + zb) / 2), (xb - xa, sb - sa, zb - za), m)
+    kutu(MAN_X - .30, MAN_X + .30, 3.4, 5.0, sb=bs[0] - .10)                       # omurga: on plakaya kaynar
+    for sg in (1, -1):
+        kutu(MAN_X + sg * .29, MAN_X + sg * 1.16, 4.10, 4.45)                       # boyun (yay)
+        kutu(MAN_X + sg * 1.15, MAN_X + sg * 1.50, uc - .22, 6.2)                   # kol
+        kutu(MAN_X + sg * .87, MAN_X + sg * 1.16, uc - .20, uc)                     # tirnak: dudagin 0,2 mm altinda, 1,3 mm icerde
+        kutu(MAN_X + sg * 1.15, MAN_X + sg * 1.50, 6.19, 8.8, 'xt60')
+        kutu(MAN_X + sg * 1.12, MAN_X + sg * 1.62, 8.0, 8.98, 'xt60', sa=ya - .10, sb=yb + .25)       # parmak basi
+    g.done()
 
 
 def axle_s(front):
@@ -98,9 +154,9 @@ def pivots(name, sg, front):
         ulink_in=Q(sg * ULINK_IN[0], s - ds * 0.9, ULINK_IN[1]),
         ulink_out=Q(sg * ULINK_OUT[0], s - ds * 0.9, ULINK_OUT[1]),
         bone_in=Q(sg * 3.35, s, SH),
-        bone_out=Q(sg * 10.2, s, o.WHEEL_R),
+        bone_out=Q(sg * (10.2 + DK), s, o.WHEEL_R),
         tie_in=Q(sg * 2.9, s + 3.1, 5.3),
-        tie_out=Q(sg * 10.1, s + 2.2, 5.3),
+        tie_out=Q(sg * (10.1 + DK), s + 2.2, 5.3),
     )
 
 
@@ -208,8 +264,8 @@ def arm(coll, name, sg, front):
     s_c = axle_s(front)
     g = G(name, coll)
     y0 = s_c - o.HL
-    pts = [(sg * 3.62, y0 - 2.7), (sg * 3.62, y0 + 2.7), (sg * 6.5, y0 + 1.9), (sg * 10.9, y0 + 1.15),
-           (sg * 10.9, y0 - 1.15), (sg * 6.5, y0 - 1.9)]
+    pts = [(sg * 3.62, y0 - 2.7), (sg * 3.62, y0 + 2.7), (sg * 6.5, y0 + 1.9), (sg * (10.9 + DK), y0 + 1.15),
+           (sg * (10.9 + DK), y0 - 1.15), (sg * 6.5, y0 - 1.9)]
     if sg < 0:
         pts = pts[::-1]
     # egik salincak: ic uc ARM_IN, dis uc ARM_OUT yuksekliginde
@@ -234,21 +290,21 @@ def upright(coll, name, sg, front):
     """Tasiyici (C hub / arka hub): duseyde tekerle birlikte hareket eder."""
     s_c = axle_s(front)
     g = G(name, coll)
-    x = sg * 10.55
+    x = sg * (10.55 + DK)
     if front:                                                                  # C tasiyici: ince govde + ust/alt kulak, mafsal arada doner
-        g.box(Q(sg * 9.55, s_c, 5.0), (.4, 2.6, 4.9), 'plastic')
-        g.box(Q(sg * 10.4, s_c, 7.12), (2.1, 2.2, .5), 'plastic')
-        g.box(Q(sg * 10.4, s_c, 2.9), (2.1, 2.6, .6), 'plastic')
+        g.box(Q(sg * (9.55 + DK), s_c, 5.0), (.4, 2.6, 4.9), 'plastic')
+        g.box(Q(sg * (10.4 + DK), s_c, 7.12), (2.1, 2.2, .5), 'plastic')
+        g.box(Q(sg * (10.4 + DK), s_c, 2.9), (2.1, 2.6, .6), 'plastic')
     else:
         g.box(Q(x, s_c, 5.0), (1.0, 2.6, 4.9), 'plastic')
         g.box(Q(x, s_c, 2.9), (1.2, 3.0, .9), 'plastic')
-    g.box(Q(sg * 10.45, s_c - (.9 if front else -.9), 7.2), (1.0, 1.0, .7), 'plastic')    # ust rot kulagi
+    g.box(Q(sg * (10.45 + DK), s_c - (.9 if front else -.9), 7.2), (1.0, 1.0, .7), 'plastic')    # ust rot kulagi
     if front:
         g.rod(Q(sg * o.KINGPIN_X, s_c, 2.7), Q(sg * o.KINGPIN_X, s_c, 7.4), .17, 'steel')  # kingpin
     else:
-        g.cyl(Q(sg * 10.9, s_c, o.WHEEL_R), 1.1, 1.3, 'alu', d=X, seg=20)                  # rulman yuvasi
-        g.rod(Q(sg * 10.2, s_c, o.WHEEL_R), Q(sg * 12.75, s_c, o.WHEEL_R), .4, 'steel')    # aks
-        g.cyl(Q(sg * 11.95, s_c, o.WHEEL_R), .98, .7, 'red_alu', d=X, seg=6)               # 17 mm alti kose
+        g.cyl(Q(sg * (10.9 + DK), s_c, o.WHEEL_R), 1.1, 1.3, 'alu', d=X, seg=20)                  # rulman yuvasi
+        g.rod(Q(sg * (10.2 + DK), s_c, o.WHEEL_R), Q(sg * (12.75 + DK), s_c, o.WHEEL_R), .4, 'steel')    # aks
+        g.cyl(Q(sg * (o.KINGPIN_X + .95), s_c, o.WHEEL_R), .98, .7, 'red_alu', d=X, seg=6)               # 17 mm alti kose
     return g.done()
 
 
@@ -256,12 +312,12 @@ def knuckle(coll, name, sg):
     """On direksiyon mafsali: kingpin etrafinda doner."""
     s_c = o.FRONT_AXLE_S
     g = G(name, coll)
-    g.box(Q(sg * 11.05, s_c, o.WHEEL_R), (0.9, 2.0, 3.3), 'alu')
-    g.cyl(Q(sg * 11.3, s_c, o.WHEEL_R), 1.05, 1.1, 'alu', d=X, seg=20)
-    g.rod(Q(sg * 10.3, s_c, o.WHEEL_R), Q(sg * 12.75, s_c, o.WHEEL_R), .4, 'steel')
-    g.cyl(Q(sg * 11.95, s_c, o.WHEEL_R), .98, .7, 'red_alu', d=X, seg=6)
+    g.box(Q(sg * (11.05 + DK), s_c, o.WHEEL_R), (0.9, 2.0, 3.3), 'alu')
+    g.cyl(Q(sg * (11.3 + DK), s_c, o.WHEEL_R), 1.05, 1.1, 'alu', d=X, seg=20)
+    g.rod(Q(sg * (10.3 + DK), s_c, o.WHEEL_R), Q(sg * (12.75 + DK), s_c, o.WHEEL_R), .4, 'steel')
+    g.cyl(Q(sg * (o.KINGPIN_X + .95), s_c, o.WHEEL_R), .98, .7, 'red_alu', d=X, seg=6)
     p = pivots(name, sg, True)['tie_out']
-    g.bar(Q(sg * 10.9, s_c + .6, 5.3), p, .7, .4, 'alu')                        # direksiyon kolu
+    g.bar(Q(sg * (10.9 + DK), s_c + .6, 5.3), p, .7, .4, 'alu')                        # direksiyon kolu
     g.cyl(p, .3, .5, 'plastic2', seg=10)
     return g.done()
 
@@ -354,6 +410,11 @@ def build(coll):
         d = (b - a).normalized()
         for p in (a + d * .5, b - d * .5):
             g.cyl(p, .58, 1.1, 'steel', d=d, seg=12)
+    p = a + d * ((Q(0, SPUR_S + 1.95, 0).y - a.y) / d.y)                         # hiz sensorunun iki miknatisi (4 x 2 mm), arka cikis kupasinda karsilikli
+    k = d.cross(X).normalized()
+    A['hall_mil'] = p
+    for i in (1, -1):
+        g.cyl(p + k * (i * .66), .2, .2, 'magnet', d=k, seg=16)
     g.done()
 
     # ---------------- motor ----------------
@@ -431,7 +492,8 @@ def build(coll):
         tip = 10.25 if i < 2 else 10.556                                        # direk iskelet dugumunun (T1 / T3) altinda biter
         if i < 2:
             g.cyl(Q(x, s, base - .06), .6, .12, 'plastic2', seg=12)              # taban difin ustune oturur
-        g.rod(Q(x, s, base), Q(x, s, tip), .3, 'plastic2', seg=12)
+        g.rod(Q(x, s, base), Q(x, s, 7.9), .32, 'plastic2', seg=12)              # altta ust rot / diferansiyel kutusu var: dar
+        g.rod(Q(x, s, 7.8), Q(x, s, tip), .5, 'plastic2', seg=16)                # ustte O10: insertin cevresinde 3 mm et. Icinden M3 gijon gecer (baski.md, tools/dayanim.py)
         g.cyl(Q(x, s, base + .2), .6, .4, 'plastic2', seg=12)
         g.cyl(Q(x, s, tip - .25), .2, .5, 'brass', seg=10)                     # M3 pirinc gomme somun: iskelet buraya vidalanir
         g.done()
@@ -453,27 +515,37 @@ def build(coll):
     soket(g, 'batt_out', 'lehim', Q(cen.x, bs[1] + .3, bz[1] - .9), Y, Z, ciz=False)
     g.done()
     g = G("battery_tray", coll)
-    for a_, b_, h_ in ((bs[0] - .3, bs[0] + 1.75, .22), (bs[0] + 1.75, bs[1] + .3, .3)):        # onde 0.8 mm alcak: cekme kayisinin pil altina donen ucu buraya oturur
-        g.box(Q((-6.35 + bx[1] + .14) / 2, (a_ + b_) / 2, o.TUB_TOP + h_ / 2), (bx[1] + .14 + 6.35, b_ - a_, h_), 'plastic')      # yan korumanin (x -6.4) icinde kalir
-    for s, zt in ((bs[0] - .3, .65), (bs[1] + .3, 1.3)):                          # on duvar alcak: on uc 7 mm kalkinca ustunden gecer
-        g.box(Q(cen.x, s, o.TUB_TOP + .1 + zt / 2), (bx[1] - bx[0] + .5, .2, zt), 'plastic')
+    tt_ = o.TUB_TOP + .15                                                       # tabla 1,5 mm; besigin tabani 1,5 mm: pilin yuksekligi degismez
+    g.box(Q((-6.35 + bx[1] + .14) / 2, (bs[0] - .4 + bs[1] + .3) / 2, (o.TUB_TOP + tt_) / 2), (bx[1] + .14 + 6.35, bs[1] - bs[0] + .7, tt_ - o.TUB_TOP), 'plastic')      # yan korumanin (x -6.4) icinde kalir
+    w_ = bx[1] - bx[0] + .5
+    # on duvar alcak (on uc 5 mm kalkinca ustunden gecer): ortada T dudak, icte dayama (dista yok: tabla x -6,35'te biter, mandal kolu orada disari acilir); mandal tirnaklari dudagin altina iki yandan girer
+    for xa, xb, za, zb in ((MAN_X + 1.75, MAN_X + 2.35, 0, .65), (MAN_X - .72, MAN_X + .72, 0, .65), (MAN_X - 1.0, MAN_X + 1.0, .45, .65)):
+        g.box(Q((xa + xb) / 2, bs[0] - .24, o.TUB_TOP + (za + zb) / 2), (xb - xa, .16, zb - za), 'plastic')
+    d0, d1 = bs[1] + .2, bs[1] + .4                                                       # arka duvar: dil penceresi pilin DIS yarisinda, besik ters oturmaz
+    p0, p1 = DIL_X[0] - .05, DIL_X[1] + .05
+    xk = -6.35                                                                            # yan korumanin dudagi (x -6,4, plakadan 2,5 mm yuksek) ustunde duvar 3 mm yukaridan baslar
+    for xa, xb, za, zb in ((cen.x - w_ / 2, xk + .01, .3, 1.4), (p1, cen.x + w_ / 2, 0, 1.4), (p0 - .01, p1 + .01, .45, 1.4)):
+        g.box(Q((xa + xb) / 2, (d0 + d1) / 2, o.TUB_TOP + (za + zb) / 2), (xb - xa, d1 - d0, zb - za), 'plastic')
     g.box(Q(bx[1] + .105, 21.0, o.TUB_TOP + .45), (.07, 3.0, .7), 'plastic')       # ic konum dili yalniz onde: ilk kalkan uc burasi, arkada dar gecis bos kalir
     g.done()
-    # ---------------- pil kayisi: pille BIRLIKTE cikar. Iki kemer (tablanin yan kancalarina cirt) + on yuzun altindan gecen
-    # cekme kayisi; ucu kat levhasi agzindan yukari cikar, kaput acilinca ilk tutulan yer burasidir.
-    g = G("pil_kayis", coll)
+    # ---------------- pil besigi: pille BIRLIKTE cikar (her yedek pilin kendi besigi). Tezgahta iki cirt kemerle pile baglanir; aracta
+    # arka dil duvardaki pencereye girer, on mandal tablanin T dudagi altina oturur. Iki sari kol hem mandali cozer hem pili tasir.
+    pil_besigi(coll, bx, bs, bz)
     kt = .06
-    for s in (bs[0] + 3.0, bs[1] - 4.6):                                        # arka kemer orta diferansiyel yatagindan (s 29.85) once
+    g = G("pil_kayis", coll)
+    for s in KEMER_S(bs):                                                       # arka kemer orta diferansiyel yatagindan (s 29.85) once
         g.box(Q(cen.x, s, bz[1] + .03 + kt / 2), (bx[1] - bx[0] + 2 * kt, 2.0, kt), 'velcro')
+        g.box(Q((-6.33 + bx[1] + kt) / 2, s, bz[0] - .035 - kt / 2), (bx[1] + kt + 6.33, 2.0, kt), 'velcro')      # altta besik tabaninin oluguna yatar
+        g.box(Q((bx[0] - kt - 6.30) / 2, s, bz[0] - .018), (-6.30 - bx[0] + kt, 2.0, .036), 'velcro')             # yan korumanin ustunden disari doner
         for xe in (bx[0] - kt / 2, bx[1] + kt / 2):
-            g.box(Q(xe, s, (bz[0] + bz[1]) / 2 + .45), (kt, 2.0, bz[1] - bz[0] - .85), 'velcro')
-    kx = cen.x - .4
-    g.box(Q(kx, bs[0] - kt / 2, (bz[0] + 8.8) / 2), (2.0, kt, 8.8 - bz[0]), 'xt60')          # on yuz + cekme dili (sari: ilk bakista gorunur)
-    g.box(Q(kx, bs[0] + .8, bz[0] - kt / 2 + .01), (2.0, 1.6, kt), 'xt60')                     # pilin altina donen 16 mm: kaldirma kuvvetini tasir
-    g.cyl(Q(kx, bs[0] - kt / 2, 8.8), .16, 2.0, 'xt60', d=X, seg=10)                          # dilin ucu: parmak takilan kalin dikis
+            g.box(Q(xe, s, (bz[0] + bz[1]) / 2), (kt, 2.0, bz[1] - bz[0] + .07), 'velcro')
     g.done()
-    moduller.tutucu('c_pil_kayis', 'gecme', 'pil_kayis', 'battery_lipo', (kx, bs[0] - .01, (bz[0] + bz[1]) / 2), (0, 1, 0), 'iki kemer pilin cevresinde, cekme dili on yuzde', 'tezgah')
-    A['pil'] = dict(x=list(bx), s=list(bs), z=list(bz), kayis_ucu=[kx, bs[0], 8.8])
+    moduller.tutucu('c_pil_kayis', 'gecme', 'pil_kayis', 'battery_lipo', (cen.x, bs[0] + 3.0, bz[1]), (0, 0, 1), 'iki cirt kemer: pil + besik', 'tezgah')
+    moduller.tutucu('c_pil_besik', 'gecme', 'pil_besik', 'battery_lipo', (cen.x, bs[0] - .01, (bz[0] + bz[1]) / 2), (0, 1, 0), 'iki cirt kemerle pile bagli', 'tezgah')
+    moduller.tutucu('b_pil_mandal', 'yapistirma', 'pil_mandal', 'pil_besik', (MAN_X, bs[0] - .12, 4.3), (0, 1, 0), 'besikle tek baski', 'tezgah')
+    moduller.tutucu('g_pil_mandal', 'gecme', 'pil_mandal', 'battery_tray', (MAN_X + .85, bs[0] - .24, o.TUB_TOP + .43), (0, 0, 1), 'yayli kiskac mandal: iki sari kolu sik, kaldir', 'arac', yay_aci=3.0)
+    moduller.tutucu('g_pil_dil', 'gecme', 'pil_besik', 'battery_tray', ((DIL_X[0] + DIL_X[1]) / 2, bs[1] + .25, o.TUB_TOP + .4), (0, 1, 0), 'arka dil tabla penceresinde', 'arac')
+    A['pil'] = dict(x=list(bx), s=list(bs), z=list(bz), kayis_ucu=[cen.x, bs[0] - .23, 8.8])
 
     # ---------------- ESC ----------------
     g = G("esc", coll)
@@ -520,30 +592,40 @@ def build(coll):
     for wx in WX:
         g.box(Q(wx, 29.8, (o.TUB_TOP + gz - .46) / 2), (.3, 6.8, gz - .46 - o.TUB_TOP), PB)          # iki dik duvar (aralari motor kablo kanali)
         if wx > 4:
-            g.box(Q(wx + .5, 29.8, o.TUB_TOP + .15), (1.3, 6.8, .3), PB)                              # ayak
+            g.box(Q(wx, 29.6, o.TUB_TOP + .15), (.44, 6.4, .3), PB)                                   # duvar dibi; plaka x 6,5'te biter, yan korumanin dudagi x 6,4'te baslar
+            for a_, b_ in ((26.8, 28.25), (30.65, 31.75)):                                            # ayaklar ICERI bakar: vidalar metal plakada (disarida plastik yan korumaya denk geliyordu)
+                g.box(Q(5.65, (a_ + b_) / 2, o.TUB_TOP + .15), (.95, b_ - a_, .3), PB)
         else:                                                                                         # sol ayak orta diferansiyelin on yatagini (s 29.35-29.85) atlar
             for a_, b_ in ((26.4, 29.1), (30.45, 33.2)):
                 g.box(Q(wx - .5, (a_ + b_) / 2, o.TUB_TOP + .15), (1.3, b_ - a_, .3), PB)
-        g.box(Q(wx - (.55 if wx < 4 else -1.30), 34.9, gz - .48), (.5, 3.9, .16), PB)                # motorun ustune uzanan kol: kartin 2,4 mm altinda (motor flansi z 6.45: 0,5 mm pay)
-    g.box(Q(6.45, 34.5, gz - .48), (2.2, .8, .16), PB)                                                # arka vidalarin koprusu
-    FV = [(2.25, 26.85), (2.25, 32.6), (6.65, 26.9), (6.9, 32.75)]                                    # sasiye 4 x M3: tornavida tabladaki D6.8 deliklerden iner
+        sb = 36.85 if wx < 4 else 35.8                                                                # sag kol F0 saplama ignelerinin (s 36,0'dan sonra, kart altindan 1,9 mm) onunde biter
+        g.box(Q(wx - (.55 if wx < 4 else -1.30), (32.95 + sb) / 2, gz - .48), (.5, sb - 32.95, .16), PB)         # motorun ustune uzanan kol: kartin 2,4 mm altinda (motor flansi z 6.45: 0,5 mm pay)
+    g.box(Q(6.45, 34.465, gz - .48), (2.2, .73, .16), PB)                                             # arka vidalarin koprusu; arka kenari s 34,83: RS1 (3 mm yuksek, kartin altinda) ile arasi 1,5 mm
+    FV = [(2.25, 26.85), (2.25, 32.6), (5.6, 27.65), (5.6, 31.2)]                                    # sasiye 4 x M3: tornavida tabladaki D6.8 deliklerden iner
     # tabla ortasi acik cerceve: X0, F1, F3 ve on fislerin lehim uclari (1,9 mm) ile alt yuzdeki parcalar icin (elektrik/yerlesim/yerlesim.py PENCERE ile ayni)
     DIS = [(1.7, 26.4), (7.7, 26.4), (7.7, 33.2), (5.35, 33.2), (5.35, 32.2), (5.95, 32.2), (5.95, 30.3), (7.5, 30.3), (7.5, 29.2), (5.95, 29.2), (5.95, 28.45), (7.05, 28.45), (7.05, 27.35),
            (5.95, 27.35), (5.95, 27.25), (2.45, 27.25), (2.45, 28.2), (2.95, 28.2), (2.95, 32.2), (4.1, 32.2), (4.1, 33.2), (1.7, 33.2)]
+    # sag arka vida motorun YANINDA: 1,6 mm'lik kolun altina kaburga + duvara baglayan perde (kol tek basina X0 / XT60 kuvvetinde egiliyordu)
+    g.box(Q(7.55, (33.2 + 35.8) / 2, gz - 1.0), (.3, 2.6, .9), PB)
+    g.box(Q(6.85, 33.35, gz - 1.3), (1.7, .3, 1.7), PB)
     PEN = [(1.85, 2.55, 28.35, 30.3), (1.85, 2.55, 31.8, 32.2), (6.35, 7.5, 31.8, 32.35)]
-    alt_taban.levha(g, [(x_, s_ - HLs) for x_, s_ in DIS], [alt_taban.daire(vx, vs - HLs, .34) for vx, vs in FV] + [alt_taban.dik(a_, b_, c_ - HLs, d_ - HLs) for a_, b_, c_, d_ in PEN], gz - .46, gz - .30, PB)
+    alt_taban.levha(g, [(x_, s_ - HLs) for x_, s_ in DIS], [alt_taban.daire(vx, vs - HLs, .34) for vx, vs in FV[:2]] + [alt_taban.dik(a_, b_, c_ - HLs, d_ - HLs) for a_, b_, c_, d_ in PEN], gz - .46, gz - .30, PB)
     VG = [tuple(v) for v in KART['vida']]              # arka iki vida fislerin ve ana sigortanin onunde: ustten acik
     for i, (vx, vs) in enumerate(VG):
         g.cyl(Q(vx, vs, gz - .16 - .15), min(.3, gx1 - vx), .3, PB, seg=8)                                           # kart direkleri (alt bosluk 3 mm)
         if i == KART['pim']:                                                                           # kopru telinin alti: vida yerine konumlama pimi (kart deligi O3,2)
             g.cyl(Q(vx, vs, gz - .09), .145, .28, PB, seg=12)
-        else:
-            g.cyl(Q(vx, vs, gz - .16 - .2), .2, .4, 'brass', seg=8)
+        else:                                                                                          # insert tablanin ALTINDAKI kalin gobekte (cidar 2,2 mm); ustteki 3 mm direk yalniz dayama
+            g.cyl(Q(vx, vs, gz - .67), .42, .46, PB, seg=14)
+            g.cyl(Q(vx, vs, gz - .698), .2, .4, 'brass', seg=10)
     for px, ps in tt.X0_PIM:                                                                           # iki konik kilavuz pim (O5 mm), ucu tt.X0_PIM_UC
         xa = gx0 if px < gx0 else gx1
         g.box(Q((xa + px) / 2, ps, gz - (.21 if px < gx0 else .38)), (abs(px - xa) + .6, .9, .10 if px < gx0 else .14), PB)        # sol dil orta diferansiyelin ust plakasinin (z 6.78) ustunden gecer
         g.cyl(Q(px, ps, (gz - .3 + tt.X0_PIM_UC - .8) / 2), .25, tt.X0_PIM_UC - .8 - gz + .3, 'steel', seg=12)
         g.cyl(Q(px, ps, tt.X0_PIM_UC - .4), .25, .8, 'steel', seg=12, r2=.1)
+    for d0, d1 in ((2.50, 3.02), (5.95, 6.45)):                              # sokum iticilerinin dayamasi: itici karta basar, kart buraya, buradan dik duvarla plakaya (sol yastigin ic kenari braket vidasi v_gucb_4'un alet yolunu acik birakir)
+        g.box(Q((d0 + d1) / 2, tt.SOKUM['itici_s'], gz - .23), (d1 - d0, .56, .14), PB)
+    g.box(Q(1.86, 31.02, gz - .24), (.3, .9, .16), PB)                                                 # sol kilavuz pimin dili tablaya bagli (arada 0,4 mm bosluk kaliyordu)
     g.done()
     for i, (vx, vs) in enumerate(FV):
         tt.bagla(coll, 'v_gucb_%d' % (i + 1), 'guc_braket', 'chassis_plate', Q(vx, vs, o.TUB_TOP + .3), -Z, 'M3x8', 'tezgah', t=.3)
@@ -551,7 +633,14 @@ def build(coll):
     alt_taban.levha(g, [(gx0, gs0 - HLs), (gx1, gs0 - HLs), (gx1, gs1 - HLs), (gx0, gs1 - HLs)], [alt_taban.daire(vx, vs - HLs, .165) for vx, vs in VG], gz - .16, gz, 'pcb_black')
     def kp(x, s_, w, l, h, m='chip'):
         g.box(Q(x, s_, gz + h / 2), (w, l, h), m)
-    kp(KART['f0'][0], KART['f0'][1], 4.1, 1.2, 1.0, 'fuse')                                   # F0: MIDI 60 A sigorta (M5 saplamali)
+    f0x, f0s = KART['f0']                                                  # F0: MIDI 60 A sigorta, iki pres gecme M5 saplama (Wurth 7461383) ustunde; toplam 12,5 mm (kademeler T)
+    g.box(Q(f0x, f0s, gz + .72), (1.9, 1.2, .8), 'fuse')
+    for sg in (1, -1):
+        g.box(Q(f0x + sg * 1.5, f0s, gz + .2), (.9, .9, .4), 'silver')                          # 9 x 9 mm taban
+        g.box(Q(f0x + sg * 1.5, f0s, gz + .5), (1.1, 1.2, .22), 'silver')                       # sigortanin kulagi
+        g.cyl(Q(f0x + sg * 1.5, f0s, gz + .8), .45, .42, 'steel', seg=6)                        # M5 somun
+        g.cyl(Q(f0x + sg * 1.5, f0s, gz + .625), .25, 1.25, 'steel', seg=12)
+        g.box(Q(f0x + sg * 1.5, f0s, gz - .16 - .095), (.85, .85, .19), 'silver')               # 16 igne kart altindan 1,9 mm cikar
     # KiCad yerlesimindeki 6 mm2'den buyuk parcalar: (ad, x, s, en, boy, yukseklik, yuz 0 ust / 1 alt, malzeme)
     for _n, x_, s_, w_, l_, h_, yuz_, m_ in KART['parca']:
         if m_ == 'cap':                                                    # 470 uF dik kapasitor
@@ -565,7 +654,11 @@ def build(coll):
     f1x, f1s = KART['f1']
     yatik(f1x - .475, f1x + .525, f1s, 2.07, 1.18, .51, -1)                          # F1: ATO 20 A + Keystone 3550 (6,2 mm) + kapak; govde ayrikken sola cekilir
     f3x, f3s = KART['f3']
-    yatik(f3x - .5, f3x + .5, f3s, 1.25, .98, .38, 1)                            # F3: mini 5 A + Keystone 3549-2 (olcusu varsayim: 12,5 x 10 x 7 mm); saga cekilir
+    for ds in (-.375, .375):                                               # F3: 2 x Keystone 3549 ciplak klips (delikler 7,5 x 10,2 mm, klips 4 mm genis, <= 5,8 mm yuksek)
+        g.box(Q(f3x, f3s + ds, gz + .29), (1.18, .4, .58), 'silver')
+        for dx in (-.51, .51):
+            g.cyl(Q(f3x + dx, f3s + ds, gz - .16 - .095), .05, .19, 'silver', seg=6)
+    g.box(Q(f3x + .59 + .435, f3s, gz + .31), (.87, 1.09, .38), 'fuse')                          # mini 5 A sigortanin govdesi; saga cekilir
     x0c = Q(tt.X0['x'], tt.X0['s'], gz)
     fl, hd, dl, dw = tt.X0['flans'], tt.X0['h_disi'], tt.X0['disi_L'], tt.X0['disi_W']      # X0 disi yari (pil tarafi: korumali; erkek govde karta 1,4 mm yaklasir: ayak izinde, 59 x 15 mm, baska parca olmaz): flans + iki pim kanalli govde
     g.box(x0c + Z * (fl / 2), (.96, 5.76, fl), 'jst')
@@ -590,20 +683,19 @@ def build(coll):
     soket(g, 'GUC_JSTEER', 'servo', Q(F_['J_STEER'][0], gs0 + .03, gz + .22), -Y, Z)
     g.done()
     for i, (vx, vs) in enumerate([v for k, v in enumerate(VG) if k != KART['pim']]):
-        tt.bagla(coll, 'v_guc_%d' % (i + 1), 'guc_karti', 'guc_braket', Q(vx, vs, gz), -Z, 'M3x6', 'tezgah', t=.16)
+        tt.bagla(coll, 'v_guc_%d' % (i + 1), 'guc_karti', 'guc_braket', Q(vx, vs, gz), -Z, 'M3x10', 'tezgah', t=.16)
     for i in range(4):                                                     # 4 govde diregi: iskelet buraya vidalanir (kayit iskelet.py'de)
         pass
     A['guc'] = dict(x=[gx0, gx1], s=[gs0, gs1], z=gz)
 
     # hall sensoru: orta diferansiyelin arka cikis kupasinda (miknatis kupada), sasiye sabit
-    hp = Q(-.95, SPUR_S + 1.95, HALL_Z)
+    hp = Q(HALL_X, SPUR_S + 1.95, A['hall_mil'].z)
     A['hall'] = hp
-    g = G("hall_sensor", coll)                                                 # A3144 + kupa miknatisi
+    g = G("hall_sensor", coll)                                                 # A3144; miknatislar center_shafts'ta
     g.box(hp + X * .2, (.2, .45, .4), 'chip')
     g.box(hp - X * .1, (.4, .9, .5), 'plastic2')
     g.rod(hp - X * .1 - Z * .25, Vector((hp.x - .1, hp.y, o.TUB_TOP)), .16, 'plastic2', seg=6)
-    g.cyl(Q(0, SPUR_S + 1.95, CZ + .6), .12, .2, 'magnet', d=Z, seg=8)
-    soket(g, 'hall', 'lehim', hp - X * .3, -X, Z, ciz=False)
+    soket(g, 'hall', 'lehim', hp - X * .1 + Z * .25, Z, Y, ciz=False)            # tel ustten gelir: diferansiyelin ust plakasindan arkaya asar
     g.done()
 
     # ---------------- tekerler ----------------

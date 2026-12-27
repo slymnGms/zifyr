@@ -1,0 +1,47 @@
+/* Eğitim sayfası (egitim.js); bakim.css'in üstüne. Yeni renk yoktur. */
+.sekme{overflow-x:auto;scrollbar-width:none;gap:24px;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
+.sekme::-webkit-scrollbar{display:none}
+.sekme button{flex:none;white-space:nowrap}
+main{padding-bottom:70px}
+.kos{flex-wrap:nowrap}
+.kos p{flex:1;min-width:0;margin-right:auto;line-height:1.35}
+.kos button{min-height:56px;flex:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#tut{touch-action:none;min-width:12.5rem;transition:transform .15s ease-out}
+#tut.basili{transform:scale(.97);background:var(--beyaz);color:var(--zemin)}
+#tut[aria-disabled=true]{background:var(--yuzey2);color:var(--kapali)}
+#stop{font-weight:700;letter-spacing:.03em}
+@media (max-width:560px){.kos{flex-wrap:wrap}.kos p{flex:1 0 100%}#tut{flex:1}}
+.genislik{max-width:680px}
+.satir+.blok{margin-top:32px}
+.oyun{padding:12px 16px;margin-bottom:18px;background:var(--yuzey)}
+.adimlar{margin:14px 0 4px;padding:0;list-style:none;counter-reset:a}
+.adimlar li{counter-increment:a;display:flex;align-items:center;gap:14px;min-height:44px;color:var(--soluk)}
+.adimlar li::before{content:counter(a);flex:none;width:1.1em;font-weight:600;font-variant-numeric:tabular-nums}
+.adimlar li.simdi{color:var(--beyaz);font-weight:600}
+.adimlar li.oldu::before{content:"✓"}
+.sonuc{margin:14px 0 4px;padding:14px 16px;background:var(--yuzey)}
+.sonuc b{font-size:1.125rem}
+.sonuc dl{margin-top:8px}
+.sonuc dl>div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid var(--cizgi)}
+.sonuc dd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.sonuc dd small{display:block;font-weight:400;color:var(--soluk)}
+.puan{display:flex;align-items:baseline;gap:10px;margin:4px 0 18px}
+.puan b{font-size:2.75rem;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+.parcalar{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:8px;margin-top:12px}
+.parcalar button{min-height:52px;padding:8px 14px;background:var(--yuzey);text-align:left}
+.parcalar button.yanlis{color:var(--soluk);text-decoration:line-through}
+.katil{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:center;margin-bottom:26px}
+.katil svg{width:176px;height:176px;flex:none}
+.katil .no{font-size:2.75rem;line-height:1.1;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.secenek{display:flex;flex-wrap:wrap;gap:8px}
+.secenek button{min-height:44px;padding:0 16px;background:var(--yuzey);border-bottom:2px solid transparent}
+.secenek [aria-checked=true]{border-color:var(--isik);font-weight:600}
+.ogr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;min-height:60px;padding:8px 0;border-top:1px solid var(--cizgi)}
+.ogr>span{flex:1;min-width:10rem}
+.ogr small{display:block;color:var(--soluk)}
+.ogr .metin{min-height:44px}
+.gorunen{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;align-items:center;margin-bottom:8px}
+.gorunen b{padding:12px 16px;background:var(--yuzey);font-weight:600}
+.komut{display:block;margin:10px 0 16px;padding:12px 14px;overflow-x:auto;background:var(--yuzey);font:.9375rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre}
+.bas{margin-bottom:22px;max-width:62ch}
+.bas p{color:var(--soluk);margin-top:4px}

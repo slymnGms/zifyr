@@ -134,11 +134,14 @@ class Rig:
             ob.matrix_parent_inverse = self.W[parent].inverted()
             self.used.add(nm)
 
-    def link(self, name, pa, A_, pb, B_, names, stretch=False):
+    def link(self, name, pa, A_, pb, B_, names, stretch=False, govde=None):
         """A_ (pa'ya bagli) ucundan B_ (pb'ya bagli) ucunu izleyen cubuk."""
         A_, B_ = Vector(A_), Vector(B_)
         tgt = self.empty(name + "_hedef", T(B_), pb, .3, 'SPHERE')
-        e = self.empty(name, frame_y(A_, B_ - A_), pa, .5, 'SINGLE_ARROW')
+        e = self.empty(name, frame_y(A_, B_ - A_), govde or pa, .5, 'SINGLE_ARROW')
+        if govde:                                              # bukuk tel: ucu pa'yi izler ama pa ile donmez, kivrimi yerinde kalir
+            c = e.constraints.new('COPY_LOCATION')
+            c.target = self.empty(name + "_uc", T(A_), pa, .3, 'SPHERE')
         if stretch:
             c = e.constraints.new('STRETCH_TO')
             c.target = tgt
@@ -224,7 +227,7 @@ def build(layers, root):
             jh = r.joint("rig_fin_horn_" + sd, body, T(sh))                 # servo mili boyuna (Y): kol ucu dusey oynar
             r.drive(jh, "rotation_euler", 1, "%d*%.5f*(1-fin)" % (sgn, fold * hs['ratio']))
             r.attach("fin_horn_" + sd, jh)
-            r.link("rig_fin_rod_" + sd, jh, tip, j, cp, "fin_rod_" + sd, stretch=True)
+            r.link("rig_fin_rod_" + sd, jh, tip, j, cp, "fin_rod_" + sd, stretch=True, govde=body)
 
     # ---- A2 hava freni: servo kolu acisi dort cubuk mekanizmasindan cozulur (3 nokta -> 2. derece)
     piv = o.airbrake_pivot()
@@ -281,9 +284,9 @@ def build(layers, root):
     kapak = {}
     for prop, eksen, aci, parcalar in (
             ('hood_nose', 'hood_nose', M_['hood_nose']['angle'], ['body_hood_nose', 'hinge_tongue_nose']),
-            ('hood_mid', 'hood_mid', M_['service_v']['hood'], ['body_hood', 'hinge_tongue_hood', 'led_hood', 'cob_hood', 'carrier_hood', 'kaput_karti', 'vida_kaput_1']),
-            ('hood_deck', 'hood_deck', M_['service_v']['deck'], ['body_deck', 'hinge_tongue_deck']),
-            ('rear_service', 'rear_service', M_['rear_service']['angle'], ['body_service_R', 'cam_glass_rear']),
+            ('hood_mid', 'hood_mid', M_['service_v']['hood'], ['body_hood', 'hinge_tongue_hood', 'led_hood', 'cob_hood', 'carrier_hood', 'kaput_led_ucu', 'isik_kaput_ic']),
+            ('hood_deck', 'hood_deck', M_['service_v']['deck'], ['body_deck', 'hinge_tongue_deck', 'etiket_yuva', 'etiket_kapak', 'takip_etiketi', 'vida_etiket_1', 'vida_etiket_2']),
+            ('rear_service', 'rear_service', M_['rear_service']['angle'], ['body_service_R', 'cam_glass_rear', 'cam_mandal_arka_L', 'cam_mandal_arka_R', 'vida_cam_arka_L', 'vida_cam_arka_R']),
             ('charge_flap', 'charge_flap', M_['charge_flap']['angle'], ['body_charge_flap', 'charge_flap_arm'])):
         pv, dv = o.lid_axis(eksen)
         j = r.joint("rig_" + prop, body, T(pv))
@@ -294,8 +297,8 @@ def build(layers, root):
     for ad, et in hareket.items():                         # kaput ici kablo (etiket 'hood') kaputla doner
         if et == 'hood' and ad in r.by:
             r.attach(ad, kapak['hood_mid'])
-    for ad in r.by:                                        # kaput tarafindaki fis (X7-A) ve kaputun kendi baski eyerleri kaputla doner
-        if ad.startswith(('fis_kat_X7_A', 'klips_kaput_')):
+    for ad in r.by:                                        # kaputun kendi baski eyerleri kaputla doner
+        if ad.startswith('klips_kaput_'):
             r.attach(ad, kapak['hood_mid'])
     for sd in ('L', 'R'):                                  # yuzgec ici LED teli bicakla doner
         for ad in r.by:
@@ -307,7 +310,7 @@ def build(layers, root):
         for ob in coll.all_objects:
             if ob.name in r.used or ob.parent is not None:
                 continue
-            r.attach(ob.name, ctl if moduller.modul_of(ob.name) in ('M-SASI', 'PIL') else body)
+            r.attach(ob.name, ctl if moduller.modul_of(ob.name) in ('M-SASI', 'PIL') or ob.name.startswith(('kizak', 'vida_kizak')) else body)   # kizak alttan sasiye vidali
 
     for sid, s_ in o.sonar_slots().items():
         r.point("pt_sonar_" + sid, aim(s_['eye'], s_['n']), ctl, range=4.0, cone=15.0)

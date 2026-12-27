@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bakım · Zifyr</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<link rel="stylesheet" href="/s/bakim.css">
+<script type="module" src="/s/surus-tema.js"></script>
+</head>
+<body>
+<header class="ust">
+  <a class="geri" href="/" aria-label="Sürüş ekranına dön"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4L7 12L15 20"/></svg></a>
+  <h1>Bakım</h1>
+  <span id="sim" class="soluk" hidden>Benzetim</span>
+</header>
+<div id="serit" class="serit" role="status" hidden>
+  <p><b>Bakım modu açık</b><span>Gaz kapalı, araç yürümez</span></p>
+  <button id="bitir" class="ikincil" type="button">Bitir</button>
+</div>
+<nav class="sekme" role="tablist" aria-label="Bakım bölümleri">
+  <button role="tab" id="s-isler" aria-controls="p-isler" aria-selected="true" type="button">İşler</button>
+  <button role="tab" id="s-ayar" aria-controls="p-ayar" aria-selected="false" tabindex="-1" type="button">Ayarlar</button>
+  <button role="tab" id="s-sina" aria-controls="p-sina" aria-selected="false" tabindex="-1" type="button">Sınama</button>
+</nav>
+<main>
+  <div id="kopuk" class="bildirim" role="alert" hidden></div>
+  <div id="sorun" class="bildirim" role="alert" hidden></div>
+  <div id="bekle" class="iskelet" role="status" aria-label="Bakım bilgileri yükleniyor"><i></i><i></i><i></i><i></i></div>
+  <section id="p-isler" role="tabpanel" aria-labelledby="s-isler" hidden></section>
+  <section id="p-ayar" role="tabpanel" aria-labelledby="s-ayar" hidden></section>
+  <section id="p-sina" role="tabpanel" aria-labelledby="s-sina" hidden></section>
+  <noscript>Bakım ekranı için tarayıcıda JavaScript açık olmalı.</noscript>
+</main>
+<div id="taslak" class="alt" hidden>
+  <span id="taslakYazi"></span>
+  <button id="taslakSil" class="ikincil" type="button">Vazgeç</button>
+  <button id="taslakGoster" class="ana" type="button">Farkı göster</button>
+</div>
+<div id="haber" class="haber" role="status" aria-live="polite"></div>
+<dialog id="onay" aria-labelledby="onayBas">
+  <h2 id="onayBas"></h2>
+  <p id="onayYazi"></p>
+  <ul id="onayFark"></ul>
+  <p id="onayHata" class="hata" role="alert" hidden></p>
+  <div class="sira"><button id="onayYok" class="ikincil" type="button">Vazgeç</button><button id="onayVar" class="ana" type="button">Uygula</button></div>
+</dialog>
+<script type="module" src="/s/bakim.js"></script>
+</body>
+</html>

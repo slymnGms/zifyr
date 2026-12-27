@@ -7,7 +7,7 @@ Zifyr henüz kâğıt ve ekran üstünde: araç yapılmadı. Her türlü yardım
 - **Baskı denemesi:** bir gövde parçasını basıp ölçüleri karşılaştırmak.
 - **Metin düzeltmesi:** anlaşılmayan montaj adımı, yazım hatası.
 
-Büyük bir değişiklikten önce konu açın. Göndermeden önce şu üçü geçmeli:
+Büyük bir değişiklikten önce konu açın. Göndermeden önce şu üçü geçmeli (testler için `pip install aiohttp pyserial numpy opencv-contrib-python`):
 
 ```bash
 (cd pi && python3 -m unittest discover -s tests -t .)

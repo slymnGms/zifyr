@@ -8,6 +8,7 @@ import yerlestir as T
 from bakir import TEL
 AYRI = {'X0', 'F0', 'F1', 'F3', 'J_BAT', 'J_BAL', 'J_NTC', 'J_STEER', 'J_ESCS', 'J_HALL', 'J_ESC', 'W1', 'W2'}      # sasi.py kendi çizer
 RENK = {'2410': 'fuse', '4026': 'silver', 'PH-2': 'jst', 'D8x11.5-dik': 'cap'}
+GOVDE = {'4026': (6.9, 6.6)}                                # yükselen gövde, akım yönünde × enine (Bourns CSS4J s. 2); kılıf çevresi ayakları da sayar, ayaklar 0,42 mm
 PIM = 2                                                     # T.VIDA sırası: H3 (40.5, 26) vida değil, braketten çıkan konumlama pimi (köprü teli üstünden geçer, tornavida inemez)
 CAP = 2.25                                                                                                   # 12 AWG silikon: Ø 4,5 mm
 # telin orta çizgisi: Bezier denetim noktaları (x, y, kart üstünden z) mm, KiCad ekseni. Büküm ≥ 8 mm, tavan 12 mm, parçalara ≥ 0,4 mm koşullarıyla arandı.
@@ -24,7 +25,7 @@ def govdeler(y):
         yield r, alt, x + k[0] + .25, z + k[1] + .25, x + k[2] - .25, z + k[3] - .25, h
 
 
-FIS_H = {'X0': 12.0, 'F0': 10.0, 'F1': 7.0, 'F3': 7.0, 'J_BAT': 8.4, 'J_BAL': 6.0, 'J_NTC': 4.8, 'J_STEER': 3, 'J_ESCS': 4.8, 'J_HALL': 4.8, 'J_ESC': 8.4}
+FIS_H = {'X0': 12.0, 'F0': 12.5, 'F1': 7.0, 'F3': 7.0, 'J_BAT': 8.4, 'J_BAL': 6.0, 'J_NTC': 4.8, 'J_STEER': 3, 'J_ESCS': 4.8, 'J_HALL': 4.8, 'J_ESC': 8.4}
 
 
 def tel_olc(y):
@@ -50,6 +51,8 @@ def yaz():
     for r, alt, x0, y0, x1, y1, h in govdeler(y):
         k = G.P[r]['kilif']
         if r in AYRI or r[:2] in ('NT', 'TP') or (x1 - x0) * (y1 - y0) < 6: continue
+        if k in GOVDE:
+            a, b = GOVDE[k] if y[r][2] % 180 == 0 else GOVDE[k][::-1]; mx, my = (x0 + x1) / 2, (y0 + y1) / 2; x0, x1, y0, y1 = mx - a / 2, mx + a / 2, my - b / 2, my + b / 2
         P.append([r, *c((x0 + x1) / 2, (y0 + y1) / 2), round((x1 - x0) / 10, 3), round((y1 - y0) / 10, 3), h / 10, int(alt), RENK.get(k, 'chip')])
     F = {}
     for r in ('J_BAT', 'J_BAL', 'J_NTC', 'J_STEER', 'J_ESCS', 'J_HALL', 'J_ESC'):

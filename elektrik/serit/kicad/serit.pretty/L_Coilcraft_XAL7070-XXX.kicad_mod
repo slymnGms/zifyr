@@ -1,0 +1,165 @@
+(footprint "L_Coilcraft_XAL7070-XXX"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Inductor, Coilcraft, XAL7070-XXX, 7.7x8.0x7.0mm, (https://www.coilcraft.com/getmedia/1ba55433-bcc8-4838-9b21-382f497e12e0/xal7070.pdf)")
+	(tags "xal")
+	(property "Reference" "REF**"
+		(at 0 -4.95 0)
+		(layer "F.SilkS")
+		(uuid "66ac27f7-4e8a-441c-829a-ca0780ac43b6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "L_Coilcraft_XAL7070-XXX"
+		(at 0 4.95 0)
+		(layer "F.Fab")
+		(uuid "afada41c-d869-4fd0-82dd-ea8843bf4b8d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "987c364d-6713-4ebf-a3e7-c95e57473461")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "636b6fb8-ea95-4ca8-bcf7-192b6ee3a963")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "KiLib_Generator" "inductor/SMD"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "046214b8-de24-4ebb-95fb-1df905423237")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -3.96 -4.11)
+		(end 3.96 -4.11)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "174a60dd-e481-424d-bc9c-40d02371f128")
+	)
+	(fp_line
+		(start -3.96 4.11)
+		(end -3.96 -4.11)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "e8108915-7fe0-4806-ae94-0e7589dc4a0a")
+	)
+	(fp_line
+		(start 3.96 -4.11)
+		(end 3.96 4.11)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "dec9201f-16cc-4945-8501-762259bee804")
+	)
+	(fp_line
+		(start 3.96 4.11)
+		(end -3.96 4.11)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "81cf3366-8c4a-4d6e-928b-b7b81748ca51")
+	)
+	(fp_rect
+		(start -4.1 -4.25)
+		(end 4.1 4.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "bde1240e-d87e-4097-a6fc-96bc2b27967e")
+	)
+	(fp_rect
+		(start -3.85 -4)
+		(end 3.85 4)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "4ff398f8-ec57-49f0-9cab-5d83e4c8b435")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "56cfdea0-b66a-4dd1-af9a-53ee5881ef04")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" smd roundrect
+		(at -2.41 0)
+		(size 1.92 6.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.130208)
+		(uuid "f9087831-8f8b-44c0-9945-3a1789644b4c")
+	)
+	(pad "2" smd roundrect
+		(at 2.41 0)
+		(size 1.92 6.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.130208)
+		(uuid "b6ba0ea2-2d1e-4c78-b28d-5fb54c441f94")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_XAL7070-XXX.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

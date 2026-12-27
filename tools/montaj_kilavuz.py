@@ -217,6 +217,9 @@ for _t in BAG['tutucular']:
                 MOD[MOD_OF[_p]]['dugum'].remove(_p)
             MOD[MOD_OF[_k]]['dugum'].append(_p)
             MOD_OF[_p] = MOD_OF[_k]
+for _p in list(BUT_UST):                                 # zincir: eyer → kulak → düğüm hep birlikte gelir
+    while BUT_UST[_p] in BUT_UST:
+        BUT_UST[_p] = BUT_UST[BUT_UST[_p]]
 BUT_ALT = {}
 for _p, _k in BUT_UST.items():
     BUT_ALT.setdefault(_k, []).append(_p)
@@ -323,6 +326,7 @@ def yol_coz(v):
 # ---- kablolar ve fişler: fiş adı = kablo adı; a / b kablonun iki ucu. Kablosu olmayan fiş = kör geçme (X0) ----
 KAB = {}
 KOR = []
+KUYRUK = {'X6': 'Fanın kendi teli (X6): perdedeki delikten geçir, boş ucu perdeye bantla', 'X7': 'X7 kablosu: bir ucunu şeridin ucuna lehimle, kaputun klipslerine bastır; boş ucu kaputun içine bantla'}      # bir ucu modülün parçasına sabit: tezgâhta takılır, öbür ucu araçta
 _fis = {f['ad']: f for f in BAG['fisler']}
 _kab = {k['ad']: k for k in BAG['kablolar']}
 for ad in list(dict.fromkeys(list(_kab) + list(_fis))):
@@ -348,7 +352,7 @@ for ad in list(dict.fromkeys(list(_kab) + list(_fis))):
         uclar[u] = dict(parca=parca if parca in KUTU else None, p=p, dugum=fn, park=park)
         if parca and parca not in KUTU:
             uyar('kablo %s: %s ucunun parçası “%s” modelde yok' % (ad, u, parca))
-    KAB[ad] = dict(ad=ad, sinif=k.get('sinif', 'saha'), kanalda=bool(k.get('kanalda')), boy_cm=k.get('boy_cm'), dugum=ns,
+    KAB[ad] = dict(ad=ad, sinif='kuyruk' if ad in KUYRUK else k.get('sinif', 'saha'), kanalda=bool(k.get('kanalda')), boy_cm=k.get('boy_cm'), dugum=ns,
                    aile=f.get('aile'), pim=f.get('pim'), a=uclar['a'], b=uclar['b'], sahip=MOD_OF.get(ns[0]))
 KABLO_DUGUM = {n: ad for ad, k in KAB.items() for n in k['dugum']}
 # modelde olup kablolar listesinde olmayan kablo düğümleri
@@ -358,19 +362,21 @@ if _yetim:
 
 # ============================================================ adlar ============================================================
 # Elle sıralanmamış parçalara ve fiş hedeflerine ad (ilk eşleşen). Metinlerde geçen adlarla aynı sözcükler.
-AD = [(r'^chassis_plate$', 'Şasi plakası'), (r'^side_guards$', 'Yan korumalar'), (r'^diff_|^center_diff$', 'Diferansiyel'), (r'^center_shafts$', 'Orta şaftlar'),
+NTC = ('J_ISIE', 'J_ISIM')      # sıcaklık uçlarının kendi teli: ucu tezgâhta vidalanır, boş fişi kat inene kadar bantlı bekler
+AD = [(r'^chassis_plate$', 'Şasi plakası'), (r'^side_guards$', 'Yan korumalar'), (r'^diff_|^center_diff$', 'Diferansiyel'), (r'^dif_logo$', 'Orta diferansiyel çıkartması'), (r'^motor_bant$', 'Motorun kırmızı bandı'), (r'^kanal_logo$', 'Hava kanalı çıkartması'), (r'^kapak_f0$', '60 A sigorta kapağı'), (r'^pil_kilif$', 'Pil ceketi'), (r'^center_shafts$', 'Orta şaftlar'),
       (r'^shock_tower_', 'Amortisör kulesi'), (r'^arm_', 'Alt salıncak'), (r'^(upright|knuckle)_', 'Taşıyıcı ve mafsal'), (r'^dogbone_', 'Kardan mili'),
       (r'^ulink_', 'Üst bağlantı çubuğu'), (r'^(shockb|shockr|spring)_', 'Amortisör'), (r'^steering$', 'Direksiyon servosu'), (r'^tierod_', 'Rot kolu'),
       (r'^motor_', 'Motor'), (r'^bumper_front$', 'Şasi ön tamponu'), (r'^body_post_', 'İskelet direği'), (r'^wheel_', 'Teker'),
-      (r'^esc', 'ESC'), (r'^hall_sensor$', 'Hall sensörü'), (r'^battery_tray$', 'Pil tablası'), (r'^battery_lipo$', 'Pil'), (r'^pil_kayis$', 'Pil kayışı'),
+      (r'^esc', 'ESC'), (r'^hall_sensor$', 'Hall sensörü'), (r'^battery_tray$', 'Pil tablası'), (r'^battery_lipo$', 'Pil'), (r'^pil_kayis$', 'Pil kemerleri'), (r'^pil_besik$', 'Pil beşiği'), (r'^pil_mandal$', 'Pil mandalı ve sarı kollar'), (r'^ceki_yuva$', 'Çeki yuvası'), (r'^kizak$', 'Alt kızak'), (r'^isik_kaput_ic$', 'Kaput içi ışığı (artan şerit)'), (r'^tutamak_', 'Kaldırma tutamağı'), (r'^pacalik_', 'Çamur paçalığı (TPU)'), (r'^kizak_somun_', 'Kızak somun plakası'),
       (r'^guc_karti$', 'Güç kartı'), (r'^guc_braket$', 'Güç kartı braketi'), (r'^x0_sasi$', 'X0 şasi yarısı'), (r'^x0_kat$', 'X0 gövde yarısı'), (r'^sasi_kanal$', 'Şasi kablo kanalı'),
-      (r'^ana_kart$', 'Ana kart'), (r'^pi5$', 'Raspberry Pi 5'), (r'^pi_ayak$', 'Pi aralayıcıları'), (r'^gnss_anten$', 'GNSS anteni'),
-      (r'^deck_plate$', 'Kat levhası'), (r'^speaker', 'Hoparlör'),
-      (r'^frame_tubes$', 'Karbon borular'), (r'^frame_nodes$', 'Enine kirişler'), (r'^frame_hoops$', 'Çemberler'), (r'^frame_sills$', 'Eşik rayları'), (r'^frame_hinges$', 'Menteşe yanakları'),
+      (r'^ana_kart$', 'Ana kart'), (r'^sokum_kolu$', 'X0 söküm kolu'), (r'^sokum_yatak_', 'Söküm kolu yatağı'), (r'^sokum_itici_', 'Söküm iticisi'), (r'^sokum_mil_', 'Söküm kolu mili'), (r'^pi5$', 'Raspberry Pi 5'), (r'^pi_ayak$', 'Pi aralayıcıları'), (r'^gnss_anten$', 'GNSS anteni'),
+      (r'^deck_plate$', 'Kat levhası'), (r'^speaker', 'Hoparlör'), (r'^ses_modul$', 'Ses amfisi'), (r'^isi_modul$', 'Isı ölçüm modülü'), (r'^ntc_motor$', 'Motor sıcaklık ucu'), (r'^ntc_esc$', 'ESC sıcaklık ucu'), (r'^zemin_', 'Zemin sensörü'), (r'^ir_alici_', 'Kızılötesi alıcı'),
+      (r'^frame_tubes$', 'Orta karbon borular'), (r'^frame_tubes_on$', 'Ön karbon borular'), (r'^frame_tubes_arka$', 'Arka karbon borular'),
+      (r'^frame_nodes$', 'T1 düğümü'), (r'^frame_nodes_T0$', 'T0 burun düğümü'), (r'^frame_nodes_T2$', 'T2 omurga düğümü'), (r'^frame_nodes_T3$', 'T3 düğümü'), (r'^frame_nodes_K$', 'Kuyruk ayakları'), (r'^frame_hoops$', 'Çemberler'), (r'^frame_sills$', 'Eşik rayları'), (r'^frame_hinges', 'Menteşe yanakları'), (r'^frame_dayama$', 'Mıknatıs dayamaları'),
       (r'^frame_nose_cradle$', 'Burun beşiği'), (r'^frame_kulak_', 'Bağlantı kulağı'), (r'^insert_', 'Pirinç insertler'), (r'^frame_', 'İskelet parçası'),
       (r'^kanal_kapak', 'Kanal kapağı'), (r'^kanal_', 'Kablo kanalı'), (r'^zone_F$', 'ZONE_F kartı'), (r'^zone_R$', 'ZONE_R kartı'),
-      (r'^yan_karti_', 'Yan modül kartı'), (r'^yuz_karti_', 'Yüzgeç kartı'), (r'^port_karti$', 'Şarj portu kartı'), (r'^hava_karti$', 'Hava modülü kartı'),
-      (r'^kaput_karti$', 'Kaput kartı'), (r'^burun_karti$', 'Burun paneli kartı'),
+      (r'^yan_kamera_', 'Yan kamera'), (r'^yan_yuva_', 'Yan kamera yuvası'), (r'^yan_kapak_', 'Yan kamera kapağı'), (r'^yan_tipa_', 'Pencere tıpası'), (r'^yan_serit_klips_', 'Şerit kablo klipsi'), (r'^yan_serit_tepsi_', 'Şerit kablo tepsisi'), (r'^yan_serit_bag_', 'Cırt bant, 5 mm'), (r'^vida_yanserit_', 'Şerit tepsisinin vidası, M2'), (r'^kb_yan_[LR]_kamera$', 'Yan kameranın şerit kablosu'), (r'^fis_kat_cam_', 'Pi’nin kamera girişi'), (r'^yan_karti_', 'Yan modül kartı'), (r'^yuz_karti_', 'Yüzgeç kartı'), (r'^port_karti$', 'Şarj portu kartı'), (r'^hava_tipa$', 'Fan kablosunun tıpası'),
+      (r'^kaput_led_ucu$', 'Kaput LED ucu'), (r'^pi_serit$', 'Pi şeridi'), (r'^burun_karti$', 'Burun paneli kartı'),
       (r'^carrier_', 'Taşıyıcı'), (r'^cob_', 'LED şeridi'), (r'^led_v$', 'V bandı difüzörü'), (r'^led_intake$', 'Hava girişi difüzörü'),
       (r'^led_tail$', 'Stop bandı difüzörü'), (r'^led_hood$', 'Kaput yarığı difüzörü'), (r'^led_(gill|sill)_', 'Solungaç ve eşik difüzörü'), (r'^led_fin', 'Yüzgeç difüzörü'),
       (r'^led_', 'LED difüzörü'), (r'^camera_front$', 'Ön kamera'), (r'^kam_braket_', 'Kamera braketi'), (r'^camera_rear$', 'Park kamerası'), (r'^ir_gun$', 'IR tabancası'), (r'^ir_rx_', 'IR alıcı'),
@@ -380,13 +386,16 @@ AD = [(r'^chassis_plate$', 'Şasi plakası'), (r'^side_guards$', 'Yan korumalar'
       (r'^fin_[LR]$', 'Yüzgeç bıçağı'), (r'^airbrake_servo$', 'Hava freni servosu'), (r'^airbrake_', 'Hava freni kolu'), (r'^charge_flap_arm$', 'Şarj kapağı kolu'),
       (r'^charge_port$', 'Şarj portu'), (r'^sarj_halka$', 'Şarj portu ışık çerçevesi'),
       (r'^fan_', 'Fan'), (r'^filtre_', 'Filtre kaseti'), (r'^kopru_kanali$', 'Köprü kanalı'), (r'^sensor_T_', 'Sıcaklık sensörü (SHT40)'), (r'^sensor_su_', 'Su sensörü'),
-      (r'^(giris_labirenti|cikis_panjuru|on_perde|hava_conta|rakor_)', 'Hava yolu parçası'),
+      (r'^on_bolme', 'Alt ön bölme'), (r'^(giris_labirenti|cikis_panjuru|on_perde|hava_conta|rakor_)', 'Hava yolu parçası'),
       (r'^alt_panel_', 'Alt taban paneli'), (r'^alt_conta$', 'Conta'), (r'^alt_drenaj$', 'Drenaj tapası'), (r'^alt_', 'Alt taban parçası'),
       (r'^body_bumper_F[LR]$', 'Ön tampon köşesi'), (r'^body_bumper_F$', 'Ön tampon'), (r'^body_bumper_R[LR]$', 'Arka tampon köşesi'), (r'^body_bumper_R$', 'Arka tampon'),
       (r'^body_nose_', 'Burun köşesi'), (r'^body_side_', 'Yan panel'), (r'^body_haunch_', 'Arka omuz'), (r'^body_tail_', 'Kuyruk paneli'),
       (r'^body_hood_nose$', 'Burun kaputu'), (r'^body_hood$', 'Orta kaput'), (r'^body_deck$', 'Güverte kapağı'), (r'^body_airbrake$', 'Hava freni paneli'),
       (r'^body_service', 'Arka servis kapağı'), (r'^body_charge_flap$', 'Şarj kapağı'), (r'^hinge_tongue_', 'Menteşe dili'), (r'^liner_', 'Davlumbaz'),
-      (r'^(cam_glass|win)_', 'Sensör camı'), (r'^klips_', 'Kablo klipsi'), (r'^miknatis_', 'Mıknatıs'), (r'^vida_', 'Vida')]
+      (r'^estop_braket$', 'Acil durdurma braketi'), (r'^estop_dugme$', 'Acil durdurma düğmesi'), (r'^tampon_yumusak$', 'Yumuşak tampon (TPU)'),
+      (r'^kit_yuva$', 'Kit anahtarı yuvası'), (r'^kit_anahtar_', 'Kit anahtarı (manyetik)'), (r'^kit_tel$', 'Kit teli'),
+      (r'^etiket_yuva$', 'Takip etiketi yuvası'), (r'^etiket_kapak$', 'Etiket yuvasının kapağı'), (r'^takip_etiketi$', 'Takip etiketi'),
+      (r'^cam_mandal_', 'Kamera camı mandalı'), (r'^(cam_glass|win)_', 'Sensör camı'), (r'^klips_', 'Kablo klipsi'), (r'^miknatis_', 'Mıknatıs'), (r'^vida_', 'Vida')]
 
 
 def ad_of(n):
@@ -547,7 +556,7 @@ class Uretici:
                 if k['sinif'] == 'saha' and e['parca']:
                     takili = False
                 self.uc[(k_ad, u)] = 'takili' if takili else 'park'
-                uclar[u] = dict(durum=self.uc[(k_ad, u)], dugum=e['dugum'], park=e['park'], parca=e['parca'], p=e['p'])
+                uclar[u] = dict(durum=self.uc[(k_ad, u)], dugum=e['dugum'], park=e['park'], parca=e['parca'], p=e['p'], **({'bant': True} if (k_ad in KUYRUK or k_ad in NTC) and not takili else {}))      # bant: boş ucu, araca takılana kadar kâğıt bant tutar
             ks.append(dict(ad=k_ad, dugum=ns, uclar=uclar))
         if not ks:
             return None
@@ -731,7 +740,7 @@ def ic_kablolar(ids, uc_park=False):
     """Sahibi bu modüller olan, saha sınıfı olmayan kablolar: modülün parçası olarak, iki ucu takılı gelir."""
     ic = [k for k, d in KAB.items() if d['sahip'] in ids and d['sinif'] != 'saha' and d['dugum'][0] not in U.yer]
     if ic:
-        U.kablo(ic, ad=('Modül içi kablo: %s' % ic[0]) if len(ic) == 1 else ('Modül içi kablolar: %s' % ', '.join(ic)) if len(ic) <= 5 else 'Modül içi %d kablo: karta tak, klipsle' % len(ic), uc_park=uc_park)
+        U.kablo(ic, ad=KUYRUK[ic[0]] if len(ic) == 1 and ic[0] in KUYRUK else ('Modül içi kablo: %s' % ic[0]) if len(ic) == 1 else ('Modül içi kablolar: %s' % ', '.join(ic)) if len(ic) <= 5 else 'Modül içi %d kablo: karta tak, klipsle' % len(ic), uc_park=uc_park)
         U.fisler()
     return ic
 
@@ -754,11 +763,14 @@ KAT = mod('KAT', True)[0]
 ON = mod('ON', True)[0]
 ARKA = mod('ARKA', True)[0]
 YAN = mod('YAN', True)
+YANKAM = mod('YANKAM') or []
 YUZ = mod('YUZGEC', True)
 HAVA = (mod('HAVA') or [None])[0]
 BURUN = (mod('BURUN') or [None])[0]
 KAPUT = (mod('KAPUT') or [None])[0]
 ALT = (mod('ALT(-TABAN)?') or [None])[0]
+GUVERTE = 'K-deck' if 'K-deck' in MOD and any(n == 'etiket_yuva' for n in MOD['K-deck']['dugum']) else None      # etiket yuvası tezgâhta takılır
+CAMLI = [m for m, c in (('P-bumper_F', 'cam_mandal_on_L'), ('K-service_R', 'cam_mandal_arka_L')) if m in MOD and c in MOD[m]['dugum']]      # kamera camı ve mandalları tezgâhta takılır
 PIL = (mod('PIL') or [None])[0]
 PANELLER = [m for m in MOD if m.startswith('P-')]
 KAPAKLAR = [m for m in MOD if m.startswith('K-')]
@@ -773,8 +785,10 @@ U.adim('m01', 'Şasi kitini kur',
        kontrol='Dört salıncak serbestçe inip kalkıyor, orta şaft elle dönünce dört göbek de dönüyor.', part=['chassis'], altlik='sehpa')
 tezgah([SASI], [
     G('Şasi plakası ve yan korumalar', ['^chassis_plate$', '^side_guards$'], (0, 0, 7), adet=2),
-    G('Ön, orta ve arka diferansiyel', ['^diff_front$', '^center_diff$', '^diff_rear$'], (0, 0, 9), adet=3),
+    G('Kızak somun plakaları: plakanın üstüne yapıştır', '^kizak_somun_', (0, 0, 7), adet=2),
+    G('Ön, orta ve arka diferansiyel', ['^diff_front$', '^center_diff$', '^dif_logo$', '^diff_rear$'], (0, 0, 9), adet=3),
     G('Orta şaftlar', '^center_shafts$', (0, 0, 7)),
+    G('Kablo eyerleri: plakaya ve yan korumaya epoksile (üstü sonra kapanır)', '^klips_sasi_', (0, 0, 3), eksen=3),
     G('Amortisör kuleleri', '^shock_tower_[FR]$', (0, 0, 10), adet=2),
     G('Alt salıncaklar', '^arm_', (9, 0, 0), ayna=True, adet=4, hareket='kay'),
     G('Taşıyıcılar ve mafsallar', ['^upright_', '^knuckle_'], (11, 0, 0), ayna=True, adet=6, hareket='kay'),
@@ -791,7 +805,7 @@ U.adim('m02', 'Direksiyon, motor, direkler ve tekerler',
 tezgah([SASI], [
     G('Direksiyon servosu ve rafı', '^steering$', (0, 0, 8)),
     G('Rot kolları', '^tierod_', (6, 0, 3), ayna=True, adet=2, hareket='kay'),
-    G('4074 fırçasız motor', '^motor_', (0, 0, 10)),
+    G('4074 fırçasız motor; kırmızı bant kanatsız arka ucunda, kanatların üstünde değil', '^motor_', (-.8, 0, 10)),
     G('Şasi ön tamponu', '^bumper_front$', (0, -8, 0), hareket='kay'),
     G('İskelet direkleri', '^body_post_', (0, 0, 11), adet=4),
     G('Tekerler: 17 mm bijonla sık', '^wheel_', (13, 0, 0), ayna=True, adet=4, hareket='teker'),
@@ -800,64 +814,80 @@ tezgah([SASI], [
 _sk = [k for k, d in KAB.items() if d['sahip'] == SASI]
 U.adim('m03', 'Güç kartı, ESC ve şasi kabloları',
        'Pil tablasını, ESC’yi ve hall sensörünü yerlerine vidala. Güç kartını braketine, braketi şasiye vidala: kart pil, ESC ve motorun arasında durur, X0’ın şasi yarısı üstünde yukarı bakar. Şasi kanalını tak, kabloları kanala yatır ve iki ucunu da tak: bu kabloların hepsi şaside başlar, şaside biter.',
-       (62, 40), 'tezgah', SASI, [('GÜÇ KARTI (XT60 giriş, MOSFET anahtar, INA226, sigortalar, X0 şasi yarısı)', 1), ('ESC 150 A', 1), ('Pil tablası', 1), ('Hall sensörü', 1), ('Şasi kablosu', len(_sk) or 8)],
-       ['2 mm alyan', 'Lehim havyası'], dikkat='Pil en son takılır; şimdi pil yok. X0’ın iki kılavuz pimi dik olmalı; üstüne kablo bırakma: iskelet inerken buraya oturacak.',
-       kontrol='Her şasi kablosunun iki ucu takılı; boşta bekleyen yalnız pile gidecek uçlar ve onlar klipsinde. X0 soketinin üstü açık.', part=['switch', 'esc', 'ina', 'nav'], altlik='teker')
+       (62, 40), 'tezgah', SASI, [('GÜÇ KARTI (XT60 giriş, MOSFET anahtar, INA226, sigortalar, X0 şasi yarısı)', 1), ('ESC 150 A', 1), ('Pil tablası', 1), ('Hall sensörü', 1), ('60 A sigorta kapağı (PC baskı)', 1), ('Şasi kablosu', len(_sk) or 8)],
+       ['2 mm alyan', 'Lehim havyası'], dikkat='Pil en son takılır; şimdi pil yok. X0’ın iki kılavuz pimi dik olmalı; üstüne kablo bırakma: iskelet inerken buraya oturacak. 60 A sigortanın kapağını takmadan pil bağlama.',
+       kontrol='Orta şaftı elle bir tur çevir: mıknatıslar hall sensörüne değmiyor, arada 1–2 mm var. Her şasi kablosunun iki ucu takılı; boşta bekleyen yalnız pile gidecek uçlar ve onlar klipsinde. X0 soketinin üstü açık.', part=['switch', 'esc', 'ina', 'nav'], altlik='teker')
 tezgah([SASI], [
     G('Pil tablası', '^battery_tray$', (0, 0, 8)),
     G('ESC', ['^esc$', '^esc_uclar$'], (0, 0, 9)),
     G('Hall sensörü', '^hall_sensor$', (0, 0, 6)),
+    G('Motor sıcaklık ucu: motorun arka kapak vidasının altına', '^ntc_motor$', (3, 2, 1), hareket='kay'),
+    G('ESC sıcaklık ucu: ESC’nin üstüne', '^ntc_esc$', (0, 0, 5)),
     G('Güç kartı braketi', ['^guc_braket$', '^vida_gucb_'], (0, 0, 8)),
     G('Güç kartı ve X0 şasi yarısı', ['^guc_karti$', '^x0_sasi$', '^vida_guc_'], (0, 0, 9)),
+    G('60 A sigorta kapağı: arka iki tırnağı kart kenarına geçir, sol kenarı bastır', '^kapak_f0$', (0, 0, 5)),
     G('Şasi kablo kanalı', ['^sasi_kanal$', '^vida_sasikanal_'], (0, 0, 6)),
     G('Kablo klipsleri', '^klips_', (0, 0, 3), eksen=3),
 ], kalan=True, kablolar=False)
 for k in _sk:
-    U.kablo([k], ad='%s: kanala yatır, iki ucunu tak' % k)
+    U.kablo([k], ad=('%s: diferansiyelin üst plakasına epoksiyle yapıştır, iki ucunu tak' if k == 'J_HALL' else '%s: sıcaklık ucunun kendi teli; kat inene kadar boş fişini güç kartının braketine bantla' if k in NTC else '%s: kanala yatır, iki ucunu tak') % k)
 U.fisler()
 
 # ---------------- 2. M-İSKELET (tezgâh, iki kızak) ----------------
 U.adim('m04', 'İskeleti kızakta kur',
-       'İki yüksek kızağı (≈ 10 cm) tezgâha koy. Baskı kafesi (enine kirişler, çemberler, burun beşiği; kiriş kulakları ve menteşe yanakları kafesle tek baskıdır) kızaklara diz: iskeletin altı boşta kalır, kat ve alttan giren vidalar için el buradan girer. Karbon boruları kuyruk tarafından kovanlara eksenel sür ve epoksile; boruya oturan kulakları borulara geçirip epoksile. M3 pirinç insertleri havyayla bas; kablo kanalının gövdesini ve park klipslerini tak. Kanalın kapağı şimdi takılmaz: kablolar yatınca kapanır.',
-       (36, 30), 'tezgah', ISK, [('Ø6 × 4 mm karbon boru', 2), ('Enine kiriş, çember, eşik rayı, kulak (PETG baskı)', 1), ('M3 pirinç insert', 1), ('Kablo kanalı gövdesi', 1), ('Park klipsi', 24), ('Kızak (10 cm)', 2)],
+       'İki yüksek kızağı (≈ 10 cm) tezgâha koy: iskeletin altı boşta kalır, el buradan girer. Boyuna kiriş her yanda üç düz karbon borudur (ön 75, orta 173, arka 136 mm); kırılma T1 ve T2 düğümlerinin içindedir. Önce orta iki boruya arkadan T2’yi, önden T1’i sür. Sonra arka boruları T2’ye, ön boruları T1’e it. T3’ü ve kuyruk ayaklarını arkadan, burun beşikli T0’ı önden geçir. Çemberler, menteşe yanakları ve boru kulakları altı açık eyerle borulara üstten oturur. Hepsini önce kuru kur, sonra epoksile. M3 pirinç insertleri havyayla bas; kablo kanalının gövdesini ve park klipslerini tak. Kanalın kapağı şimdi takılmaz: kablolar yatınca kapanır.',
+       (36, 30), 'tezgah', ISK, [('Ø6 × 4 mm karbon boru: 75, 173 ve 136 mm’den ikişer', 6), ('Düğüm, çember, eşik rayı, kulak (PETG baskı)', 1), ('M3 pirinç insert', 1), ('Kablo kanalı gövdesi', 1), ('Park klipsi', 24), ('Kızak (10 cm)', 2)],
        ['Lehim havyası (insert ucu)', '2 mm alyan', 'Epoksi (boru kovanları)', 'Gönye'],
        dikkat='Boruları yapıştırmadan önce iskeleti şasinin dört direğine oturtup hizala, sonra kızağa geri al: epoksi iskeleti şasinin ölçüsünde dondurur.',
        kontrol='İskelet kızakta sallanmıyor; dört direk kovanı aynı düzlemde. İnsertler yüzeyle bir; her kulağın üstünde modülünün adı yazıyor.', part=['frame'], altlik='kizak')
-_kulak_boru = ['^%s$' % t['parca'] for t in TUT if re.match('^frame_kulak_', t['parca']) and t['karsi'] == 'frame_tubes'] or ['^$']
-_kulak_kafes = ['^%s$' % n for n in MOD[ISK]['dugum'] if re.match('^frame_kulak_', n) and '^%s$' % n not in _kulak_boru]
 tezgah([ISK], [
-    G('Baskı kafes: enine kirişler, çemberler, burun beşiği, kafesle tek baskı kulaklar ve menteşe yanakları kızağa', ['^frame_nodes$', '^frame_hoops$', '^frame_sills$', '^frame_nose_cradle$', '^frame_hinges$'] + _kulak_kafes, (0, 0, 8)),
-    G('Karbon borular: kovanlara eksenel sür, epoksile', '^frame_tubes$', (0, 14, 0), hareket='kay'),
-    G('Boru kulakları: boruya geçir, epoksile', _kulak_boru, (0, 0, 5), eksen=5),
+    # Kırık boyuna kiriş: tek boru kovanlardan geçemez. Her parça kendi borusunun ekseninde gelir (iskelet_olcu.LON eğimleri).
+    G('Orta borular kızağa', '^frame_tubes$', (0, 0, 8)),
+    G('T2 omurga düğümü: orta borulara arkadan sür', '^frame_nodes_T2$', (0, 8, 0.416), hareket='kay'),
+    G('T1 düğümü: orta borulara önden sür', '^frame_nodes$', (0, -8, -0.416), hareket='kay'),
+    G('Arka borular: T2’ye arkadan it', '^frame_tubes_arka$', (0, 14, -1.019), hareket='kay'),
+    G('Ön borular: T1’e önden it', '^frame_tubes_on$', (0, -14, 0.093), hareket='kay'),
+    G('T3 düğümü: arka borulara arkadan sür', '^frame_nodes_T3$', (0, 8, -0.582), hareket='kay'),
+    G('Kuyruk ayakları: boru uçlarına sür', '^frame_nodes_K$', (0, 8, -0.582), hareket='kay'),
+    G('T0 burun düğümü ve burun beşiği: ön borulara önden sür', '^frame_nodes_T0$', (0, -8, 0.053), hareket='kay'),
+    G('Çemberler ve eşik rayları: borulara üstten oturt, epoksile', '^frame_hoops$', (0, 0, 8)),
+    G('Mıknatıs dayamaları ve boru kulakları: borulara üstten geçir, epoksile', ['^frame_dayama$', '^frame_kulak_'], (0, 0, 5)),
     G('Pirinç insertler (havyayla)', '^insert_', (0, 0, 4)),
     G('İskelet vidaları', '^vida_iskelet_', (0, 0, 4)),
+    G('Şerit kablo tutucuları (yan kamera varsa): klips boruya alttan geçer, tepsi orta düğümün iç yüzüne bir M2 ile; cırt bandı tepsinin yarıklarından geçir', '^yan_serit_', (0, 0, -3)),
+    G('Tepsinin vidası', '^vida_yanserit_', (-3, 0, 0), eksen=3),
     G('Kablo kanalı gövdesi (kapağı kablolar yatınca kapanacak)', ['^kanal_govde$', '^vida_kanal_'], (0, 0, 5), eksen=5),
-    G('Park klipsleri: her fişin bekleyeceği yere', '^park_klips_', (0, 0, 3), eksen=3, adet=24),
+    G('Park klipsleri: her fişin bekleyeceği yere', '^park_klips_', (0, 0, 3), eksen=3, adet=22),
     G('Kablo klipsleri', '^klips_', (0, 0, 3), eksen=3),
 ], kalan=False)
-kalan_kur([n for n in MOD[ISK]['dugum'] if n not in KABLO_DUGUM and not re.match('^kanal_kapak', n)], ISK)
+kalan_kur([n for n in MOD[ISK]['dugum'] if n not in KABLO_DUGUM and not re.match('^(kanal_kapak|estop_|vida_estop_)', n)], ISK)
 
 # ---------------- 3. M-KAT ----------------
+SERIT = 'pi_serit' in DUGUM                              # Pi şeridi (olağan kurulum) ya da eski üç kablo
 U.adim('m05', 'Elektronik katı: Pi 5 ve ana kart',
-       'Kat levhasını altlığa koy. Pi 5’i dört aralayıcıya, ana kartı Pi’nin yanına vidala: ana kart ESP32-S3 taşıyıcısıdır (GPS, IMU, direksiyon ve ESC çıkışı, CAN). İkisini kısa USB kablosuyla ve 5 V kablosuyla bağla. GNSS antenini tak. X0’ın gövde yarısı ana kartın altındadır: aşağı bakar.',
-       (150, 46), 'tezgah', KAT, [('Kat levhası', 1), ('Raspberry Pi 5 + soğutucu', 1), ('ANA KART (ESP32-S3 taşıyıcısı: güç dağıtımı, CAN, PWM, IMU, GNSS)', 1), ('GNSS anteni', 1), ('USB kablosu (Pi ↔ ana kart)', 1), ('M2,5 aralayıcı', 4)],
-       ['1,5 mm alyan', '2 mm alyan'], dikkat='microSD’yi Pi’yi vidalamadan önce yerleştir. Pi’nin 5 V’u ana karttan gelir: USB-C güç girişine ayrıca adaptör takma.',
-       kontrol='Pi ve ana kart katta yan yana, vidaları sıkı; USB ve anten kabloları klipsli.', part=['deck', 'pi', 'power', 'canbus'])
+       'Kat levhasını altlığa koy. Pi 5’i dört aralayıcıya, ana kartı Pi’nin yanına vidala: ana kart ESP32-S3 taşıyıcısıdır (GPS, IMU, direksiyon ve ESC çıkışı, CAN). ' + ('Pi şeridini iki ara parçayla Pi’nin 40 pinli başlığına oturt, K_BEYIN kablosuyla ana karta bağla: Pi’nin 5 V’u ve seri hattı bu tek kablodan geçer.' if SERIT else 'İkisini kısa USB kablosuyla ve 5 V kablosuyla bağla.') + ' GNSS antenini tak. X0’ın gövde yarısı ana kartın altındadır: aşağı bakar. Üstüne sarı söküm kolu gelir: gövdeyi ileride tek elle ayıran parça budur.',
+       (150, 46), 'tezgah', KAT, [('Kat levhası', 1), ('Alt ön bölme (PETG, 3 baskı)', 1), ('Raspberry Pi 5 + soğutucu', 1), ('ANA KART (ESP32-S3 taşıyıcısı: güç dağıtımı, CAN, PWM, IMU, GNSS)', 1), ('GNSS anteni', 1), *([('Pi şeridi (5 V düşürücü + seri hat)', 1), ('K_BEYIN kablosu', 1), ('M2,5 ara parça 16 mm', 2)] if SERIT else [('USB kablosu (Pi ↔ ana kart)', 1)]), ('M2,5 aralayıcı', 4), ('X0 söküm kolu, 2 yatak, 2 itici (PETG baskı)', 1), ('Çelik mil Ø4 × 12 mm', 2)],
+       ['1,5 mm alyan', '2 mm alyan'], dikkat='microSD’yi Pi’yi vidalamadan önce yerleştir. ' + ('Pi’nin 5 V’u şeritten gelir: USB-C güç girişine kablo ya da adaptör takma. Seri veri için önce ESP32 modülündeki R7 sökülür ve Pi’nin yazılımı hazır olur; o güne kadar veri için eski K_USB kablosu takılabilir.' if SERIT else 'Pi’nin 5 V’u ana karttan gelir: USB-C güç girişine ayrıca adaptör takma.') + ' Söküm kolunun iki vidası M3x10’dur, kartın öbür dört vidası M3x6.',
+       kontrol='Pi ve ana kart katta yan yana, vidaları sıkı; ' + ('K_BEYIN iki ucunda da çıtladı, anten kablosu takılı.' if SERIT else 'USB ve anten kabloları klipsli.') + ' Söküm kolunu kaldır: iki itici birlikte 10 mm iner. Bırakınca kol çıtçıtına oturur.', part=['deck', 'pi', 'power', 'canbus'])
 tezgah([KAT], [
     G('Kat levhası', '^deck_plate$', (0, 0, 6)),
+    G('Alt ön bölme: iki yanını epoksile, kat levhasının altına tut; iki ön askı vidası (M3x10) iskelette kulaklarından geçip sıkıştırır. Motor ve ESC sıcaklık sensörü çalışmıyorsa bölmeyi takma', '^on_bolme', (0, 0, -6)),
     G('Pi aralayıcıları', '^pi_ayak$', (0, 0, 5)),
-    G('Raspberry Pi 5: kablo eyerlerinin altından, arkadan sür', ['^pi5$', '^vida_pi_'], (0, 8, 0), hareket='kay'),
+    G('Raspberry Pi 5: kablo eyerlerinin altından, arkadan sür; sağ arka deliğin altına 2 mm M2,5 pul koy', ['^pi5$', '^vida_pi_', '^fis_kat_cam_'], (0, 8, 0), hareket='kay'),
     G('ANA KART (ESP32-S3 taşıyıcısı)', ['^ana_kart$', '^vida_ana_'], (0, 0, 9)),
+    G('X0 söküm kolu: iticileri ana karttaki iki deliğe bırak, kolu millerle yataklara tak (kırmızı tutamak acil durdurma değildir, pil takılıyken çekilmez); hepsini birlikte iki M3x10 ile X0’ın iki yanındaki direklere vidala', ['^sokum_', '^vida_sokum_'], (0, 0, 9)),
     G('X0 gövde yarısı (ana kartın altında)', '^x0_kat$', (0, 0, -6)),
     G('GNSS modülü ve anteni', ['^gnss_modul$', '^gnss_anten$'], (0, 0, 6)),
-    G('Pi 5 V kablosu (ana karttan)', '^pi_5v$', (0, 0, 5)),
+    G('Isı ölçüm modülü (ADS1115): iki M2 x 10 dikmeye; dört telini X6 kabuğunun boş gözlerine önceden tak', ['^isi_modul$', '^vida_isi_'], (0, 0, 5)),
+    G('Hoparlör ve ses amfisi: hoparlörü dört M2 x 11 dikmeye koni yukarı vidala; amfinin altı telini Pi şeridinden çıkan pim uçlarına lehimle', ['^speaker_', '^ses_modul$', '^vida_hoparlor_', '^vida_ses_'], (0, 0, 6), adet=2),
+    *([G('Pi şeridi: iki ara parçayla Pi’nin 40 pinli başlığına, üstten düz bastır', ['^pi_serit$', '^vida_serit_'], (0, 0, 6))] if SERIT else [G('Pi 5 V kablosu (ana karttan)', '^pi_5v$', (0, 0, 5))]),
     G('Kablo klipsleri', '^klips_', (0, 0, 3), eksen=3),
 ])
 U.dene('Tezgâh güç kaynağıyla (12 V, 1 A sınır) besle: Pi açılır, ana kartın (ESP32) durum LED’i yeşil yanar')
 
 # ---------------- 4. M-ÖN ----------------
 U.adim('m06', 'Ön modül: V bandı, kamera, park sensörleri',
-       'Ön taşıyıcıyı altlığa koy. LED şeridini ve difüzörleri taşıyıcının oluğuna yapıştır; kamerayı braketine dört M2 ile bağlayıp arkadan perdedeki ağza sok, IR tabancasını ve dört park sensörünü yuvalarına tak. ZONE_F kartını taşıyıcının arkasına vidala; kısa kabloları karta tak ve klipsle.',
+       'Ön taşıyıcıyı altlığa koy. LED şeridini ve difüzörleri taşıyıcının oluğuna yapıştır; kamerayı braketine dört M2 ile bağlayıp arkadan perdedeki ağza sok, IR tabancasını ve dört park sensörünü yuvalarına tak. ZONE_F kartını perdenin üstündeki dört direğe vidala; kısa kabloları kartın altına, kenardan tak ve klipsle.',
        (28, 28), 'tezgah', ON, [('Ön taşıyıcı (PETG baskı)', 1), ('V bandı + hava girişi LED’i', 1), ('USB kamera (25 × 25 mm, delik 21 mm) ve braketi', 1), ('IR tabancası', 1), ('Park sensörü F1–F4', 4), ('ZONE_F kartı', 1)],
        ['1,5 mm alyan', '2 mm alyan', 'Çift taraflı bant (LED)'], dikkat='Park sensörlerinin yüzü taşıyıcının ön yüzünden 0,5 mm içeride kalmalı: panel sonra önüne gelecek.',
        kontrol='Modülü elinde çevir: hiçbir kablo 8 cm’den uzun sarkmıyor, hepsi klipsli.', part=['leds', 'cam', 'irgun', 'sonar', 'ledctl'])
@@ -865,31 +895,37 @@ tezgah([ON], [
     G('Ön taşıyıcı', '^carrier_front$', (0, 0, 6)),
     G('LED şeridi (V bandı + hava girişi)', '^cob_front$', (0, -5, 0), hareket='kay'),
     G('V bandı ve hava girişi difüzörleri', ['^led_v$', '^led_intake$'], (0, -6, 0), hareket='kay', adet=2),
-    G('Ön kamera, braketiyle: arkadan', ['^camera_front$', '^kam_braket_on$', '^vida_kamon_'], (0, 6, 0.55), hareket='kay'),
+    G('Ön kamera, braketiyle: arkadan', ['^camera_front$', '^kam_braket_on$', '^vida_kamon_', '^ir_alici_on$'], (0, 6, 0.55), hareket='kay'),
     G('IR tabancası: yuvasına alttan', ['^ir_gun$', '^ir_rx_F$'], (0, 0, -5)),
     G('Park sensörleri F1–F4', '^park_F', (0, -6, 0), hareket='kay', adet=4),
+    G('Ön zemin sensörü: merceği aşağı ve öne baksın; önüne cam, plastik ya da bant koyma', ['^zemin_on$', '^vida_zemin_on_'], (0, 0, -5)),
     G('Burun kalkanı (opsiyon)', '^shield_', (0, 5, 3)),
-    G('ZONE_F kartı: kablo eyerlerinin altından, arkadan sür', ['^zone_F$', '^vida_zonef_'], (0, 6, 0), hareket='kay'),
+    G('ZONE_F kartı (burun panelinin üç dikmesi takılı): dört direğin üstüne indir', ['^zone_F$', '^burun_dikme$', '^vida_zonef_'], (0, 0, 6)),
     G('Kablo klipsleri', '^klips_', (0, 0, 3), eksen=3),
 ])
 U.dene('Tezgâh güç kaynağı + CAN deneme kablosu: V bandı ve hava girişi beyaz yanar', isik=['v', 'intake'], hareket=hrk('shield'))
 
 # ---------------- 5. M-ARKA ----------------
 U.adim('m07', 'Arka modül: stop bandı, park kamerası, şarj portu',
-       'Arka taşıyıcıyı altlığa koy. Stop bandının LED şeridini ve difüzörünü tak; park kamerasını ve dört park sensörünü yuvalarına vidala. Manyetik şarj portunu, port kartını ve ışık çerçevesini taşıyıcının tepesine, ZONE_R kartını arkasına vidala; kısa kabloları karta tak.',
-       (150, 28), 'tezgah', ARKA, [('Arka taşıyıcı (PETG baskı)', 1), ('Stop bandı LED’i', 1), ('USB kamera (25 × 25 mm, delik 21 mm) ve braketi', 1), ('Park sensörü R1–R4', 4), ('Manyetik şarj portu, port kartı, ışık çerçevesi', 1), ('ZONE_R kartı', 1)],
-       ['1,5 mm alyan', '2 mm alyan', 'Çift taraflı bant (LED)'], dikkat='Şarj portunun akım ve denge hatları port kartındaki sigortalardan geçer (şarj +, B1, B2): sigortaları şimdi tak.',
+       'Arka taşıyıcıyı altlığa koy. Stop bandının LED şeridini ve difüzörünü tak; park kamerasını ve dört park sensörünü yuvalarına vidala. Manyetik şarj portunu, port kartını ve ışık çerçevesini taşıyıcının tepesine, ZONE_R kartını arkasına vidala; kısa kabloları karta tak. Port çerçevesinin üç telini stop bandına lehimle: 5 V ve GND bandın ortadaki kesim pedine, veri bandın sağ ucundaki DOUT’a; lehimleri makaronla.',
+       (150, 28), 'tezgah', ARKA, [('Arka taşıyıcı (PETG baskı)', 1), ('Stop bandı LED’i', 1), ('USB kamera (25 × 25 mm, delik 21 mm) ve braketi', 1), ('Park sensörü R1–R4', 4), ('Manyetik şarj portu, port kartı, ışık çerçevesi', 1), ('ZONE_R kartı', 1), ('Kit anahtarı yuvası (PETG baskı)', 1), ('14 mm manyetik anahtar', 2), ('28 AWG tel, 3 renk, 10 cm', 3)],
+       ['1,5 mm alyan', '2 mm alyan', 'Çift taraflı bant (LED)', 'Lehim havyası', 'İki bileşenli epoksi', 'Yumuşak silikon', 'Makaron'], dikkat='Kit anahtarının camı kırılgandır: bacağı pensle tutup öbür yanından bük, oluğa bastırma. Şarj portunun akım ve denge hatları port kartındaki sigortalardan geçer (şarj +, B1, B2): sigortaları şimdi tak.',
        kontrol='Şarj portunun yüzü yukarı bakıyor, temasları temiz. Kablolar klipsli.', part=['leds', 'rearcam', 'sonar', 'pdcharge', 'ledctl'])
 tezgah([ARKA], [
     G('Arka taşıyıcı', '^carrier_rear$', (0, 0, 6)),
     G('Stop bandı LED şeridi', '^cob_rear$', (0, 5, 0), hareket='kay'),
     G('Stop bandı difüzörü', '^led_tail$', (0, 6, 0), hareket='kay'),
-    G('Park kamerası, braketiyle', ['^camera_rear$', '^kam_braket_arka$', '^ir_rx_B$', '^vida_kamarka_'], (0, 5, -5), hareket='kay'),
+    G('Park kamerası, braketiyle', ['^camera_rear$', '^kam_braket_arka$', '^ir_rx_B$', '^ir_alici_arka$', '^vida_kamarka_'], (0, 5, -5), hareket='kay'),
     G('Park sensörleri R1–R4', '^park_R', (0, 6, 0), hareket='kay', adet=4),
+    G('Arka zemin sensörü: merceği aşağı ve arkaya baksın; önünü kapatma', ['^zemin_arka$', '^vida_zemin_arka_'], (0, 0, -5)),
     G('Hava freni servosu (opsiyon)', '^airbrake_', (0, 0, 6)),
     G('Manyetik şarj portu, port kartı ve ışık çerçevesi', ['^charge_port$', '^port_karti$', '^sarj_halka$', '^vida_port_'], (0, 0, 7), adet=3),
     G('Çıkış havası sensörü (opsiyon)', '^sensor_T_cikis$', (0, 0, 5)),
     G('ZONE_R kartı', ['^zone_R$', '^vida_zoner_'], (0, -6, 0), hareket='kay'),
+    G('Kit anahtarı yuvası: köprüyü üç tampon kolunun altına epoksiyle yapıştır; tırnaklar orta ve sol kola yandan dayanır, dayama pim göbeğinin önüne gelir', '^kit_yuva$', (0, 0, -5)),
+    G('Kit anahtarı A (solda): oluğa dış ucundan sür, yumuşak silikonla sabitle; bacağı cama 3 mm’den yakın bükme', '^kit_anahtar_A$', (4, 0, 0)),
+    G('Kit anahtarı B (sağda): oluğa dış ucundan sür, yumuşak silikonla sabitle', '^kit_anahtar_B$', (-4, 0, 0)),
+    G('Kit teli: R_KIT pedlerine (toprak, A, B) lehimle, alt rayın altından köprünün ön yüzüne; toprak iki anahtarın iç ucuna, A ve B dış uçlara', '^kit_tel$', (0, -3, 0)),
     G('Kablo klipsleri', '^klips_', (0, 0, 3), eksen=3),
 ])
 U.dene('Tezgâh güç kaynağıyla: stop bandı kırmızı yanar, port çerçevesi beyaz', isik=['tail'])
@@ -897,16 +933,16 @@ U.dene('Tezgâh güç kaynağıyla: stop bandı kırmızı yanar, port çerçeve
 # ---------------- 6. Yüzgeç takımı L / R: tezgâhta kurulur, panellerden SONRA dıştan takılır ----------------
 KANAT = mod('KANAT')
 U.adim('m08', 'Yüzgeç takımları (sol ve sağ)',
-       'İki yüzgeç aynı sırayla, ayna gibi kurulur ve araca en son, panellerin üstünden takılır. Kaideyi altlığa koy, çekirdeği ve mili yerine geçir, bıçağı mile oturt. Yüzgeç sabittir: bıçağı duruş açısında çekirdeğe kilit vidasıyla bağla. Kaide ve bıçak LED’lerini yapıştır; uçlarını çekirdeğin altındaki X4 kuyruk fişine lehimle. Ayrı kart yok: LED’ler doğrudan ZONE_R’den sürülür.',
-       (120, 30), 'tezgah', KANAT or YUZ, [('Kaide', 2), ('Çekirdek', 2), ('Yüzgeç bıçağı', 2), ('Mil ve mil pimi', 2), ('Kaide ve bıçak LED’i', 4), ('X4 kuyruk fişi (6 pim)', 2)],
+       'İki yüzgeç aynı sırayla, ayna gibi kurulur ve araca en son, panellerin üstünden takılır. Kaideyi altlığa koy, çekirdeği arkasına diz. Bıçağı üstten indir: kaidenin dili bıçağın içindeki iki göbeğin arasına girer. Çelik mili bıçağın iç yanındaki delikten sür; dil ve göbekler hizalıysa elle girer, dışarıdan görünmez. Ucuna bir damla yapıştırıcı koy, dile bulaştırma. Yüzgeç sabittir: bıçağın içindeki pabuç çekirdeğin yarığına oturur; kilit vidasını (M2 × 6) takımın altından, çekirdeğin tabanındaki delikten pabuca sık. Kaide ve bıçak LED’lerini yapıştır; uçlarını çekirdeğin altındaki X4 kuyruk fişine lehimle. Ayrı kart yok: LED’ler doğrudan ZONE_R’den sürülür.',
+       (120, 30), 'tezgah', KANAT or YUZ, [('Kaide', 2), ('Çekirdek', 2), ('Yüzgeç bıçağı', 2), ('Çelik mil, 1,2 mm', 2), ('Kaide ve bıçak LED’i', 4), ('X4 kuyruk fişi (6 pim)', 2)],
        ['1,5 mm alyan', 'İnce uçlu pense', 'Lehim havyası'], dikkat='Kilit vidasını sıkmadan önce iki bıçağın aynı açıda durduğuna bak. Kaidenin önündeki tek havşa deliği boş kalır: yüzgeç araca bu vidayla bağlanacak; arka uçtaki mıknatısın kutbunu yapıştırmadan önce paneldeki karşısıyla dene.',
        kontrol='Bıçak çekirdeğe kilitli, elle oynatınca boşluk yok; kuyruk fişi çekirdeğin altında, LED telleri bıçakla kaide arasında sıkışmadı.', part=['leds'])
 tezgah(KANAT or YUZ, [
     G('Kaide', '^finbase_', (0, 0, 6)),
     G('Kaide LED’i', '^led_finbase_', (0, 0, 5)),
     G('Çekirdek ve X4 kuyruk fişi', ['^fincore_', '^fin_fis_'], (0, 0, 6)),
-    G('Mil', '^finaxle_', (0, 0, -6)),
     G('Yüzgeç bıçağı, pimi ve bıçak LED’i', ['^fin_[LR]$', '^finpin_', '^led_fin_[LR]$'], (0, 0, 7)),
+    G('Mil: bıçağın iç yanındaki delikten sür', '^finaxle_', (0, 0, 3), eksen=5),
     G('Yüzgeç servosu (opsiyon)', '^fin_servo_', (0, -5, 0), hareket='kay'),
     G('Servo kolu ve itme çubuğu (opsiyon)', ['^fin_horn_', '^fin_rod_'], (0, -4, 3)),
 ])
@@ -914,8 +950,8 @@ U.dene('Tezgâh güç kaynağı + X4 deneme kablosu: kaide ve bıçak LED’leri
 
 # ---------------- 7. M-YAN L / R ----------------
 U.adim('m09', 'Yan modüller (sol ve sağ)',
-       'İki yan modül ayna gibi kurulur. Yan rayı altlığa koy; LED taşıyıcısını ve şeridini, solungaç ve eşik difüzörlerini ve iki yan park sensörünü raya tak. Yan kartı rayın arkasına vidala, kabloları ona topla.',
-       (70, 30), 'tezgah', YAN, [('Yan ray (PETG baskı)', 2), ('Solungaç + eşik LED’i', 4), ('Yan park sensörü', 4), ('Yan kart', 2)],
+       'İki yan modül ayna gibi kurulur. Yan rayı altlığa koy; LED taşıyıcısını ve şeridini, solungaç ve eşik difüzörlerini ve iki yan park sensörünü raya tak. Yan kartı rayın arkasına vidala, kabloları ona topla. Yan ayna isteniyorsa iki kamera birimini ayrıca kur: şeridi kapağın yarığından geçirip kameraya tak, kamerayı yuvasına koy, kapağı vidala. Birimler raya şimdi takılmaz.',
+       (70, 30), 'tezgah', YAN + YANKAM, [('Yan ray (PETG baskı)', 2), ('Solungaç + eşik LED’i', 4), ('Yan park sensörü', 4), ('Yan kart', 2)],
        ['1,5 mm alyan', 'Çift taraflı bant (LED)'], dikkat='Sol ve sağ rayın X3 fişi farklı anahtarlıdır (L / R): yanlış tarafa takılmaz, zorlama.',
        kontrol='Rayın arkasında tek kart var; LED ve sensör kabloları ona toplanıyor.', part=['leds', 'sonar'])
 tezgah(YAN, [
@@ -926,25 +962,44 @@ tezgah(YAN, [
     G('Yan kart', '^yan_karti_', (-5, 0, 0), hareket='kay'),
     G('Kablo klipsleri', '^klips_', (0, 0, 3), eksen=3),
 ])
+if YANKAM:
+    tezgah(YANKAM, [
+        G('Yan kamera yuvası', '^yan_yuva_', (0, 0, 6)),
+        G('Yan kamera: merceği dışarı bakar', '^yan_kamera_', (-3, 0, 0), eksen=3),
+        G('Şerit kablo: önce kapağın yarığından geçir, sonra kameraya tak. Burma: araçta dört düz katla döner, artanı Pi yanındaki tepside akordeon olur', '^kb_yan_[LR]_kamera$', (0, 0, 4)),
+        G('Yan kamera kapağı', '^yan_kapak_', (-3, 0, 0), eksen=3),
+    ])
 U.dene('Tezgâh güç kaynağıyla: solungaçlar beyaz, eşikler kırmızı yanar', isik=['gill', 'sill'])
 
 # ---------------- 8. M-HAVA, burun paneli, kaput ----------------
-_kucuk = [m for m in (HAVA, BURUN, KAPUT) if m]
+_kucuk = [m for m in (HAVA, BURUN, KAPUT, GUVERTE) if m] + CAMLI
 if _kucuk:
-    U.adim('m10', 'Hava modülü, burun paneli ve kaput',
-           'Üç küçük modül, tezgâhta yan yana. Hava modülü: fanı gövdesine, gövdeyi köprü kanalına vidala, filtre kasetini sür. Burun paneli: ana düğmeyi, teşhis ekranını ve USB-C soketini taşıyan kartı panele arkadan vidala. Kaput: LED şeridini ve difüzörleri orta kaput kabuğunun içine yapıştır, kaput kartını tak.',
-           (40, 40), 'tezgah', _kucuk, [('40 mm fan + köprü kanalı', 1), ('Filtre kaseti', 1), ('Burun paneli + kartı (ana düğme, teşhis ekranı, USB-C)', 1), ('Orta kaput kabuğu + kaput LED’i + kartı', 1)],
-           ['1,5 mm alyan', '2 mm alyan', 'Çift taraflı bant (LED)'], dikkat='Fanın ok yönü kuyruğa bakar. Kaputun X7 kablosu silikon telli olmalı: PVC kablo menteşede birkaç yüz açılışta kırılır.',
+    U.adim('m10', 'Hava modülü, burun paneli, kaput, güverte ve kamera camları',
+           'Küçük modüller, tezgâhta yan yana. Hava modülü: fanı gövdesine, gövdeyi köprü kanalına vidala, filtre kasetini sür. Fanın kendi teli ana karta kadar gider, arada kart yok: hazır fişini kes, teli ön perdenin deliğinden geçir, yarıklı tıpayı telin üstüne tak ve pencereye bastır. Uçları 7’li fişe sırasıyla tak: kırmızı 1, siyah 2, sarı 4. Siyah teli toprağa bağlama. Burun paneli: ana düğmeyi, teşhis ekranını ve USB-C soketini taşıyan kartı panele arkadan vidala. Kaput: LED şeridini ve difüzörleri orta kaput kabuğunun içine yapıştır. X7 kablosunu şeridin ucuna lehimle: iki 5 V teli birlikte artıya, iki toprak teli birlikte eksiye, veri teli 330 Ω üzerinden. 220 µF ve 100 nF aynı uçta, hepsi makaron içinde. Kabloyu kaputun içindeki klipslere bastır. Güverte kapağı: takip etiketinin yuvasını iç yüze yapıştır, etiketi koy, kapağını iki vidayla kapat. Kamera camları: camı ön tamponun ve arka servis kapağının içindeki yatağa bırak (boyalı yüz içeri), iki mandalı camın üstüne çevir, vidaları yalnız mandal sıkışana kadar sık.',
+           (40, 40), 'tezgah', _kucuk, [('50 mm fan + köprü kanalı', 1), ('Filtre kaseti', 1), ('Burun paneli + kartı (ana düğme, teşhis ekranı, USB-C)', 1), ('Orta kaput kabuğu + kaput LED’i + X7 kablosu', 1), ('Güverte kapağı', 1), ('Takip etiketi, yuvası ve kapağı', 1), ('Kamera koruma camı (1 mm polikarbonat)', 2), ('Kamera camı mandalı', 4)],
+           ['1,5 mm alyan', '2 mm alyan', 'Çift taraflı bant (LED)'], dikkat='Fanın ok yönü kuyruğa bakar. X7’yi şeride lehimlemeden önce kablo kutusunda sına. Kablo silikon telli olmalı: PVC kablo menteşede birkaç yüz açılışta kırılır.',
            kontrol='Fan elle serbest dönüyor; burun panelinde düğme tıklıyor; kaput LED’i kabuğun yarıklarıyla hizalı.', part=['diag', 'leds', 'body'])
     if HAVA:
-        tezgah([HAVA], [G('Köprü kanalı', '^kopru_kanali$', (0, 0, 6)), G('Fan gövdesi ve fan', ['^fan_govdesi$', '^fan_emis$'], (0, 0, 7)), G('Filtre kaseti', '^filtre_', (0, -6, 0), hareket='kay'),
-                        G('Ön perde, conta ve rakorlar', ['^on_perde$', '^hava_conta$', '^rakor_'], (0, -6, 0), hareket='kay'), G('Giriş havası sensörü (opsiyon)', '^sensor_T_giris$', (0, 0, 5)), G('Hava modülü kartı: önden sür', ['^hava_karti$', '^vida_havakart_'], (0, -5, 0), hareket='kay')])
+        _hv = [n for n in MOD[HAVA]['dugum'] if n not in KABLO_DUGUM]
+        tezgah([HAVA], [G('Köprü kanalı', ['^kopru_kanali$', '^kanal_logo$'], (0, 0, 6)), G('Fan gövdesi ve fan', ['^fan_govdesi$', '^fan_emis$'], (0, 0, 7)), G('Filtre kaseti', '^filtre_', (0, -6, 0), hareket='kay'),
+                        G('Ön perde, conta ve rakorlar', ['^on_perde$', '^hava_conta$', '^rakor_'], (0, -6, 0), hareket='kay'), G('Giriş havası sensörü (opsiyon)', '^sensor_T_giris$', (0, 0, 5))], kalan=False)
+        gruplar_kur([G('Yarıklı tıpa: telin üstüne tak, pencereye bastır', '^hava_tipa$', (0, 5, 0), hareket='kay')], _hv)
+        kalan_kur(_hv, HAVA)
     if BURUN:
         tezgah([BURUN], [G('Burun paneli', '^nose_panel$', (0, 0, 6)), G('Kart: ana düğme, teşhis ekranı, USB-C', ['^burun_karti$', '^nose_panel_port$'], (0, 0, -5))])
     if KAPUT:
-        tezgah([KAPUT], [G('Orta kaput kabuğu ve menteşe dili', ['^body_hood$', '^hinge_tongue_hood$'], (0, 0, 6)), G('Kaput LED taşıyıcısı ve şeridi', ['^carrier_hood$', '^cob_hood$'], (0, 0, -5)),
-                         G('Kaput yarığı difüzörleri', '^led_hood$', (0, 0, -5)), G('Kaput kartı', ['^kaput_karti$', '^vida_kaput_'], (0, 0, -5))])
+        tezgah([KAPUT], [G('Orta kaput kabuğu ve menteşe dili', ['^body_hood$', '^hinge_tongue_hood$'], (0, 0, 6)), G('Kaput yarığı difüzörleri: yarıklara içten', '^led_hood$', (0, 0, -5)),
+                         G('Kaput LED taşıyıcısı ve şeridi: difüzörlerin arkasına', ['^carrier_hood$', '^cob_hood$'], (0, 0, -5)), G('Kaput içi ışığı: artan 8 piksel, iç yüze yapıştır', '^isik_kaput_ic$', (0, 0, -5)), G('Şeridin ucu: 330 Ω, 220 µF ve 100 nF, makaron içinde', '^kaput_led_ucu$', (0, 0, -4))])
         U.dene('Kaput LED’ini tezgâh güç kaynağıyla yak: beş yarık beyaz', isik=['hood'], modul=KAPUT)
+    if GUVERTE:
+        tezgah([GUVERTE], [G('Güverte kapağı, menteşe dili ve mıknatıslar', ['^body_deck$', '^hinge_tongue_deck$', '^miknatis_deck$', '^vida_deck_'], (0, 0, 6)), G('Etiket yuvası: iç yüze yapıştır', '^etiket_yuva$', (0, 0, -5)),
+                           G('Takip etiketi (eşlenmiş)', '^takip_etiketi$', (0, 0, -4)), G('Yuvanın kapağı', ['^etiket_kapak$', '^vida_etiket_'], (0, 0, -5))])
+
+    for m in CAMLI:
+        on = m == 'P-bumper_F'
+        tezgah([m], [G('Ön tampon' if on else 'Arka servis kapağı', ['^body_', '^miknatis_', '^tampon_yumusak$', '^win_', '^vida_(bumper|service)_'], (0, 0, 6)),
+                     G('%s kamera camı: içeriden yatağına' % ('Ön' if on else 'Arka'), '^cam_glass_', (0, 5 if on else -5, 0)),
+                     G('Mandallar: camın üstüne çevir', ['^cam_mandal_', '^vida_cam_'], (0, 4 if on else -4, 0), adet=2)])
 
 # ---------------- 9. M-KAT iskelete ----------------
 U.adim('m11', 'Katı iskelete as',
@@ -955,24 +1010,24 @@ U.adim('m11', 'Katı iskelete as',
 U.tasi(KAT, ISK, (0, 0, -9), ad='Kat: alttan kaldır, askı kulaklarına oturt', tasima=(-26, 0, -2))
 
 # ---------------- 10. modüller iskelete: her biri vidalanır, sonra fişi takılır ----------------
-if HAVA or BURUN:
-    U.adim('m12', 'Hava modülünü ve burun panelini tak',
-           'Hava modülünü T1 kirişindeki kulaklara üstten oturt, vidala; klipsinde bekleyen fişini tak. Burun panelini burun beşiğine oturt, vidala.',
-           (30, 36), 'tezgah', ISK, [('Hava modülü', 1), ('Burun paneli modülü', 1)], [], dikkat='Hava modülünün contası kirişle modül arasında ezilmeden oturmalı; vidaları sıkarken contaya bak.',
-           kontrol='Fan kanalı iskelete boşluksuz oturdu; burun panelinin düğmesine yukarıdan rahat basılıyor.', part=['diag', 'frame', 'connectors'], altlik='kizak')
+if HAVA:
+    U.adim('m12', 'Hava modülünü tak',
+           'Hava modülünü T1 kirişindeki kulaklara üstten oturt, vidala; fan kablosunun ucunu (X6) ana karta tak.',
+           (30, 36), 'tezgah', ISK, [('Hava modülü', 1)], [], dikkat='Hava modülünün contası kirişle modül arasında ezilmeden oturmalı; vidaları sıkarken contaya bak.',
+           kontrol='Fan kanalı iskelete boşluksuz oturdu.', part=['frame', 'connectors'], altlik='kizak')
     if HAVA:
         U.tasi(HAVA, ISK, (0, 0, 10), ad='Hava modülü: T1 kulaklarına üstten oturt', tasima=(24, 0, 4))
-    if BURUN:
-        U.tasi(BURUN, ISK, (0, 0, 9), ad='Burun paneli: burun beşiğine oturt', tasima=(24, 0, 4))
 
-U.adim('m13', 'Ön modülü tak',
-       'Ön modülü burun kirişinin kulaklarına önden sür ve {vida} ile sabitle; delikler ayar yarıklıdır, modülü ortala. Sonra burun tarafındaki klipslerde bekleyen fişleri tak.',
-       (28, 26), 'tezgah', ISK, [('Ön modül (kurulmuş, denenmiş)', 1)], [], dikkat='Vidaları şimdi yarım sık: V bandının yarıkla hizası paneller takılırken son kez ayarlanacak (yarık ± 2 mm).',
-       kontrol='Modül kulaklara dört noktadan bağlı; ZONE_F’de boş soket yok, burun tarafında klipste bekleyen uç kalmadı.', part=['leds', 'cam', 'shield', 'connectors'], altlik='kizak')
+U.adim('m13', 'Ön modülü ve burun panelini tak',
+       'Ön modülü burun kirişinin kulaklarına önden sür ve {vida} ile sabitle; delikler ayar yarıklıdır, modülü ortala. Sonra burun tarafındaki klipslerde bekleyen fişleri tak. En son burun panelini ZONE_F’nin üstüne indir: pimleri sokete girer, kablosu yoktur; üç M2,5 vidayla üç dikmeye bağla.',
+       (28, 26), 'tezgah', ISK, [('Ön modül (kurulmuş, denenmiş)', 1), ('Burun paneli', 1)], [], dikkat='Vidaları şimdi yarım sık: V bandının yarıkla hizası paneller takılırken son kez ayarlanacak (yarık ± 2 mm).',
+       kontrol='Modül kulaklara dört noktadan bağlı; ZONE_F’de boş soket yok, burun tarafında klipste bekleyen uç kalmadı; panelin düğmesine yukarıdan rahat basılıyor.', part=['diag', 'leds', 'cam', 'shield', 'connectors'], altlik='kizak')
 U.tasi(ON, ISK, (0, -12, 0), ad='Ön modül: burun kulaklarına önden sür', tasima=(22, -4, 5))
+if BURUN:
+    U.tasi(BURUN, ON, (0, 0, 9), ad='Burun paneli: ZONE_F’nin üstüne indir, X9 pimleri sokete girsin', tasima=(24, 0, 4))
 
 U.adim('m14', 'Arka modülü ve yüzgeç taşıyıcılarını tak',
-       'Arka modülü kuyruk kulaklarına arkadan sür, {vida} ile sabitle; kuyruk tarafındaki klipslerde bekleyen fişleri tak. Sonra iki yüzgeç taşıyıcısını (yalnız birer baskı braket) arka kulaklara vidala. Yüzgeçlerin X4 kabloları ZONE_R’ye takılı, öbür uçları omuz hizasındaki park klipsinde bekler: yüzgeçler paneller takıldıktan sonra dıştan gelecek.',
+       'Arka modülü kuyruk kulaklarına arkadan sür, {vida} ile sabitle; kuyruk tarafındaki klipslerde bekleyen fişleri tak: X2 ve yüzgeç fişleri ZONE_R’nin arka yüzündedir, arka servis ağzından görünür. Sonra iki yüzgeç taşıyıcısını (yalnız birer baskı braket) arka kulaklara vidala. Yüzgeçlerin X4 kabloları ZONE_R’ye takılı, öbür uçları omuz hizasındaki park klipsinde bekler: yüzgeçler paneller takıldıktan sonra dıştan gelecek.',
        (150, 26), 'tezgah', ISK, [('Arka modül (kurulmuş, denenmiş)', 1), ('Yüzgeç taşıyıcısı (PETG baskı)', 2)], [], dikkat='X5 şarj fişi pil gerilimi taşır: korumalı (dişi) taraf kablodadır. Fişi mandalı tıklayana kadar it. X4L ve X4R farklı anahtarlıdır.',
        kontrol='Şarj portu iskeletin kuyruk ağzının tam ortasında; ZONE_R’de boş soket yok; iki X4 ucu klipsinde ve etiketi okunuyor.', part=['leds', 'rearcam', 'pdcharge', 'connectors'], altlik='kizak')
 U.tasi(ARKA, ISK, (0, 12, 0), ad='Arka modül: kuyruk kulaklarına arkadan sür', tasima=(22, 4, 5))
@@ -995,25 +1050,26 @@ _kb = KUTU.get('kanal_kapak')
 _KAPAK_YON = tuple(c * ((_kb[1][1] - _kb[0][1]) if _kb else 8) for c in (_kk['e'] if _kk else (0, -1, 0)))     # e: parçanın geldiği yön
 U.adim('m16', 'Tezgâhta dene: ışıklar ve sensörler, panelsiz; kanalı kapat',
        'İskelet hâlâ kızakta; panel yok, şasi yok. Tezgâh güç kaynağını (12 V, 5 A sınır) X0 deneme kablosuyla bağla ve burun panelindeki ana düğmeye bas. Bütün elektronik araçsız çalışır: ışıkları, kameraları ve 12 park sensörünü tek tek dene. Hepsi çalışıyorsa kablo kanalının kapağını ağzına oturtup boyuna sürerek kapat.',
-       (36, 30), 'tezgah', ISK, [('Tezgâh güç kaynağı 12 V 5 A', 1), ('X0 deneme kablosu', 1), ('Kablo kanalı kapağı (geçmeli)', 1)], ['Tezgâh güç kaynağı', 'Telefon (panel)'],
+       (36, 30), 'tezgah', ISK, [('Tezgâh güç kaynağı 12 V 5 A', 1), ('X0 deneme kablosu', 1), ('Kablo kanalı kapağı (geçmeli)', 1), ('Acil durdurma düğmesi (braketinde)', 1)], ['Tezgâh güç kaynağı', 'Telefon (panel)'],
        dikkat='Akım sınırını 5 A’da tut. Bir zincir yanmıyorsa şimdi düzelt: paneller takıldıktan sonra modüle erişmek için panel sökmek gerekir. Yüzgeçler henüz takılı değil; ışıkları kendi adımında denendi.',
        kontrol='Teşhis ekranında “F M R” ve 12 sensör; V bandı ortadan açılıyor, solungaçlar ve eşikler yanıyor, stop kırmızı. Düğmeye 2 sn basıp kapat, güç kaynağını ayır. Kanal kapağı sonuna kadar sürüldü, ucu gövdeyle bir.', part=['leds', 'ledctl', 'diag'], altlik='kizak')
 U.dene('Ana düğmeye bas: V bandı, solungaçlar, eşikler ve stop bandı sırayla yanar', isik=['v', 'intake', 'gill', 'sill', 'tail'], sure=4.5)
 U.dene('Kameralar ve 12 park sensörü: telefonda görüntü gelir, elini yaklaştırınca mesafe düşer', isik=['v', 'intake', 'gill', 'sill', 'tail'], hareket=hrk('shield'), sure=4.0)
-gruplar_kur([G('Kanal kapağı: ağzına oturt, boyuna sür', '^kanal_kapak', _KAPAK_YON, hareket='kay')], MOD[ISK]['dugum'], sahip=ISK)
+gruplar_kur([G('Kanal kapağı: ağzına oturt, boyuna sür', '^kanal_kapak', _KAPAK_YON, hareket='kay'),
+             G('Acil durdurma düğmesi braketinde: T2 kirişine üstten iki vida' + ('; düğme çeyrek tur dönük, lehim uçları K_BEYIN’in yanından geçer' if SERIT else ''), ['^estop_', '^vida_estop_'], (0, 0, 9))], MOD[ISK]['dugum'], sahip=ISK)
 
 # ---------------- 12. evlilik ----------------
 U.adim('m17', 'İskeleti şasiye indir',
-       'Şasi tekerlerinin üstünde, tezgâhta. İskeleti iki eşiğinden tut, dört kovanı dört direğe denk getir ve düz indir. Son 15 mm’de X0’ın iki kılavuz pimi yuvalarını bulur, fiş kendiliğinden oturur. {vida} ile sabitle.',
-       (90, 10), 'arac', SASI, [('İskelet (modülleri takılı, denenmiş)', 1), ('Şasi', 1)], [], dikkat='Gövde ile şasi arasındaki tek elektrik bağlantısı X0’dır ve kablosu yoktur. Oturmuyorsa bastırma: kaldır, kılavuz pimlere ve araya giren kablo olup olmadığına bak.',
+       'Şasi tekerlerinin üstünde, tezgâhta. İskeleti iki eşiğinden tut, dört kovanı dört direğe denk getir ve düz indir. Son 15 mm’de X0’ın iki kılavuz pimi yuvalarını bulur. Söküm kolu yatık ve çıtçıtında olsun. Fişi oturtmak için iki başparmağınla kolun iki yatağına, X0’ın iki yanına bastır. Fiş oturduktan sonra {vida} ile sabitle.',
+       (90, 10), 'arac', SASI, [('İskelet (modülleri takılı, denenmiş)', 1), ('Şasi', 1)], [], dikkat='Gövde ile şasi arasındaki tek elektrik bağlantısı X0’dır ve kablosu yoktur. Pimler yuvasını bulmadan bastırma: kaldır, araya giren kablo var mı bak. Fişi vidalarla çekerek oturtma: kat levhası kırılır.',
        kontrol='İskelet dört direğe de değiyor. Yandan bak: X0’ın iki yarısı arasında boşluk yok.', part=['frame', 'canbus', 'chassis'], altlik='teker')
-U.tasi(ISK, SASI, (0, 0, 16), ad='İskelet: dört direğe düz indir, X0 kendiliğinden oturur', tasima=(0, 0, 10), yakin=dict(az=90, el=6, mesafe=32, t=0.55))
+U.tasi(ISK, SASI, (0, 0, 16), ad='İskelet: dört direğe düz indir, X0’ın üstünden elle bastır', tasima=(0, 0, 10), yakin=dict(az=90, el=6, mesafe=32, t=0.55))
 
 # ---------------- 13. alt taban ----------------
 if ALT:
     U.adim('m18', 'Alt tabanı alttan tak',
            'Aracı dört tekerinden takozlara kaldır. Contayı eşik raylarının alt yüzüne yapıştır; alt panellerini alttan eşik insertlerine vidala.',
-           (40, 5), 'arac', SASI, [('Alt taban paneli', 4), ('Conta', 1), ('Drenaj tapası', 1), ('Takoz (8 cm)', 4)], [],
+           (40, 5), 'arac', SASI, [('Alt taban paneli', 4), ('Conta', 1), ('Drenaj tapası', 1), ('Çeki yuvası + 2 kör vida', 1), ('Alt kızak + 4 × M3x8 havşa', 1), ('Kaldırma tutamağı', 2), ('M3x10 (tutamak)', 4), ('Takoz (8 cm)', 4)], [],
            dikkat='Önce burun ve kuyruk panelini tak, orta paneller onların flanşına biner. Vidaları çapraz sık; conta taşmamalı.',
            kontrol='Alttan bak: panel aralarında boşluk yok, drenaj tapası yerinde, panelle iskelet arasında sıkışan kablo yok.', part=['body', 'frame'], altlik='takoz')
     U.ust[ALT] = ISK
@@ -1022,24 +1078,27 @@ if ALT:
     U.saha_kablolari([ALT])
     ic_kablolar([ALT])
     U.fisler()
-    gruplar_kur([G('Conta', '^alt_conta$', (0, 0, -6)), G('Hava girişi labirentleri ve çıkış panjuru', ['^giris_labirenti_', '^cikis_panjuru$'], (0, 0, -6), adet=3),
+    gruplar_kur([G('Çeki yuvası: arkadan sür, iki deliğin üstüne yapıştır; kör vidaları alttan', '^ceki_yuva$', (0, 8, 0)),
+                 G('Kaldırma tutamakları: eşik kirişinin altına ikişer vida', '^tutamak_', (0, 0, -9), ayna=True, adet=2),
+                 G('Conta', '^alt_conta$', (0, 0, -6)), G('Hava girişi labirentleri ve çıkış panjuru', ['^giris_labirenti_', '^cikis_panjuru$'], (0, 0, -6), adet=3),
                  G('Burun alt paneli', '^alt_panel_burun$', (0, 0, -9)), G('Kuyruk alt paneli', '^alt_panel_kuyruk$', (0, 0, -9)),
                  G('Orta alt paneller', '^alt_panel_orta_', (0, 0, -9), ayna=True, adet=2), G('Drenaj tapası', '^alt_drenaj$', (0, 0, -6))], hv)
+    gruplar_kur([G('Alt kızak, en son: alttan dört havşa vida', '^kizak$', (0, 0, -7))], hv)
     kalan_kur(hv, ALT, yon=(0, 0, -6))
 
 # ---------------- 14. paneller: altta kalan flanş önce ----------------
 PANEL_SIRA = [
     ('m19', 'Ön paneller: tampon, köşeler, burun köşeleri', (28, 28),
      'Paneller boş kabuktur: üstlerinde kablo, LED ya da sensör yok. Önce ön tamponu tak (alt flanşı alt tabanın üstüne biner): iki pime önden sür, iki vidayla sabitle. Sonra tampon köşelerini tak: her köşe tek konum pimine çaprazdan sürülür, tek vidayla tutulur. En son burun köşeleri: ön davlumbaz her köşenin iç yüzüne tezgâhta yapıştırılır, ikisi tek parça olarak üstten iner.',
-     [G('Ön tampon', ['^body_bumper_F$', '^cam_glass_front$', '^win_(gun|ir_F)$'], (0, -10, 0), hareket='kay'),
+     [G('Ön tampon (camı ve mandalları takılı)', ['^body_bumper_F$', '^cam_glass_front$', '^win_(gun|ir_F)$', '^tampon_yumusak$', '^cam_mandal_on_', '^vida_cam_on_'], (0, -10, 0), hareket='kay'),
       G('Ön tampon köşeleri', '^body_bumper_F[LR]$', (8, -6, 0), ayna=True, adet=2, hareket='kay'),
-      G('Burun köşeleri (davlumbazı yapışık): üstten', ['^body_nose_[LR]$', '^liner_F[LR]$'], (0, 0, 9), adet=2)],
+      G('Burun köşeleri (davlumbazı ve paçalığı yapışık): üstten', ['^body_nose_[LR]$', '^liner_F[LR]$', '^pacalik_F[LR]$'], (0, 0, 9), adet=2)],
      'Park sensörü delikleriyle sensörler arasında çepeçevre 0,5 mm pay olmalı. V bandı yarığın ortasında değilse ön modülün dört vidasını gevşet, modülü yarığında kaydır, yeniden sık.',
      'V bandının difüzörü yarığı boydan boya dolduruyor; dört park sensörü deliklerinin ortasında, panele değmiyor.'),
     ('m20', 'Yan paneller ve arka omuzlar', (62, 28),
-     'Yan paneli eşik rayındaki konum pimine alttan oturt, üst kenarını kulaklara yasla ve vidala. Sonra arka omzu tak: arka davlumbaz omzun iç yüzüne tezgâhta yapıştırılır, ikisi tek parça gelir; ön flanşı yan panelin üstüne biner. Önce sol taraf, sonra sağ.',
+     'Yan paneli eşik rayındaki konum pimine alttan oturt, üst kenarını kulaklara yasla ve vidala. Kamera birimi varsa şeridini panelin penceresinden içeri ver, birimi raya vidala, pencereye tıpasını bastır; şeridi orta kaputun ağzından Pi’nin kamera girişine tak: sol 0, sağ 1. Sonra arka omzu tak: arka davlumbaz omzun iç yüzüne tezgâhta yapıştırılır, ikisi tek parça gelir; ön flanşı yan panelin üstüne biner. Önce sol taraf, sonra sağ.',
      [G('Yan paneller ve sensör camları', ['^body_side_[LR]$', '^win_(ir|tof|scam)_[LR]$'], (10, 0, 0), ayna=True, adet=2, hareket='kay'),
-      G('Arka omuzlar (davlumbazı yapışık)', ['^body_haunch_[LR]$', '^liner_R[LR]$'], (10, 0, 0), ayna=True, adet=2, hareket='kay')],
+      G('Arka omuzlar (davlumbazı ve paçalığı yapışık)', ['^body_haunch_[LR]$', '^liner_R[LR]$', '^pacalik_R[LR]$'], (10, 0, 0), ayna=True, adet=2, hareket='kay')],
      'Solungaç yarıkları ile yan modülün difüzörleri hizalı olmalı; değilse yan modülün vidalarını gevşetip rayı kaydır. Paneli zorlayarak hizalama.',
      'İki yan panel eşik rayına boşluksuz oturdu; solungaçlar ve eşik çizgisi difüzörle dolu; kaput ve güverte ağızları açık.'),
     ('m21', 'Kuyruk ve arka tampon', (150, 28),
@@ -1052,10 +1111,18 @@ PANEL_SIRA = [
 if PANELLER:
     havuz = [n for m in PANELLER for n in MOD[m]['dugum'] if n not in KABLO_DUGUM]
     for m in PANELLER:
-        U.ust[m] = ISK
+        if m not in CAMLI:
+            U.ust[m] = ISK
     for i, (pid, baslik, kam, eylem, gruplar, dikkat, kontrol) in enumerate(PANEL_SIRA):
         U.adim(pid, baslik, eylem + ' {vida}.', kam, 'arac', SASI, [], [], dikkat=dikkat, kontrol=kontrol, part=['body'])
+        if i == 0 and 'P-bumper_F' in CAMLI:
+            U.tasi('P-bumper_F', ISK, (0, -10, 0), ad='Ön tampon (camı takılı): iki pime önden sür')
         gruplar_kur(gruplar, havuz)
+        if pid == 'm20':                                 # yan panelden SONRA, dıştan: pencere küçük kalır
+            for m in YANKAM:
+                sag = m.endswith('R')
+                U.tasi(m, m.replace('YANKAM', 'YAN'), (-6 if sag else 6, 0, 0), ad='%s yan kamera birimi: panelin penceresinden raya (isteğe bağlı)' % ('Sağ' if sag else 'Sol'), tasima=(-12 if sag else 12, 0, 4))
+            gruplar_kur([G('Yan kamera penceresinin tıpası: dıştan bastır', '^yan_tipa_', (6, 0, 0), ayna=True, adet=2, hareket='kay')], havuz)
         if i == len(PANEL_SIRA) - 1:
             kalan_kur(havuz, 'paneller', yon=(0, 0, 8))
 
@@ -1075,25 +1142,32 @@ U.adim('m23', 'Kapaklar: kaput, güverte, hava freni, burun kaputu, arka servis,
        (36, 34), 'arac', SASI, [('Orta kaput modülü (LED’li)', 1), ('Güverte kapağı', 1), ('Hava freni paneli', 1), ('Burun kaputu', 1), ('Arka servis kapağı', 1), ('Şarj kapağı', 1), ('Ø2 menteşe mili', 6), ('Ø6 × 2 mıknatıs çifti', 6)],
        ['İnce uçlu pense', 'Siyanoakrilat (mıknatıs yuvaları)'], dikkat='X7’yi taktıktan sonra kaputu sonuna kadar aç: kablo gerilmemeli, kapatınca menteşe ile kiriş arasına sıkışmamalı. Mıknatısların kutbunu yapıştırmadan önce karşısıyla dene.',
        kontrol='Kapaklar dışarıdan vida, menteşe ya da mıknatıs göstermeden kapanıyor; derzler 1 mm’den dar. Kaput açıkken de LED’i yanıyor.', part=['body', 'leds', 'airbrake', 'connectors'])
-if KAPUT:
-    U.tasi(KAPUT, ISK, (0, -3, 9), ad='Orta kaput: menteşe dilini yanağa geçir, mili it', tasima=(20, 0, 6))
-if KAPAKLAR:
+_burun_k = G('Burun kaputu ve menteşe dili: önden, eğik yukarıdan', ['^body_hood_nose$', '^hinge_tongue_nose$', '^miknatis_hood_nose$', '^vida_hood_nose_'], (0, -6, 6))
+if KAPAKLAR:                                             # burun kaputu orta kaputtan ÖNCE: menteşe dili kaputun ön dudağının altından geçemez
     for m in KAPAKLAR:
-        U.ust[m] = ISK
+        if m not in (GUVERTE, *CAMLI):
+            U.ust[m] = ISK
     hv = [n for m in KAPAKLAR for n in MOD[m]['dugum'] if n not in KABLO_DUGUM]
+    gruplar_kur([_burun_k], hv)
+if KAPUT:
+    U.tasi(KAPUT, ISK, (0, 0, 9), ad='Orta kaput: menteşe dilini yanağa geçir, mili it', tasima=(20, 0, 6))
+if KAPAKLAR:
+    if GUVERTE:                                          # orta kaputtan SONRA: kaputun menteşe dili güverteye çarpar
+        U.tasi(GUVERTE, ISK, (0, 6, 6), ad='Güverte kapağı: menteşe dilini yanağa arkadan, eğik yukarıdan sür')
     gruplar_kur([G('Güverte kapağı: menteşe dilini yanağa arkadan, eğik yukarıdan sür', ['^body_deck$', '^hinge_tongue_deck$', '^miknatis_deck$', '^vida_deck_'], (0, 6, 6), hareket='kay'),
                  G('Hava freni paneli: kapalı konumda vidala', ['^body_airbrake$', '^airbrake_hinge$', '^miknatis_airbrake$', '^vida_airbrake_'], (0, 0, 8)),
-                 G('Burun kaputu ve menteşe dili: önden, eğik yukarıdan', ['^body_hood_nose$', '^hinge_tongue_nose$', '^miknatis_hood_nose$', '^vida_hood_nose_'], (0, -6, 6)),
-                 G('Arka servis kapağı ve camları', ['^body_service', '^cam_glass_rear$', '^win_ir_B$', '^miknatis_service', '^vida_service_'], (0, 8, 0), hareket='kay'),
+                 G('Arka servis kapağı ve camları', ['^body_service', '^cam_glass_rear$', '^cam_mandal_arka_', '^vida_cam_arka_', '^win_ir_B$', '^miknatis_service', '^vida_service_'], (0, 8, 0), hareket='kay'),
                  G('Şarj kapağı (elle açılır, mıknatıs mandallı)', ['^body_charge_flap$', '^charge_flap_arm$', '^miknatis_charge_flap$', '^vida_charge_flap_'], (0, 0, 6))], hv)
+    if 'K-service_R' in CAMLI:
+        U.tasi('K-service_R', ISK, (0, 8, 0), ad='Arka servis kapağı (camı takılı): arkadan sür')
     kalan_kur(hv, 'kapaklar', yon=(0, 0, 8))
     ic_kablolar(KAPAKLAR)
     U.fisler()
 
 # ---------------- 16. pil, deneme ----------------
 U.adim('m24', 'Pili tak, aracı dene',
-       'Kaputu aç: pil her gün buradan, panel sökmeden girip çıkar; menteşe yerinde kalır. Pili sarı çekme kayışından tut; arkası önce, eğik tutarak ağızdan sok, önünü tablasına indir ve kayışı pilin üstüne yatır. Pilin denge fişini, sonra XT60’ını güç kartına tak. Kaputu kapat, burun kaputunu kaldırıp ana düğmeye bas. Şarj kapağını aç: port çerçevesi beyaz yanar; manyetik fişi yaklaştır, kendiliğinden oturur.',
-       (32, 36), 'arac', SASI, [('3S LiPo 5000 mAh (kendi uçlarıyla)', 1), ('Pil kayışı', 1)], ['3S denge şarj cihazı + manyetik fişli kablo'],
+       'Kaputu aç: pil her gün buradan, panel sökmeden girip çıkar; menteşe yerinde kalır. Film ceketi pilin üstüne geçir, pili beşiğine iki cırt kemerle tezgâhta bağla: kemerler ceketi de tutar. Pilin uyarı etiketi ceketin penceresinden okunmalı, iki ucu açık kalmalı. İki sarı koldan tut; arkası önce, eğik tutarak ağızdan sok, arka dilini tablanın penceresine sür, önünü bastır: mandal tıklar. Çıkarırken önce XT60’ı ve denge fişini ayır, sonra kolları sık ve kaldır. Pilin denge fişini, sonra XT60’ını güç kartına tak. Kaputu kapat, burun kaputunu kaldırıp ana düğmeye bas. Şarj kapağını aç: port çerçevesi beyaz yanar; manyetik fişi yaklaştır, kendiliğinden oturur.',
+       (32, 36), 'arac', SASI, [('3S LiPo 5000 mAh (kendi uçlarıyla)', 1), ('Pil beşiği (mandalı ve kollarıyla tek baskı)', 1), ('Cırt kemer 20 mm', 2), ('Basılı film ceket', 1)], ['3S denge şarj cihazı + manyetik fişli kablo'],
        dikkat='XT60’ı en son tak; takınca güç kartı gerilim altındadır. Şarj takılıyken araç sürüşe geçmez. Pil şişmişse ya da 45 °C’yi geçtiyse takma.',
        kontrol='Ekranda “F M R” ve pil gerilimi; V bandı ortadan açılıyor, bütün ışık bölgeleri sırayla yanıyor, direksiyon sağa sola dönüyor. Araç hazır.', part=['battery', 'body'])
 _kaput_ns = [n for n in (MOD[KAPUT]['dugum'] if KAPUT else []) if n not in KABLO_DUGUM]
@@ -1106,7 +1180,7 @@ if PIL:
     U.ust[PIL] = SASI
     hv = [n for n in MOD[PIL]['dugum'] if n not in KABLO_DUGUM]
     U.ac('Kaputu aç', _kaput_ns)
-    gruplar_kur([G('Pil: arkası önce, eğik sok; önünü tablaya indir, kayışı çek', ['^battery_lipo$', '^pil_kayis$'], (0, 0, 13), yol=PIL_YOL or None),
+    gruplar_kur([G('Pil: arkası önce, eğik sok; önünü bastır, mandal tıklasın', ['^battery_lipo$', '^pil_(kayis|besik|mandal|kilif)$'], (0, 0, 13), yol=PIL_YOL or None),
                  G('Pil kablosu klipsleri', '^klips_pil', (0, 0, 3), eksen=3)], hv, sahip=SASI)
     for _i in U.adimlar[-1]['alt']:
         if _i.get('yol') and PIL_TUT:
@@ -1176,7 +1250,7 @@ def tut_arasi(a_ns, b_ns=None):
     """a kümesindeki parçaları (b kümesine ya da dışarıya) bağlayan tutucular."""
     a_ns = set(a_ns)
     out = {}
-    for n in a_ns:
+    for n in sorted(a_ns):                                      # sıralı: kılavuz her koşuda aynı çıksın
         for t in TUT_OF.get(n, []):
             diger = t['karsi'] if t['parca'] == n else t['parca']
             if diger not in a_ns and (b_ns is None or diger in b_ns) and t['id'] in U.tut:
@@ -1241,13 +1315,13 @@ _gt = [t for t in tut_arasi(_gv, set(MOD[SASI]['dugum'])) if t['tur'] == 'vida']
 _gv += sorted(n for n in _vt if n in U.yer and n not in {t.get('dugum') for t in _gt} and TUT_DUGUM[n] not in {t['id'] for t in (tut_arasi(_ornek) if _ornek else [])}
               and not (ALT and n in _alt_ns))
 S.adim('s04', 'Gövdeyi iskeletiyle kaldır',
-       'Dört direk vidasını sök. Kapakları kapat, gövdeyi iki eşiğinden tutup düz yukarı kaldır: X0 kendiliğinden ayrılır. Gövdeyi kızaklarına koy; bütün elektronik gövdeyle birlikte gelir, şaside yalnız sürüş takımı ve güç kartı kalır.',
+       'Pil çıkmış, orta kaput açık olsun. Dört direk vidasını sök. Orta kaputun altındaki sarı söküm kolunu tutamağından tek elle yukarı çek (≈ 2 kg): kol şasideki güç kartını iter, X0 ayrılır. Öbür elinle sağ eşiği hafifçe destekle, gövde yana yatmasın. Kolu çıtçıtına geri yatır (gövdenin ağırlığı fişi yeniden takmaz), kapakları kapat, gövdeyi iki eşiğinden tutup kaldır. Gövdeyi kızaklarına koy; bütün elektronik gövdeyle birlikte gelir, şaside yalnız sürüş takımı ve güç kartı kalır.',
        (90, 14), 'arac', SASI, [('Gövde (iskelet, modüller, paneller)', 1), ('Kızak (10 cm)', 2)], ['2 mm alyan (uzun)'], bolum='sokum',
-       dikkat='Yüzgeçlerden ve kapaklardan tutma. Gövde ile şasi arasında kablo yoktur; takılırsa zorlamadan dur, X0’ın kılavuz pimlerine bak.',
+       dikkat='Yüzgeçlerden ve kapaklardan tutma. Gövde ile şasi arasında kablo yoktur; X0 ayrılmadan eşiklerden çekme: kat levhası kırılır. Direk vidalarının dördü de sökülmeden kolu zorlama. Kol sert gelirse dur, vidalara ve kılavuz pimlere bak.',
        kontrol='Şasi açıkta: motor, ESC, güç kartı ve direksiyon servosu. Gövde kızakta; tezgâh güç kaynağıyla tek başına çalışır.', part=['frame', 'chassis', 'canbus'])
 if _gt:
     S.vida_sok(_gt, ad='Direk vidaları (%s)' % _gt[0]['olcu'])
-S.cikar('Gövdeyi düz yukarı kaldır: X0 ayrılır', _gv, (0, 0, 30), grup=True)
+S.cikar('Söküm kolunu çek, X0 ayrılsın; gövdeyi düz yukarı kaldır', _gv, (0, 0, 30), grup=True)
 SOKUM = list(S.adimlar)
 
 ADIMLAR = MONTAJ + SOKUM
@@ -1260,7 +1334,7 @@ SONRA = [dict(ad='Hava sıcaklığı ve nem sensörü (SHT40 × 2)', yer='Hava m
          dict(ad='Yüzgeç servoları (2 adet)', yer='Yüzgeç taşıyıcısında servo yuvası, mil ve delikler hazır; yüzgeç şimdilik pim ve vidayla sabit'),
          dict(ad='Hava freni servosu', yer='Arka modülde yuva; panel şimdilik kapalı konumda vidalı'),
          dict(ad='Burun kalkanı (servo, kızak, plaka)', yer='Ön modülde bağlantı kulağı hazır'),
-         dict(ad='Ses (amfi + hoparlör)', yer='Elektronik katında yuva, ana kartta boş yer')]
+         dict(ad='Ses (amfi + hoparlör)', yer='Katta: amfi Pi’nin yanında, hoparlör sağ şeritteki boş modül yerinde (dört M2,5 delik)')]
 
 # ============================================================ montaj.json ============================================================
 out = dict(surum=2, birim='cm; x sol, s burundan kuyruğa, z yukarı', kaynak=os.path.relpath(BAG_YOL.split(' ')[0], KOK),

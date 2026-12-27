@@ -51,9 +51,11 @@ def main():
             z = pn.ZONE(b); z.SetLayer(KAT[c]); z.SetNet(ag[n]); z.SetAssignedPriority(onc); z.SetLocalClearance(mm(.25)); z.SetMinThickness(mm(.25)); z.SetZoneName('%s %s' % (n, c))
             z.SetPadConnection(pn.ZONE_CONNECTION_THERMAL if n == 'GND' else pn.ZONE_CONNECTION_FULL); z.SetThermalReliefGap(mm(.25)); z.SetThermalReliefSpokeWidth(mm(.8 if c in '12' else .4)); z.SetIslandRemovalMode(pn.ISLAND_REMOVAL_MODE_ALWAYS)
             o = z.Outline(); o.NewOutline(); [o.Append(V(x, y)) for x, y in p]; b.Add(z)
-    pn.SaveBoard(yol, b); s = open(yol).read(); k = ['(stackup']                     # bakır kalınlığı: 4 × 70 µm (2 oz), dizilim 1,6 mm
+    import tarz; tarz.isle(b, tarz.GUC)                                                                    # Zifyr çizgisi: yalnız baskı katmanı
+    pn.SaveBoard(yol, b); s = open(yol).read(); k = ['(stackup (layer "F.SilkS" (type "Top Silk Screen") (color "White")) (layer "F.Mask" (type "Top Solder Mask") (color "Black") (thickness 0.01))']                     # bakır kalınlığı: 4 × 70 µm (2 oz), dizilim 1,6 mm
     for ad, kal, tur in (('F.Cu', .07, 'copper'), ('dielectric 1', .2, 'prepreg'), ('In1.Cu', .07, 'copper'), ('dielectric 2', .9, 'core'), ('In2.Cu', .07, 'copper'), ('dielectric 3', .2, 'prepreg'), ('B.Cu', .07, 'copper')):
         k.append('(layer "%s" (type "%s") (thickness %s)%s)' % (ad, tur, kal, '' if tur == 'copper' else ' (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02)'))
+    k.append('(layer "B.Mask" (type "Bottom Solder Mask") (color "Black") (thickness 0.01)) (layer "B.SilkS" (type "Bottom Silk Screen") (color "White"))')
     assert s.count('(setup') == 1 and '(stackup' not in s; open(yol, 'w').write(s.replace('(setup', '(setup ' + ' '.join(k) + ')', 1)); b = pn.LoadBoard(yol); b.BuildConnectivity(); pn.ZONE_FILLER(b).Fill(b.Zones()); pn.SaveBoard(yol, b); print('%d kılıf, %d pad ağa bağlı' % (len(YR), bagli))
     # geri okuma: pad pad konum, yerlestir.py'nin hesabıyla aynı mı? (ayna / dönüş hatasını yakalar)
     b2 = pn.LoadBoard(yol); json.dump({f.GetReference(): [(p.GetNumber(), p.GetNetname(), round(p.GetPosition().x / 1e6 - 100, 3), round(p.GetPosition().y / 1e6 - 50, 3)) for p in f.Pads()] for f in b2.GetFootprints()}, open(sys.argv[1], 'w'))

@@ -1,12 +1,12 @@
 {
- "surum": "3.2 başlangıç sürümü (2026-12-22): yüzgeç kuyruğu, modele uydurma",
+ "surum": "3.3 başlangıç sürümü (2026-12-25): Pi şeridi olağan kurulum; HAVA ve KAPUT ara kartları kalktı",
  "_oku": "Kaynak dosya. fisler.md tablosu buradan üretilir: python3 denetim.py --tablo. i_max: bütün yükler aynı anda en kötü (servolar kilitli); i_tip: olağan; yüklerde i_sur: servo kilidi olmadan sürekli en kötü. yon: c çıkış, g giriş, i iki yönlü, p dönüş/toprak, - boş. Akım A, boy cm, ölçü mm. pim_A ihtiyatlı seçilmiş sınır; dogrulandi alanına bak. boy_cm tahmindir; out/anchors.json → baglanti.kablolar varsa o kullanılır.",
  "kosul": {"v_min": 9.9, "v_nom": 11.1, "v_max": 12.6, "dusum_sinir": 0.03, "dusum_anlik": 0.06, "pim_pay": 0.8, "regulator_pay": 0.9, "sigorta_secicilik": 1.6, "sarj_A": 3.0},
  "aileler": {
   "minifit_bmi": {"ad": "Molex Mini-Fit BMI 2×12, dik, kart–kart, 4,20 mm", "a_parca": "15-24-7240 (seri 42385, dişi, GÜÇ KARTI)", "b_parca": "15-24-6242 (seri 42440, dik erkek, ANA KART)", "pim_A": 6.0, "pim_not": "13 A en yüksek (Molex); 12–24 devrede standart uçla 6 A (Farnell kopyası veri sayfası)", "kontak_mohm": 10, "omur": 30, "kuvvet_N": 100, "dogrulandi": "kısmi"},
   "microfit_2x4": {"ad": "Molex Micro-Fit 3.0 2×4", "a_parca": "43045-0812 (dik başlık)", "b_parca": "43025-0800 + 43030 serisi dişi uç", "pim_A": 5.0, "pim_not": "satıcı listelerinde 5 A, Molex kaynaklı listede 8,5 A; 5 A alındı", "kontak_mohm": 10, "omur": 30, "kuvvet_N": 35, "dogrulandi": "kısmi"},
-  "nanofit_2": {"ad": "Molex Nano-Fit 2,50 mm, çift sıra", "a_parca": "105310 serisi (anahtar A: 105310-1208 siyah; B: 105310-22xx)", "b_parca": "105308 serisi (A: 105308-1208 siyah; B: 105308-2208 doğal) + 105300 uç", "pim_A": 5.0, "pim_not": "parça listesinde 6,5 A (105300 uçta 6,0 A); 8 devre düşümü bulunamadı, 5 A alındı", "kontak_mohm": 10, "omur": 25, "kuvvet_N": 30, "dogrulandi": "kısmi"},
-  "nanofit_1": {"ad": "Molex Nano-Fit 2,50 mm, tek sıra", "a_parca": "105309 serisi (dik; tam numara doğrulanmadı)", "b_parca": "105307 serisi (ör. 105307-1208) + 105300 uç", "pim_A": 5.0, "pim_not": "çift sıra ile aynı kabul", "kontak_mohm": 10, "omur": 25, "kuvvet_N": 30, "dogrulandi": "kısmi"},
+  "nanofit_2": {"ad": "Molex Nano-Fit 2,50 mm, çift sıra", "a_parca": "105310 serisi (anahtar A: 105310-1208 siyah; B: 105310-2208 doğal; yatık: 105314-1208 / -2208)", "b_parca": "105308 serisi (A: 105308-1208 siyah; B: 105308-2208 doğal) + 105300 altın uç: -1200 (24–26 AWG), -2200 (20–22 AWG); -1100 / -2100 kalaydır, alınmaz", "pim_A": 5.0, "pim_not": "parça listesinde 6,5 A (105300 uçta 6,0 A); 8 devre düşümü bulunamadı, 5 A alındı", "kontak_mohm": 10, "omur": 25, "kuvvet_N": 30, "dogrulandi": "kısmi"},
+  "nanofit_1": {"ad": "Molex Nano-Fit 2,50 mm, tek sıra", "a_parca": "105309 serisi (dik: 105309-1205, -1207, -1208; yatık: 105313-1202, -1205, -1207, -1208)", "b_parca": "105307 serisi (ör. 105307-1208) + 105300 altın uç (çift sıradakiyle aynı)", "pim_A": 5.0, "pim_not": "çift sıra ile aynı kabul", "kontak_mohm": 10, "omur": 25, "kuvvet_N": 30, "dogrulandi": "kısmi"},
   "xh": {"ad": "JST XH 2,5 mm", "a_parca": "BnB-XH-A", "b_parca": "XHP-n + SXH-001T-P0.6", "pim_A": 3.0, "pim_not": "3 A, 22 AWG (JST XH; bu turda yeniden bakılmadı)", "kontak_mohm": 20, "omur": 30, "kuvvet_N": 20, "dogrulandi": "hayır"},
   "servo": {"ad": "Servo başlığı 2,54 mm 3 pim (kilit klipsiyle)", "a_parca": "1×3 altın kaplı erkek başlık", "b_parca": "servonun kendi fişi", "pim_A": 3.0, "pim_not": "tipik 3 A (T)", "kontak_mohm": 20, "omur": 50, "kuvvet_N": 8, "dogrulandi": "hayır"},
   "ph": {"ad": "JST PH 2,0 mm", "a_parca": "BnB-PH-K", "b_parca": "PHR-n + SPH-002T-P0.5S", "pim_A": 2.0, "pim_not": "2 A (JST PH; bu turda yeniden bakılmadı)", "kontak_mohm": 20, "omur": 30, "kuvvet_N": 10, "dogrulandi": "hayır"},
@@ -18,7 +18,8 @@
   "usb_a": {"ad": "USB-A (Pi 5 soketi), kilit braketli", "a_parca": "Pi 5 USB 2.0", "b_parca": "kamera kablosu", "pim_A": 1.5, "pim_not": "USB-A", "kontak_mohm": 30, "omur": 1500, "kuvvet_N": 20, "dogrulandi": "hayır"},
   "vh": {"ad": "JST VH 3,96 mm, kilitli", "a_parca": "BnP-VH", "b_parca": "VHR-nN + SVH-21T-P1.1", "pim_A": 7.0, "pim_not": "10 A sınıfı (16 AWG); 7 A alındı, bu turda yeniden bakılmadı", "kontak_mohm": 10, "omur": 30, "kuvvet_N": 25, "dogrulandi": "hayır"},
   "usb_c": {"ad": "USB-C fişi (Pi 5 güç girişi)", "a_parca": "modülün vidalı klemensi, yüksüklü tel", "b_parca": "Pi 5 USB-C, 90° fiş", "pim_A": 5.0, "pim_not": "5 A fiş ve kablo; E-işaretli olması gerekmez (PD yok)", "kontak_mohm": 10, "omur": 1000, "kuvvet_N": 15, "dogrulandi": "hayır"},
-  "mermi4": {"ad": "4 mm mermi fiş", "a_parca": "ESC faz ucu", "b_parca": "motor faz ucu", "pim_A": 70.0, "pim_not": "(T)", "kontak_mohm": 0.5, "omur": 100, "kuvvet_N": 30, "dogrulandi": "hayır"}
+  "mermi4": {"ad": "4 mm mermi fiş", "a_parca": "ESC faz ucu", "b_parca": "motor faz ucu", "pim_A": 70.0, "pim_not": "(T)", "kontak_mohm": 0.5, "omur": 100, "kuvvet_N": 30, "dogrulandi": "hayır"},
+  "baslik": {"ad": "2,54 mm kart–kart soket + başlık", "a_parca": "Samtec SSW-106-01-G-D (dişi, ZONE_F; 12. deliğe PK-06-N tıpa)", "b_parca": "Samtec TSW-106-07-G-D (erkek, BURUN’un altında; 12. pim kesik)", "pim_A": 3.0, "pim_not": "Samtec tek pimde daha yüksek verir; 3 A ihtiyatlı (T)", "kontak_mohm": 15, "omur": 100, "kuvvet_N": 20, "dogrulandi": "kısmi"}
  },
  "kartlar": {
   "GUC": {
@@ -34,12 +35,12 @@
   "ANA": {
    "ad": "ANA KART (ESP32-S3 taşıyıcısı, ZONE_M)",
    "olcu_mm": [120, 90, 1.6],
-   "katman": 2,
-   "bakir_oz": "2",
+   "katman": 4,
+   "bakir_oz": "1 dış + 0,5 iç",
    "modul": "M-KAT",
    "ust_mm": 18,
-   "alt_mm": 25,
-   "vida": "6 × M3 (ikisi X0’ın ≤ 12 mm yanında)",
+   "alt_mm": 15.5,
+   "vida": "6 × M3 (ikisi X0’ın iki yanında, 22–25 mm uzağında; söküm kolunun yataklarını da onlar tutar)",
    "can_dugum": 2
   },
   "ZONE_F": {
@@ -48,14 +49,14 @@
    "katman": 4,
    "bakir_oz": "1",
    "modul": "M-ÖN",
-   "ust_mm": 17,
-   "alt_mm": 3,
+   "ust_mm": 11,
+   "alt_mm": 11,
    "vida": "4 × M2,5",
    "can_dugum": 1
   },
   "ZONE_R": {
    "ad": "ZONE_R (iki yüzlü dizgi)",
-   "olcu_mm": [80, 50, 1.6],
+   "olcu_mm": [80, 47, 1.6],
    "katman": 4,
    "bakir_oz": "2 dış + 1 iç",
    "modul": "M-ARKA",
@@ -66,19 +67,19 @@
   },
   "BURUN": {
    "ad": "Burun paneli kartı",
-   "olcu_mm": [60, 22, 1.6],
+   "olcu_mm": [60, 24.5, 1.6],
    "katman": 2,
    "bakir_oz": "1",
    "modul": "M-BURUN PANELİ",
    "ust_mm": 9,
-   "alt_mm": 3,
-   "vida": "2 × M2"
+   "alt_mm": 11,
+   "vida": "3 × M2,5, 11 mm dikme"
   },
   "PORT": {
    "ad": "Şarj portu kartı (X5 altta)",
-   "olcu_mm": [34, 24, 1.6],
+   "olcu_mm": [52, 23.4, 1.6],
    "katman": 2,
-   "bakir_oz": "2",
+   "bakir_oz": "1",
    "modul": "M-ARKA",
    "ust_mm": 9,
    "alt_mm": 17,
@@ -104,26 +105,6 @@
    "alt_mm": 2,
    "vida": "2 × M2"
   },
-  "HAVA": {
-   "ad": "Hava modülü kartı (SHT40 yeri boş)",
-   "olcu_mm": [30, 16, 1.6],
-   "katman": 2,
-   "bakir_oz": "1",
-   "modul": "M-HAVA",
-   "ust_mm": 15,
-   "alt_mm": 2,
-   "vida": "2 × M2"
-  },
-  "KAPUT": {
-   "ad": "Kaput LED ara kartı",
-   "olcu_mm": [18, 14, 1.0],
-   "katman": 2,
-   "bakir_oz": "1",
-   "modul": "M-KAPUT",
-   "ust_mm": 15,
-   "alt_mm": 1,
-   "vida": "yapıştırma + 1 × M2"
-  },
   "SU_L": {
    "ad": "Su algılama pedi L",
    "olcu_mm": [25, 12, 1.6],
@@ -147,6 +128,7 @@
    "opsiyon": "su"
   }
  },
+ "_fisler": "pim alanı kartta: o gözde tel yok (hat BOS), kart ucunda bu hat durur. uç alanı ayrilir: kartta ayrı fiş yok; teller, adı yazılı fişin sırayla yazılı gözlerinden ayrılır",
  "fisler": [
   {
    "ad": "X0",
@@ -236,11 +218,11 @@
    "a": {
     "kart": "ANA",
     "pimler": [
-     {"no": 1, "hat": "VBAT_F", "yon": "c", "i_max": 1.6, "i_tip": 0.6, "awg": 20, "islev": "VBAT"},
+     {"no": 1, "hat": "VBAT_F", "yon": "c", "i_max": 1.65, "i_tip": 0.6, "awg": 20, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.6, "i_tip": 0.6, "awg": 20},
      {"no": 3, "hat": "CANH", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
      {"no": 4, "hat": "PWR_BTN", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
-     {"no": 5, "hat": "VBAT_F", "yon": "c", "i_max": 1.6, "i_tip": 0.6, "awg": 20, "islev": "VBAT"},
+     {"no": 5, "hat": "VBAT_F", "yon": "c", "i_max": 1.65, "i_tip": 0.6, "awg": 20, "islev": "VBAT"},
      {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.6, "i_tip": 0.6, "awg": 20},
      {"no": 7, "hat": "CANL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
      {"no": 8, "hat": "DRIVE_EN", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26}
@@ -249,11 +231,11 @@
    "b": {
     "kart": "ZONE_F",
     "pimler": [
-     {"no": 1, "hat": "VBAT_F", "yon": "g", "i_max": 1.6, "i_tip": 0.6, "awg": 20, "islev": "VBAT"},
+     {"no": 1, "hat": "VBAT_F", "yon": "g", "i_max": 1.65, "i_tip": 0.6, "awg": 20, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 1.6, "i_tip": 0.6, "awg": 20},
      {"no": 3, "hat": "CANH", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
      {"no": 4, "hat": "PWR_BTN", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
-     {"no": 5, "hat": "VBAT_F", "yon": "g", "i_max": 1.6, "i_tip": 0.6, "awg": 20, "islev": "VBAT"},
+     {"no": 5, "hat": "VBAT_F", "yon": "g", "i_max": 1.65, "i_tip": 0.6, "awg": 20, "islev": "VBAT"},
      {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.6, "i_tip": 0.6, "awg": 20},
      {"no": 7, "hat": "CANL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
      {"no": 8, "hat": "DRIVE_EN", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26}
@@ -310,7 +292,7 @@
    "anahtar": "A",
    "takma": "arac",
    "canli_uc": "",
-   "not": "L siyah (anahtar A), R doğal (anahtar B); 7. pim boş (IR alıcı kalktı)",
+   "not": "L siyah (anahtar A), R doğal (anahtar B); 7. pim VPARK_M (park beslemesi)",
    "govde_mm": [11.5, 8.6, 15],
    "kablo": {"boy_cm": 18, "kanalda": false, "tur": "ince", "demet_cap_mm": 3.5, "bukulme_mm": 17.5, "temas": 2},
    "temas": 2,
@@ -323,7 +305,7 @@
      {"no": 4, "hat": "PARK_SFL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_A"},
      {"no": 5, "hat": "V5_X3L", "yon": "c", "i_max": 1.11, "i_tip": 0.35, "awg": 22, "islev": "V5"},
      {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.11, "i_tip": 0.35, "awg": 22},
-     {"no": 7, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 22},
+     {"no": 7, "hat": "VPARK_M", "yon": "c", "i_max": 0.04, "i_tip": 0.03, "awg": 26, "islev": "VBAT"},
      {"no": 8, "hat": "PARK_SRL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_B"}
     ]
    },
@@ -336,7 +318,7 @@
      {"no": 4, "hat": "PARK_SFL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_A"},
      {"no": 5, "hat": "V5_X3L", "yon": "g", "i_max": 1.11, "i_tip": 0.35, "awg": 22, "islev": "V5"},
      {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.11, "i_tip": 0.35, "awg": 22},
-     {"no": 7, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 22},
+     {"no": 7, "hat": "VPARK_M", "yon": "g", "i_max": 0.04, "i_tip": 0.03, "awg": 26, "islev": "VBAT"},
      {"no": 8, "hat": "PARK_SRL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_B"}
     ]
    }
@@ -350,7 +332,7 @@
    "anahtar": "B",
    "takma": "arac",
    "canli_uc": "",
-   "not": "L siyah (anahtar A), R doğal (anahtar B); 7. pim boş (IR alıcı kalktı)",
+   "not": "L siyah (anahtar A), R doğal (anahtar B); 7. pim VPARK_M (park beslemesi)",
    "govde_mm": [11.5, 8.6, 15],
    "kablo": {"boy_cm": 18, "kanalda": false, "tur": "ince", "demet_cap_mm": 3.5, "bukulme_mm": 17.5, "temas": 2},
    "temas": 2,
@@ -363,7 +345,7 @@
      {"no": 4, "hat": "PARK_SRR", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_A"},
      {"no": 5, "hat": "V5_X3R", "yon": "c", "i_max": 1.11, "i_tip": 0.35, "awg": 22, "islev": "V5"},
      {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.11, "i_tip": 0.35, "awg": 22},
-     {"no": 7, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 22},
+     {"no": 7, "hat": "VPARK_M", "yon": "c", "i_max": 0.04, "i_tip": 0.03, "awg": 26, "islev": "VBAT"},
      {"no": 8, "hat": "PARK_SFR", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_B"}
     ]
    },
@@ -376,7 +358,7 @@
      {"no": 4, "hat": "PARK_SRR", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_A"},
      {"no": 5, "hat": "V5_X3R", "yon": "g", "i_max": 1.11, "i_tip": 0.35, "awg": 22, "islev": "V5"},
      {"no": 6, "hat": "GND", "yon": "p", "i_max": 1.11, "i_tip": 0.35, "awg": 22},
-     {"no": 7, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 22},
+     {"no": 7, "hat": "VPARK_M", "yon": "g", "i_max": 0.04, "i_tip": 0.03, "awg": 26, "islev": "VBAT"},
      {"no": 8, "hat": "PARK_SFR", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "PARK_B"}
     ]
    }
@@ -504,32 +486,96 @@
    "anahtar": "",
    "takma": "arac",
    "canli_uc": "",
-   "not": "fan eksi ucu = MOSFET savağı (FAN_DRN). Başlangıçta yalnız 1, 2, 4 telli; SHT40 telleri (3, 5, 6, 7) opsiyonla gelir",
+   "not": "fanın kendi teli, ara kart yok: fanın fişi kesilir, uçlar 7’li kabuğa 1, 2 ve 4. göze takılır. Fan teli siyah (−) → 2 FAN_DRN, kırmızı (+12 V) → 1 VBAT_FAN, sarı (devir) → 4 FAN_TACH; siyah GND’ye bağlanmaz, eksi ucu MOSFET savağıdır. SHT40 telleri (3, 5, 6, 7) opsiyonla aynı kabuğa eklenir ve giriş algılayıcısına gider (demet o zaman 3,1 mm). isi: aynı dört tel fişin arkasında fan telinden ayrılır, kat levhasındaki ısı modülüne (ADS1115, 0x49) lehimlenir",
    "govde_mm": [19.0, 6.2, 15],
-   "kablo": {"boy_cm": 20, "kanalda": false, "tur": "ince", "demet_cap_mm": 3.1, "bukulme_mm": 15.5, "temas": 2},
-   "temas": 2,
+   "kablo": {"boy_cm": 18, "kanalda": false, "tur": "ince", "demet_cap_mm": 2.0, "bukulme_mm": 10.0, "temas": 1},
+   "temas": 1,
    "a": {
     "kart": "ANA",
     "pimler": [
-     {"no": 1, "hat": "VBAT_FAN", "yon": "c", "i_max": 0.25, "i_tip": 0.12, "awg": 24},
-     {"no": 2, "hat": "FAN_DRN", "yon": "p", "i_max": 0.25, "i_tip": 0.12, "awg": 24},
-     {"no": 3, "hat": "GND", "yon": "p", "i_max": 0.02, "i_tip": 0.01, "awg": 26, "opsiyon": "sht40"},
+     {"no": 1, "hat": "VBAT_FAN", "yon": "c", "i_max": 0.25, "i_tip": 0.12, "awg": 26},
+     {"no": 2, "hat": "FAN_DRN", "yon": "p", "i_max": 0.25, "i_tip": 0.12, "awg": 26},
+     {
+      "no": 3,
+      "hat": "GND",
+      "yon": "p",
+      "i_max": 0.02,
+      "i_tip": 0.01,
+      "awg": 26,
+      "opsiyon": ["sht40", "isi"]
+     },
      {"no": 4, "hat": "FAN_TACH", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
-     {"no": 5, "hat": "V3_ANA", "yon": "c", "i_max": 0.01, "i_tip": 0.005, "awg": 26, "opsiyon": "sht40"},
-     {"no": 6, "hat": "SDA", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "sht40"},
-     {"no": 7, "hat": "SCL", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "sht40"}
+     {
+      "no": 5,
+      "hat": "V3_ANA",
+      "yon": "c",
+      "i_max": 0.02,
+      "i_tip": 0.005,
+      "awg": 26,
+      "opsiyon": ["sht40", "isi"]
+     },
+     {
+      "no": 6,
+      "hat": "SDA",
+      "yon": "i",
+      "i_max": 0.01,
+      "i_tip": 0.01,
+      "awg": 26,
+      "opsiyon": ["sht40", "isi"]
+     },
+     {
+      "no": 7,
+      "hat": "SCL",
+      "yon": "c",
+      "i_max": 0.01,
+      "i_tip": 0.01,
+      "awg": 26,
+      "opsiyon": ["sht40", "isi"]
+     }
     ]
    },
    "b": {
-    "kart": "HAVA",
+    "kart": "FAN",
     "pimler": [
-     {"no": 1, "hat": "VBAT_FAN", "yon": "g", "i_max": 0.25, "i_tip": 0.12, "awg": 24},
-     {"no": 2, "hat": "FAN_DRN", "yon": "p", "i_max": 0.25, "i_tip": 0.12, "awg": 24},
-     {"no": 3, "hat": "GND", "yon": "p", "i_max": 0.02, "i_tip": 0.01, "awg": 26, "opsiyon": "sht40"},
+     {"no": 1, "hat": "VBAT_FAN", "yon": "g", "i_max": 0.25, "i_tip": 0.12, "awg": 26},
+     {"no": 2, "hat": "FAN_DRN", "yon": "p", "i_max": 0.25, "i_tip": 0.12, "awg": 26},
+     {
+      "no": 3,
+      "hat": "GND",
+      "yon": "p",
+      "i_max": 0.02,
+      "i_tip": 0.01,
+      "awg": 26,
+      "opsiyon": ["sht40", "isi"]
+     },
      {"no": 4, "hat": "FAN_TACH", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
-     {"no": 5, "hat": "V3_ANA", "yon": "g", "i_max": 0.01, "i_tip": 0.005, "awg": 26, "opsiyon": "sht40"},
-     {"no": 6, "hat": "SDA", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "sht40"},
-     {"no": 7, "hat": "SCL", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "sht40"}
+     {
+      "no": 5,
+      "hat": "V3_ANA",
+      "yon": "g",
+      "i_max": 0.02,
+      "i_tip": 0.005,
+      "awg": 26,
+      "opsiyon": ["sht40", "isi"]
+     },
+     {
+      "no": 6,
+      "hat": "SDA",
+      "yon": "i",
+      "i_max": 0.01,
+      "i_tip": 0.01,
+      "awg": 26,
+      "opsiyon": ["sht40", "isi"]
+     },
+     {
+      "no": 7,
+      "hat": "SCL",
+      "yon": "g",
+      "i_max": 0.01,
+      "i_tip": 0.01,
+      "awg": 26,
+      "opsiyon": ["sht40", "isi"]
+     }
     ]
    }
   },
@@ -542,10 +588,10 @@
    "anahtar": "",
    "takma": "arac",
    "canli_uc": "",
-   "not": "menteşeden geçen esnek silikon kablo; en çok 17 cm (KP_LED ile birlikte düşüm %3)",
+   "not": "menteşeden geçen esnek silikon kablo; öbür ucu kaput LED şeridine lehimli, ara kart yok. İki 5 V ve iki GND teli şeridin ucunda birleşir; 330 Ω (veri), 220 µF ve 100 nF aynı uçta, makaron içinde. Menteşe bölümünde yarıçap en az 44 mm, kaputun içindeki sabit bölümde 22 mm",
    "govde_mm": [14.0, 6.2, 15],
-   "kablo": {"boy_cm": 13.9, "kanalda": false, "tur": "silikon", "demet_cap_mm": 4.4, "bukulme_mm": 44.0, "temas": 2},
-   "temas": 2,
+   "kablo": {"boy_cm": 24, "kanalda": false, "tur": "silikon", "demet_cap_mm": 4.4, "bukulme_mm": 44.0, "sabit_bukulme_mm": 22.0, "temas": 1},
+   "temas": 1,
    "a": {
     "kart": "ANA",
     "pimler": [
@@ -557,7 +603,7 @@
     ]
    },
    "b": {
-    "kart": "KAPUT",
+    "kart": "LED_KAPUT",
     "pimler": [
      {"no": 1, "hat": "V5_X7", "yon": "g", "i_max": 1.68, "i_tip": 0.5, "awg": 22},
      {"no": 2, "hat": "V5_X7", "yon": "g", "i_max": 1.68, "i_tip": 0.5, "awg": 22},
@@ -629,40 +675,48 @@
   {
    "ad": "X9",
    "sinif": "saha",
-   "aile": "nanofit_1",
-   "pim": 8,
-   "dizilis": "1x8",
+   "aile": "baslik",
+   "pim": 12,
+   "dizilis": "2x6",
    "anahtar": "",
    "takma": "arac",
-   "canli_uc": "",
-   "not": "USB_DP/DN bükümlü; VBUS araca bağlanmaz. Düz ara kablo: iki uç aynı eksende, karşılıklı takılır; bükülme yok",
-   "govde_mm": [21.5, 6.2, 15],
-   "kablo": {"boy_cm": 4.2, "kanalda": false, "tur": "ince", "demet_cap_mm": 3.3, "bukulme_mm": 16.5, "temas": 2},
-   "temas": 2,
+   "canli_uc": "ZONE_F:disi",
+   "not": "kart–kart, kablosuz: BURUN ZONE_F’nin üstüne 11 mm dikmelerle oturur. 12 tıpalı / kesik (ters takılmaz). VBUS araca bağlanmaz",
+   "govde_mm": [15.8, 5.2, 11.05],
+   "kablo": null,
+   "temas": 1,
    "a": {
     "kart": "ZONE_F",
     "pimler": [
-     {"no": 1, "hat": "V3_F", "yon": "c", "i_max": 0.06, "i_tip": 0.04, "awg": 26},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.06, "i_tip": 0.04, "awg": 26},
-     {"no": 3, "hat": "F_SDA", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
-     {"no": 4, "hat": "F_SCL", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
-     {"no": 5, "hat": "PWR_BTN", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
-     {"no": 6, "hat": "BTN_LED", "yon": "c", "i_max": 0.02, "i_tip": 0.02, "awg": 26},
-     {"no": 7, "hat": "USB_DP", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
-     {"no": 8, "hat": "USB_DN", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26}
+     {"no": 1, "hat": "V3_F", "yon": "c", "i_max": 0.06, "i_tip": 0.04, "awg": null},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.06, "i_tip": 0.04, "awg": null},
+     {"no": 3, "hat": "F_SDA", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": null},
+     {"no": 4, "hat": "F_SCL", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": null},
+     {"no": 5, "hat": "GND", "yon": "p", "i_max": 0.06, "i_tip": 0.04, "awg": null},
+     {"no": 6, "hat": "PWR_BTN", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": null},
+     {"no": 7, "hat": "BTN_LED", "yon": "c", "i_max": 0.02, "i_tip": 0.02, "awg": null},
+     {"no": 8, "hat": "GND", "yon": "p", "i_max": 0.06, "i_tip": 0.04, "awg": null},
+     {"no": 9, "hat": "USB_DP", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": null},
+     {"no": 10, "hat": "USB_DN", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": null},
+     {"no": 11, "hat": "GND", "yon": "p", "i_max": 0.06, "i_tip": 0.04, "awg": null},
+     {"no": 12, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": null}
     ]
    },
    "b": {
     "kart": "BURUN",
     "pimler": [
-     {"no": 1, "hat": "V3_F", "yon": "g", "i_max": 0.06, "i_tip": 0.04, "awg": 26},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.06, "i_tip": 0.04, "awg": 26},
-     {"no": 3, "hat": "F_SDA", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
-     {"no": 4, "hat": "F_SCL", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
-     {"no": 5, "hat": "PWR_BTN", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
-     {"no": 6, "hat": "BTN_LED", "yon": "g", "i_max": 0.02, "i_tip": 0.02, "awg": 26},
-     {"no": 7, "hat": "USB_DP", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
-     {"no": 8, "hat": "USB_DN", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26}
+     {"no": 1, "hat": "V3_F", "yon": "g", "i_max": 0.06, "i_tip": 0.04, "awg": null},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.06, "i_tip": 0.04, "awg": null},
+     {"no": 3, "hat": "F_SDA", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": null},
+     {"no": 4, "hat": "F_SCL", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": null},
+     {"no": 5, "hat": "GND", "yon": "p", "i_max": 0.06, "i_tip": 0.04, "awg": null},
+     {"no": 6, "hat": "PWR_BTN", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": null},
+     {"no": 7, "hat": "BTN_LED", "yon": "g", "i_max": 0.02, "i_tip": 0.02, "awg": null},
+     {"no": 8, "hat": "GND", "yon": "p", "i_max": 0.06, "i_tip": 0.04, "awg": null},
+     {"no": 9, "hat": "USB_DP", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": null},
+     {"no": 10, "hat": "USB_DN", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": null},
+     {"no": 11, "hat": "GND", "yon": "p", "i_max": 0.06, "i_tip": 0.04, "awg": null},
+     {"no": 12, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": null}
     ]
    }
   },
@@ -780,20 +834,20 @@
    "a": {
     "kart": "ZONE_R",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "c", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
-     {"no": 2, "hat": "V5_R", "yon": "c", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
-     {"no": 3, "hat": "GND", "yon": "p", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
-     {"no": 4, "hat": "GND", "yon": "p", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
+     {"no": 1, "hat": "V5_R", "yon": "c", "i_max": 1.74, "i_tip": 0.55, "awg": 22},
+     {"no": 2, "hat": "V5_R", "yon": "c", "i_max": 1.74, "i_tip": 0.55, "awg": 22},
+     {"no": 3, "hat": "GND", "yon": "p", "i_max": 1.74, "i_tip": 0.55, "awg": 22},
+     {"no": 4, "hat": "GND", "yon": "p", "i_max": 1.74, "i_tip": 0.55, "awg": 22},
      {"no": 5, "hat": "LED_S", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 22}
     ]
    },
    "b": {
     "kart": "LED_ARKA",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "g", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
-     {"no": 2, "hat": "V5_R", "yon": "g", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
-     {"no": 3, "hat": "GND", "yon": "p", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
-     {"no": 4, "hat": "GND", "yon": "p", "i_max": 1.5, "i_tip": 0.5, "awg": 22},
+     {"no": 1, "hat": "V5_R", "yon": "g", "i_max": 1.74, "i_tip": 0.55, "awg": 22},
+     {"no": 2, "hat": "V5_R", "yon": "g", "i_max": 1.74, "i_tip": 0.55, "awg": 22},
+     {"no": 3, "hat": "GND", "yon": "p", "i_max": 1.74, "i_tip": 0.55, "awg": 22},
+     {"no": 4, "hat": "GND", "yon": "p", "i_max": 1.74, "i_tip": 0.55, "awg": 22},
      {"no": 5, "hat": "LED_S", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 22}
     ]
    }
@@ -910,7 +964,7 @@
    "a": {
     "kart": "ZONE_F",
     "pimler": [
-     {"no": 1, "hat": "V5_F", "yon": "c", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_F", "yon": "c", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_F1", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -918,7 +972,7 @@
    "b": {
     "kart": "PARK_F1",
     "pimler": [
-     {"no": 1, "hat": "V5_F", "yon": "g", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_F", "yon": "g", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_F1", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -941,7 +995,7 @@
    "a": {
     "kart": "ZONE_R",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "c", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_R", "yon": "c", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_R1", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -949,7 +1003,7 @@
    "b": {
     "kart": "PARK_R1",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "g", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_R", "yon": "g", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_R1", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -972,7 +1026,7 @@
    "a": {
     "kart": "ZONE_F",
     "pimler": [
-     {"no": 1, "hat": "V5_F", "yon": "c", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_F", "yon": "c", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_F2", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -980,7 +1034,7 @@
    "b": {
     "kart": "PARK_F2",
     "pimler": [
-     {"no": 1, "hat": "V5_F", "yon": "g", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_F", "yon": "g", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_F2", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -1003,7 +1057,7 @@
    "a": {
     "kart": "ZONE_R",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "c", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_R", "yon": "c", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_R2", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -1011,7 +1065,7 @@
    "b": {
     "kart": "PARK_R2",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "g", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_R", "yon": "g", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_R2", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -1034,7 +1088,7 @@
    "a": {
     "kart": "ZONE_F",
     "pimler": [
-     {"no": 1, "hat": "V5_F", "yon": "c", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_F", "yon": "c", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_F3", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -1042,7 +1096,7 @@
    "b": {
     "kart": "PARK_F3",
     "pimler": [
-     {"no": 1, "hat": "V5_F", "yon": "g", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_F", "yon": "g", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_F3", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -1065,7 +1119,7 @@
    "a": {
     "kart": "ZONE_R",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "c", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_R", "yon": "c", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_R3", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -1073,7 +1127,7 @@
    "b": {
     "kart": "PARK_R3",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "g", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_R", "yon": "g", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_R3", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -1096,7 +1150,7 @@
    "a": {
     "kart": "ZONE_F",
     "pimler": [
-     {"no": 1, "hat": "V5_F", "yon": "c", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_F", "yon": "c", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_F4", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -1104,7 +1158,7 @@
    "b": {
     "kart": "PARK_F4",
     "pimler": [
-     {"no": 1, "hat": "V5_F", "yon": "g", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_F", "yon": "g", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_F4", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -1127,7 +1181,7 @@
    "a": {
     "kart": "ZONE_R",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "c", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_R", "yon": "c", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_R4", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
@@ -1135,40 +1189,40 @@
    "b": {
     "kart": "PARK_R4",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "g", "i_max": 0.025, "i_tip": 0.02, "awg": 26, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_R", "yon": "g", "i_max": 0.02, "i_tip": 0.015, "awg": 26, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 26},
      {"no": 3, "hat": "PARK_R4", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "islev": "IO"}
     ]
    }
   },
   {
-   "ad": "R_RING",
+   "ad": "R_HALKA",
    "sinif": "modul",
-   "aile": "xh",
+   "aile": "lehim",
    "pim": 3,
    "dizilis": "1x3",
    "anahtar": "",
    "takma": "tezgah",
    "canli_uc": "",
-   "not": "",
-   "etiket": "R_RING şarj halkası",
-   "govde_mm": [9.9, 5.8, 9.8],
-   "kablo": {"boy_cm": 6, "kanalda": false, "tur": "ince", "demet_cap_mm": 2.2, "bukulme_mm": 11.0, "temas": 2},
+   "not": "şarj halkası stop bandı zincirinin SONUNDA (50–57. piksel). 5 V ve GND bandın ortasındaki ek yerinden; veri, bandın sağ ucundaki son pikselin çıkışından bant yuvasının içinde ortaya döner (30 AWG, 15 cm). Port kartı sökülürken üç uç lehimden ayrılır, 5 cm servis payı var",
+   "etiket": "R_HALKA şarj halkası",
+   "govde_mm": [8, 4, 3],
+   "kablo": {"boy_cm": 5, "kanalda": false, "tur": "ince", "demet_cap_mm": 1.7, "bukulme_mm": 8.5, "temas": 2},
    "temas": 2,
    "a": {
-    "kart": "ZONE_R",
+    "kart": "LED_ARKA",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "c", "i_max": 0.48, "i_tip": 0.1, "awg": 24, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.48, "i_tip": 0.1, "awg": 24},
-     {"no": 3, "hat": "LED_RING", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 24, "islev": "IO"}
+     {"no": 1, "hat": "V5_R", "yon": "c", "i_max": 0.48, "i_tip": 0.1, "awg": 28, "islev": "V5"},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.48, "i_tip": 0.1, "awg": 28},
+     {"no": 3, "hat": "LED_RING", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 28, "islev": "IO"}
     ]
    },
    "b": {
     "kart": "PORT_HALKA",
     "pimler": [
-     {"no": 1, "hat": "V5_R", "yon": "g", "i_max": 0.48, "i_tip": 0.1, "awg": 24, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.48, "i_tip": 0.1, "awg": 24},
-     {"no": 3, "hat": "LED_RING", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 24, "islev": "IO"}
+     {"no": 1, "hat": "V5_R", "yon": "g", "i_max": 0.48, "i_tip": 0.1, "awg": 28, "islev": "V5"},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.48, "i_tip": 0.1, "awg": 28},
+     {"no": 3, "hat": "LED_RING", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 28, "islev": "IO"}
     ]
    }
   },
@@ -1343,7 +1397,7 @@
    "a": {
     "kart": "YAN_L",
     "pimler": [
-     {"no": 1, "hat": "V5_X3L", "yon": "c", "i_max": 0.025, "i_tip": 0.02, "awg": 24, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_M", "yon": "c", "i_max": 0.02, "i_tip": 0.015, "awg": 24, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 24},
      {"no": 3, "hat": "PARK_SFL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 24, "islev": "IO"}
     ]
@@ -1351,7 +1405,7 @@
    "b": {
     "kart": "PARK_SFL",
     "pimler": [
-     {"no": 1, "hat": "V5_X3L", "yon": "g", "i_max": 0.025, "i_tip": 0.02, "awg": 24, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_M", "yon": "g", "i_max": 0.02, "i_tip": 0.015, "awg": 24, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 24},
      {"no": 3, "hat": "PARK_SFL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 24, "islev": "IO"}
     ]
@@ -1374,7 +1428,7 @@
    "a": {
     "kart": "YAN_L",
     "pimler": [
-     {"no": 1, "hat": "V5_X3L", "yon": "c", "i_max": 0.025, "i_tip": 0.02, "awg": 24, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_M", "yon": "c", "i_max": 0.02, "i_tip": 0.015, "awg": 24, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 24},
      {"no": 3, "hat": "PARK_SRL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 24, "islev": "IO"}
     ]
@@ -1382,7 +1436,7 @@
    "b": {
     "kart": "PARK_SRL",
     "pimler": [
-     {"no": 1, "hat": "V5_X3L", "yon": "g", "i_max": 0.025, "i_tip": 0.02, "awg": 24, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_M", "yon": "g", "i_max": 0.02, "i_tip": 0.015, "awg": 24, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 24},
      {"no": 3, "hat": "PARK_SRL", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 24, "islev": "IO"}
     ]
@@ -1415,36 +1469,6 @@
      {"no": 1, "hat": "V5_X3L", "yon": "g", "i_max": 2.16, "i_tip": 0.65, "awg": 22, "islev": "V5"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 2.16, "i_tip": 0.65, "awg": 22},
      {"no": 3, "hat": "LED_YL", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 22, "islev": "IO"}
-    ]
-   }
-  },
-  {
-   "ad": "KP_LED",
-   "sinif": "modul",
-   "aile": "lehim",
-   "pim": 3,
-   "dizilis": "1x3",
-   "anahtar": "",
-   "takma": "tezgah",
-   "canli_uc": "",
-   "not": "X7’nin iki 5 V ve iki GND pini kaput kartında birleşir; kaputla birlikte döner, menteşede bükülmez. 18 AWG: 20 ve 22 AWG’de kaput düşümü %3 sınırını aşar. Demet çapı (T)",
-   "govde_mm": [8, 4, 3],
-   "kablo": {"boy_cm": 8.4, "kanalda": false, "tur": "silikon", "demet_cap_mm": 3.9, "bukulme_mm": 19.5, "temas": 2},
-   "temas": 2,
-   "a": {
-    "kart": "KAPUT",
-    "pimler": [
-     {"no": 1, "hat": "V5_X7", "yon": "c", "i_max": 3.36, "i_tip": 1.0, "awg": 18, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 3.36, "i_tip": 1.0, "awg": 18},
-     {"no": 3, "hat": "LED_K", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 22, "islev": "IO"}
-    ]
-   },
-   "b": {
-    "kart": "LED_KAPUT",
-    "pimler": [
-     {"no": 1, "hat": "V5_X7", "yon": "g", "i_max": 3.36, "i_tip": 1.0, "awg": 18, "islev": "V5"},
-     {"no": 2, "hat": "GND", "yon": "p", "i_max": 3.36, "i_tip": 1.0, "awg": 18},
-     {"no": 3, "hat": "LED_K", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 22, "islev": "IO"}
     ]
    }
   },
@@ -1496,7 +1520,7 @@
    "a": {
     "kart": "YAN_R",
     "pimler": [
-     {"no": 1, "hat": "V5_X3R", "yon": "c", "i_max": 0.025, "i_tip": 0.02, "awg": 24, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_M", "yon": "c", "i_max": 0.02, "i_tip": 0.015, "awg": 24, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 24},
      {"no": 3, "hat": "PARK_SRR", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 24, "islev": "IO"}
     ]
@@ -1504,7 +1528,7 @@
    "b": {
     "kart": "PARK_SRR",
     "pimler": [
-     {"no": 1, "hat": "V5_X3R", "yon": "g", "i_max": 0.025, "i_tip": 0.02, "awg": 24, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_M", "yon": "g", "i_max": 0.02, "i_tip": 0.015, "awg": 24, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 24},
      {"no": 3, "hat": "PARK_SRR", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 24, "islev": "IO"}
     ]
@@ -1527,7 +1551,7 @@
    "a": {
     "kart": "YAN_R",
     "pimler": [
-     {"no": 1, "hat": "V5_X3R", "yon": "c", "i_max": 0.025, "i_tip": 0.02, "awg": 24, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_M", "yon": "c", "i_max": 0.02, "i_tip": 0.015, "awg": 24, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 24},
      {"no": 3, "hat": "PARK_SFR", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 24, "islev": "IO"}
     ]
@@ -1535,7 +1559,7 @@
    "b": {
     "kart": "PARK_SFR",
     "pimler": [
-     {"no": 1, "hat": "V5_X3R", "yon": "g", "i_max": 0.025, "i_tip": 0.02, "awg": 24, "islev": "V5"},
+     {"no": 1, "hat": "VPARK_M", "yon": "g", "i_max": 0.02, "i_tip": 0.015, "awg": 24, "islev": "VBAT"},
      {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.025, "i_tip": 0.02, "awg": 24},
      {"no": 3, "hat": "PARK_SFR", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 24, "islev": "IO"}
     ]
@@ -1601,36 +1625,6 @@
     ]
    },
    "opsiyon": "yuzgec_servo"
-  },
-  {
-   "ad": "H_FAN",
-   "sinif": "modul",
-   "aile": "ph",
-   "pim": 3,
-   "dizilis": "1x3",
-   "anahtar": "",
-   "takma": "tezgah",
-   "canli_uc": "",
-   "not": "",
-   "govde_mm": [7.9, 4.5, 8],
-   "kablo": {"boy_cm": 5, "kanalda": false, "tur": "ince", "demet_cap_mm": 2.0, "bukulme_mm": 10.0, "temas": 2},
-   "temas": 2,
-   "a": {
-    "kart": "HAVA",
-    "pimler": [
-     {"no": 1, "hat": "FAN_DRN", "yon": "p", "i_max": 0.25, "i_tip": 0.12, "awg": 26},
-     {"no": 2, "hat": "VBAT_FAN", "yon": "c", "i_max": 0.25, "i_tip": 0.12, "awg": 26},
-     {"no": 3, "hat": "FAN_TACH", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26}
-    ]
-   },
-   "b": {
-    "kart": "FAN",
-    "pimler": [
-     {"no": 1, "hat": "FAN_DRN", "yon": "p", "i_max": 0.25, "i_tip": 0.12, "awg": 26},
-     {"no": 2, "hat": "VBAT_FAN", "yon": "g", "i_max": 0.25, "i_tip": 0.12, "awg": 26},
-     {"no": 3, "hat": "FAN_TACH", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26}
-    ]
-   }
   },
   {
    "ad": "K_GPS",
@@ -1818,6 +1812,177 @@
     ]
    },
    "opsiyon": "ses"
+  },
+  {
+   "ad": "F_EK",
+   "sinif": "modul",
+   "aile": "ph",
+   "pim": 6,
+   "dizilis": "1x6",
+   "anahtar": "",
+   "takma": "tezgah",
+   "canli_uc": "",
+   "not": "genişleme fişi (bolge-kartlari-sema.md § 10): ön zemin sensörü VL53L0X (I2C1, 0x29) ve ön kızılötesi alıcı. Alıcının 5 V ve toprağı sensör modülünün pedlerinden, sinyali 6. uçtan (GPIO 38) aynı kılıfta geçer; araya Schottky diyot (katot alıcı çıkışında). 5. uçta tel yok; kartta GPIO 37’ye (TX) gider",
+   "govde_mm": [15.9, 4.5, 8],
+   "kablo": {"boy_cm": 13, "kanalda": false, "tur": "ince", "demet_cap_mm": 2.6, "bukulme_mm": 13.0, "temas": 2},
+   "temas": 2,
+   "a": {
+    "kart": "ZONE_F",
+    "pimler": [
+     {"no": 1, "hat": "V5_EKF", "yon": "c", "i_max": 0.05, "i_tip": 0.022, "awg": 26},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.05, "i_tip": 0.022, "awg": 26},
+     {"no": 3, "hat": "F_EKSDA", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "dusme"},
+     {"no": 4, "hat": "F_EKSCL", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "dusme"},
+     {"no": 5, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": null, "kartta": "F_EKTX"},
+     {"no": 6, "hat": "F_EKRX", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "ir_alici"}
+    ]
+   },
+   "b": {
+    "kart": "TOF_ON",
+    "pimler": [
+     {"no": 1, "hat": "V5_EKF", "yon": "g", "i_max": 0.05, "i_tip": 0.022, "awg": 26},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.05, "i_tip": 0.022, "awg": 26},
+     {"no": 3, "hat": "F_EKSDA", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "dusme"},
+     {"no": 4, "hat": "F_EKSCL", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "dusme"},
+     {"no": 5, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": null},
+     {"no": 6, "hat": "F_EKRX", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "ir_alici"}
+    ]
+   },
+   "opsiyon": ["dusme", "ir_alici"]
+  },
+  {
+   "ad": "R_EK",
+   "sinif": "modul",
+   "aile": "ph",
+   "pim": 6,
+   "dizilis": "1x6",
+   "anahtar": "",
+   "takma": "tezgah",
+   "canli_uc": "",
+   "not": "genişleme fişi (bolge-kartlari-sema.md § 10): arka zemin sensörü VL53L0X (I2C1, 0x29) ve arka kızılötesi alıcı. Alıcının 5 V ve toprağı sensör modülünün pedlerinden, sinyali 6. uçtan (GPIO 14) aynı kılıfta geçer; araya Schottky diyot (katot alıcı çıkışında). 5. uçta tel yok; kartta GPIO 37’ye (TX) gider",
+   "govde_mm": [15.9, 4.5, 8],
+   "kablo": {"boy_cm": 13, "kanalda": false, "tur": "ince", "demet_cap_mm": 2.6, "bukulme_mm": 13.0, "temas": 2},
+   "temas": 2,
+   "a": {
+    "kart": "ZONE_R",
+    "pimler": [
+     {"no": 1, "hat": "V5_EKR", "yon": "c", "i_max": 0.05, "i_tip": 0.022, "awg": 26},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.05, "i_tip": 0.022, "awg": 26},
+     {"no": 3, "hat": "R_EKSDA", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "dusme"},
+     {"no": 4, "hat": "R_EKSCL", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "dusme"},
+     {"no": 5, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": null, "kartta": "R_EKTX"},
+     {"no": 6, "hat": "R_EKRX", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "ir_alici"}
+    ]
+   },
+   "b": {
+    "kart": "TOF_ARKA",
+    "pimler": [
+     {"no": 1, "hat": "V5_EKR", "yon": "g", "i_max": 0.05, "i_tip": 0.022, "awg": 26},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.05, "i_tip": 0.022, "awg": 26},
+     {"no": 3, "hat": "R_EKSDA", "yon": "i", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "dusme"},
+     {"no": 4, "hat": "R_EKSCL", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "dusme"},
+     {"no": 5, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": null},
+     {"no": 6, "hat": "R_EKRX", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26, "opsiyon": "ir_alici"}
+    ]
+   },
+   "opsiyon": ["dusme", "ir_alici"]
+  },
+  {
+   "ad": "X6_ISI",
+   "sinif": "modul",
+   "aile": "lehim",
+   "pim": 4,
+   "dizilis": "1x4",
+   "anahtar": "",
+   "takma": "tezgah",
+   "canli_uc": "",
+   "not": "ayrı fiş yok: X6 kablo kabuğunun 3, 5, 6, 7. gözlerindeki dört tel kabuğun arkasında fan telinden ayrılır, ısı modülünün pedlerine lehimlenir. SHT40 da takılacaksa aynı gözden iki tel çıkar",
+   "govde_mm": [10, 3, 2],
+   "kablo": {"boy_cm": 9, "kanalda": false, "tur": "ince", "demet_cap_mm": 2.3, "bukulme_mm": 11.5, "temas": 0},
+   "temas": 0,
+   "a": {
+    "kart": "ANA",
+    "pimler": [
+     {"no": 1, "hat": "GND", "yon": "p", "i_max": 0.01, "i_tip": 0.002, "awg": 26},
+     {"no": 2, "hat": "V3_ANA", "yon": "c", "i_max": 0.01, "i_tip": 0.002, "awg": 26},
+     {"no": 3, "hat": "SDA", "yon": "i", "i_max": 0.01, "i_tip": 0.002, "awg": 26},
+     {"no": 4, "hat": "SCL", "yon": "c", "i_max": 0.01, "i_tip": 0.002, "awg": 26}
+    ],
+    "ayrilir": {
+     "fis": "X6",
+     "pim": [3, 5, 6, 7]
+    }
+   },
+   "b": {
+    "kart": "ISI",
+    "pimler": [
+     {"no": 1, "hat": "GND", "yon": "p", "i_max": 0.01, "i_tip": 0.002, "awg": 26},
+     {"no": 2, "hat": "V3_ANA", "yon": "g", "i_max": 0.01, "i_tip": 0.002, "awg": 26},
+     {"no": 3, "hat": "SDA", "yon": "i", "i_max": 0.01, "i_tip": 0.002, "awg": 26},
+     {"no": 4, "hat": "SCL", "yon": "g", "i_max": 0.01, "i_tip": 0.002, "awg": 26}
+    ]
+   },
+   "opsiyon": "isi"
+  },
+  {
+   "ad": "J_ISIM",
+   "sinif": "sasi",
+   "aile": "ph",
+   "pim": 2,
+   "dizilis": "1x2",
+   "anahtar": "",
+   "takma": "arac",
+   "canli_uc": "",
+   "not": "motor sıcaklığı: halkalı 10 kΩ NTC, motorun arka kapak vidasında. ESC fişi 3’lü, yer değiştiremez",
+   "govde_mm": [5.9, 4.5, 8],
+   "kablo": {"boy_cm": 22, "kanalda": false, "tur": "ince", "demet_cap_mm": 1.8, "bukulme_mm": 9.0, "temas": 2},
+   "temas": 2,
+   "a": {
+    "kart": "ISI",
+    "pimler": [
+     {"no": 1, "hat": "NTC_M", "yon": "g", "i_max": 0.001, "i_tip": 0.001, "awg": 26},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.001, "i_tip": 0.001, "awg": 26}
+    ]
+   },
+   "b": {
+    "kart": "NTC_MOTOR",
+    "pimler": [
+     {"no": 1, "hat": "NTC_M", "yon": "c", "i_max": 0.001, "i_tip": 0.001, "awg": 26},
+     {"no": 2, "hat": "GND", "yon": "p", "i_max": 0.001, "i_tip": 0.001, "awg": 26}
+    ]
+   },
+   "opsiyon": "isi"
+  },
+  {
+   "ad": "J_ISIE",
+   "sinif": "sasi",
+   "aile": "ph",
+   "pim": 3,
+   "dizilis": "1x3",
+   "anahtar": "",
+   "takma": "arac",
+   "canli_uc": "",
+   "not": "ESC sıcaklığı: halkalı 10 kΩ NTC, ESC’nin üstünde. Orta uç boş",
+   "govde_mm": [7.9, 4.5, 8],
+   "kablo": {"boy_cm": 12, "kanalda": false, "tur": "ince", "demet_cap_mm": 1.8, "bukulme_mm": 9.0, "temas": 2},
+   "temas": 2,
+   "a": {
+    "kart": "ISI",
+    "pimler": [
+     {"no": 1, "hat": "NTC_E", "yon": "g", "i_max": 0.001, "i_tip": 0.001, "awg": 26},
+     {"no": 2, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": null},
+     {"no": 3, "hat": "GND", "yon": "p", "i_max": 0.001, "i_tip": 0.001, "awg": 26}
+    ]
+   },
+   "b": {
+    "kart": "NTC_ESC",
+    "pimler": [
+     {"no": 1, "hat": "NTC_E", "yon": "c", "i_max": 0.001, "i_tip": 0.001, "awg": 26},
+     {"no": 2, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": null},
+     {"no": 3, "hat": "GND", "yon": "p", "i_max": 0.001, "i_tip": 0.001, "awg": 26}
+    ]
+   },
+   "opsiyon": "isi"
   },
   {
    "ad": "J_BAT",
@@ -2115,7 +2280,7 @@
    "takma": "dis",
    "canli_uc": "",
    "not": "araç dışı; CHG_PRESENT_N pimi kısa: en son değer, ilk ayrılır",
-   "govde_mm": [26, 8, 8],
+   "govde_mm": [36, 8, 8],
    "kablo": null,
    "temas": 1,
    "a": {
@@ -2189,7 +2354,7 @@
   {"ad": "F_X3L", "tur": "sigorta", "kart": "ANA", "a": "V5_M", "b": "V5_X3L", "A": 3, "r_mohm": 20, "parca": "3 A SMD sigorta"},
   {"ad": "F_X3R", "tur": "sigorta", "kart": "ANA", "a": "V5_M", "b": "V5_X3R", "A": 3, "r_mohm": 20, "parca": "3 A SMD sigorta"},
   {"ad": "U_5F", "tur": "regulator", "kart": "ZONE_F", "a": "VBAT_F", "b": "V5_F", "A": 8, "v": 5.1, "verim": 0.9, "parca": "LM61480"},
-  {"ad": "U_3F", "tur": "regulator", "kart": "ZONE_F", "a": "V5_F", "b": "V3_F", "A": 2, "v": 3.3, "verim": 0.88, "parca": "3,3 V 2 A düşürücü"},
+  {"ad": "U_3F", "tur": "regulator", "kart": "ZONE_F", "a": "V5_F", "b": "V3_F", "A": 1, "v": 3.3, "verim": 0.88, "parca": "TPS62162DSGR"},
   {"ad": "U_5R", "tur": "regulator", "kart": "ZONE_R", "a": "VBAT_R", "b": "V5_R", "A": 10, "v": 5.1, "verim": 0.9, "parca": "LM61495"},
   {
    "ad": "U_6R",
@@ -2203,51 +2368,81 @@
    "parca": "LM62460",
    "opsiyon": ["sarj_kapak_servo", "yuzgec_servo", "hava_freni"]
   },
-  {"ad": "U_3R", "tur": "regulator", "kart": "ZONE_R", "a": "V5_R", "b": "V3_R", "A": 2, "v": 3.3, "verim": 0.88, "parca": "3,3 V 2 A düşürücü"},
+  {"ad": "U_3R", "tur": "regulator", "kart": "ZONE_R", "a": "V5_R", "b": "V3_R", "A": 1, "v": 3.3, "verim": 0.88, "parca": "TPS62162DSGR"},
   {"ad": "F_X4L", "tur": "sigorta", "kart": "ZONE_R", "a": "V5_R", "b": "V5_X4L", "A": 2, "r_mohm": 35, "parca": "2 A SMD sigorta"},
   {"ad": "F_X4R", "tur": "sigorta", "kart": "ZONE_R", "a": "V5_R", "b": "V5_X4R", "A": 2, "r_mohm": 35, "parca": "2 A SMD sigorta"},
   {"ad": "YILDIZ_ESC_N", "tur": "yildiz", "kart": "GUC", "a": "BAT_N", "b": "ESC_N", "r_mohm": 0},
   {"ad": "YILDIZ_GND", "tur": "yildiz", "kart": "GUC", "a": "BAT_N", "b": "GND", "r_mohm": 0},
   {"ad": "YILDIZ_CHG_N", "tur": "yildiz", "kart": "GUC", "a": "BAT_N", "b": "CHG_N", "r_mohm": 0},
   {"ad": "YILDIZ_SGND", "tur": "yildiz", "kart": "GUC", "a": "GND", "b": "SGND", "r_mohm": 0},
-  {"ad": "R_SG", "tur": "yildiz", "kart": "GUC", "a": "GND", "b": "ESC_SG", "r_mohm": 10000}
+  {"ad": "R_SG", "tur": "yildiz", "kart": "GUC", "a": "GND", "b": "ESC_SG", "r_mohm": 10000},
+  {
+   "ad": "PTC2_F",
+   "tur": "sigorta",
+   "kart": "ZONE_F",
+   "a": "V5_F",
+   "b": "V5_EKF",
+   "A": 0.5,
+   "r_mohm": 700,
+   "parca": "PTC 0,5 A tutma (Bourns MF-NSMF050-2); kartta dizili",
+   "opsiyon": ["dusme", "ir_alici"]
+  },
+  {
+   "ad": "PTC2_R",
+   "tur": "sigorta",
+   "kart": "ZONE_R",
+   "a": "V5_R",
+   "b": "V5_EKR",
+   "A": 0.5,
+   "r_mohm": 700,
+   "parca": "PTC 0,5 A tutma (Bourns MF-NSMF050-2); kartta dizili",
+   "opsiyon": ["dusme", "ir_alici"]
+  },
+  {"ad": "F_PKF", "tur": "sigorta", "kart": "ZONE_F", "a": "VBAT_F", "b": "VPARK_F", "A": 0.5, "r_mohm": 300, "parca": "PTC 0,5 A tutma, 15 V (Bourns MF-MSMF050-2)"},
+  {"ad": "F_PKR", "tur": "sigorta", "kart": "ZONE_R", "a": "VBAT_R", "b": "VPARK_R", "A": 0.5, "r_mohm": 300, "parca": "PTC 0,5 A tutma, 15 V (Bourns MF-MSMF050-2)"},
+  {"ad": "F_PKM", "tur": "sigorta", "kart": "ANA", "a": "VBAT", "b": "VPARK_M", "A": 0.5, "r_mohm": 300, "parca": "PTC 0,5 A tutma, 15 V (Bourns MF-MSMF050-2)"}
  ],
  "yukler": [
   {"ad": "V bandı + hava girişi LED, 70 px", "ag": "V5_F", "i_max": 4.2, "i_tip": 1.3, "fis": "F_L1", "i_sur": 4.2},
   {"ad": "Burun kalkanı servosu", "ag": "V5_F", "i_max": 0.8, "i_tip": 0.1, "fis": "F_E1", "i_sur": 0.25, "opsiyon": "kalkan"},
   {"ad": "IR tabancası + nişan", "ag": "V5_F", "i_max": 0.15, "i_tip": 0.02, "fis": "F_E5", "i_sur": 0.15},
-  {"ad": "Park F1", "ag": "V5_F", "i_max": 0.025, "i_tip": 0.02, "fis": "F_P1", "i_sur": 0.025},
-  {"ad": "Park F2", "ag": "V5_F", "i_max": 0.025, "i_tip": 0.02, "fis": "F_P2", "i_sur": 0.025},
-  {"ad": "Park F3", "ag": "V5_F", "i_max": 0.025, "i_tip": 0.02, "fis": "F_P3", "i_sur": 0.025},
-  {"ad": "Park F4", "ag": "V5_F", "i_max": 0.025, "i_tip": 0.02, "fis": "F_P4", "i_sur": 0.025},
-  {"ad": "Park R1", "ag": "V5_R", "i_max": 0.025, "i_tip": 0.02, "fis": "R_P1", "i_sur": 0.025},
-  {"ad": "Park R2", "ag": "V5_R", "i_max": 0.025, "i_tip": 0.02, "fis": "R_P2", "i_sur": 0.025},
-  {"ad": "Park R3", "ag": "V5_R", "i_max": 0.025, "i_tip": 0.02, "fis": "R_P3", "i_sur": 0.025},
-  {"ad": "Park R4", "ag": "V5_R", "i_max": 0.025, "i_tip": 0.02, "fis": "R_P4", "i_sur": 0.025},
+  {"ad": "Park F1", "ag": "VPARK_F", "i_max": 0.02, "i_tip": 0.02, "fis": "F_P1", "i_sur": 0.02},
+  {"ad": "Park F2", "ag": "VPARK_F", "i_max": 0.02, "i_tip": 0.02, "fis": "F_P2", "i_sur": 0.02},
+  {"ad": "Park F3", "ag": "VPARK_F", "i_max": 0.02, "i_tip": 0.02, "fis": "F_P3", "i_sur": 0.02},
+  {"ad": "Park F4", "ag": "VPARK_F", "i_max": 0.02, "i_tip": 0.02, "fis": "F_P4", "i_sur": 0.02},
+  {"ad": "Park R1", "ag": "VPARK_R", "i_max": 0.02, "i_tip": 0.02, "fis": "R_P1", "i_sur": 0.02},
+  {"ad": "Park R2", "ag": "VPARK_R", "i_max": 0.02, "i_tip": 0.02, "fis": "R_P2", "i_sur": 0.02},
+  {"ad": "Park R3", "ag": "VPARK_R", "i_max": 0.02, "i_tip": 0.02, "fis": "R_P3", "i_sur": 0.02},
+  {"ad": "Park R4", "ag": "VPARK_R", "i_max": 0.02, "i_tip": 0.02, "fis": "R_P4", "i_sur": 0.02},
   {"ad": "ZONE_F mantık (ESP32-S3, CAN)", "ag": "V3_F", "i_max": 0.35, "i_tip": 0.12, "kart": "ZONE_F", "i_sur": 0.35},
   {"ad": "Teşhis ekranı + düğme LED’i", "ag": "V3_F", "i_max": 0.06, "i_tip": 0.04, "fis": "X9", "i_sur": 0.06},
   {"ad": "ZONE_R mantık", "ag": "V3_R", "i_max": 0.35, "i_tip": 0.12, "kart": "ZONE_R", "i_sur": 0.35},
   {"ad": "SHT40 çıkış", "ag": "V3_R", "i_max": 0.01, "i_tip": 0.005, "fis": "R_TC", "i_sur": 0.01, "opsiyon": "sht40"},
   {"ad": "Stop bandı LED, 50 px", "ag": "V5_R", "i_max": 3.0, "i_tip": 1.0, "fis": "R_L4", "i_sur": 3.0},
-  {"ad": "Şarj halkası, 8 px", "ag": "V5_R", "i_max": 0.48, "i_tip": 0.1, "fis": "R_RING", "i_sur": 0.48},
+  {"ad": "Şarj halkası, 8 px", "ag": "V5_R", "i_max": 0.48, "i_tip": 0.1, "fis": "R_L4", "i_sur": 0.48},
   {"ad": "Hava freni servosu", "ag": "V6_R", "i_max": 2.0, "i_tip": 0.2, "fis": "R_E2", "i_sur": 0.6, "opsiyon": "hava_freni"},
   {"ad": "Şarj kapağı servosu", "ag": "V6_R", "i_max": 0.7, "i_tip": 0.05, "fis": "R_E8", "i_sur": 0.2, "opsiyon": "sarj_kapak_servo"},
   {"ad": "Yüzgeç servosu L", "ag": "V6_R", "i_max": 0.8, "i_tip": 0.15, "fis": "ZL_SRV", "i_sur": 0.25, "opsiyon": "yuzgec_servo"},
   {"ad": "Yüzgeç LED L, 20 px", "ag": "V5_X4L", "i_max": 1.2, "i_tip": 0.4, "fis": "X4L", "i_sur": 1.2},
   {"ad": "Yan LED L, 36 px", "ag": "V5_X3L", "i_max": 2.16, "i_tip": 0.65, "fis": "YL_LED", "i_sur": 2.16},
-  {"ad": "Park SFL", "ag": "V5_X3L", "i_max": 0.025, "i_tip": 0.02, "fis": "YL_P1", "i_sur": 0.025},
-  {"ad": "Park SRL", "ag": "V5_X3L", "i_max": 0.025, "i_tip": 0.02, "fis": "YL_P2", "i_sur": 0.025},
+  {"ad": "Park SFL", "ag": "VPARK_M", "i_max": 0.02, "i_tip": 0.02, "fis": "YL_P1", "i_sur": 0.02},
+  {"ad": "Park SRL", "ag": "VPARK_M", "i_max": 0.02, "i_tip": 0.02, "fis": "YL_P2", "i_sur": 0.02},
   {"ad": "Yüzgeç servosu R", "ag": "V6_R", "i_max": 0.8, "i_tip": 0.15, "fis": "ZR_SRV", "i_sur": 0.25, "opsiyon": "yuzgec_servo"},
   {"ad": "Yüzgeç LED R, 20 px", "ag": "V5_X4R", "i_max": 1.2, "i_tip": 0.4, "fis": "X4R", "i_sur": 1.2},
   {"ad": "Yan LED R, 36 px", "ag": "V5_X3R", "i_max": 2.16, "i_tip": 0.65, "fis": "YR_LED", "i_sur": 2.16},
-  {"ad": "Park SRR", "ag": "V5_X3R", "i_max": 0.025, "i_tip": 0.02, "fis": "YR_P1", "i_sur": 0.025},
-  {"ad": "Park SFR", "ag": "V5_X3R", "i_max": 0.025, "i_tip": 0.02, "fis": "YR_P2", "i_sur": 0.025},
-  {"ad": "Kaput LED, 56 px", "ag": "V5_X7", "i_max": 3.36, "i_tip": 1.0, "fis": "KP_LED", "i_sur": 3.36},
+  {"ad": "Park SRR", "ag": "VPARK_M", "i_max": 0.02, "i_tip": 0.02, "fis": "YR_P1", "i_sur": 0.02},
+  {"ad": "Park SFR", "ag": "VPARK_M", "i_max": 0.02, "i_tip": 0.02, "fis": "YR_P2", "i_sur": 0.02},
+  {"ad": "Kaput LED, 56 px", "ag": "V5_X7", "i_max": 3.36, "i_tip": 1.0, "fis": "X7", "i_sur": 3.36},
   {"ad": "Ses amfisi (Pi’den)", "ag": "V5_PI40", "i_max": 0.8, "i_tip": 0.1, "fis": "K_SES", "i_sur": 0.8, "opsiyon": "ses"},
   {"ad": "ANA KART mantık (ESP32-S3, IMU, CAN)", "ag": "V3_ANA", "i_max": 0.38, "i_tip": 0.15, "kart": "ANA", "i_sur": 0.38},
   {"ad": "GNSS modülü", "ag": "V3_ANA", "i_max": 0.06, "i_tip": 0.04, "fis": "K_GPS", "i_sur": 0.06},
   {"ad": "GÜÇ KARTI I2C (INA226, ADS1115, TCA9534)", "ag": "V3_ANA", "i_max": 0.045, "i_tip": 0.017, "fis": "X0", "i_sur": 0.045},
   {"ad": "Hall", "ag": "V3_ANA", "i_max": 0.005, "i_tip": 0.003, "fis": "J_HALL", "i_sur": 0.005},
+  {"ad": "Isı modülü (ADS1115 + 2 NTC)", "ag": "V3_ANA", "i_max": 0.01, "i_tip": 0.002, "fis": "X6_ISI", "i_sur": 0.01, "opsiyon": "isi"},
+  {"ad": "Ön zemin sensörü (VL53L0X)", "ag": "V5_EKF", "i_max": 0.04, "i_tip": 0.02, "fis": "F_EK", "i_sur": 0.04, "opsiyon": "dusme"},
+  {"ad": "Arka zemin sensörü (VL53L0X)", "ag": "V5_EKR", "i_max": 0.04, "i_tip": 0.02, "fis": "R_EK", "i_sur": 0.04, "opsiyon": "dusme"},
+  {"ad": "Ön kızılötesi alıcı (TSOP38238)", "ag": "V5_EKF", "i_max": 0.002, "i_tip": 0.001, "fis": "F_EK", "i_sur": 0.002, "opsiyon": "ir_alici"},
+  {"ad": "Arka kızılötesi alıcı (TSOP38238)", "ag": "V5_EKR", "i_max": 0.002, "i_tip": 0.001, "fis": "R_EK", "i_sur": 0.002, "opsiyon": "ir_alici"},
   {"ad": "SHT40 giriş", "ag": "V3_ANA", "i_max": 0.01, "i_tip": 0.005, "fis": "X6", "i_sur": 0.01, "opsiyon": "sht40"},
   {"ad": "Pi 5 (USB ≤ 1,6 A dahil)", "ag": "V5_PI", "i_max": 4.0, "i_tip": 2.0, "fis": "K_USBC", "i_sur": 4.0},
   {"ad": "Emiş fanı", "ag": "VBAT_FAN", "i_max": 0.25, "i_tip": 0.12, "fis": "X6", "i_sur": 0.25},
@@ -2260,13 +2455,184 @@
   "ohm": 120
  },
  "i2c": {
-  "ANA": {"INA226": "0x41", "ADS1115": "0x48", "TCA9534": "0x20", "MPU-6050": "0x68", "SHT40 giriş (sht40)": "0x44"},
+  "ANA": {"INA226": "0x41", "ADS1115": "0x48", "TCA9534": "0x20", "MPU-6050": "0x68", "SHT40 giriş (sht40)": "0x44", "ADS1115 ısı (isi)": "0x49"},
   "ZONE_F": {"SSD1306": "0x3C"},
-  "ZONE_R": {"SHT40 çıkış (sht40)": "0x44"}
+  "ZONE_R": {"SHT40 çıkış (sht40)": "0x44"},
+  "ZONE_F I2C1 (F_EK)": {"VL53L0X ön (dusme)": "0x29"},
+  "ZONE_R I2C1 (R_EK)": {"VL53L0X arka (dusme)": "0x29"}
  },
  "pi_pin": {"I2S_BCLK": 18, "I2S_LRC": 19, "AMP_SD": 20, "I2S_DIN": 21},
- "esp_pin": {"CAN_TX": 1, "CAN_RX": 2, "LED0": 4, "LED1": 5, "LED2": 6, "FAN0_PWM": 7, "FAN0_TACH": 8, "NTC0": 9, "NTC1": 10, "PARK0": 11, "KILL": 12, "LID0": 13, "SDA": 14, "SCL": 15, "PARK1": 16, "GNSS_TX": 17, "GNSS_RX": 18, "PARK2": 21, "WET0": 35, "WET1": 36, "PARK3": 38, "HALL": 39, "STEER": 40, "ESC": 41, "CHG_PRESENT": 42, "DRIVE_EN": 47, "LID1": 48},
- "pin_not": "pi_pin yalnız ses opsiyonu açıkken kullanılır; Pi 40 pinine başka hiçbir şey bağlanmaz. esp_pin: ANA KART ESP32-S3 (pi/bolge/pinler.h ZONE_M ile aynı olmalı). 35 / 36 sekizli PSRAM’li modüllerde (N8R8, N16R8) dolu: su opsiyonu için N8 ya da N8R2 al.",
- "opsiyon": {"sht40": false, "su": false, "kapak_algi": false, "sarj_kapak_servo": false, "yuzgec_servo": false, "hava_freni": false, "kalkan": false, "ses": false},
- "_opsiyon": "false: parça takılmaz; karttaki yeri ve pini durur. opsiyon alanı olan fiş, yük, eleman ve kart o anahtar açılınca hesaba girer (liste: biri yeter); buyur: o opsiyonlardan biri açılınca elemanın yeni değeri. Aynı anahtarlar pi/config.json ve blender/v3/moduller.json içinde de var."
+ "esp_pin": {"CAN_TX": 1, "CAN_RX": 2, "LED0": 4, "LED1": 5, "LED2": 6, "FAN0_PWM": 7, "FAN0_TACH": 8, "NTC0": 9, "NTC1": 10, "PARK0": 11, "KILL": 12, "KALP": 37, "LID0": 13, "SDA": 14, "SCL": 15, "PARK1": 16, "GNSS_TX": 17, "GNSS_RX": 18, "PARK2": 21, "WET0": 35, "WET1": 36, "PARK3": 38, "HALL": 39, "STEER": 40, "ESC": 41, "CHG_PRESENT": 42, "DRIVE_EN": 47, "LID1": 48},
+ "pin_not": "pi_pin yalnız ses opsiyonu açıkken kullanılır; Pi 40 pinine başka yalnız Pi şeridi bağlanır (yapilar → pi_seridi → pi_pin). esp_pin: ANA KART ESP32-S3 (pi/bolge/pinler.h ZONE_M ile aynı olmalı). 35 / 36 sekizli PSRAM’li modüllerde (N8R8, N16R8) dolu: su opsiyonu için N8 ya da N8R2 al.",
+ "yapilar": {
+  "pi_seridi": {
+   "acik": true,
+   "not": "Pi şeridi (pi-seridi-sema.md): K_PI, K_USBC, K_USB ve hazır 5 V modülünün yerine tek kablo. 2026-12-25’ten beri olağan kurulum; eski üç kablolu kurulum da durur (python3 denetim.py --yapi eski), ANA KART aynıdır. Seri VERİ hattı için ESP32 modülünde R7 sökülmeli ve Pi yazılımı hazır olmalı; o güne kadar veri için K_USB geçici takılabilir (K_USBC şeritle birlikte asla).",
+   "cikar": ["K_PI", "K_USBC", "K_USB", "U_5PI", "Pi 5 (USB ≤ 1,6 A dahil)"],
+   "kartlar": {
+    "PI_SERIT": {
+     "ad": "Pi şeridi (5 V ve seri hat)",
+     "olcu_mm": [65, 30, 1.6],
+     "katman": 4,
+     "bakir_oz": "2 dış + 1 iç",
+     "modul": "M-KAT",
+     "ust_mm": 8.6,
+     "alt_mm": 1,
+     "vida": "2 × M2,5, Pi’nin arka iki deliğinde 16 mm ara parça"
+    }
+   },
+   "fisler": [
+    {
+     "ad": "K_BEYIN",
+     "sinif": "modul",
+     "aile": "nanofit_2",
+     "pim": 6,
+     "dizilis": "2x3",
+     "anahtar": "A",
+     "takma": "tezgah",
+     "canli_uc": "",
+     "not": "iki ucu aynı soket (105314-1206), 1’e 1 kablo: iki yarısı da takılabilir. KB_TX = Pi’nin yolladığı. K_PI ile aynı anda takılmaz",
+     "govde_mm": [9, 8.6, 15],
+     "kablo": {"boy_cm": 9.4, "kanalda": false, "tur": "ince", "demet_cap_mm": 4.0, "bukulme_mm": 12.0, "temas": 2},
+     "temas": 2,
+     "a": {
+      "kart": "ANA",
+      "pimler": [
+       {"no": 1, "hat": "VBAT_PI", "yon": "c", "i_max": 2.35, "i_tip": 1.2, "awg": 20},
+       {"no": 2, "hat": "KB_TX", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
+       {"no": 3, "hat": "KB_RX", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
+       {"no": 4, "hat": "GND", "yon": "p", "i_max": 2.35, "i_tip": 1.2, "awg": 20},
+       {"no": 5, "hat": "KB_RST", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
+       {"no": 6, "hat": "KB_BOOT", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26}
+      ]
+     },
+     "b": {
+      "kart": "PI_SERIT",
+      "pimler": [
+       {"no": 1, "hat": "VBAT_PI", "yon": "g", "i_max": 2.35, "i_tip": 1.2, "awg": 20},
+       {"no": 2, "hat": "KB_TX", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
+       {"no": 3, "hat": "KB_RX", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
+       {"no": 4, "hat": "GND", "yon": "p", "i_max": 2.35, "i_tip": 1.2, "awg": 20},
+       {"no": 5, "hat": "KB_RST", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26},
+       {"no": 6, "hat": "KB_BOOT", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 26}
+      ]
+     }
+    },
+    {
+     "ad": "J_PI",
+     "sinif": "modul",
+     "aile": "gpio40",
+     "pim": 40,
+     "dizilis": "2x20",
+     "anahtar": "",
+     "takma": "tezgah",
+     "canli_uc": "",
+     "not": "şerit Pi’ye 40’lı başlıkla oturur (16 mm); 5 V geçidi 2. ve 4. pim, dönüş sekiz GND piminden",
+     "govde_mm": [51.0, 5.1, 8.5],
+     "kablo": null,
+     "temas": 1,
+     "a": {
+      "kart": "PI_SERIT",
+      "pimler": [
+       {"no": 1, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 2, "hat": "V5_PI", "yon": "c", "i_max": 2.0, "i_tip": 1.0, "awg": 0},
+       {"no": 3, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 4, "hat": "V5_PI", "yon": "c", "i_max": 2.0, "i_tip": 1.0, "awg": 0},
+       {"no": 5, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 6, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 7, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 8, "hat": "PI_TXD", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 0},
+       {"no": 9, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 10, "hat": "PI_RXD", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 0},
+       {"no": 11, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 12, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 13, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 14, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 15, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 16, "hat": "PI_RESET", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 0},
+       {"no": 17, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 18, "hat": "PI_BOOT", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 0},
+       {"no": 19, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 20, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 21, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 22, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 23, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 24, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 25, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 26, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 27, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 28, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 29, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 30, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 31, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 32, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 33, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 34, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 35, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 36, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 37, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 38, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 39, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 40, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0}
+      ]
+     },
+     "b": {
+      "kart": "PI",
+      "pimler": [
+       {"no": 1, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 2, "hat": "V5_PI", "yon": "g", "i_max": 2.0, "i_tip": 1.0, "awg": 0},
+       {"no": 3, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 4, "hat": "V5_PI", "yon": "g", "i_max": 2.0, "i_tip": 1.0, "awg": 0},
+       {"no": 5, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 6, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 7, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 8, "hat": "PI_TXD", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 0},
+       {"no": 9, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 10, "hat": "PI_RXD", "yon": "g", "i_max": 0.01, "i_tip": 0.01, "awg": 0},
+       {"no": 11, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 12, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 13, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 14, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 15, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 16, "hat": "PI_RESET", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 0},
+       {"no": 17, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 18, "hat": "PI_BOOT", "yon": "c", "i_max": 0.01, "i_tip": 0.01, "awg": 0},
+       {"no": 19, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 20, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 21, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 22, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 23, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 24, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 25, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 26, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 27, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 28, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 29, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 30, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 31, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 32, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 33, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 34, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 35, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 36, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 37, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 38, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0},
+       {"no": 39, "hat": "GND", "yon": "p", "i_max": 0.5, "i_tip": 0.25, "awg": 0},
+       {"no": 40, "hat": "BOS", "yon": "-", "i_max": 0, "i_tip": 0, "awg": 0}
+      ]
+     }
+    }
+   ],
+   "elemanlar": [
+    {"ad": "U_5SR", "tur": "regulator", "kart": "PI_SERIT", "a": "VBAT_PI", "b": "V5_PI", "A": 8, "v": 5.1, "verim": 0.93, "parca": "LM61480 (şeridin üstünde); verim ideal diyotla birlikte (T)"}
+   ],
+   "yukler": [
+    {"ad": "Pi 5, şeritten (USB ≤ 1,6 A dahil)", "ag": "V5_PI", "i_max": 4.0, "i_tip": 2.0, "fis": "J_PI", "i_sur": 4.0}
+   ],
+   "pi_pin": {"PI_TXD": 14, "PI_RXD": 15, "PI_RESET": 23, "PI_BOOT": 24}
+  }
+ },
+ "_yapilar": "Kurulum seçimi; opsiyondan farkı: bir şeyin YERİNE geçer ve araç yazılımının opsiyon baytında yeri yoktur (pi/araclar/zifyr.json'da aranmaz). acik true olunca cikar listesindeki fiş, kart, eleman ve yükler düşer, buradakiler eklenir. Eski kurulum için: python3 denetim.py --yapi eski",
+ "opsiyon": {"sht40": false, "su": false, "kapak_algi": false, "sarj_kapak_servo": false, "yuzgec_servo": false, "hava_freni": false, "kalkan": false, "ses": true, "dusme": true, "isi": true, "ir_alici": true},
+ "_opsiyon": "true: parçanın yeri, tutucusu, kablosu ve akımı hesapta ve modelde; parça araca takıldı demek DEĞİLDİR. false: yalnız karttaki yeri ve pini durur. opsiyon alanı olan fiş, yük, eleman ve kart o anahtar açılınca hesaba girer (liste: biri yeter); buyur: o opsiyonlardan biri açılınca elemanın yeni değeri. blender/v3/moduller.json aynı olmalı. Takılan parça ayrıca pi/araclar/zifyr.json içinde açılır; orada açık olan burada da açık olmalı (denetim.py E16)."
 }

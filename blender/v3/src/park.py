@@ -391,7 +391,7 @@ def sensor(coll, ad, sv, TB=None):
     g.cyl((0, 0, RING_UP + 0.002), R_SIL, 0.006, 'park_sil', seg=seg)                           # zar cevresinde ince conta cizgisi
     g.cyl((0, 0, RING_UP + 0.006 - 0.02), R_DISC, 0.05, 'park_disc', seg=seg)                           # gorunen zar O14,4
     g.cyl((0, 0, DISC_UP - CAN_L / 2 - 0.04), R_DISC, CAN_L, 'alu', seg=seg)                            # donusturucu govdesi
-    g.cyl((0, 0, -(CAN_L + 0.08)), R_PCB, 0.10, 'pcb_black', seg=seg)                                    # surucu karti O16
+    g.cyl((0, 0, -(CAN_L + 0.09)), R_PCB, 0.08, 'pcb_black', seg=seg)                                    # surucu karti O15 x 0,8
     g.box((0.12, 0.10, -(CAN_L + 0.17)), (0.40, 0.40, 0.08), 'chip')                                     # TUSS4470 (QFN 4x4)
     g.box((-0.38, -0.12, -(CAN_L + 0.165)), (0.30, 0.30, 0.07), 'chip')                                  # MCU (QFN 3x3)
     g.box((0.05, -0.45, -(CAN_L + 0.16)), (0.5, 0.2, 0.06), 'ceramic')

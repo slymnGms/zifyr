@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zifyr: sınıf</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<script type="module" src="/s/surus-tema.js"></script>
+<link rel="stylesheet" href="/s/yetki.css">
+<link rel="stylesheet" href="/s/blok.css">
+</head>
+<body>
+<div class="sayfa" id="sayfa">
+  <header class="ust"><span class="marka">Zifyr</span><button class="yalin" type="button" data-dil translate="no"><span lang="en">English</span><span lang="tr">Türkçe</span></button></header>
+  <p class="hata" id="hata" role="alert" hidden></p>
+  <main class="govde">
+    <div class="iskelet" id="bekle" role="status" aria-label="Yükleniyor"></div>
+    <form class="govde" id="katil" hidden>
+      <h1>Sınıfa katıl</h1>
+      <p>Öğretmenin ekranındaki 6 haneli kodu yaz. Adın sorulmaz, sana bir takma ad verilir.</p>
+      <input class="kod" id="kod" inputmode="numeric" autocomplete="off" maxlength="7" aria-label="Sınıf kodu" aria-describedby="hata">
+      <button class="ana">Katıl</button>
+    </form>
+    <section class="govde" id="yaz" hidden>
+      <h1 id="ad"></h1>
+      <p id="durum" role="status"></p>
+      <div id="blok"></div>
+      <div class="ikili ogr-alt"><button class="ana" id="gonder" type="button">Programı gönder</button><button class="ikinci" id="cek" type="button" hidden>Geri çek</button></div>
+      <button class="ikinci" id="stop" type="button" data-basma="yok">STOP</button>
+    </section>
+  </main>
+</div>
+<script type="module" src="/s/ogrenci.js"></script>
+</body>
+</html>

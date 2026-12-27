@@ -5,7 +5,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ALAN } from './surus-demo.js';
-import { KAM, odak } from './surus.js';
+import { KAM, odak, YANKAM } from './surus-yol.js';
+import { KARE, kesim } from './surus-ayna.js';
 
 const tohum = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 function doku(n, ciz, tekrar) { const c = document.createElement('canvas'); c.width = c.height = n; ciz(c.getContext('2d'), n); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...tekrar); t.anisotropy = 4; return t; }
@@ -70,6 +71,16 @@ export class Alan {
       for (const q of this.koni) { P.set(0, q.userData.y, 0).applyQuaternion(Q); P.x += k.x; P.z += k.z; P.y += k.dus * 0.1; q.setMatrixAt(i, M.compose(P, Q, O)); q.instanceMatrix.needsUpdate = true; }
     });
   }
+  /* Dikiz aynasının kesik alt köşeleri: derinlik önce bütün kutuda en yakına, camın içinde en uzağa çekilir; sahne yalnız camın içine çizilir */
+  camKes(p) {
+    if (!this.cam2) {
+      this.cam2 = new THREE.OrthographicCamera(0, 1, 1, 0, 0, 1); const m = this.camAg = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x07080a, depthFunc: THREE.AlwaysDepth, side: THREE.DoubleSide, toneMapped: false, fog: false })); m.frustumCulled = false; m.position.z = -1;
+      this.camS = new THREE.Scene(); this.camS.add(m);
+    }
+    const a = p.kes / p.w, b = p.kes / p.h, n = p.ad ? [[0, 1], [0, 0], [1 - a, 0], [1, b], [1, 1 - b], [1 - a, 1]].map(([x, y]) => [p.ad === 'sol' ? x : 1 - x, y]) : [[0, 1], [0, b], [a, 0], [1 - a, 0], [1, b], [1, 1]], v = []; for (let i = 1; i < 5; i++) for (const q of [n[0], n[i], n[i + 1]]) v.push(q[0], q[1], 0);
+    this.camAg.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3));
+    const gl = this.r.getContext(); this.r.state.buffers.depth.setMask(true); this.r.state.buffers.depth.setClear(0); gl.clear(gl.DEPTH_BUFFER_BIT); this.r.state.buffers.depth.setClear(1); this.r.render(this.camS, this.cam2);
+  }
   aracKur(sahne, d) {
     const A = this.arac = new THREE.Group(), ic = new THREE.Group(); ic.scale.setScalar(0.01); A.add(ic); sahne.updateMatrixWorld(true);
     const boya = new THREE.MeshStandardMaterial({ color: 0x0f1013, roughness: 0.62, metalness: 0.1, flatShading: true }), grup = new Map(), alt = (o) => { for (let q = o; q; q = q.parent) if (/^\d+_/.test(q.name)) return q.name; return ''; };
@@ -97,24 +108,30 @@ export class Alan {
     const golge = new THREE.Mesh(new THREE.PlaneGeometry(52, 78), new THREE.MeshBasicMaterial({ map: ht, color: 0, transparent: true, opacity: 0.85, depthWrite: false })); golge.rotation.x = -Math.PI / 2; golge.position.y = 0.5; golge.renderOrder = 3; ic.add(golge);
     this.dunya.add(A); this.aracAyna = A.clone(); this.aracAyna.scale.y = -1; this.dunya.add(this.aracAyna); this.aracAyna.traverse((q) => { if (q.isInstancedMesh) { q.instanceColor = this.led.instanceColor; q.instanceMatrix = this.led.instanceMatrix; } });
     this.aracAyna.traverse((q) => { q.castShadow = false; });
+    this.konuk = A.clone(); this.konuk.visible = false; this.dunya.add(this.konuk); this.konuk.traverse((q) => { if (q.isInstancedMesh) { q.instanceColor = this.led.instanceColor; q.instanceMatrix = this.led.instanceMatrix; } });      // arkadan gelen araç
     this.far = new THREE.SpotLight(0xf2f5ff, 0, 11, 0.62, 0.75, 1.25); this.far.castShadow = true; this.far.shadow.mapSize.set(1024, 1024); this.far.shadow.camera.near = 0.15; this.far.shadow.bias = -0.002; this.far.shadow.normalBias = 0.01;
     this.arkaI = new THREE.PointLight(0xff3420, 0, 3.4, 1.4); this.ustI = new THREE.PointLight(0xcfdcff, 0, 2.2, 1.2); this.dunya.add(this.far, this.far.target, this.arkaI, this.ustI);
   }
-  boyut(w, h, z, pip) {
-    this.w = w; this.h = h; this.z = z; this.pip = pip; const o = Math.min(Math.min(devicePixelRatio, 2) * z, Math.sqrt(2.6e6 / (w * h))) * (this.kalite ||= 1);
+  boyut(w, h, z) {
+    this.w = w; this.h = h; this.z = z; const o = Math.min(Math.min(devicePixelRatio, 2) * z, Math.sqrt(2.6e6 / (w * h))) * (this.kalite ||= 1);
     this.r.setPixelRatio(o); this.r.setSize(w, h, false); this.kare = 0; this.sure = 0;
   }
   /* Yavaş cihazda çözünürlüğü kademeli düşürür: akıcılık netlikten önce gelir */
-  olcKalite(dt) { if (dt > 0.09) return; this.kare++; this.sure += dt; if (this.kare < 50) return; const o = this.sure / this.kare; this.kare = this.sure = 0; if (o > 0.024 && this.kalite > 0.5) { this.kalite *= 0.82; this.boyut(this.w, this.h, this.z, this.pip); } }
-  kamera(tur, A, w, h) {
-    const c = this.cam, s = Math.sin(A.yon), k = Math.cos(A.yon), ayna = tur === 'arka' ? -1 : 1, st = A.sarsinti ? (Math.random() - 0.5) * 0.02 * A.sarsinti : 0;
+  olcKalite(dt) { if (dt > 0.09) return; this.kare++; this.sure += dt; if (this.kare < 50) return; const o = this.sure / this.kare; this.kare = this.sure = 0; if (o > 0.024 && this.kalite > 0.5) { this.kalite *= 0.82; this.boyut(this.w, this.h, this.z); } }
+  kamera(tur, A, w, h, cam = false) {
+    const c = this.cam, s = Math.sin(A.yon), k = Math.cos(A.yon), yanda = tur === 'sol' ? 1 : tur === 'sag' ? -1 : 0, ayna = tur === 'arka' || yanda ? -1 : 1, st = A.sarsinti ? (Math.random() - 0.5) * 0.02 * A.sarsinti : 0;
     if (tur === 'takip') { const t = this.takip; c.fov = w / h > 1.2 ? 46 : 58; c.position.copy(t.p); c.lookAt(A.x + s * 0.42, w > 400 ? 0.02 : 0.1, A.z + k * 0.42); }
-    else {
-      const K = KAM[tur], yon = tur === 'on' ? 1 : -1, e = K.egim * Math.PI / 180, px = A.x + s * K.z, pz = A.z + k * K.z; c.fov = 2 * Math.atan(0.5 / odak(tur, w / h)) * 180 / Math.PI;
+    else if (yanda) {                                    // x sol: aracın solu (cos, −sin)
+      const K = YANKAM, a = K.yon * Math.PI / 180, e = K.egim * Math.PI / 180, px = A.x + s * K.z + k * K.x * yanda, pz = A.z + k * K.z - s * K.x * yanda, dx = -s * Math.cos(a) + k * Math.sin(a) * yanda, dz = -k * Math.cos(a) - s * Math.sin(a) * yanda;
+      c.fov = 2 * Math.atan(0.5 / odak(K, w / h)) * 180 / Math.PI; c.position.set(px * ayna, K.y, pz); c.lookAt((px + dx * Math.cos(e)) * ayna, K.y - Math.sin(e), pz + dz * Math.cos(e));
+    } else {
+      const K = KAM[tur], yon = tur === 'on' ? 1 : -1, e = K.egim * Math.PI / 180, px = A.x + s * K.z, pz = A.z + k * K.z; c.fov = 2 * Math.atan(0.5 / odak(K, w / h)) * 180 / Math.PI;
       c.position.set(px * ayna, K.y + st, pz); c.lookAt((px + s * yon * Math.cos(e)) * ayna, K.y + st - Math.sin(e), pz + k * yon * Math.cos(e));
     }
-    c.aspect = w / h; c.updateProjectionMatrix(); this.dunya.scale.x = ayna; this.dunya.updateMatrixWorld(true);
-    const gor = tur === 'takip'; this.arac.visible = this.aracAyna.visible = gor; this.ustI.intensity = gor ? 1.5 : 0;
+    // aynanın kesimi araçtaki görüntüyle aynıdır: en dolar, boy kesim() kadar yukarıdan kırpılır (ufuk camın ortasına yakın durur)
+    if (cam && tur !== 'takip' && !yanda) { const H = w / KARE; c.fov = 2 * Math.atan(0.5 / odak(KAM[tur], KARE)) * 180 / Math.PI; c.aspect = KARE; c.setViewOffset(w, H, 0, (H - h) * kesim(KAM[tur], KARE, w / h), w, h); }
+    else { c.aspect = w / h; c.clearViewOffset(); c.updateProjectionMatrix(); } this.dunya.scale.x = ayna; this.dunya.updateMatrixWorld(true);
+    this.konuk.visible = this.konukVar; const gor = tur === 'takip' || !!yanda; this.arac.visible = this.aracAyna.visible = gor; this.ustI.intensity = tur === 'takip' ? 1.5 : 0;
   }
   isikYaz(L, A) {
     const t = performance.now() / 1000, B = { v: [1, 0.96, 0.9, L.far * 1.6], hood: [1, 0.96, 0.9, L.beyaz * 0.9], gill: [1, 0.96, 0.9, L.beyaz], intake: [1, 0.35, 0, A.frende && Math.abs(A.v) > 0.05 ? (Math.floor(t * 8) % 2 ? 1 : 0.2) : 0.05], sill: [1, 0.06, 0.03, L.kirmizi], fin: [1, 0.06, 0.03, L.kirmizi * 1.2], tail: [1, 0.05, 0.02, L.stop * 1.5] };
@@ -122,12 +139,13 @@ export class Alan {
     for (const [ad, k] of [['stop', L.stop * 0.8], ['fin', L.kirmizi * 0.4], ['far', L.far * 0.55]]) for (const q of this.hale[ad]) q.material.opacity = k;
     this.far.intensity = 16 * L.far; this.arkaI.intensity = 0.55 * L.stop + 0.12 * L.kirmizi;
   }
-  ciz(A, { ana, pip, isik, dt }) {
+  ciz(A, { ana, pip, pipYeri: p, yanlar = [], izleyen: I, yer, isik, dt }) {
     this.olcKalite(dt);
     const s = Math.sin(A.yon), k = Math.cos(A.yon);
     for (const g of [this.arac, this.aracAyna]) { g.position.set(A.x, 0, A.z); g.rotation.y = A.yon; }
     for (const t of this.teker) { t.y.rotation.y = t.on ? -A.direk : 0; t.s.rotation.x = A.teker; }
     this.far.position.set(A.x + s * 0.27, 0.14, A.z + k * 0.27); this.far.target.position.set(A.x + s * 3, 0.02, A.z + k * 3); this.arkaI.position.set(A.x - s * 0.34, 0.16, A.z - k * 0.34);
+    this.konukVar = !!I?.var_; if (this.konukVar) { this.konuk.position.set(I.x, 0, I.z); this.konuk.rotation.y = I.yon; }
     this.ustI.position.set(A.x - s * 0.5, 0.95, A.z - k * 0.5);
     // takip kamerası: aracın arkasında, gecikmeli; direğin ve duvarın içine girmez
     const ger = A.v < -0.3 ? 1.15 : 1; let u = 1.08 * ger; const yy = this.takip ? this.takip.a + Math.atan2(Math.sin(A.yon - this.takip.a), Math.cos(A.yon - this.takip.a)) * (1 - Math.exp(-4.5 * dt)) : A.yon;
@@ -136,7 +154,8 @@ export class Alan {
     const uz = this.takip ? this.takip.u + (u - this.takip.u) * (1 - Math.exp(-(u < this.takip.u ? 18 : 3) * dt)) : u;
     this.takip = { a: yy, u: uz, p: this.takip?.p || new THREE.Vector3() }; this.takip.p.set(A.x - Math.sin(yy) * uz, 0.44 + (1.08 - Math.min(1.08, uz)) * 0.5, A.z - Math.cos(yy) * uz);
     this.koniYaz(); this.isikYaz(isik, A);
-    const r = this.r, W = this.w, H = this.h; r.setScissorTest(false); r.setViewport(0, 0, W, H); r.clear(); this.kamera(ana, A, W, H); r.render(this.s, this.cam);
-    const p = this.pip; if (p) { const y = H - p.y - p.h; r.setScissorTest(true); r.setScissor(p.x, y, p.w, p.h); r.setViewport(p.x, y, p.w, p.h); r.clear(); this.kamera(pip, A, p.w, p.h); r.render(this.s, this.cam); r.setScissorTest(false); }
+    const r = this.r, W = this.w, H = this.h; r.setScissorTest(false); r.setViewport(0, 0, W, H); r.clear(); if (yer) r.setViewport(yer.x, H - yer.y - yer.h, yer.w, yer.h); this.kamera(ana, A, yer ? yer.w : W, yer ? yer.h : H); r.render(this.s, this.cam);
+    // arka görüntü gerçek kameradaki gibi kendi pozlamasıyla açılır: arkada far yok
+    for (const [p2, tur] of [[p, pip], ...yanlar.map((q) => [q, q.ad])]) if (p2) { const p = p2, pip = tur, y = H - p.y - p.h; r.setScissorTest(true); r.setScissor(p.x, y, p.w, p.h); r.setViewport(p.x, y, p.w, p.h); this.camKes(p); this.kamera(pip, A, p.w, p.h, true); const pz = r.toneMappingExposure; if (pip !== 'on' && pip !== 'takip') r.toneMappingExposure = pz * 2.6; r.render(this.s, this.cam); r.toneMappingExposure = pz; r.setScissorTest(false); }
   }
 }

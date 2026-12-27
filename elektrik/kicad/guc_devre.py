@@ -56,24 +56,24 @@ p('X0', '15-24-7240', 'MiniFitBMI-24', {1: 'VBAT', 2: 'VBAT', 13: 'VBAT', 14: 'V
    10: 'BAL_BN', 11: 'BAL_B1', 12: 'CHG_P', 16: 'V3_ANA', 17: 'SCL', 18: 'STEER_PWM', 19: 'PWR_BTN', 20: 'CHG_PRESENT_N', 22: 'CHG_N', 23: 'BAL_B2', 24: 'BAL_BP'})
 R('10', 'ESC_SG', 'GND'); R('100', 'ESC_PWM', 'ESC_PWM_S'); R('10k', 'ESC_PWM_S', 'GND'); R('100', 'STEER_PWM', 'STEER_PWM_S'); R('10k', 'STEER_PWM_S', 'GND')
 # ---- 2.1 pil girişi
-p('F0', '0498060.M 60 A', 'MIDI', {1: 'BAT_P', 2: 'BAT_F'}); p('RS1', '0,5 mΩ', '4026', {1: 'BAT_F', 2: 'RS_P', 3: 'RS_N', 4: 'P'}, '2–3 ölçüm ucu')
+p('F0', '0498060.M 60 A', 'MIDI', {1: 'BAT_P', 2: 'BAT_F'}); p('RS1', 'CSS4J-4026R-L500F', '4026', {1: 'BAT_F', 2: 'RS_P', 3: 'RS_N', 4: 'P'}, '0,5 mΩ; 2–3 ölçüm ucu')
 p('D1', 'SMCJ16A', 'SMC', {1: 'P', 2: 'BAT_N'}); C('10u 50V', 'P', 'GND', '1210'); C('10u 50V', 'P', 'GND', '1210'); C('100n', 'P', 'GND')
 p('U1', 'INA226AIDGSR', 'VSSOP-10', {1: 'GND', 2: 'V3_ANA', 3: 'TP_ALERT', 4: 'SDA', 5: 'SCL', 6: 'V3_ANA', 7: 'GND', 8: 'V_ON', 9: 'INA_N', 10: 'INA_P'})
 C('100n', 'V3_ANA', 'GND'); R('10', 'RS_P', 'INA_P'); R('10', 'RS_N', 'INA_N'); C('100n', 'INA_P', 'INA_N')
 R('1k', 'P', 'P_AO'); C('1u 50V', 'P_AO', 'GND', '0805')
 # ---- 2.2 aç / kapa
 p('U2', 'LTC2954ITS8-2', 'TSOT-23-8', {1: 'P_AO', 2: 'PB_N', 3: 'U2_ONT', 4: 'GND', 5: 'TP_INT', 6: 'U2_EN_N', 7: 'U2_PDT', 8: 'KILL_N'})
-C('100n', 'P_AO', 'GND'); R('5k1', 'PWR_BTN', 'PB_N'); C('100n', 'PB_N', 'GND'); p('D4', 'ESD 5V', 'SOD-323', {1: 'PWR_BTN', 2: 'GND'}, 'parça seçilmedi')
+C('100n', 'P_AO', 'GND'); R('5k1', 'PWR_BTN', 'PB_N'); C('100n', 'PB_N', 'GND'); p('D4', 'PESD5V0S1BA', 'SOD-323', {1: 'PWR_BTN', 2: 'GND'}, 'çift yönlü')
 C('33n', 'U2_ONT', 'GND'); C('820n', 'U2_PDT', 'GND', '0805'); R('1k', 'PWR_KILL_N', 'KILL_N'); R('100k', 'KILL_N', 'GND'); C('1n', 'KILL_N', 'GND')
 nfet('Q5', 'Q5_G', 'P', 'V_ON', 'DMP4065S-7'); R('470k', 'Q5_G', 'P'); R('150k', 'Q5_G', 'U2_EN_N'); R('100k', 'V_ON', 'GND')
 # ---- 2.3 elektronik dalı
 p('F1', '0287020 20 A', 'ATO-yatık-3550', {1: 'P', 2: 'EV_F'}); guc_n('Q1A', 'Q1A_G', 'EV_F', 'Q1_D'); guc_n('Q1B', 'Q1B_G', 'VBAT', 'Q1_D')
 p('U3', 'LM74800QDRRRQ1', 'WSON-12', {1: 'Q1A_G', 2: 'EV_F', 3: 'Q1_D', 4: 'Q1_D', 5: 'U3_OV', 6: 'U3_EN', 7: 'GND', 8: 'Q1B_G', 9: 'VBAT', 10: 'Q1_D', 11: 'U3_CAP', 12: 'Q1_D', 13: 'NC'}, '13 = alt pad (RTN): boşta')
-R('0', 'U3_OV', 'GND'); R('DNP', 'U3_OV', 'Q1_D', n='boş yer'); R('10k', 'V_ON', 'U3_EN'); R('100k', 'U3_EN', 'GND'); R('1k', 'Q1B_G', 'Q1B_RC'); C('47n', 'Q1B_RC', 'GND')
+R('0', 'U3_OV', 'GND'); R('DNP', 'U3_OV', 'Q1_D', n='boş yer'); R('56k 1%', 'V_ON', 'U3_EN', n='düşük gerilim kesmesi: 7,5 V altında kapatır, 8,1 V üstünde açar'); R('10k 1%', 'U3_EN', 'GND'); R('1k', 'Q1B_G', 'Q1B_RC'); C('47n', 'Q1B_RC', 'GND')
 C('100n', 'Q1_D', 'GND'); C('470n', 'U3_CAP', 'Q1_D'); p('D5', 'SMBJ16A', 'SMB', {1: 'VBAT', 2: 'GND'}); C('10u 50V', 'VBAT', 'GND', '1210'); C('100n', 'VBAT', 'GND')
 # ---- 2.4 çekiş dalı
 nfet('Q6', 'Q6_G', 'V_ON', 'V_ESC_ON', 'DMP4065S-7'); R('100k', 'Q6_G', 'V_ON'); R('33k', 'Q6_G', 'Q8_D'); nfet('Q8', 'CHG_PRESENT_N', 'GND', 'Q8_D'); R('2k2', 'V_ESC_ON', 'GND', '0805')
-p('D2', 'Schottky 1 A 40 V', 'SMA', {1: 'OND_K', 2: 'V_ESC_ON'}, '1 = katot; parça seçilmedi'); R('47 2W', 'OND_K', 'OND_R', '2512'); R('47 2W', 'OND_K', 'OND_R', '2512'); p('PTC1', '1812L020PR', '1812', {1: 'OND_R', 2: 'ESC_P'})
+p('D2', 'B140-13-F', 'SMA', {1: 'OND_K', 2: 'V_ESC_ON'}, '1 = katot'); R('47 2W', 'OND_K', 'OND_R', '2512'); R('47 2W', 'OND_K', 'OND_R', '2512'); p('PTC1', '1812L020PR', '1812', {1: 'OND_R', 2: 'ESC_P'})
 p('U4', 'LM74502DDFR', 'SOT-23-8', {1: 'U4_EN', 2: 'GND', 3: 'NC', 4: 'U4_VCAP', 5: 'P', 6: 'Q2_G', 7: 'GND', 8: 'U4_SRC'})
 R('100k', 'ESC_P', 'U4_EN'); R('27k', 'U4_EN', 'GND'); C('470n', 'U4_EN', 'GND'); p('D3', 'BAT54', 'SOT-23', {1: 'U4_EN', 2: 'NC', 3: 'V_ESC_ON'}); C('1u 25V', 'U4_VCAP', 'P'); C('100n', 'P', 'GND')
 for h in 'ABCD':
@@ -92,11 +92,11 @@ for _ in range(4):
     C('47u 16V', 'V6_S', 'GND', '1210')
 C('470u 25V', 'V6_S', 'GND', 'D8x11.5-dik')                              # dik: U5'in çıkışına yakın yatık yer yok
 # ---- 2.6 şarj yolu
-guc_p('Q3A', 'Q3AB_G', 'Q3_S', 'CHG_P'); guc_p('Q3B', 'Q3AB_G', 'Q3_S', 'Q3_M'); guc_p('Q3C', 'Q3C_G', 'Q3_M', 'CHG_F'); p('F3', '0297005 5 A', 'MINI-yatık-3549-2', {1: 'CHG_F', 2: 'P'})
+guc_p('Q3A', 'Q3AB_G', 'Q3_S', 'CHG_P'); guc_p('Q3B', 'Q3AB_G', 'Q3_S', 'Q3_M'); guc_p('Q3C', 'Q3C_G', 'Q3_M', 'CHG_F'); p('F3', '0297005 5 A', 'MINI-yatık-3549', {1: 'CHG_F', 2: 'P'})
 R('100k', 'Q3AB_G', 'Q3_S'); R('33k', 'Q3AB_G', 'Q9_D'); R('100k', 'Q3C_G', 'Q3_M'); R('33k', 'Q3C_G', 'Q12_D'); p('D6', 'SMBJ16A', 'SMB', {1: 'CHG_P', 2: 'CHG_N'}); C('100n', 'CHG_P', 'CHG_N')
 nfet('Q9', 'GATE_OK', 'GND', 'Q9_D'); R('220k', 'V33C', 'GATE_OK'); C('1u', 'GATE_OK', 'GND'); nfet('Q10', 'CHG_PRESENT_N', 'GND', 'GATE_OK'); nfet('Q11', 'CHG_KES', 'GND', 'GATE_OK'); R('100k', 'CHG_KES', 'GND')
 nfet('Q12', 'OV_OK', 'Q13_D', 'Q12_D'); nfet('Q13', 'V33C', 'GND', 'Q13_D'); R('2M2', 'CELL_BP', 'OV_OK'); R('2M2', 'OV_OK', 'GND'); C('1n', 'OV_OK', 'GND'); nfet('Q14', 'OV_OUT', 'GND', 'OV_OK'); R('100k', 'OV_OUT', 'GND')
-R('1M', 'V33A', 'CHG_PRESENT_N'); C('1n', 'CHG_PRESENT_N', 'GND'); p('D7', 'ESD ≥15V', 'SOD-323', {1: 'CHG_PRESENT_N', 2: 'GND'}, 'parça seçilmedi')
+R('1M', 'V33A', 'CHG_PRESENT_N'); C('1n', 'CHG_PRESENT_N', 'GND'); p('D7', 'PESD15VL1BA', 'SOD-323', {1: 'CHG_PRESENT_N', 2: 'GND'}, 'çift yönlü, 15 V, ≤ 50 nA')
 nfet('Q7', 'V33C_G', 'V33A', 'V33C', 'DMG2305UX-7'); R('1M', 'V33C_G', 'V33A'); p('D8', 'BAT54', 'SOT-23', {1: 'V33C_G', 2: 'NC', 3: 'CHG_PRESENT_N'}); nfet('Q15', 'Q15_G', 'GND', 'V33C_G'); R('100k', 'V_ON', 'Q15_G'); R('100k', 'Q15_G', 'GND')
 # ---- 2.7 hücre aşırı gerilimi
 p('U7', 'BQ294700DSGR', 'WSON-8', {1: 'U7_VDD', 2: 'U7_VDD', 3: 'U7_V3', 4: 'U7_V2', 5: 'U7_V1', 6: 'CELL_BN', 7: 'U7_CD', 8: 'OV_OUT', 9: 'CELL_BN'}, '9 = alt pad')
@@ -121,7 +121,7 @@ for i, (h, ust) in enumerate((('CELL_B1', ('10k 0,1%',)), ('CELL_B2', ('30k 0,1%
 C('100n', 'AIN3', 'GND')
 p('U9', 'TCA9534PWR', 'TSSOP-16', {1: 'GND', 2: 'GND', 3: 'GND', 4: 'CHG_KES', 5: 'BOL_AC', 6: 'U5_PG', 7: 'ESC_VAR', 8: 'GND', 9: 'CHG_VAR', 10: 'ESC_SW_ON', 11: 'BEC_VAR', 12: 'U9_P7', 13: 'NC', 14: 'SCL', 15: 'SDA', 16: 'V3_ANA'})
 C('100n', 'V3_ANA', 'GND'); R('100k', 'BOL_AC', 'GND'); R('100k', 'ESC_P', 'ESC_VAR'); R('33k', 'ESC_VAR', 'GND'); R('100k', 'CHG_P', 'CHG_VAR'); R('33k', 'CHG_VAR', 'GND'); R('100k', 'ESC_SW_ON', 'GND'); R('100k', 'U9_P7', 'GND')
-R('100k', 'BEC_6V', 'BEC_VAR'); R('75k', 'BEC_VAR', 'GND'); R('470', 'ESC_SW_ON', 'K1_A', n='[?] röle seçilince hesaplanır'); p('K1', 'PhotoMOS ≥60 V', 'SOP-4', {1: 'K1_A', 2: 'GND', 3: 'ESC_SW_A', 4: 'ESC_SW_B'}, 'parça seçilmedi')
+R('100k', 'BEC_6V', 'BEC_VAR'); R('75k', 'BEC_VAR', 'GND'); R('330', 'ESC_SW_ON', 'K1_A', n='LED ≈ 6 mA (T); AQY212S en çok 3 mA ister'); p('K1', 'AQY212S', 'SOP-4', {1: 'K1_A', 2: 'GND', 3: 'ESC_SW_A', 4: 'ESC_SW_B'}, 'ESC kendiliğinden açılıyorsa dizilmez')
 # ---- 2.10 sürekli 3,3 V
 p('U10', 'TPS70933DBVR', 'SOT-23-5', {1: 'P_AO', 2: 'GND', 3: 'NC', 4: 'NC', 5: 'V33A'}); C('1u 50V', 'P_AO', 'GND', '0805'); C('4u7', 'V33A', 'GND', '0805')
 for i, n in enumerate(('TP_ALERT', 'TP_INT', 'TP_RDY', 'P', 'VBAT', 'ESC_P', 'V_ON', 'V33A', 'V33C', 'GATE_OK', 'OV_OK', 'GND'), 1):

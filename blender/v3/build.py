@@ -19,15 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "src"))
 import ortak as o     # noqa: E402
 
-# alt taban + havalandirma modulleri (kablolardan once: kablo denetimi bunlari engel olarak gorebilsin)
-o.LAYERS.update(alt_taban="8_AltTaban", havalandirma="9_Havalandirma")
-for _m in ('alt_taban', 'havalandirma'):
-    if _m not in o.ORDER:
-        o.ORDER.insert(o.ORDER.index('kablolar'), _m)
-# park sensorleri: govdeden sonra (yuzeyi isinla bulur), kablolardan once (kuyruk uclarini kablolar okur)
-o.LAYERS.update(park="10_Park")
-if 'park' not in o.ORDER:
-    o.ORDER.insert(o.ORDER.index('kablolar'), 'park')
+import siralama           # noqa: E402,F401  (o.LAYERS / o.ORDER tam listesi)
 
 
 def arg(name, default=None):
@@ -180,6 +172,8 @@ def main():
     import bosalt
     if 'govde' in mods:
         bosalt.calistir()                     # panel ici bosaltmalar: diger butun moduller hazirken
+    import yol_payi
+    yol_payi.calistir()                       # boru yataklari + takma yolu paylari (kesilmis parcayi yeniden kesmek degistirmez)
     views = arg("--views")
     baglanti_yaz()
     sahne.assemble(render=not arg("--no-render"), views=views.split(",") if isinstance(views, str) else None)

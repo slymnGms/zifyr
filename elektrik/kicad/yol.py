@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""yerles.json → yollar.json: bütün bağlantıları çizer (yol.c, 0,1 mm ızgara).   python3 elektrik/kicad/yol.py [tur] [tohum sayısı]
+"""yerles.json → yollar.json: bütün bağlantıları çizer (yol.c, 0,1 mm ızgara).   python3 elektrik/kicad/yol.py [tur] [tohum sayısı] [ilk tohum]
 
 Yol 0,2 mm, aralık 0,2 mm (2 oz bakırın üretim sınırı 0,16 – 0,2); güç ağlarında yer varsa 0,5 / 1,0 / 1,6 mm. Delik 0,6 / 0,3 mm."""
 import json, os, subprocess, sys, tempfile
@@ -70,12 +70,19 @@ def oku(yol):
     return puan, [[n, l, x0 / 10, y0 / 10, x1 / 10, y1 / 10, YOLG[g]] for n, l, x0, y0, x1, y1, g in Y], sorted([n, x / 10, y / 10] for n, x, y in D)
 
 
+ANAHTAR = {'U5_CB': 12, 'U5_RB': 8, 'U5_SW': 20, 'U5_FB': 25}                 # anahtarlama ağları en çok mm (test_kicad_kart.py aynı sınırı sınar)
+
+
+def not_ver(r):
+    boy = {n: sum(((a[4] - a[2]) ** 2 + (a[5] - a[3]) ** 2) ** .5 for a in r[1] if a[0] == n) for n in ANAHTAR}
+    return r[0][0], sum(max(0, boy[n] - ANAHTAR[n]) for n in ANAHTAR), r[0][1]
+
 
 if __name__ == '__main__':
-    tur = sys.argv[1] if len(sys.argv) > 1 else '60'; say = int(sys.argv[2]) if len(sys.argv) > 2 else 4
+    ilk = int(sys.argv[3]) if len(sys.argv) > 3 else 0; tur = sys.argv[1] if len(sys.argv) > 1 else '60'; say = int(sys.argv[2]) if len(sys.argv) > 2 else 4
     with tempfile.TemporaryDirectory() as t:
         subprocess.run(['cc', '-O3', '-o', t + '/yol', os.path.join(BU, 'yol.c'), '-lm'], check=True); girdi(t + '/g')
-        ps = [subprocess.Popen([t + '/yol', t + '/g', '%s/c%d' % (t, i), str(i), tur]) for i in range(say)]; [p.wait() for p in ps]
-        S = sorted((oku('%s/c%d' % (t, i)) for i in range(say)), key=lambda r: r[0])
+        ps = [subprocess.Popen([t + '/yol', t + '/g', '%s/c%d' % (t, i), str(i + ilk), tur]) for i in range(say)]; [p.wait() for p in ps]
+        S = sorted((oku('%s/c%d' % (t, i)) for i in range(say)), key=not_ver)
     p, Y, D = S[0]; json.dump(dict(puan=p[0], tek=p[1], yol=Y, delik=D), open(os.path.join(BU, 'yollar.json'), 'w'))
-    print('puan %s (çakışma, eşsiz güç deliği; 0 = hepsi çizildi); %d yol parçası, %.0f mm, %d delik' % ([s[0] for s in S], len(Y), sum(((a[4] - a[2]) ** 2 + (a[5] - a[3]) ** 2) ** .5 for a in Y), len(D)))
+    print('puan %s (çakışma, anahtarlama ağı taşması mm, eşsiz güç deliği; 0 = hepsi çizildi); %d yol parçası, %.0f mm, %d delik' % ([tuple(round(q, 1) for q in not_ver(s)) for s in S], len(Y), sum(((a[4] - a[2]) ** 2 + (a[5] - a[3]) ** 2) ** .5 for a in Y), len(D)))

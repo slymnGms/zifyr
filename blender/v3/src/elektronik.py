@@ -18,24 +18,33 @@ import alt_taban
 import demet
 import moduller
 import tasiyici
+import algilayici
+import ana_pcb
 import tutucu as tt
 from demet import soket
 
 A = {}
 PI_C = tt.PI_C
-SPK_C = (-8.9, 25.6)                                           # opsiyon 'ses': 30 x 40 mm hoparlor yeri (sag dis serit)
-SES_C = (-6.05, 42.1)                                          # opsiyon 'ses': MAX98357A modulu yeri
+# Bos modul yeri (sag dis serit, eski 5 V modulunun yeri): 22 x 25 mm izgarada M2,5 insert, 2 x 4. Serbest kutu ve kurallar: elektrik/kartlar.md "Boş modül yeri".
+YEDEK_X, YEDEK_S = (-10.05, -7.85), (21.85, 24.35, 26.85, 29.35)
+YEDEK_KUTU = dict(x=(-10.4, -7.45), s=(21.6, 30.0), z=(tt.KAT_Z, 10.2))
+EK_C, EK_V = (-8.95, 24.35), [(-9.75, 22.95), (-8.15, 25.75)]       # MODUL taban karti (22 x 34 mm, 28 x 16 capraz iki M2): bos modul yerinin ON yarisina, M2,5 delik siralarinin arasina oturur
+SPK_C, SPK_D, SPK_H = (-8.9, 33.12), (1.2, 1.7), 1.1             # opsiyon 'ses': 30 x 40 mm hoparlor bos modul yerinin ARKASINDA (o yer bos kalir), izgaranin altinda; vida araligi 24 x 34 mm (T), miknatis icin 11 mm dikme
+SES_C = (-6.6, 39.6)                                           # opsiyon 'ses': MAX98357A modulu yeri (Pi'nin sag yani)
 SES_V = [(SES_C[0] - .7, SES_C[1] - .65), (SES_C[0] + .7, SES_C[1] + .65)] + \
-        [(SPK_C[0] + 1.75 * math.cos(math.radians(a_)), SPK_C[1] + 1.75 * math.sin(math.radians(a_))) for a_ in (45, 135, 225, 315)]
-BUCK_C = (-8.9, 32.0)                                        # Pi 5 V dusurucu modulu (63 x 27 mm), uzun kenari s boyunca
+        [(SPK_C[0] + sx * SPK_D[0], SPK_C[1] + sy * SPK_D[1]) for sy in (-1, 1) for sx in (-1, 1)]      # hepsi M2 insert
+ISI_V = [(algilayici.ISI['x'] + dx, algilayici.ISI['s'] + ds) for dx, ds in algilayici.ISI['vida']]      # opsiyon 'isi': motor / ESC sicaklik modulunun iki M2 inserti
+BUCK_C = (-8.9, 32.0)                                        # yalniz eski kurulum (BAT_YAPI=eski): Pi 5 V dusurucu modulu (63 x 27 mm), uzun kenari s boyunca
 GPS_C = (-.4, 19.3)                                            # GNSS modulu: on bantta, kaputun altinda, ustu acik
 K_GPS_BOY = 4.0                                                # K_GPS: fis arkasindan fis arkasina duz boy (cm)
-KGPS_X = -1.0                                                  # K_GPS hatti (GNSS soketi modulde 2,5 mm sagda): ANA_X7 govdesine yer acar
-# X7 (kaput kablosu, yaricap 45 mm = 10 x cap): KAPUT_X7 kaputun ic yuzunde, mentese ekseninin 7,5 mm onunde ve eksene PARALEL (+x'e bakar):
-# kaput acilinca fis yonu degismez, yalniz ~12 mm yukselir. Kablo eksen boyunca sola gider, tek 90 derece yayla one doner ve ESP modulu ile
+KGPS_X = -1.5 + ana_pcb.agiz('K_GPS')[0] / 10                                                  # K_GPS hatti (GNSS soketi modulde 2,5 mm sagda): ANA_X7 govdesine yer acar
+# X7 (kaput kablosu, mentesede yaricap 45 mm = 10 x cap): klipsi kaputun ic yuzunde, mentese ekseninin 7,5 mm onunde; kablo orada eksene PARALEL:
+# kaput acilinca yonu degismez, yalniz ~12 mm yukselir. Kablo eksen boyunca sola gider, tek 90 derece yayla one doner ve ESP modulu ile
 # sol kiris arasindan ANA_X7'ye (kartin icinde, arkaya bakar) iner. U donusu yok (9 cm ister, sag yanda pil cikis hacmi var).
-X7 = dict(x_kaput=-1.1, s_kaput=33.05, x_ana=6.45, s_ana=24.2)         # x_ana 6,45: kablo ESP soket sirasindan (x 5,85) 3,8 mm acikta yukselir; sol kenar kanal kapaginin altinda (x >= 7,2)
-ESP_X = 4.6                                                    # ESP32-S3 modulu ekseni (X0'in iki M3 diregi arasinda)
+ANA_AGIZ = {k: (tt.ANA['x'][0] + q[0] / 10, tt.ANA['s'][0] + q[1] / 10) for k, q in ((k, ana_pcb.agiz(r)) for k, r in ana_pcb.FIS.items())}      # {soket: (x, s)}: cizilmis kart (elektrik/ana/kicad/yerles.json)
+ESP = ana_pcb.esp()
+X7 = dict(x_klips=.55, s_kaput=33.05, x_ana=ANA_AGIZ['ANA_X7'][0], s_ana=ANA_AGIZ['ANA_X7'][1])         # x_ana 6,45: kablo ESP soket sirasindan (x 5,85) 3,8 mm acikta yukselir; sol kenar kanal kapaginin altinda (x >= 7,2)
+ESP_X = tt.ANA['x'][0] + ESP['u'] / 10                                                    # ESP32-S3 modulu ekseni (X0'in iki M3 diregi arasinda)
 REAR_S = 43.6                                                  # arka dilin bitisi (Pi burada)
 ZP = tt.KAT_Z + .40 + .16                                       # Pi karti ust yuzu 7.96
 
@@ -66,7 +75,9 @@ def pi5(coll, Mp, PIV):
     g.box((0, 0, .4 + .08), (5.6, 8.5, .16), 'pcb_green')
     for sx in (-1, 1):
         for y_ in PI_DELIK:
-            g.cyl((sx * 2.45, y_, .2), .25, .4, 'nylon', seg=6)
+            q_ = Mp @ Vector((sx * 2.45, y_, 0))
+            if q_.x < 0 and o.s_of(q_) > 41:                              # alcak direge 2 mm M2,5 naylon pul (Pi'nin altina yapisik gelir)
+                g.cyl((sx * 2.45, y_, .3), .25, .2, 'nylon', seg=12)
     g.box((-2.45, -1.0, z + .13), (.5, 5.1, .26), 'chip')                 # 40 pin: iki deligin tam ortasinda (deliklere 3,6 mm)
     for i in range(20):
         for dx in (-.127, .127):
@@ -82,14 +93,15 @@ def pi5(coll, Mp, PIV):
     g.box((2.55, -3.1, z + .16), (.75, .9, .32), 'silver')               # USB-C guc girisi (K_USBC)
     for y in (-1.75, -.4):
         g.box((2.55, y, z + .15), (.75, .65, .3), 'silver')
-    g.box((0.35, -0.9, z + .28), (3.6, 4.4, .25), 'alu')                 # Active Cooler
+    g.box((0.35, -1.25, z + .28), (3.6, 3.7, .25), 'alu')                # Active Cooler: CAM/DISP yuvalarinin (yerel x 1,4-2,5; y 0,6'dan sonra) onunde biter, serit kablo oraya girer
+    g.box((-.12, .95, z + .28), (2.66, .7, .25), 'alu')
     for i in range(9):
         g.box((0.35, -2.9 + .3 * i, z + .6), (3.5, .1, .4), 'alu')
-    g.cyl((0.35, 0.3, z + .62), 1.35, .55, 'chip', seg=28)
-    g.cyl((0.35, 0.3, z + .92), .5, .06, 'label_w', seg=16)
+    g.cyl((0.35, 0.0, z + .62), 1.28, .55, 'chip', seg=28)
+    g.cyl((0.35, 0.0, z + .92), .5, .06, 'label_w', seg=16)
     for k in range(9):
         a = 2 * math.pi * k / 9
-        g.box((0.35 + .9 * math.cos(a), 0.3 + .9 * math.sin(a), z + .91), (.7, .1, .03), 'plastic2',
+        g.box((0.35 + .85 * math.cos(a), .85 * math.sin(a), z + .91), (.7, .1, .03), 'plastic2',
               rot=Matrix.Rotation(a + .5, 3, 'Z'))
     g.box((-1.2, 1.6, z + .06), (1.0, 1.0, .12), 'chip')
     g.box((1.1, 2.1, z + .06), (.7, .7, .12), 'chip')
@@ -99,28 +111,107 @@ def pi5(coll, Mp, PIV):
         tt.bagla(coll, 'v_pi_%d' % (i + 1), 'pi5', 'deck_plate', Vector((pv.x, pv.y, ZP)), -Z, 'M2.5x6', 'tezgah', t=.16)
 
 
+def pi_5v(coll):
+    """Pi 5 V dusurucusu: hazir modul, 63 x 27 x 12 mm."""
+    KZ = tt.KAT_Z
+    g = G("pi_5v", coll)
+    bx, bs = BUCK_C
+    zb = KZ + .3 + .16
+    g.box(Q(bx, bs, zb - .08), (2.7, 6.3, .16), 'pcb_blue')
+    g.box(Q(bx, bs + .4, zb + .45), (1.3, 1.3, .9), 'chip')                # bobin
+    for ds in (-1.6, 2.0):
+        g.cyl(Q(bx - .5, bs + ds, zb + .5), .4, 1.0, 'cap', seg=12)
+    g.box(Q(bx + .6, bs - 1.2, zb + .1), (.9, 1.0, .2), 'chip')
+    # giris: vidali klemens (on uc, sol kose): ANA KART'in sag kenarindan gelen kablo tek 90 derece donusle girer.
+    # cikis: sol kenarda lehim pedi, Pi'nin USB-C fisiyle AYNI eksende (acili fis + 1 cm duz uc)
+    soket(g, 'P5_IN', 'vida', Q(bx + .78, bs + 3.05, zb + .4), Y, Z)
+    pu_ = demet._AKTIF[0].get('pi_usbc')
+    soket(g, 'P5_OUT', 'vida', Q(bx - .78, bs + 3.05, zb + .4), Y, Z)          # cikis da vidali klemens (arka uc): K_USBC sokulebilir, Pi USB-C soketinin onu >= 20 mm bos
+    g.done()
+    for i, (dx_, ds_) in enumerate(BUCK_V):                               # 2. vida arka kosede degil (orada vidali klemens): bobin ile klemens arasinda
+        tt.bagla(coll, 'v_pi5v_%d' % (i + 1), 'pi_5v', 'deck_plate', Q(bx + dx_, bs + ds_, zb), -Z, 'M2.5x6', 'tezgah', t=.16)
+
+
+def pi_serit(coll, Mp):
+    """Pi seridi (elektrik/pi-seridi-sema.md): L bicimli kart Pi'nin 40'li ucunun 16 mm ustunde. Yeri ve govdeleri cizilmis karttan (serit_pcb)."""
+    import serit_pcb as sp
+    z0 = .4 + .16 + sp.ARA / 10                                            # Pi karti ust yuzu + 16 mm
+    zt = z0 + sp.KART / 10
+    g = G("pi_serit", coll, Mp @ Matrix.Translation((0, 0, tt.KAT_Z)))
+    def kutu(x0, y0, x1, y1, za, zb, m):
+        (ax, ay), (bx, by) = sp.yerel(x0, y0), sp.yerel(x1, y1)
+        g.box(((ax + bx) / 2, (ay + by) / 2, (za + zb) / 2), (abs(bx - ax), abs(by - ay), zb - za), m)
+    for q in sp.dis():
+        kutu(*q, z0, zt, 'pcb_green')
+    for r, x0, x1, y0, y1, h in sp.parcalar():
+        if r != 'K_BEYIN':
+            kutu(x0, y0, x1, y1, zt, zt + h / 10, 'chip')
+        if r == 'J_PI':
+            kutu(x0, y0, x1, y1, .4 + .16 + .26, z0, 'chip')                 # soket govdesi Pi basligina iner
+        elif r == 'K_BEYIN':
+            kutu(x0, y0, x1, y0 + 4.5, z0 - sp.KUYRUK / 10, z0, 'gold')      # alttan cikan lehim uclari
+    for x, y_ in sp.VIDA:
+        lx, ly = sp.yerel(x, y_)
+        g.cyl((lx, ly, (z0 + .56) / 2), .25, z0 - .56, 'nylon', seg=6)       # 16 mm ara parca, Pi'nin arka iki vidasinin yerine
+        g.cyl((lx, ly, zt + .1), .225, .2, 'silver', seg=12)      # M2,5 vida basi
+    ax, ay = sp.yerel(*sp.AGIZ)
+    soket(g, 'SERIT_K', 'nf6d', (ax, ay, zt + demet.FIS['nf6d']['sok'][2] / 2), X, Z)
+    soket(g, 'PI40', 'lehim', (-2.58, -3.2, zt + .2), Vector((0, -.78, .63)), X, ciz=False)      # ses telleri: basligin seritten 2 mm cikan uclari (dis sira 2, 6, 12, 38, 40; ic sira 35)
+    W = Mp @ Matrix.Translation((0, 0, tt.KAT_Z))
+    g.done()
+    def tut(id_, karsi, p, not_):
+        q = W @ Vector(p)
+        moduller.tutucu(id_, 'gecme', 'pi_serit', karsi, (q.x, o.s_of(q), q.z), (0, 0, -1), not_, 'tezgah')
+    tut('g_serit_soket', 'pi5', (-2.45, -1.0, .4 + .16 + .26), '2 x 20 soket: Pi basligina ustten bastirilir')
+    for i, (x, y_) in enumerate(sp.VIDA):
+        lx, ly = sp.yerel(x, y_)
+        tut('g_serit_ayak_%d' % (i + 1), 'vida_pi_%d' % (1 if abs(ly - PI_DELIK[0]) < abs(ly - PI_DELIK[1]) else 3), (lx, ly, .6), 'M2,5 x 16 mm ara parca, ustten M2,5 vida')
+
+
+def ek_modul(coll):
+    """Yalniz yer denemesi (BAT_OPSIYON=...,ek_modul): ek algilayicinin taban karti (34 x 22 mm, elektrik/modul/kicad/modul.kicad_pcb) bos modul yerinde, 5 mm ara parcada. Iki M2 inserti her zaman var."""
+    KZ = tt.KAT_Z
+    zu = KZ + .5 + .16
+    yer = lambda kx, ky, z: Q(EK_C[0] - 1.1 + ky / 10, EK_C[1] - 1.7 + kx / 10, z)          # KiCad x -> arkaya, y -> sola
+    g = G("ek_modul", coll)
+    g.box(Q(EK_C[0], EK_C[1], zu - .08), (2.2, 3.4, .16), 'pcb_green')
+    for dx, ds in EK_V:
+        g.cyl(Q(dx, ds, KZ + .25), .22, .5, 'nylon', seg=6)
+    g.box(yer(15.4, 13.3, zu + .09), (.6, .5, .18), 'chip')
+    soket(g, 'EK_J', 'ph6', yer(16.7, 3.05, zu + .60), Z, X, govde=(1.39, .60, .45))       # J_EK: B6B-PH-K, dik
+    g.done()
+    for i, (dx, ds) in enumerate(EK_V):
+        tt.bagla(coll, 'v_ek_%d' % (i + 1), 'ek_modul', 'deck_plate', Q(dx, ds, zu), -Z, 'M2x8', 'tezgah', t=.66)
+
+
 def audio(coll):
-    """Opsiyon 'ses': hazir MAX98357A modulu (19 x 18 mm) Pi'nin 40 pin kenarinda + 30 x 40 mm hoparlor (sag dis seritte, koni yukari).
-    Yuvarlak Ø40 govde pil cikis yoluna 1 mm giriyordu; ayni dort inserte oturan 30 x 40 dikdortgen tip pil agzindan 5 mm uzak kalir."""
+    """Opsiyon 'ses': hazir MAX98357A modulu (19 x 18 mm) Pi'nin sag yaninda + 30 x 40 mm hoparlor (sag dis seritte, koni yukari, 4 x M2 dikmede).
+    Hoparlor bos modul yerinin (YEDEK_KUTU) arkasinda: ikisi birlikte durabilir."""
     KZ = tt.KAT_Z
     g = G("ses_modul", coll)
     mx_, ms_ = SES_C
     g.box(Q(mx_, ms_, KZ + .3 + .08), (1.9, 1.8, .16), 'pcb_blue')
     g.box(Q(mx_, ms_, KZ + .5), (.4, .4, .1), 'chip')
-    soket(g, 'SES_K', 'xh6', Q(mx_ + .95, ms_, KZ + .46 + .3), X, Z)
-    soket(g, 'SES_SPK', 'ph2', Q(mx_ - .95, ms_, KZ + .46 + .25), -X, Z)
+    for dx, ds in SES_V[:2]:
+        g.cyl(Q(dx, ds, KZ + .15), .22, .3, 'nylon', seg=6)
+    soket(g, 'SES_K', 'xh6', Q(mx_, ms_ + .9, KZ + .46 + .3), Y, Z)       # Pi'ye giden 6'li fis arkaya, hoparlor fisi one (hoparlore) bakar
+    soket(g, 'SES_SPK', 'ph2', Q(mx_, ms_ - .9, KZ + .46 + .21), -Y, Z)
     g.done()
     for i, (dx, ds) in enumerate(SES_V[:2]):
         tt.bagla(coll, 'v_ses_%d' % (i + 1), 'ses_modul', 'deck_plate', Q(dx, ds, KZ + .46), -Z, 'M2x6', 'tezgah', t=.46)
     g = G("speaker_5w", coll, place(*SPK_C))
-    g.box((0, 0, .06), (3.0, 4.0, .12), 'chip')
-    g.box((0, 0, .2), (2.6, 3.4, .16), 'cone')
-    g.cyl((0, 0, .2), .7, .2, 'cone', seg=20, r2=.3)
-    g.cyl((0, 0, .7), 1.1, .9, 'can', seg=24)
-    soket(g, 'spk', 'lehim', (0, 1.9, .2), Y, Z, ciz=False)
+    h = SPK_H
+    g.box((0, 0, h + .06), (3.0, 4.0, .12), 'chip')
+    g.box((0, 0, h + .15), (1.9, 3.0, .10), 'cone')                         # koni yukari: kaputtaki izgaraya
+    g.cyl((0, 0, h + .20), .45, .12, 'cone', seg=20, r2=.3)
+    g.cyl((0, 0, h - .45), 1.0, .9, 'can', seg=24)                          # miknatis asagida, levhaya 2 mm
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            g.cyl((sx * SPK_D[0], sy * SPK_D[1], h / 2), .2, h, 'brass', seg=6)
+    soket(g, 'spk', 'lehim', (.4, 1.96, h - .03), Vector((0, 1, -.15)), Z, ciz=False)
     g.done()
     for i, (dx, ds) in enumerate(SES_V[2:]):
-        tt.bagla(coll, 'v_hoparlor_%d' % (i + 1), 'speaker_5w', 'deck_plate', Q(dx, ds, KZ + .12), -Z, 'M2.5x6', 'tezgah', t=.12)
+        tt.bagla(coll, 'v_hoparlor_%d' % (i + 1), 'speaker_5w', 'deck_plate', Q(dx, ds, KZ + SPK_H + .12), -Z, 'M2x4', 'tezgah', t=.12, not_='dikmenin ic disine; dikme (M2 x 11 disi-erkek) levhadaki inserte', arayuz=[round(dx, 3), round(ds, 3), KZ])
 
 
 # Waveshare OV4689 USB Camera (A), uretici cizimi (cm): kart 25 x 25, delikler 21 x 21 O2, toplam boy 22,1; mercek ucundan kart on yuzune 16,0.
@@ -197,17 +288,92 @@ def charger(coll):
     g.done()
     g = G("port_karti", coll)
     k0, k1 = s0 - 1.62, s0 + .72
-    g.box(Q(.325, (k0 + k1) / 2, zk - .08), (4.75, k1 - k0, .16), 'pcb_black')
-    pr = Q(-.6, s0 - 1.45, zk)                                           # R_RING lehim pedleri: kartin on kenarinda
+    g.box(Q(.55, (k0 + k1) / 2, zk - .08), (5.2, k1 - k0, .16), 'pcb_black')      # 52 x 23,4 mm (elektrik/modul/kicad/port.kicad_pcb)
+    pr = Q(-.6, s0 - 1.45, zk)                                           # R_HALKA lehim pedleri (stop bandindan gelen kuyruk): kartin on kenarinda
     g.box(pr + Z * .01, (.6, .2, .02), 'gold')
     # X5 soketi kartin ALTINDA yatik, sol kenarda +x'e bakar (ustte panel, altta kamera)
-    soket(g, 'PORT_X5', 'nf8', Q(2.7, s0 - .8, zk - .16 - .31), X, Z)
+    soket(g, 'PORT_X5', 'nf8', Q(3.15, s0 - .45, zk - .16 - .31), X, Z, govde=(2.15, 1.18))      # 105313-1208: govde 21,5 x 11,8 mm
     g.done()
     for i, (dx_, ds_) in enumerate(tt.PORT_VIDA):                           # ustten: bas kartin ust yuzunde, isik cercevesinin onunde
         tt.bagla(coll, 'v_port_%d' % (i + 1), 'port_karti', 'carrier_rear', Q(dx_, s0 + ds_, zk), -Z, 'M2x5', 'tezgah', t=.16)
     A['chg_port'] = [0.0, round(s0, 3), round(zt, 3)]
     A['port_karti'] = [round(s0, 3), round(zk, 3)]
     A['port_led'] = list(pr + Z * .02)
+
+
+# kat levhasinin kaburgalari: ((x0, s0), (x1, s1), en, yukseklik, yuz: 1 ust / -1 alt). Yarimada (pil agzi ile GUC KARTI agzi arasi) ve X0 dilleri.
+# Hepsi USTTE: levha duz yuzuyle tablaya basilir, destek istemez.
+KABURGA = [((-.2, 17.8), (-.2, 33.0), .5, .9, 1), ((-1.25, 17.8), (-1.25, 33.0), .4, .9, 1), ((9.1, 21.4), (9.1, 34.9), .5, .9, 1)] + \
+          [((a_, s_), (b_, s_), .3, .9, 1) for s_ in (30.47, 31.57) for a_, b_ in ((-.2, 2.2), (7.2, 9.35))]      # sokum iticilerinden once biter
+
+
+def sokum(coll, zt):
+    """X0 sokum kolu (PETG baski): U kol ESP32 modulunun iki yanindan gelir, tutamagi modulun onunde.
+    Tutamak yukari cekilince kolun arka burunlari iki iticiyi GUC KARTI'na bastirir; yataklar ANA KART'i X0'in iki yanindan kaldirir.
+    Takarken ayni yataklara bastirilir. Modul iki kolun arasindan yukari cikar."""
+    S = tt.SOKUM
+    ps, pz = S['pivot']
+    th = math.radians(S['aci'])
+    F, K, TT = 'petg_frame', 'kap_gri', 'kap_kirmizi'                          # kol koyu, yalniz tutamak kirmizi: govdesi kirmizi mantar olan acil durdurmaya benzemesin (kaplama.md)
+    YZ = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))      # (y, z, x) duzleminde levha: delikli yanak / gobek
+    y_, R, bore = ps - o.HL, S['gobek_r'], S['mil_r'] + .012
+    zust = max(z[1] for z in S['kol_z'].values())
+
+    def kutu(g, x, s, z, m):
+        g.box(Q(sum(x) / 2, sum(s) / 2, sum(z) / 2), (x[1] - x[0], s[1] - s[0], z[1] - z[0]), m)
+
+    for i, h in enumerate('LR'):
+        xi, ay, ya, go, ko, kz = [S[k][h] for k in ('itici', 'ayak', 'yanak', 'gobek', 'kol', 'kol_z')]
+        g = G("sokum_yatak_" + h, coll)
+        kutu(g, ay, (30.0, 30.9), (zt, zt + .4), F)                                                       # ayak: ANA KART'in ustunde, yanagin altinda
+        kutu(g, ya, (30.85, 31.6), (zt, zt + .4), F)                                                      # M3 vidanin altinda
+        kutu(g, ko, (29.35, 30.05), (zt, kz[0] - .02), F)                                                 # yatan kolun dayamasi
+        if h == 'R':                                                                                      # citcit: kolu yatik tutar (1,4 mm yay, 0,6 mm tirnak: yayda ~14 MPa); kol kalkarken tirnaga surtunur, tam kalkinca birakir
+            kutu(g, (2.49, ko[0] + .02), (29.35, 29.95), (zt, 9.4), F)
+            kutu(g, (2.49, 2.63), (29.35, 29.65), (9.38, kz[1] + .16), F)
+            kutu(g, (2.49, 2.74), (29.35, 29.65), (kz[1] + .02, kz[1] + .16), F)
+        M0, g.M = g.M, YZ
+        alt_taban.levha(g, [(y_ - .35, zt + .38), (y_ + .35, zt + .38), (y_ + .35, pz + .15), (y_ + .15, pz + .33), (y_ - .15, pz + .33), (y_ - .35, pz + .15)], [alt_taban.daire(y_, pz, S['mil_r'] + .005, 12)], *ya, F)
+        g.M = M0
+        g.done()
+        vx, vs = tt.X0_DIREK[1 - i]
+        tt.bagla(coll, 'v_sokum_%d' % (i + 1), 'sokum_yatak_' + h, 'deck_plate', Q(vx, vs, zt), -Z, 'M3x10', 'tezgah', t=.4, not_='ANA KART arada')
+        g = G("sokum_itici_" + h, coll)                                                                   # O5 mm itici + baslik; kilavuzu ANA KART'in ve kat levhasinin deligi
+        zb = pz + S['a'] * math.sin(th) - S['burun'] - .02
+        g.cyl(Q(xi, S['itici_s'], (S['uc'] + zb - .1) / 2), S['itici_r'], zb - .1 - S['uc'], 'nylon', seg=20)
+        g.box(Q(xi, S['itici_s'] + .005, zb - .1), (.52, .75, .2), 'nylon')
+        g.done()
+        moduller.tutucu('g_sokum_itici_' + h, 'gecme', 'sokum_itici_' + h, 'ana_kart', (xi, S['itici_s'], zt - .08), (0, 0, -1), 'O5 mm itici, serbest kayar', 'tezgah')
+        g = G("sokum_mil_" + h, coll)
+        g.rod(Q(min(ya[0], go[0]), ps, pz), Q(max(ya[1], go[1]), ps, pz), S['mil_r'], 'steel', seg=12)
+        g.done()
+        moduller.tutucu('g_sokum_mil_' + h, 'gecme', 'sokum_mil_' + h, 'sokum_yatak_' + h, (sum(ya) / 2, ps, pz + S['mil_r']), (-1 if h == 'L' else 1, 0, 0), 'O4 x 12 mm celik mil', 'tezgah')
+    g = G("sokum_kolu", coll)
+    t0, t1 = S['tutamak']
+    kR = S['kol_z']['R']
+    for h in 'LR':
+        go, ko, kz, xm = S['gobek'][h], S['kol'][h], S['kol_z'][h], sum(S['gobek'][h]) / 2
+        M0, g.M = g.M, YZ
+        alt_taban.levha(g, alt_taban.daire(y_, pz, R, 24), [alt_taban.daire(y_, pz, bore, 12)], *go, K)
+        g.M = M0
+        yon = Vector((0, math.cos(th), math.sin(th)))
+        p1 = Q(xm, ps, pz) + yon * S['a']
+        g.bar(Q(xm, ps, pz) + yon * .23, p1, go[1] - go[0], .6, K)
+        g.cyl(p1, S['burun'], go[1] - go[0], K, d=X, seg=20)
+        so, zo = S['x7_oyuk'] if h == 'L' else (t0, kz[0])
+        kutu(g, ko, (so, ps - .23), kz, K)
+        if h == 'L':                                                                                      # X7 fisinin ustu: moment tutamakta sifir, burada kesit dusuk kalabilir
+            kutu(g, ko, (t0, so + .02), (zo, kz[1]), K)
+        if kz[1] > pz + R:                                                                                # sag: kol gobegin ustunden gecer
+            kutu(g, ko, (ps - .35, ps + .23), (pz + bore, kz[1]), K)
+        else:                                                                                             # sol: alcak kol, tutamaga kose dolgusuyla baglanir
+            kutu(g, ko, (t0, t1 + .6), (kz[1] - .02, zust), K)
+        moduller.tutucu('m_sokum_' + h, 'mentese', 'sokum_kolu', 'sokum_yatak_' + h, ((go[1] + S['yanak'][h][0]) / 2 if h == 'L' else (go[0] + S['yanak'][h][1]) / 2, ps, pz + .25), (1, 0, 0), 'O4 mil', 'tezgah')
+    kutu(g, (S['kol']['R'][0], S['kol']['L'][1]), (t0, t1), kR, TT)
+    g.bar(Q(4.60, t0 + .25, kR[0] + .40), Q(4.60, t0 - .8, kR[0] + 1.0), 1.8, .3, TT)                        # parmak dili: altina girilir, yukari cekilir
+    g.done()
+    moduller.tutucu('g_sokum_citcit', 'gecme', 'sokum_kolu', 'sokum_yatak_R', (2.71, 29.5, kR[1] + .01), (0, 0, -1), 'citcit: kolu yatik tutar', 'arac')
+    A['sokum'] = dict(pivot=[ps, pz], itici=S['itici'], itici_s=S['itici_s'])
 
 
 def build(coll):
@@ -229,7 +395,8 @@ def build(coll):
     (yx0, yx1), (ys0, ys1) = tt.ON_YARIK['x'], tt.ON_YARIK['s']
     bant = [(17.6, hs0, [(-7.8, 7.8)]), (hs0, 20.0, [(hx1, 7.8)]), (20.0, ys0, [(-HW, hx0), (hx1, HW)]),
             (ys0, gs0, [(-HW, hx0), (hx1, yx0), (yx1, HW)]), (gs0, cs0, [(-HW, hx0), (hx1, gx0), (gx1, HW)]),
-            (cs0, hs1, [(-HW, hx0), (gx1, HW)]), (hs1, gs1, [(-HW, cx0), (gx1, HW)]), (gs1, o.DECK_S[1], [(-HW, HW)]),
+            (cs0, hs1, [(-HW, hx0), (gx1, HW)]), (hs1, gs1, [(-HW, cx0), (gx1, HW)]), (gs1, gs1 + .25, [(-HW, 3.15), (gx1, HW)]), (gs1 + .25, o.DECK_S[1], [(-HW, HW)]),      # 2,5 mm'lik cep: F0 kapaginin arka duvari (kaplama.py)
+           
             (o.DECK_S[1], REAR_S, [(-o.DECK_REAR[1], o.DECK_REAR[1])])]
     def dar(s0, s1, xs, a_=21.2, b_=35.2, hw=HW - 1.0):                     # yan modul kablolari tabla kenarindan iner: tabla orada 7 mm dar
         out = []
@@ -243,10 +410,13 @@ def build(coll):
     bant = [(s0, s1, [iv for x0, x1 in xs for iv in ((x0, min(x1, ESC_Y[0])), (max(x0, ESC_Y[1]), x1)) if iv[1] - iv[0] > .05] if s1 <= ys0 + 1e-6 else xs)
             for s0, s1, xs in bant]
     for sg_ in (1, -1):                                                    # orta aski kulaginin pabucu (tabla orada dar)
-        g.cyl(Q(sg_ * tt.KAT_ASKI[-1][0] if False else sg_ * 10.3, 30.6, KZ - .15), .55, .3, F, seg=10)
+        g.cyl(Q(sg_ * tt.KAT_ASKI[4][0], 30.6, KZ - .15), .55, .3, F, seg=10)
     for s0, s1, xs in bant:
         for x0, x1 in xs:
             g.box(Q((x0 + x1) / 2, (s0 + s1) / 2, KZ - .15), (x1 - x0, s1 - s0, .3), F)
+    for (x0, s0), (x1, s1), w_, h_, yuz in KABURGA:                          # X0 kuvvetine karsi kaburgalar (tools/dayanim.py)
+        yat = abs(x1 - x0) > abs(s1 - s0)
+        g.box(Q((x0 + x1) / 2, (s0 + s1) / 2, KZ + (h_ / 2 - .02 if yuz > 0 else -.28 - h_ / 2)), (abs(x1 - x0) if yat else w_, w_ if yat else abs(s1 - s0), h_ + .04), F)
     ANA = tt.ANA
     (ax0, ax1), (as0, as1), zt = ANA['x'], ANA['s'], ANA['z']
     za = zt - .16                                                          # ANA KART alt yuzu
@@ -254,49 +424,47 @@ def build(coll):
     for dx, ds in DIREK:
         if gx0 < dx < gx1 and gs0 < ds < gs1:                              # GUC KARTI agzinin ustune uzanan dil
             xa = gx0 if dx < tt.X0['x'] else gx1
-            g.box(Q((xa + dx) / 2 + (.35 if dx > xa else -.35), ds, KZ - .15), (abs(dx - xa) + .7, 1.4, .3), F)
-        g.cyl(Q(dx, ds, (KZ + za) / 2), .3, za - KZ, F, seg=6)
+            d0, d1 = (30.60, 31.78) if (dx, ds) in tt.X0_DIREK else (ds - .7, ds + .7)
+            g.box(Q((xa + dx) / 2 + (.175 if dx > xa else -.175) * (1 if (dx, ds) in tt.X0_DIREK else 2), (d0 + d1) / 2, KZ - .15), (abs(dx - xa) + (.35 if (dx, ds) in tt.X0_DIREK else .7), d1 - d0, .3), F)
+        g.cyl(Q(dx, ds, (KZ + za) / 2), .33 if (dx, ds) in tt.X0_DIREK else .3, za - KZ, F, seg=12 if (dx, ds) in tt.X0_DIREK else 6)
+        if (dx, ds) in tt.X0_DIREK:                                    # one dogru 4 mm uzar: sokum kolunun egilmesi
+            g.box(Q(dx, ds - .21, (za + KZ) / 2), (.5, .42, za - KZ), F)
+            ix = tt.SOKUM['itici']['R' if dx < tt.X0['x'] else 'L']          # iticinin alt kilavuzu: dilin ucunda O5,6 delik
+            alt_taban.levha(g, alt_taban.dik(ix - .42, ix + .42, 30.94 - o.HL, 31.78 - o.HL), [alt_taban.daire(ix, tt.SOKUM['itici_s'] - o.HL, .28)], KZ - .3, KZ, F)
         g.cyl(Q(dx, ds, za - .25), .2, .5, 'brass', seg=8)
     Mp = place(PI_C[0], PI_C[1], -math.pi / 2, 0.0)
     PIV = [Mp @ Vector((sx * 2.45, y_, 0)) for sx, y_ in ((-1, PI_DELIK[0]), (1, PI_DELIK[0]), (-1, PI_DELIK[1]), (1, PI_DELIK[1]))]
     for p in PIV:                                                          # Pi ayaklari tablada (M2.5 insert)
-        g.cyl(Vector((p.x, p.y, KZ + .2)), .28, .4, F, seg=6)
-        g.cyl(Vector((p.x, p.y, KZ + .2)), .17, .42, 'brass', seg=8)
-    for px, ps in tt.X0_PIM:                                               # kilavuz pim burclari (levhada, O5.4 delik)
+        al = .2 if p.x < 0 and o.s_of(p) > 41 else 0                         # sag arka direk 2 mm alcak: Pi arkadan surulurken alttaki microSD yuvasi ustunden gecer; bosluga 2 mm pul girer
+        g.cyl(Vector((p.x, p.y, KZ + (.4 - al) / 2)), .28, .4 - al, F, seg=6)
+        g.cyl(Vector((p.x, p.y, KZ - .01 + (.4 - al) / 2)), .17, .4 - al, 'brass', seg=8)
+    for px, ps in tt.X0_PIM:                                               # kilavuz pim burclari (levhada; O5,4 delik yol_payi'nda acilir)
         g.cyl(Q(px, ps, KZ + .15), .5, .3, F, seg=16)
-        g.cyl(Q(px, ps, KZ + .15), .27, .32, 'chip', seg=12)
-    g.cyl(Q(BUCK_C[0] + BUCK_V[1][0], BUCK_C[1] + BUCK_V[1][1], KZ + .15), .25, .3, F, seg=6)
-    for (cx, cs, w, l) in ((BUCK_C[0], BUCK_C[1], 2.1, 5.7), (GPS_C[0], GPS_C[1], 2 * GPS_D, 2 * GPS_D)):       # modul ayaklari
+    if not moduller.SERIT:                                                 # eski kurulum: Pi 5 V modulunun ayaklari (Pi seridi varken yeri bos modul yeridir)
+        g.cyl(Q(BUCK_C[0] + BUCK_V[1][0], BUCK_C[1] + BUCK_V[1][1], KZ + .15), .25, .3, F, seg=6)
+    for (cx, cs, w, l) in ([] if moduller.SERIT else [(BUCK_C[0], BUCK_C[1], 2.1, 5.7)]) + [(GPS_C[0], GPS_C[1], 2 * GPS_D, 2 * GPS_D)]:       # modul ayaklari
         for sx in (-1, 1):
             for sy in (-1, 1):
                 g.cyl(Q(cx + sx * w / 2, cs + sy * l / 2, KZ + .15), .25, .3, F, seg=6)
     for sx in (-1, 1):                                                     # GNSS aralayicilari (M2 disi-erkek pirinc, 20 mm): tabla ayagina vidali, kart ustune oturur
         for sy in (-1, 1):
             g.cyl(Q(GPS_C[0] + sx * GPS_D, GPS_C[1] + sy * GPS_D, (KZ + .3 + ANA['z'] - .16) / 2), .2, ANA['z'] - .16 - KZ - .3, 'brass', seg=6)
-    for dx, ds in SES_V:                                                   # opsiyon yuvalari (ses modulu + hoparlor): insertler her zaman var
+    for dx, ds in SES_V + ISI_V + EK_V:                                           # opsiyon 'ses' (amfi, hoparlor) ve 'isi': insertler her zaman var
         g.cyl(Q(dx, ds, KZ - .12), .17, .26, 'brass', seg=8)
+    for s_ in YEDEK_S:                                                     # bos modul yeri: boydan boya delik (baski.py ayni noktalari anchors.json -> kat.somun'dan deler; levhanin pil agzi kenarina 4,5 mm). Eski kurulumda son sira 5 V modulunun altinda kalir
+        for x_ in YEDEK_X if moduller.SERIT or s_ < 28 else ():
+            g.cyl(Q(x_, s_, KZ - .15), .17, .34, 'brass', seg=8)
     g.done()
     for i, (x, s) in enumerate(tt.KAT_ASKI):
         tt.bagla(coll, 'v_kat_%d' % (i + 1), 'deck_plate', 'frame_kulak_kat', Q(x, s, KZ), Z, 'M3x8', 'tezgah', t=.3)
+    for i, (x, s) in enumerate(tt.KAT_ASKI_ON):
+        tt.bagla(coll, 'v_katon_%d' % (i + 1), 'deck_plate', 'frame_nodes', Q(x, s, KZ), Z, 'M3x10', 'tezgah', t=.5)   # levha 3 mm + on_bolme kulagi 2 mm
     pi5(coll, Mp, PIV)
 
-    # ---------------- Pi 5 V dusurucusu (hazir modul, 63 x 27 x 12 mm) ----------------
-    g = G("pi_5v", coll)
-    bx, bs = BUCK_C
-    zb = KZ + .3 + .16
-    g.box(Q(bx, bs, zb - .08), (2.7, 6.3, .16), 'pcb_blue')
-    g.box(Q(bx, bs + .4, zb + .45), (1.3, 1.3, .9), 'chip')                # bobin
-    for ds in (-1.6, 2.0):
-        g.cyl(Q(bx - .5, bs + ds, zb + .5), .4, 1.0, 'cap', seg=12)
-    g.box(Q(bx + .6, bs - 1.2, zb + .1), (.9, 1.0, .2), 'chip')
-    # giris: vidali klemens (on uc, sol kose): ANA KART'in sag kenarindan gelen kablo tek 90 derece donusle girer.
-    # cikis: sol kenarda lehim pedi, Pi'nin USB-C fisiyle AYNI eksende (acili fis + 1 cm duz uc)
-    soket(g, 'P5_IN', 'vida', Q(bx + .78, bs + 3.05, zb + .4), Y, Z)
-    pu_ = demet._AKTIF[0].get('pi_usbc')
-    soket(g, 'P5_OUT', 'vida', Q(bx - .78, bs + 3.05, zb + .4), Y, Z)          # cikis da vidali klemens (arka uc): K_USBC sokulebilir, Pi USB-C soketinin onu >= 20 mm bos
-    g.done()
-    for i, (dx_, ds_) in enumerate(BUCK_V):                               # 2. vida arka kosede degil (orada vidali klemens): bobin ile klemens arasinda
-        tt.bagla(coll, 'v_pi5v_%d' % (i + 1), 'pi_5v', 'deck_plate', Q(bx + dx_, bs + ds_, zb), -Z, 'M2.5x6', 'tezgah', t=.16)
+    if moduller.SERIT:
+        pi_serit(coll, Mp)
+    else:
+        pi_5v(coll)
     # ---------------- GNSS modulu: 25 mm yama anten yukari, kaputun altinda acik yerde ----------------
     g = G("gnss_modul", coll)
     gx, gs = GPS_C
@@ -311,13 +479,17 @@ def build(coll):
     g.done()
     for i, (sx, sy) in enumerate(((-1, -1), (1, 1))):
         tt.bagla(coll, 'v_gps_%d' % (i + 1), 'gnss_modul', 'deck_plate', Q(gx + sx * GPS_D, gs + sy * GPS_D, zg), -Z, 'M2x6', 'tezgah', t=.16, not_='ustten, aralayicinin ic disine')
+    if moduller.EK_MODUL:
+        ek_modul(coll)
     if OPS['ses']:
         audio(coll)
+    if OPS['isi']:
+        algilayici.isi(coll, soket)
 
     # ---------------- ANA KART: ESP32-S3 tasiyicisi (120 x 90 mm), X0 altta ----------------
     g = G("ana_kart", coll)
     kp_ = [(px, ps) for px, ps in tt.X0_PIM if ax0 < px < ax1]             # kilavuz pim karttan gecer (O8)
-    alt_taban.levha(g, alt_taban.dik(ax0, ax1, as0 - o.HL, as1 - o.HL), [alt_taban.daire(px, ps - o.HL, .4) for px, ps in kp_], za, zt, 'pcb_zone')
+    alt_taban.levha(g, alt_taban.dik(ax0, ax1, as0 - o.HL, as1 - o.HL), [alt_taban.daire(px, ps - o.HL, .4) for px, ps in kp_] + [alt_taban.daire(x_, tt.SOKUM['itici_s'] - o.HL, .28) for x_ in tt.SOKUM['itici'].values()], za, zt, 'pcb_zone')
     x0c = Q(tt.X0['x'], tt.X0['s'], za)                                    # X0 erkek yarisi (kartin altinda, asagi bakar)
     he, L_, W_ = tt.X0['h_erkek'], tt.X0['L'], tt.X0['W']                    # tabani karta oturan, agzi asagi acik kutu: disi govde icine girer
     g.box(x0c - Z * .15, (W_, L_, .3), 'jst')
@@ -330,44 +502,52 @@ def build(coll):
 
     def chip(x, s, w, l, h, m='chip', z0=0.0):
         g.box(Q(x, s, zt + z0 + h / 2), (w, l, h), m)
-    ex, es0, es1 = ESP_X, as1 - 6.9, as1                                   # hazir ESP32-S3 modulu (69 x 25 mm) sokette; USB arka kenara bakar
-    for dx in (-1.1, 1.1):
-        chip(ex + dx, (es0 + es1) / 2, .25, 5.6, .45)
-    chip(ex, (es0 + es1) / 2, 2.5, 6.9, .16, 'pcb_black', .45)
-    chip(ex, es0 + 1.3, 1.8, 2.0, .32, 'silver', .61)
-    chip(ex, es1 - .37, .9, .74, .32, 'silver', .61)                      # USB-C soketi
-    soket(g, 'ANA_USB', 'usb_c', Q(ex, es1, zt + .77), Y, Z, ciz=False)
-    chip(5.0, 24.9, 1.2, 1.2, .6)                                          # ((6.6, 24.6)'daydi: ANA_X7 soketi, fisi ve duz kuyrugu x 5,75..7,15, s 23,3..26,3)
-    chip(3.9, 25.9, 1.0, 1.0, .5)                                          # 5 V bobinleri
-    for x_ in (-.7, .1):                                                   # (s 24.6'daydi: ANA_X7 fisinin ve kuyrugunun onu bos kalsin)
-        g.cyl(Q(x_, 27.2, zt + .4), .32, .8, 'cap', seg=12)
-    chip(ax0 + 1.1, 31.9, .45, .45, .1)                                    # IMU: kose vidasinin hemen yaninda
-    chip(.9, 26.8, .5, .4, .18)                                            # CAN alici-verici
-    for i in range(5):
-        chip(-.6 + 1.2 * i, 28.6 - (0 if i < 3 else 2.2), .9, .35, .24, 'fuse')       # dal sigortalari
+    # Hepsi cizilmis karttan (ana_pcb): fisler, ESP32 ve 0603 dahil butun govdeler. Fis govdeleri kilifin gercek eni ve derinligi.
+    ex, es0, es1 = ESP_X, as0 + ESP['v_on'] / 10, as0 + ESP['v_usb'] / 10      # hazir ESP32-S3 modulu (69 x 25,4 mm) 8,5 mm sokette; USB arkaya bakar, kart kenarindan 3,6 mm iceride
+    b0, b1 = (as0 + q / 10 for q in ESP['v_sira'])
+    for sg_ in (-1, 1):
+        chip(ex + sg_ * ESP['sira'] / 10, (b0 + b1) / 2, .25, b1 - b0, ESP['alt'] / 10)                    # disi baslik + igne govdesi
+    ut_ = ESP['ust'] / 10
+    chip(ex, (es0 + es1) / 2, ESP['en'] / 10, es1 - es0, ut_ - ESP['alt'] / 10, 'pcb_black', ESP['alt'] / 10)
+    chip(ex, es0 + 1.65, 1.8, 2.0, ESP['ekran'] / 10 - ut_, 'silver', ut_)                               # RF ekrani; onundeki 6 mm anten
+    chip(ex, es1 - .37, .9, .74, .32, 'silver', ut_)                      # USB-C soketi (modulde iki tane var, eksenin iki yaninda; model ortada tutar)
+    soket(g, 'ANA_USB', 'usb_c', Q(ex, es1, zt + ut_ + .16), Y, Z, ciz=False)
+    for _rf, u0, u1, v0, v1, h_, m_ in ana_pcb.parcalar():
+        chip(ax0 + (u0 + u1) / 20, as0 + (v0 + v1) / 20, (u1 - u0) / 10, (v1 - v0) / 10, h_ / 10, m_)
+
+    def fis(nm, tip, a):
+        x, s = ANA_AGIZ[nm]
+        w, d = ana_pcb.govde(ana_pcb.FIS[nm])
+        soket(g, nm, tip, Q(x, s, zt + demet.FIS[tip]['sok'][2] / 2), a, Z, govde=(w / 10, d / 10))
     # ANA_KGPS kart kenarinda degil, on kenardan 27 mm iceride: GNSS modulu on bantta kalir, K_GPS 4 cm duz (bukulmesiz) olur
-    soket(g, 'ANA_KGPS', 'ph4', Q(KGPS_X, GPS_C[1] + 1.25 + K_GPS_BOY + 2 * demet.FIS['ph4']['L'], zt + demet.FIS['ph4']['sok'][2] / 2), -Y, Z)
-    FR = (('ANA_X3R', 'nf8e', 1.2), ('ANA_X6', 'nf7', 2.9), ('ANA_X3L', 'nf8d', 4.5), ('ANA_X1', 'mf8', 5.95))
-    for nm, tip, x in FR:                                                  # ANA_X6 kartin icinde (on kenardan 17 mm geride): HAVA_X6 perdeden arkaya bakar, iki duz kuyruk arasinda tek S (R 16 mm) icin 3,2 cm gerekir
-        soket(g, nm, tip, Q(x, as0 + (1.7 if nm == 'ANA_X6' else 0), zt + demet.FIS[tip]['sok'][2] / 2), -Y, Z)
-    # ANA_KPI arka kenarda (sag kenarda fis govdesi pil cikis hacmine 2,5 mm giriyordu); ANA_X7 12,5 mm sola kaydi
-    # ANA_X7 kartin ICINDE, ESP modulunun sol on kosesinde, arkaya bakar (bkz. X7)
-    soket(g, 'ANA_X7', 'nf5', Q(X7['x_ana'], X7['s_ana'], zt + demet.FIS['nf5']['sok'][2] / 2), Y, Z)
-    RR = (('ANA_KPI', 'vh2', -.95), ('ANA_X5', 'nf8', 2.1), ('ANA_X2', 'mf8', 6.55))
-    for nm, tip, x in RR:                                                  # ANA_X5 kart kenarindan 8 mm iceride: duz kuyrugu + yayi Pi'nin onunde biter (kart Pi sogutucusunun altina indi)
-        soket(g, nm, tip, Q(x, as1 - (.8 if nm == 'ANA_X5' else 0), zt + demet.FIS[tip]['sok'][2] / 2), Y, Z)
+    assert abs(ANA_AGIZ['ANA_KGPS'][1] - (GPS_C[1] + 1.25 + K_GPS_BOY + 2 * demet.FIS['ph4']['L'])) < .02, 'K_GPS boyu ile kart uyusmuyor'
+    # ANA_X6 kartin icinde (on kenardan 17 mm geride): fanin teli on perdenin gecidinden gelir, tek S (R 10 mm)
+    for nm, tip in (('ANA_KGPS', 'ph4'), ('ANA_X3R', 'nf8e'), ('ANA_X6', 'nf7'), ('ANA_X3L', 'nf8d'), ('ANA_X1', 'mf8')):
+        fis(nm, tip, -Y)
+    # ANA_X7 kartin ICINDE, ESP modulunun sol on kosesinde, arkaya bakar (bkz. X7). ANA_X5 kart kenarindan 8 mm iceride: duz kuyrugu + yayi Pi'nin onunde biter
+    for nm, tip in (('ANA_X7', 'nf5'), ('ANA_KPI', 'vh2'), ('ANA_X5', 'nf8'), ('ANA_X2', 'mf8')):
+        fis(nm, tip, Y)
+    if moduller.SERIT:
+        fis('ANA_KBEYIN', 'nf6d', Y)
     if OPS['su']:
-        for nm, x in (('ANA_X8L', .6), ('ANA_X8R', 1.6)):                      # ESP modulunun solunda, one bakar (kart kenarindaki eski yerleri K_GPS ve X7 fislerine giriyordu)
-            soket(g, nm, 'nf2', Q(x, 31.4, zt + .3), -Y, Z)
+        for nm in ('ANA_X8L', 'ANA_X8R'):                                      # sag on kenarda, one bakar
+            fis(nm, 'nf2', -Y)
     if OPS['kapak_algi']:
-        chip(4.0, as0 + .5, .3, .3, .12)
-        chip(4.0, as1 - 7.3, .3, .3, .12)                                  # Hall anahtarlari: kaput / guverte kapali algisi
+        for rf in ('U7', 'U8'):
+            u_, v_ = ana_pcb.merkez(rf)
+            chip(ax0 + u_ / 10, as0 + v_ / 10, .3, .3, .12)                # Hall anahtarlari: kaput / guverte kapali algisi
     g.done()
+    sokum(coll, zt)
     for i, (dx, ds) in enumerate(DIREK):
-        tt.bagla(coll, 'v_ana_%d' % (i + 1), 'ana_kart', 'deck_plate', Q(dx, ds, zt), -Z, 'M3x6', 'tezgah', t=.16)
+        if (dx, ds) in tt.X0_DIREK:                                        # bu iki vida sokum yataginin tabanindan gecer
+            continue
+        tt.bagla(coll, 'v_ana_%d' % (i + 1 - len(tt.X0_DIREK)), 'ana_kart', 'deck_plate', Q(dx, ds, zt), -Z, 'M3x6', 'tezgah', t=.16,
+                 **({'not': 'pulsuz, bas en cok O6 mm (ISO 7380 / DIN 912)'} if abs(dx - 7.1) < .05 and abs(ds - 32.6) < .05 else {}))      # (86, 104) deligi: cevresindeki bakir M3 pula yer birakmaz
     moduller.fis('X0', ('guc_karti', (tt.X0['x'], tt.X0['s'], tt.GUC['z'] + tt.X0['h_disi']), (0, 0, 1)), ('ana_kart', (tt.X0['x'], tt.X0['s'], tt.GUC['z'] + tt.X0['h_disi']), (0, 0, -1)),
                  'minifit_bmi', 24, 'arac', sinif='saha', not_='kor gecme, kablosuz')
-    A['kat'] = dict(ana=dict(x=[ax0, ax1], s=[as0, as1], z=zt), pi=list(PI_C), pi_5v=list(BUCK_C), gps=list(GPS_C), ses_yuva=[list(v) for v in SES_V])
+    A['kat'] = dict(somun=[dict(p=[x_, s_], olcu=m_) for x_, s_, m_ in [(*v, 'M2') for v in SES_V + ISI_V + EK_V] + [(x_, s_, 'M2.5') for s_ in YEDEK_S for x_ in YEDEK_X if moduller.SERIT or s_ < 28]], z=tt.KAT_Z,
+                    ana=dict(x=[ax0, ax1], s=[as0, as1], z=zt), pi=list(PI_C), pi_5v=list(BUCK_C), gps=list(GPS_C), ses_yuva=[list(v) for v in SES_V],
+                    yedek=dict(x=list(YEDEK_X), s=list(YEDEK_S), kutu={k_: list(v) for k_, v in YEDEK_KUTU.items()}) if moduller.SERIT else None)
 
     # ---------------- kameralar (M-ON / M-ARKA) + sarj portu (M-ARKA) ----------------
     wins = o.windows()

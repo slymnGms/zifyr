@@ -1,14 +1,19 @@
 # -*- coding: utf-8 -*-
 """Bölge kartı (CAN) testleri için ortak kurulum. Sunucu, aiohttp ve donanım gerekmez:
 zifyr.py içe aktarılır, saat elle ilerletilir, CAN yerine süreç içi sahte veri yolu (LoopBus) kullanılır."""
+import atexit
 import copy
 import importlib.util
 import logging
 import os
+import shutil
 import sys
+import tempfile
 
 PI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOLGE = os.path.join(PI, "bolge")
+os.environ["ZIFYR_VERI"] = tempfile.mkdtemp(prefix="zifyr-test-")      # ev klasöründeki gerçek kayıtlar teste karışmasın
+atexit.register(shutil.rmtree, os.environ["ZIFYR_VERI"], ignore_errors=True)
 
 
 def zifyr():
@@ -26,8 +31,11 @@ def ayar(opsiyon=True, **can):
     bm = zifyr()
     cfg = copy.deepcopy(bm.DEFAULTS)
     cfg["leds"]["user_file"] = os.path.join(PI, "tests", "_yok_.json")      # kayıtlı ışık ayarı karışmasın
+    cfg["kumanda"]["dizin"] = os.path.join(PI, "tests", "_yok_")            # kayıtlı profil ve kol ataması karışmasın
     cfg["leds"]["transport"] = "can"
     cfg["lights"]["wake"] = False
+    cfg["olculdu"] = {ad: "deneme" for ad in bm.OLCUM}      # ölçülmüş araç; ölçülmemiş hâli test_guvenlik.py sınar
+    cfg["park_sensors"]["duzelt_m"] = 0.0
     cfg["opsiyon"] = {ad: opsiyon if isinstance(opsiyon, bool) else ad in opsiyon for ad in bm.OPSIYONLAR}
     cfg["can"].update(can)
     return bm, cfg
@@ -81,4 +89,5 @@ def surus(bm, show, now, **kw):
     p = {"v": 0.0, "t": 0.0, "s": 0.0, "boost": False, "head": False, "locked": False, "stage": "free", "battery": "ok",
          "park": False, "brake": False, "rear_dist": None, "beep": None, "vmax": 4.4}
     p.update(kw)
+    show.wake_at = min(show.wake_at, now - 10)      # açılış ışığı gerçek saatten başlar; uzun toplu koşuda deneme saatinin önüne geçmesin
     return show.frame(now, p)

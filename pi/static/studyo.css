@@ -1,0 +1,57 @@
+/* Stüdyo: bakim.css ve teshis.css'e ekler */
+main>section[role=tabpanel]{max-width:none}
+.sekme{overflow-y:hidden}
+.iki{display:grid;gap:30px}
+.iki>*{min-width:0}
+/* yan yana sonuçlar */
+.olcut{margin-bottom:26px}
+.olcut h3{margin-bottom:4px;font-size:1rem;font-weight:600}
+.olcut>p{margin-bottom:4px}
+.cizgi{display:grid;grid-template-columns:minmax(0,7.5rem) minmax(0,1fr) 5.6rem;align-items:center;gap:12px;min-height:32px}
+.cizgi>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soluk)}
+.cizgi>b{text-align:right;font-weight:600}
+.cizgi>b.yok{font-weight:400;color:var(--soluk)}
+.cubuk{height:8px;background:var(--yuzey2)}
+.cubuk i{display:block;height:100%;background:var(--dolu);transform-origin:0 0;transition:transform .25s ease-out}
+.cizgi.ilk .cubuk i{background:var(--beyaz)}
+.cizgi.ilk>span:first-child{color:var(--yazi)}
+/* seçenek ve desen */
+.secenek{padding:0 0 18px;margin-bottom:18px;border-bottom:1px solid var(--cizgi)}
+.secenek>header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.secenek h3{font-size:1.125rem;font-weight:600;min-width:0}
+.alan{display:grid;grid-template-columns:7rem minmax(0,1fr);align-items:center;gap:12px;min-height:52px}
+.alan select{width:100%;height:44px;padding:0 34px 0 12px;border:0;border-radius:0;font:inherit;color:inherit;text-overflow:ellipsis;appearance:none;background:var(--yuzey2)}
+.sec{position:relative}
+.sec::after{content:"";position:absolute;right:14px;top:16px;width:8px;height:8px;border:solid var(--soluk);border-width:0 1.7px 1.7px 0;transform:rotate(45deg);pointer-events:none}
+.uyarilar{margin-top:8px;display:grid;gap:6px;max-width:62ch}
+.uyarilar li{font-size:.875rem;line-height:1.4;color:var(--yazi3)}
+.uyarilar .uy{color:var(--uyari)}
+/* sürgü */
+.surgu{display:grid;grid-template-columns:7rem minmax(0,1fr) 4.4rem;align-items:center;gap:12px;min-height:48px}
+.surgu output{text-align:right;font-weight:600}
+.surgu input{width:100%;height:44px;margin:0;background:none;appearance:none;cursor:pointer;touch-action:pan-y}
+.surgu input::-webkit-slider-runnable-track{height:4px;background:var(--dolu)}
+.surgu input::-moz-range-track{height:4px;background:var(--dolu)}
+.surgu input::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--beyaz)}
+.surgu input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--beyaz)}
+/* renk */
+.renk{display:inline-block;flex:none;width:18px;height:18px;margin-right:10px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(255 255 255/.35),0 0 0 1px rgb(0 0 0/.35)}
+/* 3B sahne: koyu kalır, iki temada aynı. Uzun basınca iOS metin seçimi ve büyüteç açılmasın */
+.sahne{position:relative;aspect-ratio:4/3;overflow:hidden;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;background:#2b2f35;color:#eef1f5}
+.sahne canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.sahne canvas:active{cursor:grabbing}
+.sahne>p{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+.sahne[aria-busy=true]::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#eef1f5;transform-origin:0 0;animation:dolar 1.2s ease-out infinite}
+@keyframes dolar{from{transform:scaleX(0)}to{transform:scaleX(1);opacity:0}}
+.bakis{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bakis+p{margin-top:16px;min-height:3em}
+.kare{display:block;width:100%;height:auto;background:var(--yuzey)}
+.sahne img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+@media (min-width:860px){
+.iki{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
+.yapis{position:sticky;top:20px}}
+@media (max-width:420px){.cizgi{grid-template-columns:minmax(0,5.6rem) minmax(0,1fr) 5.2rem}.surgu{grid-template-columns:5.6rem minmax(0,1fr) 4rem}.alan{grid-template-columns:5.6rem minmax(0,1fr)}}
+/* telefonda sahne üstte sabit kalır: sürgü oynarken araç görünür */
+@media (max-width:859px){.iki{display:block}.iki>*+*{margin-top:30px}.yapis{display:contents}.sahne{position:sticky;top:env(safe-area-inset-top);z-index:2;aspect-ratio:16/9;margin:0 -20px}
+.yapis+*{margin-top:24px}.yapis+* :is(input,select,button,a){scroll-margin-top:calc(60vw + 20px)}}
+@media (max-height:480px){.sahne{position:relative}}

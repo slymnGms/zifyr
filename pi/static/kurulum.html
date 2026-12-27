@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Araç kurulumu · Zifyr</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<link rel="stylesheet" href="/s/bakim.css">
+<link rel="stylesheet" href="/s/kurulum.css">
+<script type="module" src="/s/surus-tema.js"></script>
+</head>
+<body class="kur">
+<header class="ust">
+  <a id="geri" class="geri" href="/bakim" data-baglam="sayfa" aria-label="Geri"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4L7 12L15 20"/></svg></a>
+  <div id="ilerle" class="ilerle" role="progressbar" aria-label="Kurulum ilerlemesi" aria-valuemin="0" hidden><span id="ilerleYazi"></span><i id="ilerleCizgi" aria-hidden="true"></i></div>
+  <span id="sim" class="soluk" hidden>Benzetim</span>
+  <button id="stop" class="stop" type="button" data-basma="yok" hidden>STOP</button>
+</header>
+<main>
+  <div id="kopuk" class="bildirim" role="alert" hidden></div>
+  <div id="bekle" class="iskelet" role="status" aria-label="Araç kurulumu yükleniyor"><i></i><i></i><i></i></div>
+  <section id="ekran" aria-live="off"></section>
+  <noscript>Araç kurulumu için tarayıcıda JavaScript açık olmalı.</noscript>
+</main>
+<dialog id="soru" aria-labelledby="soruBas">
+  <h2 id="soruBas">Sınamalar baştan mı yapılsın?</h2>
+  <p>Kayıtlar silinir. Hepsi yeniden geçene kadar araç sürülmez.</p>
+  <div class="sira"><button id="soruYok" class="ikincil" type="button">Vazgeç</button><button id="soruVar" class="ana" type="button">Baştan yap</button></div>
+</dialog>
+<script type="module" src="/s/kurulum.js"></script>
+</body>
+</html>

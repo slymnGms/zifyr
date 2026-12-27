@@ -13,6 +13,17 @@ def kodlar(k):
 
 
 class Eslesme(unittest.TestCase):
+    def test_eslesince_ilk_atis_gelmeden_u022_yazilmaz(self):
+        """Pi önce eşleşme, sonra kalp atışı yollar: arada geçen süre "Pi yanıt vermiyor" arızası değildir; atış hiç gelmezse arızadır."""
+        z = bm.SimZone("F", bm.ZoneMap())
+        z.tick(1.0)
+        z.on_frame(bm.ID_PAIR + z.node, bytes([*bm.CAN_PROTO, 7, 0, 0]), 1.0)
+        z.tick(1.3)
+        self.assertEqual(z.state, bm.ZS_SAFE)
+        self.assertFalse(z.dtc.get("U-022", [0, False])[1])
+        z.tick(1.7)
+        self.assertTrue(z.dtc["U-022"][1])
+
     def test_acilis_ve_eslesme(self):
         k = Kurulum()
         self.assertTrue(all(z.state == bm.ZS_WAIT for z in k.zones.values()))
@@ -23,7 +34,7 @@ class Eslesme(unittest.TestCase):
             self.assertTrue(z.paired)
             self.assertEqual(z.session, k.link.session)
             self.assertTrue(k.link.z[zl]["online"] and k.link.z[zl]["paired"])
-            self.assertEqual(k.link.z[zl]["fw"], "0.1.0")
+            self.assertEqual(k.link.z[zl]["fw"], "0.4.0")
             self.assertEqual(k.link.z[zl]["caps"]["px"], {"F": 70, "M": 128, "R": 90}[zl])
         self.assertEqual(k.link.drive_lock(), [])
         self.assertTrue(k.link.drive_enabled())
@@ -385,6 +396,7 @@ class PilotBaglantisi(unittest.TestCase):
         self.assertEqual(pilot.out_t, 0.0)                               # kartlar eşleşmeden gaz yok
         self.adim(k, pilot, 1.0)
         pilot.armed_at = 0.0                                             # sürüş izni açılınca ESC yeniden beklemişti
+        pilot.command("ws", 0.0, 0.0, False)                             # engel kalktı: önce gaz bırakılır
         pilot.command("ws", 1.0, 0.3, False)
         self.assertGreater(pilot.out_t, 0.1)
         k.link.charge_sense.sim = {"present": True}                       # şarj kablosu takıldı
@@ -395,6 +407,9 @@ class PilotBaglantisi(unittest.TestCase):
         self.assertTrue(pilot.telemetry()["zones"]["lock"])
         k.link.charge_sense.sim = {"present": False}
         self.adim(k, pilot, 0.1)
+        pilot.command("ws", 1.0, 0.0, False)
+        self.assertEqual(pilot.out_t, 0.0)                               # basılı kalmış gazla fırlamaz
+        pilot.command("ws", 0.0, 0.0, False)                             # engel kalktı: önce gaz bırakılır
         pilot.command("ws", 1.0, 0.0, False)
         self.assertGreater(pilot.out_t, 0.1)
 

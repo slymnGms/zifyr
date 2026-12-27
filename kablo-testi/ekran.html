@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zifyr kablo testi</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(oklch(0.975 0.004 260), oklch(0.19 0.012 260));
+  --yuz: light-dark(oklch(0.995 0.002 260), oklch(0.235 0.013 260));
+  --yuz2: light-dark(oklch(0.945 0.006 260), oklch(0.285 0.014 260));
+  --yazi: light-dark(oklch(0.24 0.015 260), oklch(0.94 0.006 260));
+  --yazi2: light-dark(oklch(0.44 0.015 260), oklch(0.76 0.012 260));
+  --cizgi: light-dark(rgb(20 25 40 / .14), rgb(225 232 255 / .16));
+  --vurgu: light-dark(oklch(0.46 0.13 255), oklch(0.78 0.11 250));
+  --vurgu-ust: light-dark(oklch(0.99 0.003 260), oklch(0.19 0.03 255));
+  --iyi: light-dark(oklch(0.45 0.12 150), oklch(0.80 0.15 150));
+  --kotu: light-dark(oklch(0.50 0.19 27), oklch(0.74 0.16 27));
+  --orta: light-dark(oklch(0.48 0.11 70), oklch(0.82 0.13 80));
+  --r: 14px;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--yazi); font: 16px/1.5 system-ui, sans-serif; min-height: 100dvh }
+button, select { font: inherit; color: inherit }
+.sayfa { max-width: 1120px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 20px 48px; display: grid; gap: 24px }
+.ust { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between }
+h1 { font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2rem); line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -.01em }
+h2 { font-size: 1.05rem; margin: 0 }
+p { margin: 0; text-wrap: pretty }
+.uyari { color: var(--yazi2); max-width: 65ch }
+.uyari b { color: var(--yazi) }
+.dugme { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--cizgi); background: var(--yuz); font-weight: 600; cursor: pointer; transition: transform 150ms ease-out }
+.dugme:active { transform: scale(.97) }
+.dugme.ana { background: var(--vurgu); color: var(--vurgu-ust); border-color: transparent }
+.dugme:disabled { opacity: .55; cursor: not-allowed }
+:focus-visible { outline: 3px solid var(--vurgu); outline-offset: 2px }
+.duzen { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start }
+.liste { display: grid; gap: 2px; max-height: 70dvh; overflow: auto; padding: 3px }
+.liste button { display: grid; grid-template-columns: 1fr auto; gap: 8px; min-height: 44px; align-items: center; text-align: left; padding: 6px 12px; border: 0; border-radius: 10px; background: none; cursor: pointer }
+.liste button:hover { background: var(--yuz2) }
+.liste button[aria-pressed=true] { background: var(--yuz2); box-shadow: inset 3px 0 var(--vurgu) }
+.liste small { display: block; color: var(--yazi2); line-height: 1.25 }
+.liste .d { font-size: .82rem; font-weight: 600 }
+.sonuc { background: var(--yuz); border-radius: var(--r); padding: 24px; display: grid; gap: 20px; box-shadow: 0 1px 2px rgb(20 25 45 / .08), 0 10px 30px rgb(20 25 45 / .07) }
+.karar { display: grid; gap: 4px }
+.karar strong { font-size: clamp(1.8rem, 1.2rem + 2.6vw, 3rem); line-height: 1.05; letter-spacing: -.02em }
+.karar[data-k=GECTI] strong { color: var(--iyi) }
+.karar[data-k=TAKMA] strong, .karar[data-k=GERILIM] strong, .karar[data-k=KUTU] strong { color: var(--kotu) }
+.karar[data-k=UYARI] strong { color: var(--orta) }
+.karar p { color: var(--yazi2); max-width: 60ch }
+.bulgular { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; max-width: 65ch }
+.bulgular li { padding-left: 14px; border-left: 3px solid var(--kotu) }
+.bulgular li[data-s=UYARI] { border-color: var(--orta) }
+svg.tel { width: 100%; max-width: 620px; height: auto; display: block }
+svg.tel text { font: 13px system-ui, sans-serif; fill: var(--yazi) }
+svg.tel .no { font-weight: 700; font-variant-numeric: tabular-nums }
+svg.tel .hat { font: 12px ui-monospace, monospace; fill: var(--yazi2) }
+svg.tel .pim { fill: var(--yuz2); stroke: var(--cizgi) }
+svg.tel .iyi { stroke: var(--iyi); stroke-width: 3 }
+svg.tel .kotu { stroke: var(--kotu); stroke-width: 3.5; stroke-dasharray: 9 4 }
+svg.tel .yok { stroke: var(--yazi2); stroke-width: 1.5; stroke-dasharray: 2 6 }
+.guc { border-collapse: collapse; font-size: .92rem } .guc td, .guc th { text-align: left; padding: 4px 18px 4px 0; border-bottom: 1px solid var(--cizgi); font-variant-numeric: tabular-nums }
+details summary { cursor: pointer; padding: 10px 0; font-weight: 600 }
+.eylem { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.ornek-serit { padding: 10px 14px; border-radius: 10px; background: var(--yuz2); display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center }
+.ornek-serit select { min-height: 44px; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--yuz); padding: 0 10px }
+.tel-sec { display: none }
+[hidden] { display: none !important }
+@media (max-width: 760px) {
+  .duzen { grid-template-columns: minmax(0, 1fr); gap: 16px } .liste { display: none } .tel-sec { display: grid; gap: 4px }
+  .tel-sec select { min-height: 48px; border-radius: 10px; border: 1px solid var(--cizgi); background: var(--yuz); padding: 0 12px; width: 100% }
+  .sonuc { padding: 18px }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+</head>
+<body>
+<div class="sayfa">
+  <header class="ust">
+    <h1>Kabloyu takmadan önce sına</h1>
+    <button class="dugme ana" id="baglan">Kutuyu bağla</button>
+  </header>
+  <p class="uyari"><b>Kablonun iki ucu da araçtan sökülü olmalı.</b> Pil ucunu bu kutuya takma. <span id="durum" role="status">Kutu bağlı değil.</span></p>
+  <div class="ornek-serit" id="ornekSerit" hidden><b>Örnek kablo, gerçek ölçüm değil</b><label>Göster: <select id="ornekSec"></select></label><button class="dugme" id="ornekKapat">Örneği kapat</button></div>
+  <div class="duzen">
+    <nav class="liste" id="liste" aria-label="Kablolar"></nav>
+    <label class="tel-sec">Kablo<select id="telSec"></select></label>
+    <main class="sonuc">
+      <div class="karar" id="karar" aria-live="assertive"><strong></strong><p></p></div>
+      <ul class="bulgular" id="bulgular"></ul>
+      <div id="cizim"></div>
+      <div class="eylem"><button class="dugme" id="salla" disabled>10 saniye salla</button><button class="dugme" id="ornekAc">Örneklere bak</button></div>
+      <div id="guc"></div>
+    </main>
+  </div>
+</div>
+<script src="beklenen.js"></script>
+<script src="ornekler.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), T = window.TABLO, KUTU = T.kablolar.filter(k => k.yontem === "kutu");
+const bul = ad => KUTU.find(k => k.ad === ad);
+const ANAHTAR = "zifyr-kablo-testi-" + T.ozet;               // tablo değişince eski "geçti" kayıtları sayılmaz
+let kayit = {};
+try { kayit = JSON.parse(localStorage.getItem(ANAHTAR)) || {}; } catch { /* özel pencere */ }
+let secili = null, port = null, yazici = null, sonuc = null, bekleyen = [], ornek = false, sallaniyor = 0, sonMesaj = 0, uyumlu = false;
+
+const BASLIK = {
+  YOK: ["Kablo bekleniyor", "İki ucunu da kutuya tak. Taktıysan ve bu yazı kalıyorsa bütün teller kopuk."],
+  GECTI: ["Bağlantılar doğru", "Şimdi salla: anlık kopan tel ancak böyle bulunur."],
+  UYARI: ["Önce uyarıyı oku", "Kart yakması beklenmez, ama kablo tarife birebir uymuyor."],
+  TAKMA: ["Bu kabloyu takma", "Hatayı düzelt, sonra yeniden sına."],
+  GERILIM: ["Kabloyu hemen çıkar", "Kutu ölçüm yapmadan durdu."],
+  KUTU: ["Kutu hazır değil", ""],
+};
+const yaz = (b, p, k) => { const e = $("karar"); if (e.dataset.k === k && e.children[0].textContent === b && e.children[1].textContent === p) return; e.dataset.k = k; e.children[0].textContent = b; e.children[1].textContent = p; };
+
+function listeCiz() {
+  $("liste").replaceChildren(...KUTU.map(k => {
+    const b = document.createElement("button"), s = document.createElement("span"), m = document.createElement("small"), d = document.createElement("span");
+    s.textContent = k.ad; m.textContent = k.etiket ? k.etiket.replace(k.ad + " ", "") : `${k.a} → ${k.b}`; s.append(m);
+    d.className = "d"; d.textContent = kayit[k.ad] ? "✓ geçti" : "";
+    b.append(s, d); b.setAttribute("aria-pressed", k === secili); b.onclick = () => sec(k.ad); return b;
+  }));
+  $("telSec").replaceChildren(new Option("Kablo seç", ""), ...KUTU.map(k => new Option(`${k.ad} · ${k.a} → ${k.b}${kayit[k.ad] ? " ✓" : ""}`, k.ad)));
+  $("telSec").value = secili ? secili.ad : "";
+}
+function sec(ad) {
+  if (ornek) ornekKapat();
+  secili = bul(ad) || null; sonuc = null; sallaniyor = 0;
+  if (secili) komut("sec " + ad);
+  ciz(); listeCiz();
+}
+function ciz() {
+  $("salla").disabled = !(port && !ornek && sonuc && (sonuc.karar === "GECTI" || sonuc.karar === "UYARI") && !sallaniyor);
+  $("salla").textContent = sallaniyor ? "Sallanıyor…" : "10 saniye salla";
+  $("bulgular").replaceChildren(...(sonuc ? sonuc.bulgular : []).map(b => { const l = document.createElement("li"); l.dataset.s = b.s; l.textContent = b.m; return l; }));
+  if (!secili) { yaz("Kablo seç", `${KUTU.length} kablo bu kutuda sınanır; ${Object.keys(kayit).length} tanesi geçti. Kalanlar için elle-denetim.html yazdır.`, ""); $("cizim").replaceChildren(); $("guc").replaceChildren(); return; }
+  if (sallaniyor) yaz("Kabloyu oynat", "Fiş diplerinden, her yöne, 10 saniye boyunca.", "");
+  else if (sonuc && sonuc.salla) sonuc.salla.iyi ? yaz(`${secili.ad} geçti`, `Sallarken kopma görülmedi (${sonuc.salla.tarama} tarama).${secili.guc.length ? " Güç tellerini aşağıdaki tabloyla ayrıca ölç." : ""}`, "GECTI")
+      : yaz("Temassızlık var", `Sallarken bağlantı değişti: ${sonuc.salla.hatlar || "yeterli tarama yapılamadı"}. Krimpi yenile.`, "TAKMA");
+  else if (sonuc) yaz(...BASLIK[sonuc.karar], sonuc.karar);
+  else if (port) yaz(...BASLIK.YOK, "YOK");
+  else yaz(secili.ad, "Sonuç için kutuyu bağla.", "");
+  telCiz(); gucCiz();
+}
+const NS = "http://www.w3.org/2000/svg";
+const el = (ad, o, metin) => { const e = document.createElementNS(NS, ad); for (const k in o) e.setAttribute(k, o[k]); if (metin != null) e.textContent = metin; return e; };
+function telCiz() {
+  const k = secili, bag = sonuc && sonuc.karar !== "GERILIM" ? sonuc.bag : null;
+  // kabloda olmayan bir kutu hattı bağlıysa onu da göster
+  let n = k.pim; if (bag) for (let i = 0; i < 16; i++) if (bag[i]) n = Math.max(n, i % 8 + 1);
+  const y = i => 40 + i * 34, s = el("svg", { class: "tel", viewBox: `0 0 620 ${y(n - 1) + 26}`, role: "img", "aria-label": `${k.ad} tel şeması` });
+  s.append(el("text", { x: 150, y: 16, "text-anchor": "middle" }, `A · ${k.a}`), el("text", { x: 470, y: 16, "text-anchor": "middle" }, `B · ${k.b}`));
+  for (let a = 0; a < n; a++) {
+    const e = k.esle[a] ?? -1;
+    if (e >= 0 && !(bag && bag[a] >> (8 + e) & 1)) s.append(el("line", { x1: 168, y1: y(a), x2: 452, y2: y(e), class: "yok" }));
+    if (!bag) continue;
+    for (let b = 0; b < n; b++) if (bag[a] >> (8 + b) & 1) s.append(el("line", { x1: 168, y1: y(a), x2: 452, y2: y(b), class: b === e ? "iyi" : "kotu" }));
+    for (let c = a + 1; c < n; c++) {
+      if (bag[a] >> c & 1) s.append(el("path", { d: `M168 ${y(a)} Q${190 + 12 * (c - a)} ${(y(a) + y(c)) / 2} 168 ${y(c)}`, class: "kotu", fill: "none" }));
+      if (bag[8 + a] >> (8 + c) & 1) s.append(el("path", { d: `M452 ${y(a)} Q${430 - 12 * (c - a)} ${(y(a) + y(c)) / 2} 452 ${y(c)}`, class: "kotu", fill: "none" }));
+    }
+  }
+  for (let i = 0; i < n; i++) for (const [x, h, t, an] of [[150, k.hat_a, 122, "end"], [470, k.hat_b, 498, "start"]]) {
+    s.append(el("circle", { cx: x, cy: y(i), r: 14, class: "pim" }), el("text", { x, y: y(i) + 5, "text-anchor": "middle", class: "no" }, i + 1),
+      el("text", { x: t, y: y(i) + 4, "text-anchor": an, class: "hat" }, h[i] === "BOS" || h[i] == null ? "boş" : h[i]));
+  }
+  $("cizim").replaceChildren(s);
+}
+function gucCiz() {
+  const k = secili, d = document.createElement("details"), o = document.createElement("summary"), p = document.createElement("p");
+  o.textContent = "Bu testin göremedikleri"; p.className = "uyari";
+  p.textContent = `Kutu telden yalnız yaklaşık 0,1 mA geçirir. Tek damarla tutunan bir krimp de “doğru” görünür.${k.ayni.length ? ` ${k.ad} ile aynı düzendeki kablolar ayırt edilemez: ${k.ayni.join(", ")}. Etikete bak.` : ""} Kullanılan başlık: ${k.baslik}.`;
+  d.append(o, p);
+  if (k.guc.length) {
+    const t = document.createElement("table"); t.className = "guc";
+    t.innerHTML = "<thead><tr><th>Pim</th><th>Hat</th><th>Tel</th><th>En çok</th><th>1 A’de düşüm</th></tr></thead>";
+    const b = t.createTBody();
+    for (const g of k.guc) { const r = b.insertRow(); for (const x of [g.no, g.hat, g.awg + " AWG", g.a.toLocaleString("tr") + " A", "≤ " + Math.round(2 * g.mv) + " mV"]) r.insertCell().textContent = x; }
+    d.append(t);
+  }
+  const acik = $("guc").querySelector("details")?.open; d.open = !!acik || !!(k.guc.length && sonuc?.salla?.iyi); $("guc").replaceChildren(d);
+}
+
+// ---- kutudan gelen satırlar
+function satir(s) {
+  if (s[0] !== "{") return;
+  let m; try { m = JSON.parse(s); } catch { return; }          // açılışta yarım satır gelebilir
+  sonMesaj = Date.now();
+  if (m.t === "merhaba" && !ornek) {
+    uyumlu = m.ozet === T.ozet;
+    $("durum").textContent = uyumlu ? "Kutu bağlı." : `Kutudaki tablo eski (${m.ozet}, bu sayfa ${T.ozet}). Kutunun yazılımını yeniden yükle.`;
+    if (uyumlu && secili) komut("sec " + secili.ad);
+  }
+  if (!uyumlu && !ornek) return;
+  if (m.t === "bilgi" && sallaniyor && m.m.startsWith("Önce")) { sallaniyor = 0; ciz(); }
+  if (m.t === "bulgu") { if (m.i === 0) bekleyen = []; bekleyen.push(m); }
+  if (m.t === "sonuc") {
+    const b = bekleyen; bekleyen = [];
+    if (b.length !== m.bulgu) return;                          // satır kaybı: eksik sonucu gösterme, sonraki saniye yenisi gelir
+    if (m.kablo && (!secili || m.kablo !== secili.ad)) return;
+    if (m.karar === "GERILIM" || m.karar === "KUTU") sallaniyor = 0;
+    if (sallaniyor) return;
+    const iz = JSON.stringify([m, b.map(x => x.m)]);
+    if (sonuc && sonuc.iz === iz) return;
+    sonuc = { ...m, bulgular: b, iz };
+    if (!secili) { yaz(...BASLIK[m.karar], m.karar); $("bulgular").replaceChildren(...b.map(x => { const l = document.createElement("li"); l.textContent = x.m; return l; })); return; }
+    ciz();
+  }
+  if (m.t === "hazir" && !secili) { sonuc = null; ciz(); }
+  if (m.t === "salla" && secili && m.kablo === secili.ad) {
+    sallaniyor = 0;
+    if (sonuc) sonuc.salla = m;
+    if (m.iyi && sonuc && sonuc.karar === "GECTI") kayit[secili.ad] = new Date().toISOString(); else delete kayit[secili.ad];
+    try { localStorage.setItem(ANAHTAR, JSON.stringify(kayit)); } catch { /* kayıt tutulamıyor */ }
+    ciz(); listeCiz();
+  }
+}
+async function komut(s) { if (yazici) try { await yazici.write(new TextEncoder().encode(s + "\n")); } catch { /* okuma döngüsü kopmayı bildirir */ } }
+function koptu(neden) { port = yazici = null; uyumlu = false; sonuc = null; sallaniyor = 0; $("baglan").disabled = false; $("baglan").textContent = "Kutuyu bağla"; $("durum").textContent = neden; ciz(); }
+$("baglan").onclick = async () => {
+  if (!("serial" in navigator)) { $("durum").textContent = "Bu tarayıcı USB seri bağlantıyı desteklemiyor. Chrome ya da Edge ile aç, ya da seri ekranı kullan (kablo-testi.md)."; return; }
+  if (ornek) ornekKapat();
+  let p;
+  try { p = await navigator.serial.requestPort(); } catch { return; }                 // kullanıcı vazgeçti
+  $("baglan").disabled = true; $("baglan").textContent = "Bağlanıyor…";
+  try { await p.open({ baudRate: 115200 }); } catch { return koptu("Kutu açılamadı. Başka bir program (ör. seri ekran) kullanıyor olabilir; kapatıp yeniden dene."); }
+  port = p; yazici = p.writable.getWriter(); $("baglan").textContent = "Bağlı"; $("durum").textContent = "Kutudan yanıt bekleniyor…"; sonMesaj = Date.now();
+  await komut("makine 1");
+  const okuyucu = p.readable.getReader(), coz = new TextDecoder(); let tampon = "";
+  try {
+    for (;;) { const { value, done } = await okuyucu.read(); if (done) break; tampon += coz.decode(value, { stream: true }); const l = tampon.split(/\r?\n/); tampon = l.pop(); l.forEach(satir); }
+  } catch { /* fiş çekildi */ }
+  koptu("Kutunun bağlantısı koptu. USB kablosuna bak, yeniden bağla.");
+};
+$("salla").onclick = () => { sallaniyor = Date.now(); komut("salla"); ciz(); };
+setInterval(() => {                                            // sessiz kalan kutunun eski sonucu ekranda kalmasın
+  if (!port || Date.now() - sonMesaj < (sallaniyor ? 14000 : 3500)) return;
+  sonuc = null; sallaniyor = 0; $("durum").textContent = "Kutu yanıt vermiyor. USB’yi çıkarıp tak."; ciz(); komut("makine 1");
+}, 1000);
+
+// ---- örnek kipi
+function ornekGoster(ad) { const o = window.ORNEK.find(x => x.ad === ad) || window.ORNEK[0]; $("ornekSec").value = o.ad; secili = bul(o.kablo); sonuc = null; o.satir.forEach(m => satir(JSON.stringify(m))); listeCiz(); }
+function ornekAc(ad) { ornek = true; $("ornekSerit").hidden = false; $("ornekAc").hidden = true; ornekGoster(ad); }
+function ornekKapat() { ornek = false; $("ornekSerit").hidden = true; $("ornekAc").hidden = false; secili = sonuc = null; if (port) komut("dur"); ciz(); listeCiz(); }
+$("ornekSec").replaceChildren(...window.ORNEK.map(o => new Option(o.baslik, o.ad)));
+$("ornekSec").onchange = e => ornekGoster(e.target.value);
+$("ornekAc").onclick = () => ornekAc("saglam"); $("ornekKapat").onclick = ornekKapat;
+$("telSec").onchange = e => sec(e.target.value);
+listeCiz(); ciz();
+if (location.hash.startsWith("#ornek")) ornekAc(location.hash.slice(7) || "saglam");
+</script>
+</body>
+</html>

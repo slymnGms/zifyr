@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Eğitim · Zifyr</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<link rel="stylesheet" href="/s/bakim.css">
+<link rel="stylesheet" href="/s/blok.css">
+<link rel="stylesheet" href="/s/egitim.css">
+<script type="module" src="/s/surus-tema.js"></script>
+</head>
+<body>
+<header class="ust">
+  <a class="geri" href="/" aria-label="Sürüş ekranına dön"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4L7 12L15 20"/></svg></a>
+  <h1>Eğitim</h1>
+  <span id="sim" class="soluk" hidden>Benzetim</span>
+</header>
+<nav class="sekme" data-baglam="egitim" role="tablist" aria-label="Eğitim bölümleri">
+  <button role="tab" id="s-blok" aria-controls="p-blok" aria-selected="true" type="button">Bloklar</button>
+  <button role="tab" id="s-kart" aria-controls="p-kart" aria-selected="false" tabindex="-1" type="button">Kartlar</button>
+  <button role="tab" id="s-ders" aria-controls="p-ders" aria-selected="false" tabindex="-1" type="button">Dersler</button>
+  <button role="tab" id="s-ariza" aria-controls="p-ariza" aria-selected="false" tabindex="-1" type="button">Arıza oyunu</button>
+  <button role="tab" id="s-sinif" aria-controls="p-sinif" aria-selected="false" tabindex="-1" type="button">Sınıf</button>
+  <button role="tab" id="s-bag" aria-controls="p-bag" aria-selected="false" tabindex="-1" type="button">Bilgisayar</button>
+</nav>
+<main data-baglam="egitim">
+  <div id="kopuk" class="bildirim" role="alert" hidden></div>
+  <div id="bekle" class="iskelet" role="status" aria-label="Eğitim sayfası yükleniyor"><i></i><i></i><i></i><i></i></div>
+  <section id="p-blok" role="tabpanel" aria-labelledby="s-blok" hidden></section>
+  <section id="p-kart" role="tabpanel" aria-labelledby="s-kart" hidden></section>
+  <section id="p-ders" role="tabpanel" aria-labelledby="s-ders" hidden></section>
+  <section id="p-ariza" role="tabpanel" aria-labelledby="s-ariza" hidden></section>
+  <section id="p-sinif" role="tabpanel" aria-labelledby="s-sinif" hidden></section>
+  <section id="p-bag" role="tabpanel" aria-labelledby="s-bag" hidden></section>
+  <noscript>Bu sayfa için tarayıcıda JavaScript açık olmalı.</noscript>
+</main>
+<div id="surucu" class="alt kos" hidden>
+  <p id="kosYazi" role="status"></p>
+  <button id="tut" class="ana" type="button" data-basma="yok">Basılı tut, çalıştır</button>
+  <button id="stop" class="ikincil" type="button" data-basma="yok">STOP</button>
+</div>
+<div id="haber" class="haber" role="status" aria-live="polite"></div>
+<dialog id="onay" aria-labelledby="onayBas">
+  <h2 id="onayBas"></h2>
+  <p id="onayYazi"></p>
+  <div class="sira"><button id="onayYok" class="ikincil" type="button">Vazgeç</button><button id="onayVar" class="ana" type="button"></button></div>
+</dialog>
+<script type="module" src="/s/egitim.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+/* Zifyr pit ekranı (izle.html). Renkler ve ortak parçalar yetki.css'te. Telefon tek sütun, yatık telefon ve tablet iki sütun. */
+.izle main { width: min(100%, 1180px); min-height: 100dvh; margin: 0 auto; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 24px;
+  padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 132px) calc(env(safe-area-inset-left) + 20px); }
+.izle header { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+#durum { text-align: right; font-weight: 600; }
+#durum.uyari { color: var(--uyari); }
+.tur h1 { font-size: 1.15rem; line-height: 1.3; }
+.iri { color: var(--yazi); font-size: clamp(3.8rem, 21vw, 7.5rem); line-height: 1; font-weight: 600; letter-spacing: -.02em; margin: 6px 0 10px -.03em; }
+.ucl { margin: 16px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ucl div { display: grid; gap: 2px; } .ucl dt { color: var(--yazi2); } .ucl dd { margin: 0; font-size: 1.35rem; font-weight: 600; }
+.cizgiler { display: grid; gap: 28px; align-content: start; }
+.cizgi { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; align-items: baseline; }
+.cizgi h2 { color: var(--yazi2); font-weight: 400; }
+.cizgi output { font-size: 1.5rem; font-weight: 600; }
+.cizgi.uyari output { color: var(--uyari); }
+.cizgi svg { grid-column: 1 / -1; width: 100%; height: 72px; display: block; overflow: visible; }
+.cizgi p { grid-column: 1 / -1; font-size: .95rem; }
+.cizgi path { fill: none; stroke: var(--yazi); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cizgi line { stroke: var(--cizgi); stroke-width: 1; }
+.cizgi .uc { display: flex; justify-content: space-between; grid-column: 1 / -1; font-size: .9rem; color: var(--yazi2); }
+.yer { display: grid; gap: 8px; }
+.yer svg { width: min(100%, 320px); aspect-ratio: 1; background: var(--yuzey); }
+#iz { fill: none; stroke: var(--yazi2); stroke-width: 2; stroke-linejoin: round; } #nokta { fill: var(--kirmizi); }
+.izle footer { position: fixed; inset: auto 0 0; display: grid; justify-items: center; padding: 28px 20px calc(env(safe-area-inset-bottom) + 14px); background: linear-gradient(in oklch, transparent, var(--zemin) 34%); pointer-events: none; }
+.izle #motor { pointer-events: auto; touch-action: none; width: 92px; height: 92px; border-radius: 50%; background: var(--dolu); color: #fff; font-size: 1.35rem; font-weight: 700; box-shadow: 0 0 0 4px var(--zemin), 0 0 0 7px var(--kirmizi); }
+.izle [aria-busy=true] .iri { color: var(--yazi2); }
+.izle .kopuk .iri, .izle .kopuk output, .izle .kopuk dd { opacity: .45; }
+#bitti { position: fixed; inset: 0; z-index: 2; display: grid; align-content: center; gap: 10px; padding: 24px; background: var(--zemin); text-align: center; }
+@media (min-width: 720px) {
+  .izle main { grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 48px; }
+  .izle header { grid-column: 1 / -1; } .cizgiler { grid-area: 2 / 2 / 4 / 3; } .yer { grid-area: 3 / 1; align-content: start; }
+  .iri { font-size: clamp(3.8rem, 11vw, 7.5rem); }
+}

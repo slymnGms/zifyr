@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zifyr’e bağlan</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="/s/panel.webmanifest">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<link rel="apple-touch-icon" href="/s/gorsel/simge-192.png">
+<script type="module" src="/s/surus-tema.js"></script>
+<link rel="stylesheet" href="/s/yetki.css">
+</head>
+<body>
+<div class="sayfa">
+  <header class="ust"><span class="marka">Zifyr</span><button class="yalin" type="button" data-dil translate="no"><span lang="en">English</span><span lang="tr">Türkçe</span></button></header>
+  <main class="govde" id="govde" aria-live="polite">
+    <div class="iskelet" id="bekle" role="status" aria-label="Yükleniyor"></div>
+
+    <form class="govde" id="esles" hidden novalidate>
+      <h1 id="eBaslik">Zifyr’i telefonunla eşleştir</h1>
+      <ol class="adimlar">
+        <li>Burun kaputunu aç, altındaki düğmeye 2 saniye bas. Araç kilitlenir.</li>
+        <li>Düğmeye 2 saniye daha bas. Yanındaki ekranda 6 haneli kod çıkar.</li>
+        <li>Kodu buraya yaz.</li>
+      </ol>
+      <div>
+        <label for="kod">Ekrandaki kod</label>
+        <input class="kod" id="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="9" aria-describedby="hata">
+      </div>
+      <p class="hata" id="hata" role="alert" hidden></p>
+      <button class="ana" id="eGonder">Eşleştir</button>
+      <p id="eNot" hidden>Misafirsen kod gerekmez: araç sahibinden davet iste ve gelen kare kodu okut.</p>
+    </form>
+
+    <section class="govde" id="davet" hidden>
+      <h1 id="dBaslik">Zifyr’i sürmeye davetlisin</h1>
+      <p id="dMetin">Hesap açmana gerek yok. Süre, sürüş ekranı açılınca başlar. Aracı istediğin an STOP’la durdurabilirsin.</p>
+      <button class="ana" id="dBasla">Sürüş ekranını aç</button>
+    </section>
+
+    <section class="govde" id="olmadi" hidden>
+      <h1 id="oBaslik">Bu davet geçerli değil</h1>
+      <p id="oMetin"></p>
+      <button class="ana" id="oTekrar" hidden>Yeniden dene</button>
+      <a class="ikinci" href="/" id="oAna">Ana ekrana dön</a>
+    </section>
+  </main>
+</div>
+<noscript><p>Zifyr için tarayıcıda JavaScript açık olmalı.</p></noscript>
+<script type="module" src="/s/giris.js"></script>
+</body>
+</html>

@@ -4,13 +4,23 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#ifndef VIA_REZ           /* sinyale kapalı (255) alana delik açmanın bedeli; kart -DVIA_REZ= ile değiştirir */
+#define VIA_REZ 60
+#endif
+#ifndef NX                /* ızgara: kart eni ve boyu × 10 + 1; başka kart -DNX= -DNY= ile derler */
 #define NX 601
 #define NY 991
+#endif
+#ifndef INCE_R           /* en ince yolun ve deliğin yarıçapı, aralık: ince kurallı kart (modul/kicad PARK) -D ile değiştirir */
+#define INCE_R .10f
+#define DELIK_R .30f
+#define ARALIK .2f
+#endif
 #define N (NX*NY)
 #define L 4
 #define NC 5            /* 0: 0,2  1: 0,5  2: 1,0  3: 1,6 mm yol  4: geçiş deliği 0,6 */
-static const float YR[NC]={.10f,.25f,.50f,.80f,.30f};
-static float PAY=.2f;
+static const float YR[NC]={INCE_R,.25f,.50f,.80f,DELIK_R};
+static float PAY=ARALIK;
 static short *st[NC][L];            /* sabit engel: 0 boş, n yalnız n ağı geçebilir, -1 kimse */
 static unsigned char *dy[NC][L];    /* çizilmiş yolların şişirilmiş sayısı */
 static float *ge[L];                /* geçmiş çakışma */
@@ -54,7 +64,7 @@ static int ara(int n,int p,int w,int*bx){
       m*=1+ge[l][kk]; int mc=w>=2&&gecer(1,l,kk,n)?1:0;if(w>=2&&!mc)m*=6;if(dy[mc][l][kk])m*=1+pres*2; if(w&&(!gecer(w,l,kk,n)||dy[w][l][kk]))m*=1.8f;
       float v=g+m*(d<4?1.f:1.4142f);if(zmn[ss]!=dmg||v<D[ss]-1e-4f){zmn[ss]=dmg;D[ss]=v;on[ss]=s;it(v+HH(a,b),ss);}}
     if(!viaYok[k]&&kvia[k]!=hdmg&&gecer(4,0,k,n)&&gecer(4,1,k,n)&&gecer(4,2,k,n)&&gecer(4,3,k,n)){float m=vb*(1+ge[0][k]+ge[1][k]+ge[2][k]+ge[3][k]);int c=dy[4][0][k]+dy[4][1][k]+dy[4][2][k]+dy[4][3][k];if(c)m*=1+pres*3;
-      for(int z=0;z<4;z++)if(rez[z][k]&&rez[z][k]!=n)m+=rezK[z][k]==255&&z!=1?60:6;
+      for(int z=0;z<4;z++)if(rez[z][k]&&rez[z][k]!=n)m+=rezK[z][k]==255&&z!=1?VIA_REZ:6;
       if(w>=2&&A[n].h==3){int es=0;static const int ex[8]={7,-7,0,0,9,-9,0,0},ey[8]={0,0,7,-7,0,0,9,-9};for(int d=0;d<8&&!es;d++){int a=i+ex[d],b=j+ey[d];if(a<9||b<9||a>=NX-9||b>=NY-9)continue;int q=b*NX+a;es=!viaYok[q];for(int z=0;z<4&&es;z++)es=gecer(4,z,q,n)&&!dy[4][z][q];}if(!es)m+=45;} /* eş deliğe yer yok */
       for(int z=0;z<4;z++)if(z!=l){int ss=z*N+k;if(kpl[ss]==dmg||!gecer(0,z,k,n))continue;float v=g+m;if(zmn[ss]!=dmg||v<D[ss]-1e-4f){zmn[ss]=dmg;D[ss]=v;on[ss]=s;it(v+HH(i,j),ss);}}}}
   return bul;}
@@ -103,7 +113,7 @@ int main(int ac,char**av){
       for(int c=0;c<NC;c++)for(int l=0;l<L;l++)if((p.k>>l&1))dikd(c,l,p.x0,p.y0,p.x1,p.y1,YR[c]+PAY+.003f,p.net);
       for(int j=(int)floorf((p.y0-.35f)*10);j<=(int)ceilf((p.y1+.35f)*10);j++)for(int i=(int)floorf((p.x0-.35f)*10);i<=(int)ceilf((p.x1+.35f)*10);i++)if(i>=0&&j>=0&&i<NX&&j<NY){float x=i*.1f,y=j*.1f,ddx=fmaxf(fmaxf(p.x0-x,x-p.x1),0),ddy=fmaxf(fmaxf(p.y0-y,y-p.y1),0);if(ddx*ddx+ddy*ddy<.35f*.35f)viaYok[j*NX+i]=1;}}
     else if(!strcmp(t,"YASAK")){int k;float x0,y0,x1,y1,r;fscanf(f,"%d %f %f %f %f %f",&k,&x0,&y0,&x1,&y1,&r);for(int c=0;c<NC;c++)for(int l=0;l<L;l++)if(k>>l&1)dikd(c,l,x0,y0,x1,y1,YR[c]+r,-1);}
-    else if(!strcmp(t,"KENAR")){float r;fscanf(f,"%f",&r);for(int c=0;c<NC;c++)for(int l=0;l<L;l++)for(int k=0;k<N;k++){float x=(k%NX)*.1f,y=(k/NX)*.1f,q=YR[c]+r;if(x<q||y<q||x>60-q||y>99-q)st[c][l][k]=-1;}}
+    else if(!strcmp(t,"KENAR")){float r;fscanf(f,"%f",&r);for(int c=0;c<NC;c++)for(int l=0;l<L;l++)for(int k=0;k<N;k++){float x=(k%NX)*.1f,y=(k/NX)*.1f,q=YR[c]+r;if(x<q||y<q||x>(NX-1)/10.f-q||y>(NY-1)/10.f-q)st[c][l][k]=-1;}}
     else if(!strcmp(t,"REZ")){int n,l,k;float x0,y0,x1,y1;fscanf(f,"%d %d %d %f %f %f %f",&n,&l,&k,&x0,&y0,&x1,&y1);for(int j=(int)(y0*10);j<=y1*10;j++)for(int i=(int)(x0*10);i<=x1*10;i++)if(i<NX&&j<NY){rez[l][j*NX+i]=n;rezK[l][j*NX+i]=k;}}
     else if(!strcmp(t,"DUZ")){int n,l;float x0,y0,x1,y1;fscanf(f,"%d %d %f %f %f %f",&n,&l,&x0,&y0,&x1,&y1);for(int j=(int)ceilf(y0*10);j<=y1*10;j++)for(int i=(int)ceilf(x0*10);i<=x1*10;i++)if(i<NX&&j<NY)duz[l][j*NX+i]=n;}
   }

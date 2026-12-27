@@ -2,6 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -58,10 +60,8 @@
   .spacer { flex: 1; }
   .modes { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; pointer-events: auto; }
   .modes:empty { display: none; }
-  .modes button { display: inline-grid; place-items: center; min-height: 38px; min-width: 62px; padding: 0 12px; border: 0; border-radius: 9px;
+  .modes button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; min-width: 62px; padding: 0 12px; border: 0; border-radius: 9px;
     background: transparent; color: var(--text-2); font: 500 13px/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
-  .modes button::after { content: attr(data-text); font-weight: 700; visibility: hidden; grid-area: 1/1; }
-  .modes button span { grid-area: 1/1; }
   .modes button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 
   /* Sol küme: hız + vites, batarya */
@@ -120,7 +120,6 @@
   .btn { min-height: 46px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--border);
     background: var(--glass); backdrop-filter: blur(12px); color: var(--text); font: 600 13px/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer;
     transition: scale 150ms var(--ease), background-color 150ms var(--ease); touch-action: manipulation; }
-  .btn:active { scale: 0.97; }
   .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
   .btn.lock { border-color: oklch(0.7 0.19 25 / .7); }
   .btn.lock[aria-pressed="true"] { background: var(--danger); color: oklch(0.98 0 0); }
@@ -167,7 +166,6 @@
   .seg button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-2); font: 600 13px/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
   .seg button[aria-checked="true"] { color: var(--text); background: oklch(1 0 0 / 0.08); border-color: oklch(1 0 0 / 0.3); }
   .seg.pre button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
-  .seg button:active, .x:active { scale: .97; }
   .note { font-size: 12px; color: var(--text-2); margin: 0; }
   .trow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 14px; }
   .trow small { display: block; font-size: 12px; color: var(--text-3); }
@@ -202,7 +200,6 @@
   button.chip { position: relative; pointer-events: auto; cursor: pointer; font: 400 13px/1.35 ui-sans-serif, system-ui, -apple-system, sans-serif;
     transition: scale 150ms var(--ease); touch-action: manipulation; }
   button.chip::before { content: ''; position: absolute; inset: -7px 0; }      /* dokunma alanı 44 px */
-  button.chip:active { scale: 0.97; }
   .chip.warn .dot { background: var(--warn); }
   .zlist, .dlist { list-style: none; margin: 0; padding: 0; display: grid; }
   .zlist { gap: 2px; }
@@ -298,7 +295,7 @@
   <div class="top" role="status">
     <a class="chip" href="/" style="color:inherit;text-decoration:none">Yeni panel</a>
     <span class="chip" id="connChip"><span class="dot"></span><span id="connText">Bağlantı yok</span></span>
-    <div class="modes card" id="modes" role="group" aria-label="Sürüş modu"></div>
+    <div class="modes card" id="modes" role="group" aria-label="En yüksek hız"></div>
     <span class="chip" id="pwrChip" hidden></span>
     <span class="chip num" id="sonar" hidden>Asistan <b id="sonarV">—</b></span>
     <span class="chip warn" id="noteChip" role="status" hidden></span>
@@ -312,7 +309,7 @@
 
   <div class="park card" id="parkBox" hidden aria-live="polite">
     <span class="k">En yakın engel</span>
-    <span class="d" id="parkD">—</span>
+    <span class="d" id="parkD" data-baglam="yol">—</span>
     <span class="k" id="parkNote">park sensörlerinden</span>
   </div>
 
@@ -410,7 +407,7 @@
         <div class="trow" id="zFlapRow" hidden><span>Şarj kapağı<small id="zFlapNote">Fiş takılıyken kapanmaz</small></span><button class="sw" id="zFlap" role="switch" aria-checked="false" aria-label="Şarj kapağı"></button></div>
       </div>
       <div class="fld"><span class="fl" id="zDtcLbl">Arıza kodları</span><ul class="dlist" id="zDtc" aria-labelledby="zDtcLbl"></ul><p class="note" id="zNone">Etkin arıza kodu yok.</p></div>
-      <div class="trow"><span>Servis modu<small>Gaz kilitlenir; direksiyon, kapaklar ve eklentiler denenebilir</small></span><button class="sw" id="zService" role="switch" aria-checked="false" aria-label="Servis modu"></button></div>
+      <div class="trow"><span>Bakım modu<small>Gaz kilitlenir; direksiyon, kapaklar ve eklentiler denenebilir</small></span><button class="sw" id="zService" role="switch" aria-checked="false" aria-label="Servis modu"></button></div>
       <div class="acts"><button class="btn" id="zPlug" hidden>Fişi tak (simülasyon)</button><button class="btn go" id="zEstop" hidden>Acil durdurmayı kaldır</button><button class="btn" id="zClear">Kayıtlı kodları sil</button></div>
     </div>
   </dialog>
@@ -721,13 +718,16 @@
     };
     ws.onmessage = (ev) => {
       const d = JSON.parse(ev.data);
-      if (d.type === 'hello') { S.hello = d; $('soundBtn').hidden = !opt('ses'); buildModes(d.modes); buildRadar(d.sonars || []); setView(); ledHello(d); }
+      if (d.type === 'hello') { S.hello = d; $('soundBtn').hidden = !opt('ses'); buildModes(d.modes, d.modeKmh); buildRadar(d.sonars || []); setView(); ledHello(d); }
       else if (d.type === 'leds') { L.st = d.state; syncLed(); }
-      else if (d.type === 'telemetry') telemetry(d);
+      else if (d.type === 'telemetry') { S.tel = d; telemetry(d); }
       else if (d.type === 'track') S.track = d.pts || [];
       else if (d.type === 'pong') $('ping').textContent = `${Math.round(performance.now() - d.id)} ms`;
     };
   }
+  // İstenen durum açıkça yollanır: geç kalan ikinci dokunuş kilidi ya da gücü geri çevirmez
+  const kilitle = () => { if (S.tel) send({ type: 'lock', on: !S.tel.locked }); };
+  const gucle = () => { if (S.tel) send({ type: 'power', on: !['on', 'boot'].includes(S.tel.power.state) }); };
   function setConn(on) {
     document.body.classList.toggle('nolink', !on);
     $('btns').inert = $('modes').inert = !on;
@@ -760,8 +760,10 @@
     $('nvTitle').textContent = 'Görüntü kesildi'; $('nvText').textContent = 'Sürüş devam ediyor. Kamera kablosunu kontrol et.';
   };
 
-  function buildModes(names) {
-    $('modes').innerHTML = names.map((n, i) => `<button data-i="${i}" data-text="${n}" aria-pressed="false"><span>${n}</span></button>`).join('');
+  /* Sürüş ekranındaki gibi: bir, iki, üç ok ve o modun en yüksek hızı (ölçülmediyse yalnız oklar) */
+  function buildModes(names, kmh) {
+    const ok = (n) => `<svg aria-hidden="true" width="${4 + 7 * n}" height="13" viewBox="0 0 ${4 + 7 * n} 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="${[...Array(n).keys()].map((i) => `M${1.5 + 7 * i} 1.5L${6.5 + 7 * i} 6.5L${1.5 + 7 * i} 11.5`).join('')}"/></svg>`;
+    $('modes').innerHTML = names.map((n, i) => { const ad = kmh ? `${n}, en çok ${kmh[i]} km/sa` : n; return `<button data-i="${i}" aria-label="${ad}" title="${ad}" aria-pressed="false">${ok(i + 1)}${kmh ? kmh[i] : ''}</button>`; }).join('');
   }
   $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) send({ type: 'mode', index: +b.dataset.i }); });
 
@@ -792,9 +794,9 @@
     const st = $('zStat');
     st.className = `lstat${z.lock.length ? ' hold' : ''}`;
     st.replaceChildren(...(z.lock.length ? [el('b', '', 'Sürüş kilitli'), `: ${z.lock.join(', ')}`]
-      : [el('b', '', d.service ? 'Servis modu' : 'Sürüş serbest'), ` · veri yolu yükü %${z.load}${z.led_ceiling < 100 ? ` · ışık tavanı %${z.led_ceiling}` : ''}`]));
+      : [el('b', '', d.service ? 'Bakım modu' : 'Sürüş serbest'), ` · veri yolu yükü %${z.load}${z.led_ceiling < 100 ? ` · ışık tavanı %${z.led_ceiling}` : ''}`]));
     $('zFix').hidden = z.ok;
-    if (!z.ok) $('zFixText').textContent = z.kopru ? 'ANA KART USB’de görünmüyor: kabloyu ve beslemesini kontrol et.' : 'Pi’de CAN arayüzünü aç: sudo ip link set can0 up type can bitrate 500000';
+    if (!z.ok) $('zFixText').textContent = z.hat === 'uart' ? z.error : z.kopru ? 'ANA KART USB’de görünmüyor: kabloyu ve beslemesini kontrol et.' : 'Pi’de CAN arayüzünü aç: sudo ip link set can0 up type can bitrate 500000';
     $('zList').replaceChildren(...z.zones.map((c) => {
       const li = el('li', c.online ? '' : 'off'), name = el('span', 'zn');
       name.append(el('b', '', c.name), el('span', '', ` · ${c.online ? c.state : 'yanıt vermiyor'}`));
@@ -865,6 +867,8 @@
     $('pwrBtn').disabled = false;
     $('pwrBtn').dataset.st = pw.state;
     $('pwrBtn').textContent = pw.action;
+    // Açık araç basılı tutunca kapanır, açmak tek dokunuş (basma.js)
+    if (['on', 'boot'].includes(pw.state)) { $('pwrBtn').dataset.basili = 800; $('pwrBtn').dataset.basiliSoz = 'Kapatmak için basılı tut'; } else delete $('pwrBtn').dataset.basili;
     $('pwrChip').hidden = pw.state === 'on';
     $('pwrChip').textContent = pw.text;
     $('noteChip').hidden = !d.notice;
@@ -949,9 +953,9 @@
       if (e.code === 'KeyL') send({ type: 'head' });
       if (e.code === 'KeyY') send({ type: 'assist' });
       if (e.code === 'KeyM' && opt('ses')) send({ type: 'sound' });
-      if (e.code === 'KeyK') send({ type: 'lock' });
+      if (e.code === 'KeyK') kilitle();
       if (e.code === 'KeyP') send({ type: 'park' });
-      if (e.code === 'Enter' && !e.target.closest?.('button, input, select')) send({ type: 'power' });
+      if (e.code === 'Enter' && !e.target.closest?.('button, input, select')) gucle();
       const m = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code);
       if (m >= 0) send({ type: 'mode', index: m });
     }
@@ -960,9 +964,16 @@
   });
   addEventListener('keyup', (e) => S.keys.delete(e.code));
   addEventListener('blur', () => S.keys.clear());
-  for (const [id, type] of [['headBtn', 'head'], ['assistBtn', 'assist'], ['soundBtn', 'sound'], ['lockBtn', 'lock'], ['parkBtn', 'park']])
+  for (const [id, type] of [['headBtn', 'head'], ['assistBtn', 'assist'], ['soundBtn', 'sound'], ['parkBtn', 'park']])
     $(id).addEventListener('click', () => send({ type }));
-  $('pwrBtn').addEventListener('click', () => send({ type: 'power' }));
+  // Durdurmak ilk dokunuşta, gecikmesiz: parmağın kalkışı beklenmez. Kilidi açmak ayrı bir dokunuştur (tests/test_stop.py)
+  let durdu = false, kapatirken = false;
+  const durdur = () => send({ type: 'lock', on: true });
+  $('lockBtn').addEventListener('pointerdown', (e) => { durdu = !e.button && !S.tel?.locked; if (durdu) durdur(); });
+  $('lockBtn').addEventListener('click', () => { if (durdu) { durdu = false; return; } kilitle(); });
+  $('pwrBtn').addEventListener('pointerdown', (e) => { if (!e.button && $('pwrBtn').dataset.basili && !S.tel?.locked) { kapatirken = true; durdur(); } });
+  $('pwrBtn').addEventListener('click', () => { if ($('pwrBtn').dataset.basili) return; gucle(); if (kapatirken) { kapatirken = false; send({ type: 'lock', on: false }); } });
+  $('pwrBtn').addEventListener('tutuldu', () => gucle());
   const boostBtn = $('boostBtn');
   const setBoost = (on) => { S.boostHeld = on; boostBtn.setAttribute('aria-pressed', on); };
   boostBtn.addEventListener('pointerdown', (e) => { boostBtn.setPointerCapture(e.pointerId); setBoost(true); });
@@ -994,11 +1005,11 @@
     const dz = (v) => (Math.abs(v) < 0.12 ? 0 : (v - Math.sign(v) * 0.12) / 0.88);
     const b = (i) => p.buttons[i]?.value ?? 0;
     if (edge(p, 0)) send({ type: 'head' });
-    if (edge(p, 1)) send({ type: 'lock' });
+    if (edge(p, 1)) kilitle();
     if (edge(p, 2) && opt('ses')) send({ type: 'sound' });
     if (edge(p, 3)) send({ type: 'assist' });
     if (edge(p, 8)) send({ type: 'park' });
-    if (edge(p, 9)) send({ type: 'power' });
+    if (edge(p, 9)) gucle();
     if (edge(p, 12)) send({ type: 'mode', delta: 1 });
     if (edge(p, 13)) send({ type: 'mode', delta: -1 });
     const trig = b(7) - b(6), stick = -dz(p.axes[1] ?? 0);

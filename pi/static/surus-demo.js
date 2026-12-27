@@ -1,6 +1,8 @@
 /* Zifyr sürüş uygulaması, deneme aracı: test alanındaki engeller, sürüş fiziği, 12 park sensörü ve yol asistanı.
    Ekran çizmez (çizim: surus-alan.js). Birim metre ve saniye; x sol, z ileri; yön 0 iken burun +z. */
-export const ARAC = { dingil: 0.329, burun: 0.2905, kuyruk: 0.2485, en: 0.163, aks: 0.1645 };
+import { aci, KAM, OLCU, YANKAM } from './surus-yol.js';
+/* Ölçü tek yerde: surus-yol.js OLCU (config.json → geometry). burun ve aks aracın ortasından; kuyruk yüzgeç uçlarını saymaz */
+export const ARAC = { dingil: OLCU.wheelbase_m, burun: OLCU.front_m - OLCU.wheelbase_m / 2, kuyruk: 0.2485, en: OLCU.body_half_m, aks: OLCU.wheelbase_m / 2 };
 export const SENSOR = [   // sıra: F1–F4, SFL, SRL, SRR, SFR, R1–R4 (f ileri, r sağ, arka akstan; a derece, + sağa)
   [0.408, -0.126, -35], [0.449, -0.049, -15], [0.449, 0.049, 15], [0.408, 0.126, 35], [0.233, -0.134, -82], [0.12, -0.133, -105],
   [0.12, 0.133, 105], [0.233, 0.134, 82], [-0.072, -0.132, -152.3], [-0.077, -0.07, -170], [-0.077, 0.07, 170], [-0.072, 0.132, 152.3]];
@@ -45,6 +47,51 @@ function isin(ox, oz, dx, dz) {
   return en;
 }
 
+/* Arkadan gelen araç (dikiz-ayna.md): aracın geçtiği izi sürer, bu yüzden hiçbir engele girmez. Ara sıra yaklaşır, bekler, geride kalır.
+   Hiç değmez: araç durursa en az 0,9 m geride durur, geri gelirse o da izinden geri çekilir. */
+const YAKIN = 0.9, UZAK = 5.5;
+export class Izleyen {
+  constructor() { this.basla(); }
+  basla() { Object.assign(this, { iz: [], ara: 0, hiz: 0, v: 0, var_: false, faz: 0, t: 6, x: 0, z: 0, yon: 0 }); }
+  adim(dt, A) {
+    const L = this.iz, s = L.at(-1);
+    if (!s || Math.hypot(A.x - s.x, A.z - s.z) > 0.05) {
+      if (s && A.v < 0) { while (L.length && (L.at(-1).x - A.x) * Math.sin(A.yon) + (L.at(-1).z - A.z) * Math.cos(A.yon) > -0.05) L.pop(); if (!L.length) this.var_ = false; } else { L.push({ x: A.x, z: A.z, yon: A.yon, m: (s?.m || 0) + (s ? Math.hypot(A.x - s.x, A.z - s.z) : 0) }); if (L.length > 160) L.shift(); }
+    }
+    const uc = L.at(-1), boy = uc ? uc.m - L[0].m : 0; if (!uc) return;
+    if (!this.var_) { this.t -= A.v > 0.3 ? dt : 0; if (this.t <= 0 && boy > UZAK + 0.3) Object.assign(this, { var_: true, faz: 0, ara: UZAK, hiz: 0, tur: (this.tur || 0) + 1 }); else return; }
+    const kapa = this.faz === 0 ? (this.tur % 2 ? 0.8 : 1.9) : this.faz === 1 ? 0 : -1.1;      // önce sakin, ikinci gelişinde hızlı
+    const onceki = this.ara; let v = Math.max(0, A.v) + kapa;
+    if (A.v < 0.1 && this.faz === 2) v = 0;
+    if (this.ara < YAKIN + 0.5 && kapa > 0) v = Math.min(v, Math.max(0, A.v) + kapa * Math.max(0, (this.ara - YAKIN) / 0.5));
+    this.v += Math.max(-4 * dt, Math.min(3 * dt, Math.max(0, v) - this.v));
+    this.ara = Math.max(YAKIN, this.ara + (A.v - this.v) * dt); if (A.v < 0) this.ara = Math.max(YAKIN, onceki);
+    this.hiz = this.hiz + ((onceki - this.ara) / dt - this.hiz) * Math.min(1, dt / 0.2);
+    if (this.faz === 0 && this.ara < YAKIN + 0.06) { this.faz = 1; this.t = 4; } else if (this.faz === 1 && (this.t -= dt) <= 0) this.faz = 2;
+    if (this.ara > boy || (this.faz === 2 && this.ara > UZAK)) { this.var_ = false; this.t = 9; return; }
+    let i = L.length - 1; while (i > 0 && uc.m - L[i].m < this.ara) i--;
+    const q = L[i], fark = Math.atan2(Math.sin(q.yon - this.yon), Math.cos(q.yon - this.yon)); if (!this.x && !this.z) Object.assign(this, { x: q.x, z: q.z, yon: q.yon });
+    const n = Math.hypot(q.x - this.x, q.z - this.z) > 1 ? 1 : 1 - Math.exp(-14 * dt); this.x += (q.x - this.x) * n; this.z += (q.z - this.z) * n; this.yon += fark * n;
+  }
+  /* pi/arka_goz.py ozet() biçiminde: aynada göründüğü yer (0…1), yaklaşma, sensör menzilindeyse uzaklık */
+  gor(A) {
+    for (const ayna of this.var_ ? ['arka', 'sol', 'sag'] : []) { const q = this.bak(A, ayna); if (q) return { n: [q] }; }      // önce ortadaki ayna; onun göremediği köşede yan ayna
+    return { n: [] };
+  }
+  bak(A, ayna) {
+    const yanda = { sol: 1, sag: -1 }[ayna] || 0, K = yanda ? YANKAM : KAM.arka, f = 0.5 / Math.tan(K.fov * Math.PI / 360), e = K.egim * Math.PI / 180, a = A.yon - (K.yon || 0) * yanda * Math.PI / 180, s = Math.sin(a), c = Math.cos(a), S = Math.sin(A.yon), C = Math.cos(A.yon), kx = A.x + S * K.z + C * (K.x || 0) * yanda, kz = A.z + C * K.z - S * (K.x || 0) * yanda;
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+    for (const [u, y, h] of [-1, 1].flatMap((y) => [[ARAC.burun, y, 0], [ARAC.burun, y, 0.13], [-ARAC.kuyruk, y, 0.17]])) {
+      const px = this.x + Math.sin(this.yon) * u + Math.cos(this.yon) * y * ARAC.en - kx, pz = this.z + Math.cos(this.yon) * u - Math.sin(this.yon) * y * ARAC.en - kz;
+      const ile = -(px * s + pz * c), sag = -(px * c - pz * s), der = ile * Math.cos(e) + (K.y - h) * Math.sin(e), asa = (K.y - h) * Math.cos(e) - ile * Math.sin(e); if (der < 0.05) return null;
+      const X = 0.5 + f * sag / der, Y = 0.5 + f * asa / der * 16 / 9; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y);
+    }
+    if (x1 < 0.02 || x0 > 0.98) return null;
+    x0 = Math.max(0, x0); x1 = Math.min(1, x1); const o = (x0 + x1) / 2, bos = Math.max(0.05, this.ara - ARAC.burun - ARAC.kuyruk), yak = this.hiz > 0.25;
+    return { no: this.tur, tur: 'arac', ayna, yer: yanda ? ayna : o < 0.38 ? 'sol' : o > 0.62 ? 'sag' : 'arka', k: [x0, y0, x1 - x0, y1 - y0], yak, hizli: yak && bos / this.hiz < 2, d: bos < MENZIL ? Math.round(bos * 10) / 10 : null };
+  }
+}
+
 export class DenemeAraci {
   constructor() { this.basla(); }
   basla() { Object.assign(this, { x: 0, z: -16.4, yon: 0, v: 0, direk: 0, teker: 0, uz: Array(12).fill(null), dilim: 0, yol: null, sarsinti: 0, frende: false, olay: null }); this.olc(); this.olc(); this.olc(); }
@@ -70,19 +117,24 @@ export class DenemeAraci {
     }
     return null;
   }
-  adim(dt, g, d, ust, asistan) {
+  /* kr: sürüş karakteri (pi/karakter.py tablosu); burada da yalnız azaltır */
+  adim(dt, g, d, ust, asistan, kr = {}) {
     dt = Math.min(dt, 0.05);
+    const tam = Math.abs(g) >= 0.9 && g * this.v < 0, yumusak = Math.min(2.2, 2.2 * (kr.soft ?? 1.5) / 1.5), pay = Math.max(0.18, 0.18 + (kr.stop ?? 0.25) - 0.25);
+    if (!tam) g = Math.sign(g) * Math.abs(g) ** (kr.egri ?? 1);
+    const krUst = kr.ust ? kr.ust / 3.6 : 99; this.krUst = ust ? Math.max(krUst, Math.min(this.krUst ?? 99, Math.max(ust, Math.abs(this.v))) - 2 * dt) : krUst; ust = Math.min(ust, this.krUst);
     let hedef = g >= 0 ? g * ust : g * Math.min(ust, 3.42);
     const yon = this.v > 0.05 ? 1 : this.v < -0.05 ? -1 : hedef < 0 ? -1 : 1;
     this.yol = this.yolda(yon); this.frende = false;
     if (asistan && this.yol !== null) {
-      const izin = Math.sqrt(2 * 2.2 * Math.max(0, this.yol - 0.18));
+      const izin = Math.sqrt(2 * yumusak * Math.max(0, this.yol - pay));
       if (Math.abs(hedef) > izin && Math.sign(hedef) === yon) { hedef = yon * izin; this.frende = true; if (izin < 0.05 && Math.abs(this.v) > 0.03) this.soyle('Asistan durdurdu'); }
     }
-    const fark = hedef - this.v, frenle = Math.abs(hedef) < Math.abs(this.v) || hedef * this.v < 0, iv = (frenle ? (Math.abs(g) > 0.05 || this.frende ? 7 : 2.4) : 2.6) * dt;
+    const fark = hedef - this.v, frenle = Math.abs(hedef) < Math.abs(this.v) || hedef * this.v < 0, iv = (frenle ? (Math.abs(g) > 0.05 || this.frende ? 7 : 2.4) : Math.min(2.6, kr.kalkis ?? 99)) * dt;
     this.v += Math.max(-iv, Math.min(iv, fark)); if (Math.abs(this.v) < 0.02 && !hedef) this.v = 0;
-    const dh = Math.sign(d) * Math.abs(d) ** 1.4 * 24 * D * (1 - 0.35 * Math.min(1, Math.abs(this.v) / 5));
-    this.direk += Math.max(-3.2 * dt, Math.min(3.2 * dt, dh - this.direk));
+    const dh = aci(d, 0.35) * 24 * D * (1 - 0.35 * Math.min(1, Math.abs(this.v) / 5));
+    const dr = (Math.abs(dh) > Math.abs(this.direk) ? Math.min(3.2, (kr.direk ?? 99) * 24 * D) : 3.2) * dt;
+    this.direk += Math.max(-dr, Math.min(dr, dh - this.direk));
     let kp = Math.tan(this.direk) / ARAC.dingil; const tut = 8.5 / Math.max(0.01, this.v * this.v); kp = Math.max(-tut, Math.min(tut, kp));
     const ny = this.yon - kp * this.v * dt, nx = this.x + Math.sin(ny) * this.v * dt, nz = this.z + Math.cos(ny) * this.v * dt;
     const s = Math.sin(ny), c = Math.cos(ny), uc = this.v >= 0 ? ARAC.burun : -ARAC.kuyruk;

@@ -13,6 +13,8 @@
 #include "ekran.h"
 #include "led_akis.h"
 #include "park.h"
+#include "radyo.h"
+#include "sade.h"
 #include "servo.h"
 #include "termal.h"
 
@@ -69,7 +71,7 @@ class Zone {
       case ID_PAIR:
         if (f.len < 4) break;
         if (d[3] == PAIR_FORGET) { paired_ = false; next_hello_ = now; hb_now_ = true; break; }   // Pi (yeniden) başladı: tanış
-        if (d[3] == 0 && d[0] == PROTO_MAJOR) { paired_ = true; session_ = d[2]; setOptions(f.len >= 5 ? d[4] : 0); }
+        if (d[3] == 0 && d[0] == PROTO_MAJOR) { if (!paired_) pair_ms_ = now; paired_ = true; session_ = d[2]; setOptions(f.len >= 5 ? d[4] : 0); dusme_on_ = f.len >= 6 && (d[5] & OPT2_DUSME) && zone_ != N_M; }
         else paired_ = false;
         dtcs_.update(!paired_, DTC_PROTO, SEV_CRIT, (int16_t)((d[0] << 8) | d[1]), now);
         hb_now_ = true;
@@ -86,6 +88,10 @@ class Zone {
       case ID_LED_FX:
         if (f.len >= 6) { fx_.type = d[0]; fx_.r = d[1]; fx_.g = d[2]; fx_.b = d[3]; fx_.speed = d[4]; fx_.arg = d[5]; }
         break;
+      case ID_RADYO_CFG: radyo_.ayar(d, f.len); break;
+      case ID_RADYO_YAY: if (state_ == ZS_RUN) radyo_.yay(d, f.len); break;
+      case ID_ISIK_CFG: sade_.ayar(d, f.len); break;
+      case ID_ISIK_CMD: if (state_ == ZS_RUN) sade_.komut(d, f.len, now); break;
       case ID_SERVO_CMD:
         if (f.len < 4 || d[0] >= MAX_SERVOS || !servoOn(d[0]) || !(state_ == ZS_RUN || state_ == ZS_SERVICE)) break;
         if (f.len >= 6) {                         // zaman damgası: bayat komut uygulanmaz
@@ -153,6 +159,18 @@ class Zone {
     known &= all;
     if (p != panel_present_ || known != panel_known_) { panel_present_ = p; panel_known_ = known; next_panel_ = last_step_; }
   }
+  // Kit tanıma pedleri (yalnız arka kartın baskılı devresi, pinler.h PIN_KIT0/1). bits: bit 0 = A, bit 1 = B, kapalı anahtar = 1.
+  // known = false: bu kartta ped yok, kit bildirilmez. Okuma KIT_KARAR_MS aynı kalınca kabul edilir; o ana kadar eski değer geçerlidir.
+  void setKit(uint8_t bits, bool known) {
+    bits &= 3;
+    if (!known) { if (kit_ok_) next_panel_ = last_step_; kit_ok_ = kit_aday_var_ = false; kit_ = KIT_YOK; return; }
+    if (!kit_aday_var_ || bits != kit_aday_) { kit_aday_ = bits; kit_aday_var_ = true; kit_since_ = last_step_; return; }
+    if ((uint32_t)(last_step_ - kit_since_) < KIT_KARAR_MS) return;
+    if (!kit_ok_ || kit_ != bits) { kit_ = bits; kit_ok_ = true; next_panel_ = last_step_; }
+  }
+  bool kitKnown() const { return kit_ok_; }
+  uint8_t kit() const { return kit_; }
+  void setParkVar(bool var) { park_var_ = var; }                          // ilk deneme: sensör hiç takılmadı (arıza değil, "takılı değil")
   // Park sensörleri: dilim başında ateşlenecek kanallar (bir kez okunur), darbe türü, kaydırma, dinleme süresi; sonuç parkEcho ile
   uint8_t popParkFire() { uint8_t m = park_fire_; park_fire_ = 0; return m; }
   bool parkShortPulse() const { return park_.shortPulse(); }
@@ -160,6 +178,9 @@ class Zone {
   uint16_t parkListenUs() const { return park_.listenUs(); }
   uint16_t parkParam(uint8_t i) const { return i < 2 ? park_param_[i] : 0; }
   void parkEcho(uint8_t ch, uint32_t echo_us, uint32_t ring_us) { park_.onEcho(ch, echo_us, ring_us); }
+  // Düşme sensörü (aşağı bakan, I2C): kart her ölçümde çağırır. mm < 0: yankı yok (boşluk). DUSME_ESKI_MS boyunca çağrılmazsa "arıza".
+  bool dusmeOn() const { return dusme_on_; }
+  void setDusme(int32_t mm, uint32_t now) { dusme_ = mm < 0 || mm > 2 * PD_MAX ? PD_NONE : (uint16_t)(mm / 2); dusme_at_ = now; dusme_var_ = true; }
   void setCanErrors(bool bus_off, uint8_t err) { can_bus_off_ = bus_off; can_err_ = err; }
 
   // ---- Periyodik adım (≥ 100 Hz) -----------------------------------------
@@ -168,12 +189,22 @@ class Zone {
     last_step_ = now;
     if (dt > 200) dt = 200;
 
+    radyo_.step(now);
+    if (const uint8_t neden = radyo_.dur()) {        // cepteki STOP düğmesi: Pi'yi beklemeden, nedeni sürdükçe yinelenir (radyo.h)
+      if (!estop_ || (int32_t)(now - next_estop_) >= 0) {
+        next_estop_ = now + 200;
+        const uint8_t e[2] = {neden, 0};
+        push(ID_ESTOP + zone_, e, 2);
+      }
+      estop_ = true;
+    }
+
     const bool fresh = pi_seen_ && now - pi_hb_ms_ <= PI_TIMEOUT_MS;
     ZoneState st = estop_ ? ZS_ESTOP : blackout_ ? ZS_BLACKOUT : !paired_ ? ZS_WAIT
                  : (!fresh || forced_safe_) ? ZS_SAFE : service_ ? ZS_SERVICE : ZS_RUN;
     if (st != state_) {
       const bool live = st == ZS_RUN || st == ZS_SERVICE;
-      if (st == ZS_RUN) { leds_.requestKey(); stream_valid_ = false; }
+      if (st == ZS_RUN) { leds_.requestKey(); stream_valid_ = false; sade_.basla(now); }
       if (!live) { fx_ = Fx(); out_val_[OUT_LASER] = 0; ir_shot_ = 0; fan_.setOverride(0); out_val_[OUT_FAN] = 0; }
       state_ = st;
       hb_now_ = true;
@@ -186,7 +217,9 @@ class Zone {
     parking(now, live);
     panels(now);
 
-    dtcs_.update(!fresh && !blackout_ && (paired_ || now - boot_ms_ > 5000), DTC_PI_SILENT, SEV_CRIT, 0, now);
+    // Pi önce eşleşme, sonra kalp atışı yollar: yeni açılan kart ilk atışı da PI_TIMEOUT_MS bekler, o ana kadar SAFE'te kalır ama arıza yazmaz
+    const bool sessiz = !fresh && (paired_ ? pi_seen_ || now - pair_ms_ > PI_TIMEOUT_MS : now - boot_ms_ > 5000);
+    dtcs_.update(sessiz && !blackout_, DTC_PI_SILENT, SEV_CRIT, 0, now);
     dtcs_.update(can_bus_off_ || (can_err_ >= 128 && fresh), DTC_CAN_ERR, SEV_WARN, can_err_, now);
 
     uint8_t lock = (uint8_t)((in_[IN_NOSE_HOOD] ? LK_NOSE_HOOD : 0) |
@@ -198,6 +231,7 @@ class Zone {
       if (out_until_[o] && (int32_t)(now - out_until_[o]) >= 0) { out_val_[o] = 0; out_until_[o] = 0; if (o == OUT_FAN) fan_.setOverride(0); }
 
     render(now);
+    sade_.step(ledModeOf(), fx_, now);
     if (zone_ == N_R && (int32_t)(now - next_ring_) >= 0) {
       next_ring_ = now + 33;
       uint8_t tmp[3 * RING_PX];
@@ -230,7 +264,7 @@ class Zone {
   bool driveEnable() const { return zone_ == N_M && live() && drive_gate_; }   // DRIVE_EN durumu (Pi'ye bayrak olarak gider)
   uint8_t output(uint8_t o) const { return o < OUT_COUNT ? out_val_[o] : 0; }
   uint16_t popIrShot() { uint16_t s = ir_shot_; ir_shot_ = 0; return s; }                           // 0: yok; 0x100 | kod
-  // Şarj portu halkası (yalnız arka kart, LED3): 288 piksellik sıranın dışında, 8 piksel
+  // Şarj portu halkası (yalnız arka kart): 288 piksellik sıranın dışında, stop bandı zincirinin sonunda 8 piksel (harita.h fillChain)
   const uint8_t* ringPixels() const { return ring_px_; }
   bool ringDirty() { bool d = ring_dirty_; ring_dirty_ = false; return d; }
   uint8_t ringState() const {
@@ -239,6 +273,17 @@ class Zone {
     if (v && v < CR_COUNT) return v;                              // Pi'nin yazdığı durum (3 sn ömürlü, Pi yeniler)
     return in_[IN_CHARGE_DOOR] ? CR_DOOR : CR_OFF;                // Pi yoksa: kapak açıksa beyaz
   }
+  // Radyo ve kızılötesi alıcı (kapisma.md): takılıysa donanım açar, yoksa kart bunları hiç bildirmez
+  RadyoKart& radyo() { return radyo_; }
+  void enableIrAlici() { ir_alici_ = true; }
+  void irVurus(uint8_t kod, uint32_t now) {
+    if (!ir_alici_ || !live()) return;
+    const uint8_t d[4] = {kod, ++ir_say_, (uint8_t)(now & 0xFF), (uint8_t)((now >> 8) & 0xFF)};
+    push(ID_IR_VURUS + zone_, d, 4);
+  }
+  // Sade ışık çıkışı (tek kartlı araç): donanım enableSade ile açar, pini ve görevi buradan okur
+  void enableSade() { sade_.begin(); }
+  const SadeIsik& sade() const { return sade_; }
   const Display& display() const { return display_; }
   bool displayDirty() { bool d = disp_dirty_; disp_dirty_ = false; return d; }
   bool resetRequested() const { return reset_req_; }
@@ -292,12 +337,13 @@ class Zone {
 
   // Park sensörleri: dilim çizelgesi Pi saatinden; yalnız RUN / SERVICE'te ölçülür ve gönderilir
   void parking(uint32_t now, bool live) {
-    park_.setPresent(panelParkMask(zone_, panel_present_));
+    park_.setPresent(park_var_ ? panelParkMask(zone_, panel_present_) : 0);
     park_.setSkip(zone_ == N_R && in_[IN_REAR_HATCH] ? 0x06 : 0);          // arka servis kapağı açık: R2 / R3 kapağı görür
     park_.setTemp(airOf(AIR_IN_NODE, now));
     uint8_t fire = park_.tick(piNow(now), live && pi_seen_);
     if (fire) park_fire_ = fire;
     uint8_t d[8];
+    park_.setAsagi(!dusme_on_ ? PD_SKIP : dusme_var_ && now - dusme_at_ <= DUSME_ESKI_MS ? dusme_ : PD_FAULT);
     if (park_.popDist(d) && live) push(ID_PARK_DIST + zone_, d, 8);
     const uint8_t fault = live ? park_.faultMask() : 0, dirty = live ? park_.dirtyMask() : 0;
     for (uint8_t c = 0; c < PARK_CH; c++) dtcs_.update((fault >> c) & 1, dtcPark(zone_, c), SEV_WARN, c, now);
@@ -375,10 +421,13 @@ class Zone {
     dtcs_.update(temp_[0] == TEMP_NONE && now - boot_ms_ > 3000, dtcSensor(k_), SEV_WARN, 0, now);
   }
 
+  LedMode ledModeOf() const {
+    return state_ == ZS_RUN ? (fx_.type ? LM_FX : LM_STREAM)
+         : state_ == ZS_SERVICE ? (fx_.type == FX_TEST ? LM_FX : LM_SERVICE)
+         : state_ == ZS_SAFE ? LM_SAFE : state_ == ZS_BLACKOUT ? LM_BLACKOUT : state_ == ZS_ESTOP ? LM_ESTOP : LM_WAIT;
+  }
   void render(uint32_t now) {
-    LedMode m = state_ == ZS_RUN ? (fx_.type ? LM_FX : LM_STREAM)
-              : state_ == ZS_SERVICE ? (fx_.type == FX_TEST ? LM_FX : LM_SERVICE)
-              : state_ == ZS_SAFE ? LM_SAFE : state_ == ZS_BLACKOUT ? LM_BLACKOUT : state_ == ZS_ESTOP ? LM_ESTOP : LM_WAIT;
+    const LedMode m = ledModeOf();
     if (m == LM_STREAM) {
       if (!stream_valid_) return;                 // ilk anahtar kare gelene kadar eldeki görüntü kalır
       led_mode_ = m;
@@ -408,7 +457,7 @@ class Zone {
       d[0] = PROTO_MAJOR; d[1] = PROTO_MINOR; d[2] = FW_MAJOR; d[3] = FW_MINOR; d[4] = FW_PATCH; d[5] = 1; d[6] = zone_; d[7] = reset_reason_;
       push(ID_HELLO + zone_, d, 8);
       d[0] = (uint8_t)leds_.pixels(); d[1] = (uint8_t)zoneSegments(zone_); d[2] = servoCount(); d[3] = (uint8_t)zoneInputs(zone_, options_);
-      wr16(d + 4, mapCrc(zone_)); wr16(d + 6, zoneFeatures(zone_));
+      wr16(d + 4, mapCrc(zone_)); wr16(d + 6, (uint16_t)(zoneFeatures(zone_) | (sade_.var() ? FT_SADE_ISIK : 0) | (radyo_.var() ? FT_RADYO : 0) | (ir_alici_ ? FT_IR_ALICI : 0)));
       push(ID_CAPS + zone_, d, 8);
     }
     if ((int32_t)(now - next_lock_) >= 0) {
@@ -443,10 +492,19 @@ class Zone {
       push(ID_LED_STAT + zone_, d, 8);
       if (state_ == ZS_RUN || state_ == ZS_SERVICE) { park_.stat(d); push(ID_PARK_STAT + zone_, d, 8); }
     }
+    if (sade_.var() && (sade_.popBildir() || (int32_t)(now - next_sade_) >= 0)) {
+      next_sade_ = now + 1000;
+      sade_.stat(d);
+      push(ID_ISIK_STAT + zone_, d, 5);
+    }
+    if (radyo_.var()) {
+      if (radyo_.popBildir() || (int32_t)(now - next_radyo_) >= 0) { next_radyo_ = now + 250; radyo_.durum(d); push(ID_RADYO_DURUM + zone_, d, 7); }
+      for (int i = 0; i < 4 && radyo_.popOlay(d); i++) push(ID_RADYO + zone_, d, 8);
+    }
     if ((int32_t)(now - next_panel_) >= 0) {
       next_panel_ = now + 1000;
-      d[0] = panel_present_; d[1] = panel_known_;
-      push(ID_PANEL_STAT + zone_, d, 2);
+      d[0] = panel_present_; d[1] = panel_known_; d[2] = kit_ok_ ? (uint8_t)(KITF_OKUNDU | kit_) : 0;
+      push(ID_PANEL_STAT + zone_, d, 3);
     }
     DtcEntry e;
     CanFrame f;
@@ -462,6 +520,12 @@ class Zone {
   LedStream leds_;
   LedMode led_mode_ = LM_WAIT;
   Fx fx_;
+  SadeIsik sade_;
+  RadyoKart radyo_;
+  bool ir_alici_ = false;
+  uint8_t ir_say_ = 0;
+  uint32_t next_estop_ = 0, next_radyo_ = 0;
+  uint32_t next_sade_ = 0;
   DtcStore dtcs_;
   Display display_;
   ServoCh servo_[MAX_SERVOS];
@@ -472,7 +536,7 @@ class Zone {
   // Pi
   bool pi_seen_ = false, paired_ = false, estop_ = false, blackout_ = false, forced_safe_ = false, service_ = false, reset_req_ = false;
   uint8_t session_ = 0, pi_state_ = 0, pi_flags_ = 0, reset_reason_ = 0;
-  uint32_t pi_hb_ms_ = 0, pi_time_ = 0, pi_time_local_ = 0, boot_ms_ = 0, last_step_ = 0;
+  uint32_t pi_hb_ms_ = 0, pair_ms_ = 0, pi_time_ = 0, pi_time_local_ = 0, boot_ms_ = 0, last_step_ = 0;
   // girişler
   bool in_raw_[IN_COUNT] = {}, in_[IN_COUNT] = {}, long_sent_[IN_COUNT] = {};
   uint32_t in_change_[IN_COUNT] = {}, press_ms_[IN_COUNT] = {};
@@ -488,15 +552,22 @@ class Zone {
   uint16_t park_param_[2] = {0, 0};
   uint8_t ring_px_[3 * RING_PX];
   bool ring_dirty_ = false;
-  uint32_t next_panel_ = 0, next_ring_ = 0;
+  uint32_t next_panel_ = 0, next_ring_ = 0, kit_since_ = 0;
+  uint8_t kit_ = KIT_YOK, kit_aday_ = 0;
+  bool kit_ok_ = false, kit_aday_var_ = false;
   uint16_t fan_rpm_[2] = {0, 0};
   bool has_tach_ = false, can_bus_off_ = false;
   uint8_t can_err_ = 0, lock_ = 0, stalled_ = 0;
   // çıkışlar
   uint8_t options_ = 0;
+  static constexpr uint32_t DUSME_ESKI_MS = 150;
+  bool dusme_on_ = false, dusme_var_ = false;
+  uint16_t dusme_ = PD_NONE;
+  uint32_t dusme_at_ = 0;
   bool drive_gate_ = true;
   uint8_t servo_on_ = 0, servo_rr_ = 0, out_val_[OUT_COUNT] = {};
   uint32_t out_until_[OUT_COUNT] = {};
+  bool park_var_ = true;
   uint16_t ir_shot_ = 0, stale_ = 0, tx_drop_ = 0;
   // gönderim
   CanFrame tx_[TXQ];

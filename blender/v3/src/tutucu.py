@@ -93,15 +93,24 @@ ANA = dict(x=(-1.5, 7.5), s=(22.2, 34.2), z=GUC['z'] + X0['aralik'] + .16)      
 PI_C = (-0.15, 40.6)                                           # Pi 5 merkezi: katin arka dilinde, ANA KART'in yaninda (USB sola / kanala bakar)
 KAT_Z = 7.4                                                    # kat levhasi ust yuzu (3 mm)
 KAPAK_PIL = dict(x=(-7.4, -1.70), s=(18.6, 34.3), cep_x=(-4.5, 1.3), cep_s=(33.1, 37.3))    # kat levhasindaki pil agzi + pil fisi cebi
-KAT_ASKI = [(10.9, 20.6), (-10.9, 20.6), (10.9, 35.9), (-10.9, 35.9), (10.3, 30.6), (-10.3, 30.6)]   # kat -> iskelet M3 (alttan)
-PORT_VIDA = [(1.55, -1.2), (-1.55, -1.2)]                          # port karti vidalari (x, s - s0): isik cercevesinin 6 mm onunde, X5 soketi (x >= 1,8) ile kamera (|x| <= 1,25) arasinda
+KAT_ASKI = [(10.9, 20.6), (-10.9, 20.6), (10.9, 35.9), (-10.9, 35.9), (9.85, 30.6), (-9.85, 30.6)]   # kat -> iskelet M3 (alttan)
+KAT_ASKI_DIREK = 9.25                                          # orta iki askinin (x 9,85) ust diregi: 6 mm iceride, disinda serit kabloya 16 mm yer; alttaki diregin disindan yan kartin arka sensor kablosu gecer
+KAT_ASKI_ON = [(3.5, 18.05), (-6.7, 18.05)]                      # kat yarimadasinin (pil agzi ile GUC KARTI agzi arasi) on askilari: T1 kirisinden inen iki direk, M3 alttan. Bunlarsiz yarimada yalniz ANA KART'a asiliydi
+PORT_VIDA = [(1.55, -1.2), (-1.55, -1.2)]                          # port karti vidalari (x, s - s0): isik cercevesinin 6 mm onunde, X5 soketi (x >= 1,97) ile kamera (|x| <= 1,25) arasinda
 FREN_VIDA = (-3.5, 49.62, 9.30)                                   # sabit hava freni vidasi (x, s, z), eksen -s; O6 tornavida yolu z 9,0-9,6'da arkaya bos kalir
-X0_DIREK = [(2.9, X0['s']), (6.5, X0['s'])]                          # X0'in iki yaninda (<= 12 mm) direkler: kuvvet karti bukmesin
+X0_DIREK = [(2.24, 31.14), (6.90, 31.14)]                         # X0'in iki yaninda (22 - 25 mm) direkler: ANA KART'i ve sokum kolunun yataklarini ayni M3 vida tutar
+# X0 sokum kolu (elektronik.sokum): U kol iki iticiyi GUC KARTI'na bastirir, tepkisini yataklardan X0_DIREK vidalariyla ANA KART alir. Kat levhasi yolun disinda.
+# Iticiler braketin iki dik duvarinin ustunde (sasi.py: dayama). Kol 64 derece doner, itici 10,4 mm iner (0,5 mm bosluk): fis 9,9 mm'de tamamen ayrilir.
+# Tutamak F6 sigortasinin (ustu karttan 18 mm, s 26,03) onunde: kol kalkarken arka alt kosesi 0,4 mm geriye suruklenir, pay 1,4 mm. x7_oyuk (s, z): sol kolun on ucunun alti
+# X7 fisinin ustunde yuksek (fis kartla 4,8 mm geriye geldi). Yer: sol kol ESP32 (x 5,85) ile X7 kablosu (x 6,23) arasinda; donerken body_side_L'nin kaput agzina (x 6,55) girmez. Sag kol ve tutamak 5 V dusuruculerin (11 mm) ustunden gecer.
+SOKUM = dict(pivot=(30.5, 9.97), aci=32.0, a=1.0, burun=.30, itici={'L': 6.16, 'R': 2.90}, itici_s=31.36, itici_r=.25, uc=7.11, gobek={'L': (5.93, 6.432), 'R': (2.618, 3.15)},
+             yanak={'L': (6.46, 7.15), 'R': (1.92, 2.59)}, ayak={'L': (5.93, 7.15), 'R': (1.92, 3.28)}, kol={'L': (5.93, 6.18), 'R': (2.68, 3.13)},
+             kol_z={'L': (9.35, 10.35), 'R': (9.98, 10.70)}, x7_oyuk=(26.2, 9.50), tutamak=(25.15, 25.85), mil_r=.20, gobek_r=.38)
 X0_PIM = [(0.7, X0['s']), (8.7, X0['s'])]                          # konik kilavuz pimler (O5 mm), fisten >= 8 mm once girer; soldaki ANA KART'taki O8 delikten gecer
 X0_PIM_UC = 9.0                                                # pim ucu z: kat burcuna (alt yuz 7.10) 19 mm kala girer, fis son 9,9 mm'de gecer
 ON_YARIK = dict(x=(2.1, 8.1), s=(23.2, 26.9))                  # kat levhasinda GUC KARTI on kenar fislerinin kablolari icin yarik
 HAVA_VIDA = [(4.3, 16.2, 10.58), (-4.3, 16.2, 10.58)]          # hava modulu -> T1 kirisinin ust yuzu (ustten M3; insert kiriste)
-ZR = dict(x=(-3.0, 5.0), z=(4.35, 9.05), s=49.3)               # ZONE_R (80 x 50 mm): arka perdenin on yuzunde DIK; ust yuzu (bilesen) one bakar, s = kart on yuzu
+ZR = dict(x=(-3.0, 5.0), z=(4.35, 9.05), s=49.3)               # ZONE_R (80 x 47 mm): arka perdenin on yuzunde DIK; ust yuzu (bilesen) one bakar, s = kart on yuzu
 ARKA_KIRIS = dict(s=(49.2, 49.6), z=(9.1, 9.5), hx=7.35)        # arka tasiyici enine kirisi
 KANAL = dict(on=dict(x=(7.2, 8.3), z=(9.0, 9.95), s=(10.2, 17.2)), orta=dict(x=(7.2, 8.3), z=(9.0, 9.95), s=(20.9, 35.6)),
              arka=dict(x=(7.2, 8.3), z=(9.0, 9.95), s=(36.2, 45.6)))         # sol boyuna kirisin altinda tek hat kablo teknesi (3 baski parcasi): taban + dis duvar + gecme kapak, ic yan acik
@@ -128,13 +137,13 @@ PANEL_TABLO = [
     ('haunch_S', 'pim', 'frame', 8.6, 41.3, ('ust', 1.2), (-1, 0, 0), {}),        # omuz yandan surulur: pim de yatay
     ('tail_C', 'vida', 'carrier_rear', 4.3, 50.85, _U, (0, 0, -1), {}),
     ('tail_C', 'vida', 'carrier_rear', -4.3, 50.85, _U, (0, 0, -1), {}),
-    ('tail_C', 'pim', 'carrier_rear', 4.9, 51.8, ('ust', .8), (0, 0, -1), {}),
-    ('tail_C', 'pim', 'carrier_rear', -4.9, 51.8, ('ust', .8), (0, 0, -1), {}),
+    ('tail_C', 'pim', 'carrier_rear', 4.9, 52.1, ('ust', .8), (0, 0, -1), {}),
+    ('tail_C', 'pim', 'carrier_rear', -4.9, 52.1, ('ust', .8), (0, 0, -1), {}),
     ('tail_S', 'vida', 'carrier_rear', 6.6, 50.85, _U, (0, 0, -1), {}),
     ('tail_S', 'vida', 'carrier_rear', 11.6, 51.7, ('ust', .3), (.02, -.42, -.91), dict(havsa=True, neden='kuyruk kosesinin ustunde kapak yok: ikinci vida disaridan, mat siyah havsa basli')),
     ('tail_S', 'pim', 'carrier_rear', 9.3, 51.8, ('ust', .8), (0, 0, -1), {}),
-    ('bumper_R', 'vida', 'carrier_rear', 3.6, 51.9, 4.25, (0, 0, -1), {}),
-    ('bumper_R', 'vida', 'carrier_rear', -3.6, 51.9, 4.25, (0, 0, -1), {}),
+    ('bumper_R', 'vida', 'carrier_rear', 3.6, 51.9, 4.25, (0, 0, -1), dict(kok=(3.6, 53.3, 4.5))),      # kol yatay: en yakin yuzeye inen kolu tasiyicinin kulagi (ust z 4,25) kesiyor, pul havada kaliyordu
+    ('bumper_R', 'vida', 'carrier_rear', -3.6, 51.9, 4.25, (0, 0, -1), dict(kok=(3.6, 53.3, 4.5))),
     ('bumper_R', 'pim', 'carrier_rear', 0.0, 51.9, 3.9, (0, -1, 0), {}),          # arkadan surulur
     ('bumper_RS', 'vida', 'carrier_rear', 10.0, 51.9, 9.0, (0, 0, -1), dict(koridor='body_haunch')),       # tornavida omuzun arka dudagindaki D7 delikten iner (kuyruk paneli sonra kapatir)
     ('bumper_RS', 'vida', 'carrier_rear', 12.5, 51.9, 9.0, (0, 0, -1), dict(koridor='body_haunch')),
@@ -142,7 +151,7 @@ PANEL_TABLO = [
     ('bumper_F', 'vida', 'carrier_front', 6.0, 3.9, 6.0, (0, 0, -1), dict(kok=(6.6, 1.5, 4.7))),
     ('bumper_F', 'vida', 'carrier_front', -6.0, 3.9, 6.0, (0, 0, -1), dict(kok=(6.6, 1.5, 4.7))),
     ('bumper_F', 'pim', 'carrier_front', -2.6, 4.75, 3.4, (0, 1, 0), {}),        # tek pim + iki vida: +x'teki pim cubugu IR tabancasinin icinden geciyordu
-    ('bumper_FS', 'vida', 'carrier_front', 11.5, 6.2, 6.0, (0, 0, -1), dict(kok=(14.6, 6.0, 5.2), kulak_kok=((10.9, 5.05, 5.3), (-10.9, 5.05, 5.3)))),      # tek vida + pim: V bandinin arkasinda dikey tornavidaya acik tek yer (13.9'da ustunde V bandi, arkasinda teker yuvasi)
+    ('bumper_FS', 'vida', 'carrier_front', 11.5, 5.9, 6.0, (0, 0, -1), dict(kok=(14.6, 5.7, 5.2), kulak_kok=((10.9, 5.05, 5.3), (-10.9, 5.05, 5.3)))),      # tek vida + pim: V bandinin arkasinda dikey tornavidaya acik tek yer (13.9'da ustunde V bandi, arkasinda teker yuvasi)
     ('bumper_FS', 'pim', 'carrier_front', 12.3, 5.5, 4.4, (-.8, .6, 0), {}),       # takma yonunde (8, -6)
 ]
 

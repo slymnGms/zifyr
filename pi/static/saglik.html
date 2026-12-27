@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Sağlık geçmişi · Zifyr</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<link rel="stylesheet" href="/s/bakim.css">
+<link rel="stylesheet" href="/s/teshis.css">
+<link rel="stylesheet" href="/s/saglik.css">
+<script type="module" src="/s/surus-tema.js"></script>
+</head>
+<body>
+<header class="ust">
+  <a class="geri" href="/bakim#sina" aria-label="Bakım ekranına dön"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4L7 12L15 20"/></svg></a>
+  <h1>Sağlık geçmişi</h1>
+  <span id="sim" class="soluk" hidden>Benzetim</span>
+</header>
+<nav class="sekme" role="tablist" aria-label="Sağlık geçmişi bölümleri">
+  <button role="tab" id="s-egilim" aria-controls="p-egilim" aria-selected="true" type="button">Eğilimler</button>
+  <button role="tab" id="s-pil" aria-controls="p-pil" aria-selected="false" tabindex="-1" type="button">Piller</button>
+  <button role="tab" id="s-foto" aria-controls="p-foto" aria-selected="false" tabindex="-1" type="button">Fotoğraflar</button>
+  <button role="tab" id="s-rapor" aria-controls="p-rapor" aria-selected="false" tabindex="-1" type="button">Rapor</button>
+</nav>
+<main>
+  <div id="kopuk" class="bildirim" role="alert" hidden></div>
+  <div id="bekle" class="iskelet" role="status" aria-label="Sağlık geçmişi yükleniyor"><i></i><i></i><i></i><i></i></div>
+  <section id="p-egilim" role="tabpanel" aria-labelledby="s-egilim" hidden></section>
+  <section id="p-pil" role="tabpanel" aria-labelledby="s-pil" hidden></section>
+  <section id="p-foto" role="tabpanel" aria-labelledby="s-foto" hidden></section>
+  <section id="p-rapor" role="tabpanel" aria-labelledby="s-rapor" hidden></section>
+  <noscript>Bu sayfa için tarayıcıda JavaScript açık olmalı.</noscript>
+</main>
+<dialog id="etiket" aria-labelledby="etiketAd">
+  <h2 id="etiketAd"></h2>
+  <img id="etiketKare" alt="" width="240" height="240">
+  <p id="etiketKod" class="kod" translate="no"></p>
+  <p class="yardim">Yazdırıp pilin üstüne yapıştır. Telefonun kamerasıyla okutunca bu pilin geçmişi açılır. NFC etiketi kullanıyorsan içine aynı adresi yaz.</p>
+  <div class="sira yardim"><button id="etiketYok" class="ikincil" type="button">Kapat</button><button id="etiketKopya" class="ikincil" type="button">Adresi kopyala</button><button id="etiketYaz" class="ana" type="button">Yazdır</button></div>
+</dialog>
+<div id="haber" class="haber" role="status" aria-live="polite"></div>
+<dialog id="onay" aria-labelledby="onayBas">
+  <h2 id="onayBas"></h2>
+  <p id="onayYazi"></p>
+  <div class="sira"><button id="onayYok" class="ikincil" type="button">Vazgeç</button><button id="onayVar" class="ana" type="button"></button></div>
+</dialog>
+<script type="module" src="/s/saglik.js"></script>
+</body>
+</html>

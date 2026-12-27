@@ -20,6 +20,7 @@ import tutucu as tt
 from ortak import MB, G, SKIN
 
 CHAINS = ['front', 'hood', 'sides', 'rear']
+HALKA_X = -2.6          # sarj halkasinin stop bandindan beslendigi kesim pedi (x, cm)
 ZONES = ['v', 'intake', 'hood', 'gill', 'sill', 'fin', 'tail']
 # varsayilan renkler: pi/zifyr.py _ZDEF (sRGB onaltilik)
 ZDEF = {"v": 0xfff1e0, "intake": 0xff6000, "hood": 0xfff1e0, "gill": 0xfff1e0, "sill": 0xff1408, "fin": 0xff1408,
@@ -282,6 +283,21 @@ def build(coll):
     head(1, lambda c: max([s for s in c if cx(s).x > 0], key=lambda s: cx(s).y), 1)               # en arkadaki yarigin sol kolu
     head(2, lambda c: min([s for s in c if s['name'] == 'led_gill_L'], key=lambda s: cx(s).y), -1)  # sol on solungac alti
     head(3, lambda c: [s for s in c if s['seg'] == 'tail_chamfer' and cx(s).x > 0][0], -1)        # stop bandi sol kosesi
+    # sarj halkasi zincirin sonunda (50-57. piksel): veri, sag uctaki son pikselden bant boyunca, seridin on kenarina yatik 30 AWG telle doner;
+    # 5 V ve GND ayni yerden, seridin kesim pedinden alinir. Oradan port kartina kisa kuyruk: kablolar.R_HALKA
+    for sl in slots:
+        if sl['chain'] != 3 or cx(sl).x > 0 or sl['kind'] != 'top':
+            continue
+        st = sl['top_strip']
+        a, b = min(((st[0], st[1]), (st[3], st[2])), key=lambda k: k[0].y + k[1].y)      # on (arac icine bakan) kenar
+        if a.x > b.x:
+            a, b = b, a
+        orta = sl['seg'] == 'tail_center' and b.x > -.5
+        if orta:                                                      # kesim pedi: port kartinin sag yani
+            b = a + (b - a) * ((HALKA_X - a.x) / (b.x - a.x))
+            A['led_halka'] = b - Zv * .12
+        w_ = Vector((0, -.05, 0))
+        cob['rear'].prism([a, b, b + w_, a + w_], Zv, -.02, -.07, 0)
     for ch in KEYS:
         cob[ch].to_object("cob_" + ch, ['cob_pcb', 'cob_phos'], coll)
     tasiyici.engel_yukle()
@@ -293,17 +309,19 @@ def build(coll):
     tasiyici.arka(gs['rear'], coll, slots)
     for sg, sd in ((1, 'L'), (-1, 'R')):
         tasiyici.yan(gs['side_' + sd], coll, slots, sg, bvh2)
-    # kaput LED ara karti (18 x 14 mm): kaputun ic yuzunde, mentese ekseninin 10 mm onunde (yapistirma + 1 x M2). X7 soketi sol kenarda,
-    # mentese eksenine PARALEL (+x'e) bakar: kaput acilinca fis yonu degismez. LED zincirinin basina 3 telli kisa lehimli uc (KP_LED) gider.
-    import elektronik as _el
-    kx, ks = _el.X7['x_kaput'] - .9, _el.X7['s_kaput'] - .25          # kart soketten 2,5 mm onde (kaput kenarina tasmasin)
-    ck = o.Q(kx, ks, o.hood_z(kx, ks) - SKIN - .16)
-    gk = tasiyici.kart(coll, "kaput_karti", ck, Matrix(((1, 0, 0), (0, -1, 0), (0, 0, -1))), 1.8, 1.4, 'pcb_black')
-    tasiyici.kenar_soket(gk, (('KAPUT_X7', 'nf5', -.25),), 'x+', .9)
-    tasiyici.kenar_soket(gk, (('KAPUT_LED', 'lehim', -.5),), 'y+', .7)
+    # kaput LED seridinin ucu: X7 dogrudan seride lehimli (ara kart yok, elektrik/kablo-ikinci-bakis.md). 330 ohm (veri), 220 uF (O6,3 x 7,7 mm) ve
+    # 100 nF seridin basinda, tek makaron icinde; kaputun ic yuzune yapisir. Kablo makarondan -x yonune cikar (yolu kablolar.X7).
+    from ortak import Q
+    ux, us = 2.85, 28.97
+    uz = min(o.hood_z(x_, s_) for x_ in (ux - .5, ux + .5) for s_ in (us - .43, us + .06)) - SKIN - .004
+    gk = o.G("kaput_led_ucu", coll)
+    gk.cyl(Q(ux, us + .06, uz - .35), .35, 1.0, 'w_black', d=o.X, seg=20)                              # 220 uF, makaronlu
+    gk.box(Q(ux, us - .24, uz - .27), (1.0, .38, .54), 'w_black')                                       # yanindaki teller, 330 ohm ve 100 nF
+    gk.box(Q(ux + .46, us - .37, uz - .05), (.30, .30, .10), 'w_black')                                 # serit pedine giden kisa uc
+    demet.soket(gk, 'LED_KAPUT', 'lehim', Q(ux - .5, 28.70, uz - .27), -o.X, o.Z, ciz=False)
     gk.done()
-    tt.bagla(coll, 'v_kaput_1', 'kaput_karti', 'body_hood', ck + Vector((-.55, -.35, -.16)), Vector((0, 0, 1)), 'M2x5', 'tezgah', t=.16,
-             arayuz=[round(ck.x - .55, 3), round(o.s_of(ck) + .1, 3), round(ck.z + .16, 3)])       # kart ile kaputun bulustugu duzlem (vidanin 4,5 mm yaninda; vida ucunun cebinde degil)
+    ax, as_ = min(((x_, s_) for x_ in (ux - .48, ux + .48) for s_ in (us - .41, us + .06)), key=lambda q: o.hood_z(*q))      # kabugun en alcak noktasi: parca oraya degiyor
+    moduller.tutucu('y_kaput_led_ucu', 'yapistirma', 'kaput_led_ucu', 'body_hood', (ax, as_, uz), (0, 0, 1), 'silikon yapistirici; makaronlu parcalar kaputla doner', 'tezgah')
     for sg, sd in ((1, 'L'), (-1, 'R')):
         cand = [s_ for s_ in slots if s_['name'] == 'led_gill_' + sd]
         if cand:

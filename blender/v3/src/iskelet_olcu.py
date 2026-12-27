@@ -7,7 +7,8 @@ ZB0 = 9.42                                  # T0 burun koprusu ekseni z
 HOOPS = (19.95, 35.9)                       # on cember yan tasiyicinin (s 20.34) onunde
 SILL_S = (20.0, 36.4)
 SILL_Z = 2.88
-ZF = dict(z=3.3, s=(5.35, 9.85), hw=3.5)    # ZONE_F (70 x 45 mm) ust yuzu, on tasiyici tablasinda
+ZF = dict(z=7.85, s=(5.1, 9.6), hw=3.5)     # ZONE_F (70 x 45 mm) ust yuzu: perdenin ustunde, kablo fisleri altta, burun paneli ustte (elektrik/burun-istif.md)
+TABLA_Z = 2.80                              # on tasiyici tablasinin ust yuzu
 KUY = (8.6, 48.97, 2.5)                     # kuyruk ayagi: x, alt somun s, somun alt z
 KUY_V = 49.23                               # kuyruk alt paneli vidasi: panelin on kenarindan (s 48.75) 4.8 mm iceride, D6.6 tornavida kulesi tam sigar
 
@@ -17,3 +18,9 @@ def lon_z(s):
         if s <= s1:
             return z0 + (z1 - z0) * (s - s0) / (s1 - s0)
     return LON[-1][1]
+
+
+# Burun paneli (tasiyici.py cizer): 60 x 22 mm + arka sag (arac -x) kosede KULAK (60 x 24,5 mm; dikme deliginin cevresi), ZONE_F'nin uzerinde duz, X9 kart-kart basligi + 3 dikme
+ARA_X9 = 1.105                              # kartlar arasi: Samtec SSW govdesi 8,51 + TSW yalitkani 2,54 mm
+PANEL = dict(s=(6.4, 8.6), hw=3.0, z=ZF['z'] + ARA_X9 + .16)    # ust yuzu
+PANEL_KULAK = (.75, .25)                                     # kulak: en (x), boy (s); kart ekseninde x -hw'den baslar, s[1]'in arkasinda

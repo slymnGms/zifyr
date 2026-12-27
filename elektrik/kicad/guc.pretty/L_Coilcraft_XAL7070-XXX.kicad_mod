@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 0 -4.95 0)
 		(layer "F.SilkS")
-		(uuid "75cc69cb-ec43-4f43-87d9-dfd2c35fd13a")
+		(uuid "9ed09354-0f49-4efd-a128-2edc859619e6")
 		(effects
 			(font
 				(size 1 1)
@@ -19,7 +19,7 @@
 	(property "Value" "L_Coilcraft_XAL7070-XXX"
 		(at 0 4.95 0)
 		(layer "F.Fab")
-		(uuid "a6ae0aee-1a2d-47d0-8acc-fd332952c0c7")
+		(uuid "0c06dea7-46d5-4d8e-9785-b946714919a1")
 		(effects
 			(font
 				(size 1 1)
@@ -31,7 +31,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "97a6c906-2de5-4807-9d15-ee5955d18202")
+		(uuid "9ef42372-3e2c-4237-afeb-0a6ef3432bd1")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -42,7 +42,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "e718a682-357f-4d7b-b607-ebc2ac1b9dd3")
+		(uuid "0842fe97-d93a-4ee6-99a7-4096e5c3c565")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -53,7 +53,7 @@
 		(at 0 0 0)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "59072c5f-c939-44af-ae1c-5c91a1544939")
+		(uuid "b7d393a0-32a6-489b-9dbe-d292d75aad11")
 		(effects
 			(font
 				(size 1 1)
@@ -71,7 +71,7 @@
 			(type solid)
 		)
 		(layer "F.SilkS")
-		(uuid "84fc7bf0-e2b7-4c22-bab9-a1407cb244a4")
+		(uuid "b3f637b7-21de-4aaa-b20d-de4eb2ec5c6f")
 	)
 	(fp_line
 		(start -3.96 4.11)
@@ -81,7 +81,7 @@
 			(type solid)
 		)
 		(layer "F.SilkS")
-		(uuid "f2b9c430-a00e-4bb0-aae5-ac2580c09e9f")
+		(uuid "bcaf8293-0005-49d7-bfbc-fee9c46cfc1b")
 	)
 	(fp_line
 		(start 3.96 -4.11)
@@ -91,7 +91,7 @@
 			(type solid)
 		)
 		(layer "F.SilkS")
-		(uuid "0e28f8b2-3388-4395-a901-c5cd16f22fbd")
+		(uuid "85f0f1ed-635b-4600-8658-b871bfe41980")
 	)
 	(fp_line
 		(start 3.96 4.11)
@@ -101,7 +101,7 @@
 			(type solid)
 		)
 		(layer "F.SilkS")
-		(uuid "05805e1d-cc3f-40bc-a1b9-9d00bc80ce97")
+		(uuid "c57b1f93-5be4-4de4-b3f6-7b562479e455")
 	)
 	(fp_rect
 		(start -4.1 -4.25)
@@ -112,7 +112,7 @@
 		)
 		(fill no)
 		(layer "F.CrtYd")
-		(uuid "bd0374fb-719a-4f58-89b9-32364e5f7307")
+		(uuid "568cbc87-a4b0-4fed-a30b-089babcdae56")
 	)
 	(fp_rect
 		(start -3.85 -4)
@@ -123,12 +123,12 @@
 		)
 		(fill no)
 		(layer "F.Fab")
-		(uuid "38932bec-302b-4f12-bc4a-6729be808290")
+		(uuid "acf2dab9-3a98-4ca2-a336-81d49a16d79f")
 	)
 	(fp_text user "${REFERENCE}"
 		(at 0 0 0)
 		(layer "F.Fab")
-		(uuid "b41aed0a-91fb-41f5-804b-7d5b1ccae6ee")
+		(uuid "d974e65c-bda9-4cdf-8df5-29fdaeb8a95d")
 		(effects
 			(font
 				(size 1 1)
@@ -141,14 +141,14 @@
 		(size 1.92 6.5)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.130208)
-		(uuid "40639b11-8bce-4cee-ad31-b45e4e5521a6")
+		(uuid "569aecc5-2140-4044-84bb-f86e100525fa")
 	)
 	(pad "2" smd roundrect
 		(at 2.41 0)
 		(size 1.92 6.5)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.130208)
-		(uuid "d10bd2f1-ffaa-4145-9553-c99d98207227")
+		(uuid "ccc65a64-926f-430b-9719-3187940b8a45")
 	)
 	(embedded_fonts no)
 	(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_XAL7070-XXX.step"

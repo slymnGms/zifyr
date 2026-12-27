@@ -11,16 +11,20 @@
 namespace bm {
 
 constexpr int PARK_CH = 4;                 // kartta dolu kanal sayısı
-constexpr int PARK_SLOTS = 6;              // PARK_DIST'in taşıdığı kanal (4–5 hep "ölçülmedi")
+constexpr int PARK_SLOTS = 6;              // PARK_DIST'in taşıdığı kanal (4: düşme sensörü, yoksa "ölçülmedi"; 5 boş)
 constexpr uint8_t PARK_SLICES = 3;
 constexpr uint16_t PARK_SLICE_DEFAULT = 125;   // 0,1 ms
 constexpr uint16_t PARK_RANGE_DEFAULT = 150;   // cm
 constexpr uint16_t PARK_NEAR_RANGE = 50;       // cm: "yalnız yakın" kipinde (kısa darbe)
+// Dönüşümlü darbede "yankı yok" yalnız o darbenin görebildiği yerdeki engeli siler (2 mm'lik adım):
+constexpr uint16_t PARK_LONG_BLIND = 125;      // 25 cm: uzun darbe çınlaması en kötü 24 cm'yi örter (park-sensorleri.md § 6)
+constexpr uint16_t PARK_SHORT_SURE = 200;      // 40 cm: kısa darbe buraya kadar güvenle görür (menzili 50 cm)
+constexpr uint16_t PARK_NEAR_WATCH = 300;      // 60 cm: bir kanalda bundan yakın yankı varken kısa darbe sıklaşır
 
 // PARK_DIST özel değerleri (10 bit; 0…1000 = 2 mm adımla 0…200 cm)
 constexpr uint16_t PD_MAX = 1000, PD_ABSENT = 1019, PD_SKIP = 1020, PD_NEAR = 1021, PD_NONE = 1022, PD_FAULT = 1023;
 enum ParkMode : uint8_t { PM_OFF = 0, PM_ON = 1, PM_NEAR = 2 };
-constexpr uint8_t PKF_ALTERNATE = 1, PKF_JITTER = 2;      // PARK_CMD bayrağı: uzun / kısa darbe dönüşümlü, dilim kaydırma
+constexpr uint8_t PKF_ALTERNATE = 1, PKF_JITTER = 2;      // PARK_CMD bayrağı: kısa darbe araya girer (shortPulse), dilim kaydırma
 
 struct ParkDef {
   uint8_t zone, ch, slice;
@@ -66,29 +70,74 @@ inline uint8_t parkUnpack(const uint8_t in[8], uint16_t d[PARK_SLOTS]) {
   return (uint8_t)(v >> 60);
 }
 
-// Son üç ham ölçümden çıkış: en az ikisi ± 3 cm içinde aynı mesafeyi gösteriyorsa onların ortancası
-// (tek seferlik sahte yankı ve karışma elenir); en az ikisi "çok yakın" ise çok yakın; yoksa yankı yok.
-inline uint16_t parkFilter(const uint16_t h[3]) {
+// Araç (ya da engel) hareket ederken iki ölçümün arası bu hıza kadar açılabilir; daha hızlı atlama yankı hatası sayılır.
+// Asistanın güvenli hız sınırı 3,5 m/sn'dir (zifyr.py → guvenli_hiz); üstü pay.
+constexpr uint16_t PARK_APPROACH_MMPS = 4000;
+inline uint16_t parkApproachUnits(uint16_t slice_01ms) {            // bir çevrimde (3 dilim) yaklaşma payı, 2 mm'lik adım
+  return (uint16_t)((uint32_t)PARK_APPROACH_MMPS * PARK_SLICES * slice_01ms / 20000u);
+}
+
+// Son üç ham ölçümden çıkış. h[0] en yeni; g1, g2: h[0]–h[1] ve h[1]–h[2] arasındaki çevrim sayısı; yak: çevrim başına
+// yaklaşma payı. Sırayla:
+//   1) en az ikisi ± 3 cm içinde: onların ortancası (duran engel; tek seferlik sahte yankı elenir)
+//   2) aradaki fark hareketle açıklanabiliyor: üçü aynı hızla ilerliyorsa en yenisi; değilse en yavaş değişen çiftin yakını
+//      (tek sahte yankı gerçek yaklaşmadan hızlı atlar, elenir)
+//   3) üç geçerli yankı var ama uyuşmuyor: en yakını. İki geçerli yankı uyuşmuyor, üçüncüsü boş: PD_SKIP ("bilinmiyor")
+//   4) en çok bir yankı: yankı yok
+// Geçerli iki yankı varken sonuç hiçbir zaman PD_NONE ("yol açık") olmaz.
+inline uint16_t parkFilter(const uint16_t h[3], uint8_t g1 = 1, uint8_t g2 = 1, uint16_t yak = 75) {
   const int TOL = 15;                                              // 3 cm = 15 adım
   uint16_t v[3];
+  int at[3] = {0, g1, g1 + g2}, t[3];                              // t: geçerli ölçümün yaşı (çevrim)
   int n = 0, near = 0;
   for (int i = 0; i < 3; i++) {
-    if (h[i] <= PD_MAX) v[n++] = h[i];
+    if (h[i] <= PD_MAX) { v[n] = h[i]; t[n++] = at[i]; }
     else if (h[i] == PD_NEAR) near++;
   }
   if (near >= 2) return PD_NEAR;
+  // 1) sıralı kopyada ± 3 cm uyum
+  uint16_t s[3] = {0, 0, 0};
+  for (int i = 0; i < n; i++) s[i] = v[i];
   for (int i = 0; i < n; i++)
-    for (int j = i + 1; j < n; j++) if (v[j] < v[i]) { uint16_t t = v[i]; v[i] = v[j]; v[j] = t; }
-  if (n == 3) {
-    if (v[1] - v[0] <= TOL && v[2] - v[1] <= TOL) return v[1];      // üçü de tutarlı: ortanca
-    if (v[1] - v[0] <= TOL) return (uint16_t)((v[0] + v[1]) / 2);
-    if (v[2] - v[1] <= TOL) return (uint16_t)((v[1] + v[2]) / 2);
-    return PD_NONE;
+    for (int j = i + 1; j < n; j++) if (s[j] < s[i]) { uint16_t x = s[i]; s[i] = s[j]; s[j] = x; }
+  if (n == 3 && s[1] - s[0] <= TOL && s[2] - s[1] <= TOL) return s[1];
+  if (n >= 2 && s[1] - s[0] <= TOL) return (uint16_t)((s[0] + s[1]) / 2);
+  if (n == 3 && s[2] - s[1] <= TOL) return (uint16_t)((s[1] + s[2]) / 2);
+  // 2) hareket: çiftin farkı, aradaki çevrim × yak'ı aşmıyor
+  int best = -1, bd = 0, bg = 1;
+  for (int i = 0; i < n; i++)
+    for (int j = i + 1; j < n; j++) {
+      int fark = (int)v[j] - v[i], a = fark < 0 ? -fark : fark, g = t[j] - t[i];
+      if (g < 1) g = 1;
+      if (a > g * yak) continue;
+      if (best < 0 || (long)a * bg < (long)bd * g) { best = v[i] < v[j] ? v[i] : v[j]; bd = a; bg = g; }
+    }
+  if (n == 3 && g1 && g2) {
+    int a = (int)v[1] - v[0], b = (int)v[2] - v[1];                // yaklaşma: ikisi de artı
+    if (a > 0 && b > 0 && a <= g1 * yak && b <= g2 * yak) {
+      int f = a * g2 - b * g1;
+      if ((f < 0 ? -f : f) <= 2 * TOL * g1 * g2) return v[0];
+    }
   }
-  if (n == 2 && v[1] - v[0] <= TOL) return (uint16_t)((v[0] + v[1]) / 2);
+  if (best >= 0) return h[0] == PD_NEAR && best <= yak ? PD_NEAR : (uint16_t)best;   // yakın engel çınlamaya girdi: çok yakın
   if (n >= 1 && near >= 1) return PD_NEAR;                         // yaklaşırken: bir ölçüm yakın mesafe, biri çınlama
-  return PD_NONE;
+  // 3) ve 4)
+  return n == 3 ? s[0] : n == 2 ? PD_SKIP : PD_NONE;
 }
+
+// Tek hattın kenar yakalaması. Sensör, kart hattı bıraktıktan en çok 20 µs sonra kendisi tutar ve çınlama bitene kadar
+// (en az 100 µs) bırakmaz: ilk PARK_TUT_US içindeki yükselme çınlamanın sonu değildir (elektrik/bolge-kartlari-sema.md § 4).
+constexpr uint32_t PARK_TUT_US = 80;
+struct ParkYaka {
+  volatile uint32_t t0, ring, echo;
+  volatile uint8_t st;                                                 // 0 boş, 1 çınlıyor, 2 yankı bekliyor, 3 bitti
+  __attribute__((always_inline)) inline void kenar(uint32_t t, bool yuksek) {   // kesmede çağrılır
+    if (st == 1 && yuksek) { if (t - t0 >= PARK_TUT_US) { ring = t - t0; st = 2; } }
+    else if (st == 2 && !yuksek) { echo = t - t0; st = 3; }
+  }
+  // Dinleme bitti: çınlama süresi. 0 = sensör hattı hiç tutmadı (yok / bozuk); hat hâlâ düşükse çok uzun çınlama (çok yakın / ıslak)
+  uint32_t cinlama(bool yuksek, uint32_t dinleme_us) const { return st == 1 ? (yuksek ? 0 : dinleme_us) : ring; }
+};
 
 class ParkDriver {
  public:
@@ -98,7 +147,7 @@ class ParkDriver {
   void begin(uint8_t zone) {
     zone_ = zone;
     for (uint8_t s = 0; s < PARK_SLICES; s++) slice_mask_[s] = parkSliceMask(zone, s);
-    for (int c = 0; c < PARK_CH; c++) { hist_[c][0] = hist_[c][1] = hist_[c][2] = PD_SKIP; out_[c] = PD_SKIP; }
+    for (int c = 0; c < PARK_CH; c++) { hist_[c][0] = hist_[c][1] = hist_[c][2] = PD_SKIP; at_[c][0] = at_[c][1] = at_[c][2] = 0; out_[c] = PD_SKIP; }
   }
   // PARK_CMD: [kip, kanal maskesi, menzil cm, dilim 0,1 ms (0 = 125), bayrak]
   void command(uint8_t mode, uint8_t mask, uint8_t range_cm, uint8_t slice_01ms, uint8_t flags) {
@@ -110,6 +159,7 @@ class ParkDriver {
   }
   void setPresent(uint8_t mask) { present_ = (uint8_t)(mask & ((1u << PARK_CH) - 1)); }   // paneli takılı kanallar
   void setSkip(uint8_t mask) { skip_ = mask; }                                             // kapak açık: bu kanallar ölçülmez
+  void setAsagi(uint16_t birim) { asagi_ = birim; }                                         // düşme sensörü: 2 mm adım ya da PD_*
   void setRingLimit(uint16_t us) { if (us >= 200) ring_limit_ = us; }
   void setTemp(int16_t deci_c) { temp_ = deci_c == TEMP_NONE_ ? 200 : deci_c; }
 
@@ -130,8 +180,12 @@ class ParkDriver {
     got_ = 0;
     return fired_;
   }
-  // Kısa darbe mi (yakın bölge: kör mesafe ≈ 6–8 cm, menzil ≈ 50 cm)
-  bool shortPulse() const { return mode_ == PM_NEAR || ((flags_ & PKF_ALTERNATE) && ((slice_no_ / PARK_SLICES) & 1u)); }
+  // Kısa darbe mi (yakın bölge: kör mesafe ≈ 6–8 cm, menzil ≈ 50 cm). Dönüşümlü kipte: karttaki bir kanal 60 cm'den
+  // yakında yankı görüyorsa iki çevrimde bir, yoksa dört çevrimde bir (menzil seyrelmesin; uzun darbenin kör bölgesi yine yoklansın).
+  bool shortPulse() const {
+    const uint32_t n = slice_no_ / PARK_SLICES;
+    return mode_ == PM_NEAR || ((flags_ & PKF_ALTERNATE) && (n & 1u) && (watch_ || (n & 2u)));
+  }
   // Dilim başına rastgele kaydırma (0…1000 µs): sahte yankı çevrimden çevrime yer değiştirir, gerçek hedef değiştirmez
   uint16_t jitterUs() const { return (flags_ & PKF_JITTER) ? (uint16_t)(lfsr_ % 1001u) : 0; }
   uint16_t listenUs() const { return (uint16_t)((uint32_t)rangeCm() * 2u * 10000u / 343u + 750u); }   // gidiş-dönüş + darbe + zarf
@@ -154,7 +208,7 @@ class ParkDriver {
       raw = u > rangeCm() * 5u ? PD_NONE : u;
     }
     if (raw == PD_NEAR) { if (long_[ch] < 0xFFFF) long_[ch]++; } else long_[ch] = 0;
-    put(ch, raw);
+    if (raw == PD_NONE) none(ch); else put(ch, raw);
   }
 
   // Çevrim bitti mi: PARK_DIST yükü hazırsa doldurur
@@ -162,7 +216,7 @@ class ParkDriver {
     if (!ready_) return false;
     ready_ = false;
     uint16_t d[PARK_SLOTS];
-    for (int c = 0; c < PARK_SLOTS; c++) d[c] = c < PARK_CH ? out_[c] : PD_SKIP;
+    for (int c = 0; c < PARK_SLOTS; c++) d[c] = c < PARK_CH ? out_[c] : c == PARK_CH ? asagi_ : PD_SKIP;
     parkPack(d, seq_, out);
     seq_ = (uint8_t)((seq_ + 1) & 15);
     return true;
@@ -198,7 +252,40 @@ class ParkDriver {
 
  private:
   static constexpr int16_t TEMP_NONE_ = 0x7FFF;
-  void put(uint8_t ch, uint16_t raw) { hist_[ch][2] = hist_[ch][1]; hist_[ch][1] = hist_[ch][0]; hist_[ch][0] = raw; fresh_ |= (uint8_t)(1u << ch); }
+  void put(uint8_t ch, uint16_t raw) {
+    for (int i = 2; i > 0; i--) { hist_[ch][i] = hist_[ch][i - 1]; at_[ch][i] = at_[ch][i - 1]; }
+    hist_[ch][0] = raw;
+    at_[ch][0] = cycles_;
+    fresh_ |= (uint8_t)(1u << ch);
+  }
+  // Darbe attı, yankı dönmedi. Dönüşümlü kipte bu yalnız o darbenin görebildiği yankıyı çürütür: kısa darbe uzağı, uzun darbe
+  // çınlamanın örttüğü yakını göremez. Göremediği bir engel varsa "yankı yok" geçmişe girip onu silmez.
+  void none(uint8_t ch) {
+    fresh_ |= (uint8_t)(1u << ch);
+    const bool kisa = shortPulse();
+    if (mode_ == PM_NEAR || !(flags_ & PKF_ALTERNATE) || range_cm_ <= PARK_NEAR_RANGE) { put(ch, PD_NONE); return; }
+    int yeni = -1, gorulen = 0, gorulmeyen = 0;
+    for (int i = 0; i < 3; i++) {
+      const uint16_t e = hist_[ch][i];
+      if (e > PD_MAX) continue;
+      const bool g = kisa ? e <= PARK_SHORT_SURE : e > PARK_LONG_BLIND;
+      if (yeni < 0) yeni = g ? i : 3;
+      if (g) gorulen++; else gorulmeyen++;
+    }
+    if (!gorulmeyen) { if (!kisa || gorulen) put(ch, PD_NONE); return; }
+    if (yeni > 2) return;                                             // en yeni yankıyı bu darbe göremezdi
+    for (int i = yeni; i < 2; i++) { hist_[ch][i] = hist_[ch][i + 1]; at_[ch][i] = at_[ch][i + 1]; }   // yalnız çürütülen yankı çıkar
+    hist_[ch][2] = PD_SKIP;
+  }
+  // Kanalın geçmişindeki en yeni geçerli yankı; yoksa PD_NONE
+  uint16_t lastEcho(uint8_t ch) const {
+    for (int i = 0; i < 3; i++) if (hist_[ch][i] <= PD_MAX) return hist_[ch][i];
+    return PD_NONE;
+  }
+  uint8_t gap(uint8_t ch, int i) const {                             // iki ölçümün arası (çevrim); çok eskiyse pay büyümez
+    const uint32_t g = at_[ch][i] - at_[ch][i + 1];
+    return (uint8_t)(g < 1 ? 1 : g > 3 ? 3 : g);
+  }
   void miss(uint8_t ch) { if (miss_[ch] < 255) miss_[ch]++; long_[ch] = 0; put(ch, PD_NONE); }
   void closeSlice() {
     for (uint8_t c = 0; c < PARK_CH; c++)
@@ -207,14 +294,16 @@ class ParkDriver {
   }
   void closeCycle() {
     cycles_++;
+    watch_ = false;
     for (uint8_t c = 0; c < PARK_CH; c++) {
       const uint8_t bit = (uint8_t)(1u << c);
       if (!(present_ & bit)) { out_[c] = PD_ABSENT; miss_[c] = 0; long_[c] = 0; continue; }
       if (!(mask_ & bit) || (skip_ & bit)) { out_[c] = PD_SKIP; continue; }
       if (miss_[c] >= FAULT_AFTER) { out_[c] = PD_FAULT; continue; }
+      if (hist_[c][0] == PD_NEAR || lastEcho(c) <= PARK_NEAR_WATCH) watch_ = true;
       if (!(fresh_ & bit)) continue;                               // bu çevrimde ölçülmedi: eski değer kalır
-      uint16_t f = parkFilter(hist_[c]);
-      if (f == PD_NONE && hist_[c][0] <= PD_MAX) { rejected_++; noise_++; }   // tek başına kalan yankı: gürültü sayılır
+      uint16_t f = parkFilter(hist_[c], gap(c, 0), gap(c, 1), parkApproachUnits(slice_));
+      if ((f == PD_NONE || f == PD_SKIP) && hist_[c][0] <= PD_MAX) { rejected_++; noise_++; }   // tek başına kalan yankı: gürültü sayılır
       out_[c] = f;
     }
     fresh_ = 0;
@@ -226,9 +315,11 @@ class ParkDriver {
   int16_t temp_ = 200;
   uint8_t slice_mask_[PARK_SLICES] = {};
   uint32_t slice_no_ = 0, cycles_ = 0, ring_sum_ = 0, ring_n_ = 0;
-  bool started_ = false, ready_ = false;
+  bool started_ = false, ready_ = false, watch_ = false;
   uint8_t fired_ = 0, got_ = 0, fresh_ = 0, seq_ = 0;
+  uint16_t asagi_ = PD_SKIP;
   uint16_t hist_[PARK_CH][3], out_[PARK_CH];
+  uint32_t at_[PARK_CH][3];                          // hist_ ölçümlerinin çevrim numarası
   uint8_t miss_[PARK_CH] = {};
   uint16_t long_[PARK_CH] = {};
   uint16_t noise_ = 0, rejected_ = 0;

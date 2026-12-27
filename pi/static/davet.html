@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zifyr: misafir daveti</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="/s/panel.webmanifest">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<link rel="apple-touch-icon" href="/s/gorsel/simge-192.png">
+<script type="module" src="/s/surus-tema.js"></script>
+<link rel="stylesheet" href="/s/yetki.css">
+</head>
+<body>
+<div class="sayfa">
+  <header class="ust"><a class="geri" href="/"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 4L7 12L15 20"/></svg>Araç</a></header>
+  <p class="hata" id="hata" role="alert" hidden></p>
+  <main class="govde" id="govde">
+    <div class="iskelet" id="bekle" role="status" aria-label="Yükleniyor"></div>
+
+    <form class="govde" id="yeni" hidden>
+      <h1>Misafir ne kadar, ne hızda sürsün?</h1>
+      <fieldset><legend>En yüksek hız</legend><div class="secim" id="modlar"></div></fieldset>
+      <p id="modNot" hidden></p>
+      <fieldset><legend>Süre</legend><div class="secim">
+        <label><input type="radio" name="dakika" value="5"><span>5 dk</span></label>
+        <label><input type="radio" name="dakika" value="10" checked><span>10 dk</span></label>
+        <label><input type="radio" name="dakika" value="20"><span>20 dk</span></label></div></fieldset>
+      <label class="anahtar"><span>Kamera görüntüsü<small>Açarsan misafir aracın çevresini görür</small></span><input type="checkbox" role="switch" id="kamera"></label>
+      <button class="ana">Davet oluştur</button>
+    </form>
+
+    <section class="govde" id="davet" hidden>
+      <h1>Misafir bu kodu okutsun</h1>
+      <img class="kare" id="kare" alt="Davetin kare kodu">
+      <p id="dOzet"></p>
+      <p>Önce misafirin telefonu aracın Wi-Fi ağına bağlansın. Davet bir kez kullanılır, <span id="dKalan"></span> sonra kapanır.</p>
+      <button class="ikinci" id="paylas">Bağlantıyı paylaş</button>
+      <button class="yalin" id="iptal">Daveti iptal et</button>
+    </section>
+
+    <section class="govde" id="suren" hidden>
+      <h1 id="sBaslik"></h1>
+      <div class="sureli"><b id="sKalan"></b><span id="sHiz"></span></div>
+      <p id="sOzet"></p>
+      <button class="ana dur" id="dur">STOP</button>
+      <button class="ana" id="ver">Sürüşü geri ver</button>
+      <div class="ikili"><button class="ikinci" id="al">Kontrolü geri al</button><button class="ikinci" id="bitir">Misafiri çıkar</button></div>
+    </section>
+  </main>
+  <p id="sifresiz" hidden>Bu bağlantı şifresiz. Aynı Wi-Fi ağındaki biri trafiği izleyebilir; ağ parolasını yalnız güvendiklerinle paylaş.</p>
+  <nav class="ikili" aria-label="Birlikte sürüş"><a class="ikinci" href="/cocuk">Çocuk modu</a><a class="ikinci" href="/ortak">Ortak sürüş</a></nav>
+  <a class="ikinci" href="/izle">Pit ekranı</a>
+  <a class="ikinci" href="/surus-pin">Sürüş PIN’i</a>
+  <a class="ikinci" href="/ev">Ev ve dışarıdan izleme</a>
+  <details><summary>Eşleşmiş telefonlar</summary><div id="telefonlar"></div></details>
+</div>
+<script type="module" src="/s/davet.js"></script>
+</body>
+</html>

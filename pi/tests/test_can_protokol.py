@@ -94,7 +94,7 @@ class ArizaKodlari(unittest.TestCase):
         with open(yol, encoding="utf-8") as f:
             bolum = f.read().split("## 6. Arıza kodu taslağı")[1].split("\n## ")[0]
         satirlar = [s for s in bolum.splitlines() if re.match(r"^\| [PCBU]-\d{3}", s)]
-        self.assertEqual(len(satirlar), 27)
+        self.assertEqual(len(satirlar), 29)
         for s in satirlar:
             hucre = [h.strip() for h in s.strip("|").split("|")]
             kodlar, onem = hucre[0], hucre[2]

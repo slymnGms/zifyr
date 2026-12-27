@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110mm" height="66mm" viewBox="0 0 110 66" lang="tr">
+<title>Kamera koruma camı kesim şablonu, 1:1</title>
+<style>.k{fill:none;stroke:#c00;stroke-width:.1}.o{fill:none;stroke:#333;stroke-width:.15;stroke-dasharray:1 .6}text{font:3px sans-serif;fill:#333}</style>
+<text x="8" y="9">Kırmızı: kes. Kesikli: iç yüzde boyanmayacak alan; dışı mat siyah.</text>
+<path class="k" d="M14.66 22.00L41.34 22.00L46.19 31.36L9.81 31.36Z"/>
+<rect class="o" x="21.99" y="22.53" width="12.03" height="8.08"/>
+<path class="k" d="M62.66 22.00L89.34 22.00L94.19 31.36L57.81 31.36Z"/>
+<rect class="o" x="69.99" y="22.53" width="12.03" height="8.08"/>
+<text x="8" y="19.5">Ön cam, 1 mm polikarbonat, 36,4 × 9,4 mm, 2 adet</text>
+<path class="k" d="M47.00 43.36L9.00 43.36L9.00 55.10L47.00 55.10Z"/>
+<rect class="o" x="20.45" y="44.21" width="15.09" height="9.80"/>
+<path class="k" d="M95.00 43.36L57.00 43.36L57.00 55.10L95.00 55.10Z"/>
+<rect class="o" x="68.45" y="44.21" width="15.09" height="9.80"/>
+<text x="8" y="40.9">Arka cam, 1 mm polikarbonat, 38,0 × 11,7 mm, 2 adet</text>
+<path d="M8 60.5h50M8 59v3M58 59v3" stroke="#333" stroke-width=".2" fill="none"/><text x="61" y="61">Ölçek: çizgi tam 50 mm</text></svg>

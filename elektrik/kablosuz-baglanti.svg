@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1458 705" font-family="Helvetica,Arial,sans-serif" font-size="19">
+<rect width="100%" height="100%" fill="#f7f6f2"/>
+<text x="16" y="42" font-size="24" font-weight="700" fill="#1d2430">Bugün: 3 kablo, 27,9 cm + ayrı düşürücü</text>
+<rect x="10" y="243" width="139" height="394" rx="4" fill="#dcdbd4" fill-opacity="1" stroke="#b9b7ad"/>
+<rect x="82" y="97" width="626" height="146" rx="4" fill="#dcdbd4" fill-opacity="1" stroke="#b9b7ad"/>
+<rect x="248" y="311" width="197" height="102" rx="4" fill="#ffffff" fill-opacity="1" stroke="#b9b7ad"/>
+<text x="309" y="368" text-anchor="middle" fill="#5d6472">pil fişi cebi</text>
+<rect x="350" y="417" width="306" height="221" rx="4" fill="#2d5b69" fill-opacity="1" stroke="#4a5160"/>
+<text x="453" y="543" text-anchor="middle" fill="#fff">ANA KART</text>
+<rect x="514" y="429" width="86" height="209" rx="4" fill="#22282f" fill-opacity="1" stroke="#4a5160"/>
+<text x="558" y="539" text-anchor="middle" fill="#fff">ESP32</text>
+<rect x="252" y="104" width="289" height="190" rx="4" fill="#3d7a52" fill-opacity="1" stroke="#4a5160"/>
+<rect x="296" y="150" width="218" height="122" rx="4" fill="#c9ced4" fill-opacity="1" stroke="#4a5160"/>
+<text x="475" y="267" text-anchor="middle" fill="#1d2430">soğutucu</text>
+<circle cx="406" cy="211" r="46" fill="#4a5160"/><text x="406" y="217" text-anchor="middle" fill="#fff">fan</text>
+<rect x="275" y="107" width="173" height="17" rx="4" fill="#22282f" fill-opacity="1" stroke="#4a5160"/>
+<rect x="486" y="114" width="65" height="51" rx="4" fill="#e4e6e8" fill-opacity="1" stroke="#4a5160"/>
+<text x="518" y="146" text-anchor="middle" fill="#1d2430">USB</text>
+<rect x="486" y="182" width="65" height="51" rx="4" fill="#e4e6e8" fill-opacity="1" stroke="#4a5160"/>
+<text x="518" y="214" text-anchor="middle" fill="#1d2430">USB</text>
+<text x="760" y="42" font-size="24" font-weight="700" fill="#1d2430">Öneri: Pi’nin başlığına oturan şerit + 1 kablo, ≈ 9 cm (T)</text>
+<rect x="754" y="243" width="139" height="394" rx="4" fill="#dcdbd4" fill-opacity="1" stroke="#b9b7ad"/>
+<rect x="826" y="97" width="626" height="146" rx="4" fill="#dcdbd4" fill-opacity="1" stroke="#b9b7ad"/>
+<rect x="992" y="311" width="197" height="102" rx="4" fill="#ffffff" fill-opacity="1" stroke="#b9b7ad"/>
+<text x="1053" y="368" text-anchor="middle" fill="#5d6472">pil fişi cebi</text>
+<rect x="1094" y="417" width="306" height="221" rx="4" fill="#2d5b69" fill-opacity="1" stroke="#4a5160"/>
+<text x="1197" y="543" text-anchor="middle" fill="#fff">ANA KART</text>
+<rect x="1258" y="429" width="86" height="209" rx="4" fill="#22282f" fill-opacity="1" stroke="#4a5160"/>
+<text x="1302" y="539" text-anchor="middle" fill="#fff">ESP32</text>
+<rect x="996" y="104" width="289" height="190" rx="4" fill="#3d7a52" fill-opacity="1" stroke="#4a5160"/>
+<rect x="1040" y="150" width="218" height="122" rx="4" fill="#c9ced4" fill-opacity="1" stroke="#4a5160"/>
+<text x="1219" y="267" text-anchor="middle" fill="#1d2430">soğutucu</text>
+<circle cx="1150" cy="211" r="46" fill="#4a5160"/><text x="1150" y="217" text-anchor="middle" fill="#fff">fan</text>
+<rect x="1019" y="107" width="173" height="17" rx="4" fill="#22282f" fill-opacity="1" stroke="#4a5160"/>
+<rect x="1230" y="114" width="65" height="51" rx="4" fill="#e4e6e8" fill-opacity="1" stroke="#4a5160"/>
+<text x="1262" y="146" text-anchor="middle" fill="#1d2430">USB</text>
+<rect x="1230" y="182" width="65" height="51" rx="4" fill="#e4e6e8" fill-opacity="1" stroke="#4a5160"/>
+<text x="1262" y="214" text-anchor="middle" fill="#1d2430">USB</text>
+<rect x="53" y="384" width="92" height="214" rx="4" fill="#3b57a6" fill-opacity="1" stroke="#4a5160"/>
+<text x="99" y="498" text-anchor="middle" fill="#fff">5 V</text>
+<text x="99" y="520" text-anchor="middle" fill="#fff">düşürücü</text>
+<path d="M397 417 C398 301 299 308 231 308 163 308 126 322 126 383" fill="none" stroke="#b3261e" stroke-width="6" stroke-linecap="round"/>
+<text x="150" y="345" fill="#b3261e" font-weight="700">K_PI 12,3</text>
+<path d="M71 383 C71 288 197 296 289 296" fill="none" stroke="#b3261e" stroke-width="10" stroke-linecap="round"/>
+<text x="41" y="274" fill="#b3261e" font-weight="700">K_USBC 7,6</text>
+<path d="M551 209 C615 220 558 356 558 430" fill="none" stroke="#6b3fa0" stroke-width="6" stroke-linecap="round"/>
+<text x="588" y="311" fill="#6b3fa0" font-weight="700">K_USB 8,0</text>
+<rect x="797" y="384" width="92" height="214" rx="4" fill="#ffffff" fill-opacity="1" stroke="#8a90a0"/>
+<text x="843" y="498" text-anchor="middle" fill="#5d6472">boşalan</text>
+<text x="843" y="520" text-anchor="middle" fill="#5d6472">63 × 27</text>
+<path d="M996 104 h211 v46 h-112 v56 h-99 z" fill="#e8a33d" fill-opacity=".93" stroke="#7a4d08" stroke-width="2"/><text x="1045" y="168" text-anchor="middle" fill="#1d2430"><tspan font-weight="700">Pi şeridi</tspan></text><text x="1045" y="192" text-anchor="middle" fill="#1d2430">5 V, UART</text>
+<path d="M1141 417 C1142 301 1043 335 1043 206" fill="none" stroke="#b3261e" stroke-width="7" stroke-linecap="round"/>
+<text x="849" y="274" fill="#b3261e" font-weight="700">K_BEYIN, 6 tel</text>
+<text x="16" y="671" fill="#4a5160">Üstten bakış, yukarısı aracın arkası. Kart yerleri 3D modelden; şeridin biçimi ve kablonun yolu taslaktır (T). Kamera, CAN ve ışık kabloları çizilmedi.</text></svg>

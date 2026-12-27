@@ -228,7 +228,7 @@ BODY_EXPLODE = {
     'liner_FL': (6, -8, -7), 'liner_FR': (-6, -8, -7),
     'liner_RL': (11, 5, -7), 'liner_RR': (-11, 5, -7),
     'hinge_tongue_hood': (0, -1.5, 11), 'hinge_tongue_deck': (0, 3, 11.5), 'hinge_tongue_nose': (0, -7, 8),
-    'cam_glass_front': (0, -13, -3), 'cam_glass_rear': (0, 15, 1), 'win_ir_B': (0, 15, 1), 'win_ir_F': (0, -13, -3), 'win_gun': (0, -13, -3)}
+    'cam_glass_front': (0, -13, -3), 'cam_glass_rear': (0, 15, 1), 'cam_mandal_on_L': (0, -13, -3), 'cam_mandal_on_R': (0, -13, -3), 'cam_mandal_arka_L': (0, 15, 1), 'cam_mandal_arka_R': (0, 15, 1), 'win_ir_B': (0, 15, 1), 'win_ir_F': (0, -13, -3), 'win_gun': (0, -13, -3)}
 NOSE_C = ('body_hood_nose', 'body_bumper_F')          # eski 'body_nose_C' yerine (hayalet / gizleme listeleri)
 TAIL_C = ('body_tail_C', 'body_service_R', 'body_bumper_R', 'body_charge_flap')
 ZONE_OF = dict(F=('E1', 'E5', 'E6', 'NP'), M=(), R=('DL', 'DR', 'E2', 'E3', 'E4', 'E7', 'TC'), B=('B1',))

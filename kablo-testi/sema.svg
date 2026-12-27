@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-label="Kablo test kutusu bağlantı şeması">
+<!-- ÜRETİLDİ: python3 kablo-testi/uret.py. Pinler kutu/kutu.ino dosyasından. -->
+<style>text{font:15px system-ui,sans-serif;fill:#20242c}.b{font-weight:700}.k{font-size:13px;fill:#4a5160}.t{stroke:#20242c;stroke-width:1.8;fill:none}.g{fill:#eef1f6;stroke:#8a93a5}</style>
+<rect width="900" height="560" fill="#fbfcfe"/>
+<text x="40" y="38" class="b" style="font-size:20px">Zifyr kablo test kutusu</text>
+<text x="40" y="62" class="k">Pil girişi yok, yalnız USB’den beslenir. Kabloya 3V3, 5V ve GND verilmez: fişlere yalnız bu 16 hat gider. Bilgisayara “USB” yazılı soket bağlanır.</text>
+<rect x="330" y="92" width="240" height="380" rx="14" class="g"/><text x="450" y="270" text-anchor="middle" class="b">ESP32-S3</text>
+<text x="450" y="292" text-anchor="middle" class="b">DevKitC-1</text>
+<circle cx="76" cy="122" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="76" y="127" text-anchor="middle" class="b">A1</text>
+<path class="t" d="M93 122H160M232 122H330"/><rect x="160" y="111" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="196" y="127" text-anchor="middle" class="k">3,3 kΩ</text><text x="340" y="127" text-anchor="start">GPIO 4</text>
+<circle cx="76" cy="168" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="76" y="173" text-anchor="middle" class="b">A2</text>
+<path class="t" d="M93 168H160M232 168H330"/><rect x="160" y="157" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="196" y="173" text-anchor="middle" class="k">3,3 kΩ</text><text x="340" y="173" text-anchor="start">GPIO 5</text>
+<circle cx="76" cy="214" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="76" y="219" text-anchor="middle" class="b">A3</text>
+<path class="t" d="M93 214H160M232 214H330"/><rect x="160" y="203" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="196" y="219" text-anchor="middle" class="k">3,3 kΩ</text><text x="340" y="219" text-anchor="start">GPIO 6</text>
+<circle cx="76" cy="260" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="76" y="265" text-anchor="middle" class="b">A4</text>
+<path class="t" d="M93 260H160M232 260H330"/><rect x="160" y="249" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="196" y="265" text-anchor="middle" class="k">3,3 kΩ</text><text x="340" y="265" text-anchor="start">GPIO 7</text>
+<circle cx="76" cy="306" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="76" y="311" text-anchor="middle" class="b">A5</text>
+<path class="t" d="M93 306H160M232 306H330"/><rect x="160" y="295" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="196" y="311" text-anchor="middle" class="k">3,3 kΩ</text><text x="340" y="311" text-anchor="start">GPIO 15</text>
+<circle cx="76" cy="352" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="76" y="357" text-anchor="middle" class="b">A6</text>
+<path class="t" d="M93 352H160M232 352H330"/><rect x="160" y="341" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="196" y="357" text-anchor="middle" class="k">3,3 kΩ</text><text x="340" y="357" text-anchor="start">GPIO 16</text>
+<circle cx="76" cy="398" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="76" y="403" text-anchor="middle" class="b">A7</text>
+<path class="t" d="M93 398H160M232 398H330"/><rect x="160" y="387" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="196" y="403" text-anchor="middle" class="k">3,3 kΩ</text><text x="340" y="403" text-anchor="start">GPIO 17</text>
+<circle cx="76" cy="444" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="76" y="449" text-anchor="middle" class="b">A8</text>
+<path class="t" d="M93 444H160M232 444H330"/><rect x="160" y="433" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="196" y="449" text-anchor="middle" class="k">3,3 kΩ</text><text x="340" y="449" text-anchor="start">GPIO 18</text>
+<circle cx="824" cy="122" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="824" y="127" text-anchor="middle" class="b">B1</text>
+<path class="t" d="M807 122H740M668 122H570"/><rect x="668" y="111" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="704" y="127" text-anchor="middle" class="k">3,3 kΩ</text><text x="560" y="127" text-anchor="end">GPIO 1</text>
+<circle cx="824" cy="168" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="824" y="173" text-anchor="middle" class="b">B2</text>
+<path class="t" d="M807 168H740M668 168H570"/><rect x="668" y="157" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="704" y="173" text-anchor="middle" class="k">3,3 kΩ</text><text x="560" y="173" text-anchor="end">GPIO 2</text>
+<circle cx="824" cy="214" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="824" y="219" text-anchor="middle" class="b">B3</text>
+<path class="t" d="M807 214H740M668 214H570"/><rect x="668" y="203" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="704" y="219" text-anchor="middle" class="k">3,3 kΩ</text><text x="560" y="219" text-anchor="end">GPIO 42</text>
+<circle cx="824" cy="260" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="824" y="265" text-anchor="middle" class="b">B4</text>
+<path class="t" d="M807 260H740M668 260H570"/><rect x="668" y="249" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="704" y="265" text-anchor="middle" class="k">3,3 kΩ</text><text x="560" y="265" text-anchor="end">GPIO 41</text>
+<circle cx="824" cy="306" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="824" y="311" text-anchor="middle" class="b">B5</text>
+<path class="t" d="M807 306H740M668 306H570"/><rect x="668" y="295" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="704" y="311" text-anchor="middle" class="k">3,3 kΩ</text><text x="560" y="311" text-anchor="end">GPIO 40</text>
+<circle cx="824" cy="352" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="824" y="357" text-anchor="middle" class="b">B6</text>
+<path class="t" d="M807 352H740M668 352H570"/><rect x="668" y="341" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="704" y="357" text-anchor="middle" class="k">3,3 kΩ</text><text x="560" y="357" text-anchor="end">GPIO 39</text>
+<circle cx="824" cy="398" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="824" y="403" text-anchor="middle" class="b">B7</text>
+<path class="t" d="M807 398H740M668 398H570"/><rect x="668" y="387" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="704" y="403" text-anchor="middle" class="k">3,3 kΩ</text><text x="560" y="403" text-anchor="end">GPIO 21</text>
+<circle cx="824" cy="444" r="17" fill="#fff" stroke="#20242c" stroke-width="1.8"/><text x="824" y="449" text-anchor="middle" class="b">B8</text>
+<path class="t" d="M807 444H740M668 444H570"/><rect x="668" y="433" width="72" height="22" rx="3" fill="#fff" stroke="#20242c" stroke-width="1.8"/>
+<text x="704" y="449" text-anchor="middle" class="k">3,3 kΩ</text><text x="560" y="449" text-anchor="end">GPIO 47</text>
+<text x="76" y="504" text-anchor="middle" class="b">A başlığı</text><text x="824" y="504" text-anchor="middle" class="b">B başlığı</text>
+<text x="450" y="504" text-anchor="middle" class="k">1×8 erkek başlık, 2,54 mm: kuyruklar buraya takılır</text>
+<text x="450" y="534" text-anchor="middle" class="k">Direnç hattın üzerinde, yonga ile başlık arasında. Atlanırsa yanlış takılan pil kartı yakar.</text>
+</svg>

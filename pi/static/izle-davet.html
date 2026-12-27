@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zifyr: pit ekranı daveti</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="/s/panel.webmanifest">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<link rel="apple-touch-icon" href="/s/gorsel/simge-192.png">
+<script type="module" src="/s/surus-tema.js"></script>
+<link rel="stylesheet" href="/s/yetki.css">
+</head>
+<body>
+<div class="sayfa">
+  <header class="ust"><a class="geri" href="/"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 4L7 12L15 20"/></svg>Araç</a></header>
+  <p class="hata" id="hata" role="alert" hidden></p>
+  <main class="govde">
+    <h1>Kenardaki ekip turu canlı izlesin</h1>
+    <p>İzleyen telefon ya da tablet turu, pili ve sıcaklığı görür. Aracı süremez, yalnız STOP’a basabilir. Kamera görüntüsü gitmez.</p>
+    <div class="iskelet" id="bekle" role="status" aria-label="Yükleniyor"></div>
+    <section class="govde" id="davet" hidden>
+      <img class="kare" id="kare" alt="Pit ekranı davetinin kare kodu">
+      <p>Önce izleyecek telefon aracın Wi-Fi ağına bağlansın. Davet bir kez kullanılır, <span id="kalan"></span> sonra kapanır.</p>
+      <button class="ikinci" id="paylas">Bağlantıyı paylaş</button>
+      <button class="yalin" id="iptal">Daveti iptal et</button>
+      <details><summary>Bilgisayarda canlı ikiz</summary><p>Bağlantıyı bilgisayarda bu komuta ver, simülasyondaki araç gerçek araçla birlikte kımıldasın: <code translate="no">python3 canli_ikiz.py "…"</code></p></details>
+    </section>
+    <section class="govde" id="durum" hidden>
+      <button class="ana" id="et">İzleyici davet et</button>
+      <p id="sayi" role="status"></p>
+      <button class="ikinci" id="bitir">Bütün izleyenleri çıkar</button>
+    </section>
+    <label class="anahtar" id="konumK" hidden><span>Aracın yerini göster<small>Kapalıyken konum hiç gönderilmez</small></span><input type="checkbox" role="switch" id="konum"></label>
+  </main>
+</div>
+<script type="module" src="/s/izle-davet.js"></script>
+</body>
+</html>

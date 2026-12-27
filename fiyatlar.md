@@ -1,6 +1,41 @@
 # Zifyr parça fiyatları
 
-## 23 Aralık 2026 taraması: güncel toplam
+## Sipariş bütçesi (23 Aralık 2026)
+
+Satır satır fiyat ve kaynak: [`alisveris-listesi.md`](alisveris-listesi.md). 1 USD = 51,47 TL. (T) = tahmin. Pi 5 elinde; oyun kolu ve aletler hariç.
+
+### İlk deneme aracı
+
+| | Hobao yolu, düşük | Hobao yolu, yüksek | Remo 8085 yolu |
+|---|---|---|---|
+| Sepet 1 + Sepet A (elektronik, pil, servo, şarj, güvenlik; 24 Aralık fiyatıyla ≈ 15.060 TL, [ayrıntı](alisveris-listesi.md)) | 14.260 TL | 14.680 TL | 14.260–14.680 TL |
+| Şasi | 16.470 TL (320 USD)¹ | 16.470 TL | 24.189 TL |
+| Motor + ESC | 7.720 TL (150 USD)¹ | 7.720 TL | içinde |
+| 13 dişli pinyon | 875 TL | 875 TL | gerekmez |
+| **Parça toplamı** | **≈ 39.300 TL (764 USD)** | **≈ 39.700 TL (772 USD)** | **≈ 38.400–38.900 TL (747–755 USD)** |
+| Yurt dışı kargo (T) | 3.100 TL (60 USD) | 7.700 TL (150 USD) | 0 |
+| Gümrük vergisi + KDV (T): kıymetin %20 / %60’ı | 5.500 TL (106 USD) | 19.100 TL (372 USD) | 0 |
+| Beyanname hizmeti: en az tarife + KDV, 1 / 2 koli | 4.000 TL (77 USD) | 8.000 TL (155 USD) | 0 |
+| **Kapıda toplam** | **≈ 52.000 TL (1.010 USD)** | **≈ 74.600 TL (1.450 USD)** | **≈ 38.400–38.900 TL** + yurt içi kargo |
+
+¹ Referans fiyat: bu fiyatlarla Türkiye’ye gönderen satıcı henüz **yok**. Elinde şarj cihazı varsa her sütundan 2.835 TL düş. Küçük malzeme ve alet için ayrıca 1.500–6.000 TL (T).
+
+Remo yolu ucuz görünür ama tam araca yalnız Sepet A’yı taşır; Hobao sonradan yine alınır. Kendi servosu ve pili olduğu için bu yolda 5.626 TL’ye kadar düşebilir (fişleri uyarsa).
+
+### Tam araç (Hobao)
+
+| | Düşük | Yüksek |
+|---|---|---|
+| Parçalar, aşağıdaki `parts.js` toplamı | 1.146 USD | 1.330 USD (T): kartlarda hazır dizgi ve Pololu düşürücüler |
+| Şarj cihazı | 0 | 55 USD |
+| Yurt dışı kargo (T) | 100 USD | 250 USD |
+| Vergi (T): yurt dışı kalemlerin (≈ 700–850 USD) %20 / %60’ı | 140 USD | 510 USD |
+| Beyanname hizmeti, 2 / 5 koli | 155 USD | 390 USD |
+| **Toplam** | **≈ 1.540 USD (79.000 TL)** | **≈ 2.540 USD (131.000 TL)** |
+
+İlk deneme parçalarının çoğu tam araçta da kullanılır; iki tablo toplanmaz. Düşük ucu tutmanın yolu, yurt dışı kalemleri iki koliye sığdırmak.
+
+## 23 Aralık 2026 taraması: `parts.js` toplamı
 
 Model, satıcı ve sipariş sırası: [`alisveris-listesi.md`](alisveris-listesi.md). `parts.js` ile aynı kalemler, USD; kargo ve gümrük yok. Burada olmayan kalemler önceki tahminiyle duruyor.
 
@@ -20,6 +55,16 @@ Model, satıcı ve sipariş sırası: [`alisveris-listesi.md`](alisveris-listesi
 
 Hâlâ tahmin: PCB’ler, 5 V düşürücüler (seçilmedi), konnektör seti, manyetik port, gövde baskısı, kablolar. Gerçek tutar bunlarla ve gümrükle artar.
 
+## Pi şeridi ve kalkan iki kart (25 Aralık 2026)
+
+`parts.js` ile aynı; ikisi de tahmin (T).
+
+| Kalem | Önce | Şimdi | Neden |
+|---|---|---|---|
+| `buck` Pi beslemesi | 6 | 16 | hazır modül yerine [Pi şeridi](elektrik/pi-seridi-sema.md); araştırmadaki ≈ +10 tahmini. Fiyatı bilinen parçaları 14,3, soketler, PCB ve dizgi görülmedi |
+| `pogo` küçük kartlar | 12 | 8 | fan ve kaput kartı kalktı (6 → 4) |
+| **Araç toplamı** (Pi 5 ve oyun kolu hariç) | 1.146 | **1.152** | **+6** |
+
 ## Başlangıç sürümü (22 Aralık 2026 kararı, `mimari-tur3.md` § 2b): önceki toplam
 
 `parts.js` ile aynı kalemler, araç başına USD. Şasi, motor / ESC ve Pi 5 kaynaklı (aşağıdaki v3 bölümü); **buradaki yeni rakamların hepsi tahmin (T)**. PCB payı en az 5 adetlik siparişten, elle dizgi varsayıldı (hazır dizgi ≈ +50–100 (T)). Kargo ve gümrük yok.
@@ -32,7 +77,7 @@ Hâlâ tahmin: PCB’ler, 5 V düşürücüler (seçilmedi), konnektör seti, ma
 
 | Kalem (`parts.js`) | Önce | Şimdi | Neden |
 |---|---|---|---|
-| `pca` ANA KART | 62 | 34 | 4 → 2 kat ve küçük kart 8, hazır ESP32-S3 modülü 6, CAN + tampon 2, 2 hazır düşürücü 10, sigorta yuvası ve küçük parça 8; MCP2515, PCA9685, eFuse kalktı |
+| `pca` ANA KART | 62 | 34 | **Kart 4 kat çizildi (dış 1 oz, iç 0,5 oz): kart fiyatı yeniden istenmeli.** Buradaki sayı eski 2 kat, 2 oz plana göre: küçük kart 8, hazır ESP32-S3 modülü 6, CAN + tampon 2, 2 hazır düşürücü 10, sigorta yuvası ve küçük parça 8; MCP2515, PCA9685, eFuse kalktı |
 | `buck` Pi beslemesi | 0 | 6 | hazır 5,2 V 6 A modülü (vidalı klemensli) + 90° USB-C fişli kablo ([aynı sınıf modül ≈ 8](https://www.tindie.com/products/mmm999/dc-dc-30w-9-36v-to-5v-6a-step-down-buck-converter/)) |
 | `switch` GÜÇ KARTI | 48 | 42 | 4 → 2 kat, tamponlar taşındı; sıcaklık kesicisi eklendi. Pil koruması aynen |
 | `nav` | 24 | 14 | NEO-M8N sınıfı 9, GY-521 3, hall 2 |

@@ -1,0 +1,60 @@
+/* Çocuk ekranı, çocuk modu ayarı ve yardımcı ekranı. Renkler ve ortak parçalar yetki.css'te. */
+.kare44 { width: 44px; height: 44px; display: grid; place-items: center; color: var(--yazi2); }
+.kim { color: var(--yazi); font-weight: 600; font-size: 1.15rem; text-wrap: balance; min-height: 1.45em; }
+.secim.iki { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.secim span { text-align: center; }
+.pinler { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.sayfa label[for] { display: block; padding-bottom: 8px; color: var(--yazi2); }
+.ipucu { font-size: .95rem; }
+details form { padding: 4px 0 20px; }
+#pinUnut, #pinDeg { margin-top: 0; }
+#pinDeg { margin-top: auto; }
+
+/* Çocuk: büyük oklar, ortada büyük STOP */
+.cocuk #kalan { font-size: 2rem; justify-self: start; }
+.cocuk .orta { gap: 18px; }
+.cocuk #motor { width: clamp(132px, 46vw, 190px); font-size: 2.2rem; box-shadow: 0 0 0 5px var(--zemin), 0 0 0 9px var(--kirmizi); }
+.cocuk .mesaj { min-height: 2.6em; font-size: 1.1rem; }
+.cocuk .mesaj b { font-size: 1.5rem; }
+.oklar { position: relative; display: grid; grid-template: "sol sag ileri" 1fr "sol sag geri" 1fr / 1fr 1fr 1.15fr; gap: 10px; height: clamp(190px, 32dvh, 270px); }
+.oklar button, .yardimlar button { display: grid; place-items: center; background: var(--yuzey2); clip-path: var(--pah); touch-action: none; min-width: 64px; }
+.oklar [data-yon=sol] { grid-area: sol; } .oklar [data-yon=sag] { grid-area: sag; } .oklar [data-yon=ileri] { grid-area: ileri; } .oklar [data-yon=geri] { grid-area: geri; }
+.oklar button { margin: 0; } .oklar [data-yon=ileri], .oklar [data-yon=geri] { margin-left: 12px; }
+.oklar .basili, .yardimlar .basili { background: var(--yazi); color: var(--zemin); }
+.oklar[aria-disabled=true] { opacity: .35; }
+.oklar button:focus-visible, .yardimlar button:focus-visible { outline-offset: -5px; }
+dialog { width: min(100% - 32px, 420px); max-height: calc(100dvh - 32px); overflow: auto; padding: 24px; border: 0; background: var(--yuzey); color: var(--yazi); touch-action: auto; }
+dialog::backdrop { background: rgb(6 7 8 / .82); }
+dialog[open] { animation: gel 220ms ease-out; }
+dialog .kod { background: var(--zemin); margin-top: 8px; }
+
+h1 + p { margin-top: 8px; }
+
+/* Yardımcı: yavaşlatma pedalı, iki yanında küçük düzeltme, altta STOP */
+.yardim main { grid-template: auto minmax(0, 1fr) auto auto auto / minmax(0, 1fr); gap: 16px; }
+.yardim #hiz { font-size: 1.15rem; line-height: 1.4; font-weight: 600; letter-spacing: 0; }
+.yardim .bilgi .geri { justify-self: start; }
+.yardim .kim { font-size: clamp(1.5rem, 6.5vw, 1.9rem); line-height: 1.2; }
+.yardim .orta { overflow: hidden; }
+.yardim .kare { width: min(100%, 230px); }
+.yardim #davet { gap: 12px; }
+.secenek { display: grid; gap: 10px; }
+.yardimlar { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 10px; height: clamp(170px, 30dvh, 260px); }
+.yardim .pedal { width: 100%; height: 100%; justify-self: stretch; overflow: hidden; background: var(--yuzey2); }
+.yardim .pedal b { position: absolute; inset: 0; background: var(--dolu); transform: scaleY(0); transform-origin: 50% 0; }
+.yardim .pedal span { font-size: 1.15rem; font-weight: 600; color: var(--yazi); }
+.yardim .pedal .a { top: 18px; } .yardim .pedal .z { bottom: 18px; }
+.alt { display: grid; justify-items: center; gap: 22px; padding-top: 10px; }
+.yardim #motor { width: clamp(104px, 30vw, 132px); font-size: 1.6rem; }
+.alt .ikili { width: 100%; }
+.yardim .koptu { color: var(--uyari); }
+#govde #dur, #dur { min-height: 88px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .cocuk main { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .cocuk .orta { padding: 0 34%; gap: 8px; } .cocuk #motor { width: 124px; }
+  .cocuk .oklar { position: absolute; left: calc(env(safe-area-inset-left) + 20px); right: calc(env(safe-area-inset-right) + 20px); bottom: calc(env(safe-area-inset-bottom) + 20px); height: 200px; grid-template-columns: 14% 14% 1fr 16%; grid-template-areas: "sol sag . ileri" "sol sag . geri"; pointer-events: none; }
+  .cocuk .oklar button { pointer-events: auto; margin: 0; }
+  .yardim main { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 24px; row-gap: 8px; }
+  .yardim .bilgi { grid-column: 1 / -1; } .yardim .orta { grid-area: 2 / 1 / 4 / 2; padding: 0; } .yardim .hata { grid-area: 3 / 1; align-self: end; } .yardimlar, .secenek { grid-area: 2 / 2; align-self: center; } .yardimlar { height: 100%; } .alt { grid-area: 3 / 2; grid-template-columns: auto 1fr; align-items: center; } .yardim #motor { width: 92px; } .yardim .kare { width: 120px; }
+}
+@media (min-width: 700px) and (min-height: 561px) { .yardim main { width: 100%; max-width: 560px; margin-inline: auto; } }

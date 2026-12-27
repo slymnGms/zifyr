@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zifyr: mürettebat daveti</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="/s/panel.webmanifest">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<link rel="apple-touch-icon" href="/s/gorsel/simge-192.png">
+<script type="module" src="/s/surus-tema.js"></script>
+<link rel="stylesheet" href="/s/yetki.css">
+</head>
+<body>
+<div class="sayfa">
+  <header class="ust"><a class="geri" href="/"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 4L7 12L15 20"/></svg>Araç</a></header>
+  <p class="hata" id="hata" role="alert" hidden></p>
+  <main class="govde">
+    <h1>Biri sürsün, öteki aracı yönetsin</h1>
+    <p>İkinci telefon enerjiyi, ışığı, radarı ve hedefi yönetir. Aracı süremez, STOP’a basabilir. Kamera görüntüsü ve konum gitmez.</p>
+    <div class="iskelet" id="bekle" role="status" aria-label="Yükleniyor"></div>
+    <section class="govde" id="davet" hidden>
+      <img class="kare" id="kare" alt="Mürettebat davetinin kare kodu">
+      <p>Önce ikinci telefon aracın Wi-Fi ağına bağlansın. Davet bir kez kullanılır, <span id="kalan"></span> sonra kapanır.</p>
+      <button class="ikinci" id="paylas">Bağlantıyı paylaş</button>
+      <button class="yalin" id="iptal">Daveti iptal et</button>
+    </section>
+    <section class="govde" id="durum" hidden>
+      <button class="ana" id="et">Mürettebat davet et</button>
+      <p id="sayi" role="status"></p>
+      <button class="ikinci" id="bitir">Mürettebatı çıkar</button>
+    </section>
+    <a class="yalin" id="buTelefon" href="/murettebat/ekran">Bu telefonu mürettebat yap</a>
+  </main>
+</div>
+<script type="module" src="/s/murettebat-davet.js"></script>
+</body>
+</html>

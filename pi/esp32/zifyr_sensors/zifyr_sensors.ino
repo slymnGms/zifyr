@@ -1,7 +1,7 @@
 // Zifyr sensör kutusu: ESP32-C3 SuperMini
 //   GPS  : u-blox NEO-6M / M8N  (UART1: GPS TX → GPIO 20, GPS RX → GPIO 21, 9600 baud)
 //   IMU  : MPU-6050 GY-521      (I2C: SDA → GPIO 8, SCL → GPIO 9, 3,3 V)
-//   Hız  : A3144 hall sensörü + arka akstaki 2 mıknatıs (OUT → GPIO 3, 10 kΩ ile 3,3 V'a)
+//   Hız  : A3144 hall sensörü + orta diferansiyelin arka çıkış kupasında 2 mıknatıs (OUT → GPIO 3, 10 kΩ ile 3,3 V'a)
 // USB kablosuyla Pi 5'e bağlanır; saniyede 20 kez tek satır JSON yollar.
 //
 // Arduino IDE: Kart "ESP32C3 Dev Module", "USB CDC On Boot: Enabled".
@@ -12,7 +12,7 @@
 
 const int PIN_GPS_RX = 20, PIN_GPS_TX = 21, PIN_SDA = 8, PIN_SCL = 9, PIN_HALL = 3;
 const float WHEEL_D_M = 0.068;          // tekerlek çapı
-const int PULSES_PER_REV = 2;           // akstaki mıknatıs sayısı
+const float PULSES_PER_REV = 6.62f;    // teker turunda darbe: orta diferansiyelde 2 mıknatıs × 43/13
 const uint8_t MPU = 0x68;
 
 TinyGPSPlus gps;

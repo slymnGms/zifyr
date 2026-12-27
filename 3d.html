@@ -52,6 +52,10 @@
   }
   .layerkit button[aria-pressed="true"] { color: var(--text); background: oklch(1 0 0 / 0.08); border-color: oklch(1 0 0 / 0.28); }
   .layerkit button:active { scale: .97; transition: scale 150ms var(--ease-out); }
+  .layerkit button[aria-busy="true"] { cursor: progress; }
+  .layerkit .kitnote { margin: 0; font-size: var(--fs-xs); color: var(--text-2); text-wrap: pretty; }
+  .layerkit .kitnote:empty { display: none; }
+  .layerkit .kitnote.error { color: var(--text); font-weight: 600; }
   .layerkit ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: var(--fs-xs); color: var(--text-2); }
   .layerkit li { display: flex; align-items: center; gap: 6px; }
   .layerkit li i { width: 14px; height: 3px; border-radius: 2px; flex-shrink: 0; }
@@ -65,6 +69,7 @@
     .layerkit .row { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 0 var(--s3); mask-image: linear-gradient(90deg, transparent, #000 16px calc(100% - 28px), transparent); }
     .layerkit .row::-webkit-scrollbar { display: none; }
     .layerkit button { flex-shrink: 0; }
+    .layerkit .kitnote { padding: 0 var(--s3); }
   }
   .viewer[data-mode="inside"] .hint { display: none; }
   .skeleton {
@@ -267,7 +272,9 @@
           <button data-layer="chassis" aria-pressed="true">Şasi</button>
           <button data-layer="under" aria-pressed="true">Alt taban</button>
           <button data-layer="wires" aria-pressed="true">Kablolar</button>
+          <button id="labelToggle" aria-pressed="false" aria-describedby="labelNote">Etiketler</button>
         </div>
+        <p class="kitnote" id="labelNote" role="status"></p>
         <ul id="wireLegend"></ul>
       </div>
       <div class="hint" id="hint">Döndürmek için sürükle, yakınlaştırmak için kaydır. Parçaya tıkla, ne işe yaradığını gör.</div>
@@ -517,7 +524,7 @@ window.__modelLoading = true;
 const skel = document.getElementById('skeleton');
 skel.innerHTML = '<span class="skload"><span>3D model yükleniyor</span><span class="skbar"><i></i></span><span class="num" id="skPct">%0</span></span>';
 const skBar = skel.querySelector('.skbar i'), skPct = document.getElementById('skPct');
-const MODEL_BYTES = 2069184;   // ilerleme çubuğu için (sunucu boyut bildirmezse)
+const MODEL_BYTES = 2946136;   // ilerleme çubuğu için (sunucu boyut bildirmezse)
 function loadFail(err) {
   console.warn('Model yüklenemedi', err);
   window.__loadFail('3D model ya da verisi indirilemedi. Bağlantını kontrol et.');
@@ -574,7 +581,7 @@ const PART_RULES = [
   [/^(deck_plate|deck_standoffs|rail_junction_)/, 'deck'], [/^(frame_|hinge_tongue_|insert_)/, 'frame'], [/^(nose_panel|burun_karti)/, 'diag'],
   [/^(charge_port|charger_module|port_karti|sarj_halka)$/, 'pdcharge'], [/^(kanal_|sasi_kanal)/, 'kanal'], [/^x0_/, 'connectors'],
   [/^camera_rear$/, 'rearcam'], [/^(pi5|gpio_ribbon|pi_ayak)$/, 'pi'], [/^(carrier_board|ana_kart)$/, ['pca', 'canbus', 'nav']], [/^camera_front$/, 'cam'],
-  [/^(yan|yuz|hava|kaput)_karti/, 'pogo'], [/^(sonar_|bracket_|park_)/, 'sonar'], [/^speaker/, 'audio'], [/^carrier_fin_/, 'finservo'],
+  [/^pi_serit$/, 'buck'], [/^kaput_led_ucu$/, 'leds'], [/^(yan|yuz)_karti/, 'pogo'], [/^(sonar_|bracket_|park_)/, 'sonar'], [/^speaker/, 'audio'], [/^carrier_fin_/, 'finservo'],
   [/^(led_|cob_|carrier_|side_rail_)/, 'leds'], [/^zone_/, 'ledctl'], [/^backbone_board$/, 'canbus'],
   [/^fin_(servo|horn|rod)_/, 'finservo'], [/^(body_airbrake|airbrake_)/, 'airbrake'], [/^shield_/, 'shield'], [/^(ir_gun|win_gun)$/, 'irgun'],
   [/^(miknatis_|charge_flap_arm)/, 'hinges'], [/^(kb_|fis_|klips_|spiral_)/, 'wires'],
@@ -760,7 +767,7 @@ function buildGhost() {
 }
 (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => lightGhost || buildGhost(), { timeout: 4000 });
 
-/* --- Kablolar: Blender'daki gerçek demet (46 kablo). Renk görev: aşağıdaki lejant. --- */
+/* --- Kablolar: Blender'daki gerçek demet (41 kablo). Renk görev: aşağıdaki lejant. --- */
 const WIRE = {
   power: { c: 0xc9101a, name: 'Güç' }, motor: { c: 0xea5900, name: 'Motor' }, pwm: { c: 0xf49c01, name: 'Servo/ESC' },
   i2c: { c: 0x08a853, name: 'I2C' }, sonar: { c: 0x1e62f4, name: 'Sonar' }, usb: { c: 0x893cf8, name: 'USB' },
@@ -785,7 +792,7 @@ for (const ly of LAYERS) {
 document.getElementById('wireLegend').innerHTML = Object.values(WIRE)
   .map((w) => `<li><i style="background:#${w.c.toString(16).padStart(6, '0')}"></i>${w.name}</li>`).join('');
 const layerOn = { shell: true, lights: true, park: true, frame: true, air: true, deck: true, chassis: true, under: true, wires: true };
-for (const b of document.querySelectorAll('#layerKit button')) b.addEventListener('click', () => {
+for (const b of document.querySelectorAll('#layerKit [data-layer]')) b.addEventListener('click', () => {
   const k = b.dataset.layer;
   layerOn[k] = !layerOn[k];
   b.setAttribute('aria-pressed', layerOn[k]);
@@ -797,6 +804,54 @@ function applyLayers() {
   G.wheels.visible = !inside || layerOn.chassis;
   applyVisibility();
 }
+/* --- Parça ve kablo etiketleri: ayrı dosya, ilk istendiğinde iner (tools/web_model.py). Her etiket yapıştığı parçanın
+   yerel çerçevesindedir; parçaya takılınca katla birlikte taşınır. Yalnız İç düzen'de görünür. --- */
+const LABELS = { on: false, busy: false, meshes: [] };
+const labelBtn = document.getElementById('labelToggle'), labelNote = document.getElementById('labelNote');
+async function loadLabels() {
+  const res = await fetch(`${MODEL_DIR}/zifyr_v3_etiket.glb`, { signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const { scene: root } = await gltfLoader.parseAsync(await res.arrayBuffer(), '');
+  const list = [];
+  root.traverse((m) => { if (m.isMesh) list.push(m); });
+  for (const m of list) {
+    const name = THREE.PropertyBinding.sanitizeNodeName(m.userData.ana || ''), host = nodes[name];
+    if (!host) { console.warn('Etiketin parçası modelde yok', m.name, name); continue; }
+    m.userData.wire = /^(kb_|fis_|klips_|spiral_)/.test(name);
+    m.receiveShadow = true;
+    Object.assign(m.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });   // kâğıt yüzeyin 0,17 mm üstünde: uzaktan titremesin
+    if (m.material.map) m.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    host.add(m);
+    LABELS.meshes.push(m);
+  }
+  if (!LABELS.meshes.length) throw new Error('etiket dosyası modelle uyuşmuyor');
+}
+function noteLabels(text, error = false) {
+  labelNote.textContent = text;
+  labelNote.classList.toggle('error', error);
+}
+labelBtn.addEventListener('click', async () => {
+  if (LABELS.busy) return;
+  if (!LABELS.meshes.length) {
+    LABELS.busy = true;
+    labelBtn.setAttribute('aria-busy', 'true');
+    noteLabels('Etiketler iniyor…');
+    try {
+      await loadLabels();
+    } catch (err) {
+      console.warn('Etiketler yüklenemedi', err);
+      noteLabels('Etiketler indirilemedi. Bağlantını kontrol edip düğmeye yeniden bas.', true);
+      return;
+    } finally {
+      LABELS.busy = false;
+      labelBtn.removeAttribute('aria-busy');
+    }
+  }
+  LABELS.on = !LABELS.on;
+  labelBtn.setAttribute('aria-pressed', LABELS.on);
+  noteLabels(LABELS.on ? 'Etiketler parçaların üstünde. Okumak için yakınlaş.' : '');
+  applyVisibility();
+});
 const _v = new THREE.Vector3();
 function placeLabels(e) {
   const show = mode === 'inside' && e > 0.6;
@@ -954,6 +1009,7 @@ function applyVisibility() {
   // İç düzende kablolar ayrı düğmeyle gizlenir./*web-disi*/ Montajda görünürlüğü sıralayıcı (SEQ) düğüm düzeyinde yönetir./*/web-disi*/
   const hideWires = mode === 'inside' && !layerOn.wires;
   for (const meshes of Object.values(partMeshes)) for (const m of meshes) m.visible = !(hideWires && m.userData.wire);
+  for (const m of LABELS.meshes) m.visible = LABELS.on && mode === 'inside' && !(hideWires && m.userData.wire);
 }
 /*web-disi*/
 info.body.addEventListener('click', (e) => {
@@ -1589,7 +1645,7 @@ function lightFrame(now, p, inside = false) {
   SHOW.prevStage = p.stage;
   const flash = now - SHOW.flashAt < 0.6, strobe = Math.floor((now - SHOW.flashAt) * 10) % 2 ? 0 : 1;
   const turbo = p.boost && p.t > 0.05, drl = p.head ? 1 : 0.35, rev = p.v < -0.05 || p.t < -0.05;
-  const cside = Math.abs(p.s) > 0.55 && Math.abs(p.v) < 1.2 ? Math.sign(p.s) : 0;
+  const cside = SHOW.cside = Math.abs(p.s) > (SHOW.cside === Math.sign(p.s) ? 0.2 : 0.35) ? Math.sign(p.s) : 0;   // her hızda; pi/isik_ek.py Sinyal
   const sig = (now * 1.4) % 1, breath = reduced ? 0.27 : 0.12 + 0.3 * (0.5 + 0.5 * Math.sin((now * Math.PI * 2) / 4));
   const comet = (((now - SHOW.idleSince) % 4) / 4) * 1.4 - 0.2;
   const speed = cl01(Math.abs(p.v) / Math.max(0.1, p.vmax)) * 5, thr = Math.max(0, p.t), tail = p.head ? 0.35 : 0.15;
@@ -1602,11 +1658,12 @@ function lightFrame(now, p, inside = false) {
     else if (z === 'v') {
       c = sc(C_W, turbo ? 1 : drl);
       if (cside && side === cside) {
+        urg = true;
         if (t <= V_SPLIT) c = C_W;
         else { const k = (t - V_SPLIT) / (1 - V_SPLIT); c = sig < 0.8 && k < sig * 1.25 ? C_A : sc(C_W, drl * 0.3); }
       }
     } else if (z === 'intake') {
-      if (p.stage === 'brake' || p.stage === 'stop') { c = sc(C_A, Math.floor(now * 10) % 2 ? 1 : 0.15); urg = true; }
+      if (p.stage === 'brake' || p.stage === 'stop') { c = sc(C_A, Math.floor(now * 5) % 2 ? 1 : 0.15); urg = true; }
       else if (p.stage === 'slow') { c = sc(C_A, Math.abs(u) < (now * 4) % 1 ? 1 : 0.15); urg = true; }
       else if (turbo) c = sc(C_R, 0.2 + 0.15 * Math.sin(now * 37 + u * 9));
     } else if (z === 'hood') {
@@ -1628,7 +1685,7 @@ function lightFrame(now, p, inside = false) {
       c = flash ? sc(C_R, strobe) : p.brake ? C_R : sc(C_R, tail);
       urg = flash || p.brake;
       if (rev && Math.abs(u) < 0.25) { c = sc(C_W, 0.9); urg = true; }
-      if (cside && side === cside && k >= 0) { c = sig < 0.8 && k < sig * 1.25 ? C_A : sc(C_R, tail * 0.5); urg = true; }
+      if (cside && side === cside && k >= 0 && !flash) { c = sig < 0.8 && k < sig * 1.25 ? C_A : sc(C_R, p.brake ? 1 : tail * 0.5); urg = true; }
     }
     c = userColor(px, c, urg && !inside, now);
     if (!inside && tw < 2.4 && px.key !== LEDUI.hoverKey) {

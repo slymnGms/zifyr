@@ -1,0 +1,510 @@
+{
+ "airbrake": {
+  "brake_t": -0.5,
+  "off_mps": 1.0,
+  "on_mps": 3.0,
+  "release_t": -0.2
+ },
+ "akim_koruma": {
+  "birak_a": 20,
+  "pencere_s": 30,
+  "surekli_a": 30,
+  "tepe_a": 50,
+  "tepe_s": 15
+ },
+ "assist": {
+  "brake_max": 1.0,
+  "coast_mps2": 0.7,
+  "enabled": true,
+  "esc_brake_mps2": 9.0,
+  "firm_mps2": 6.0,
+  "range_m": 1.5,
+  "react_s": 0.12,
+  "sensor_cone_deg": 35.0,
+  "side_warn_m": 0.35,
+  "soft_mps2": 1.5,
+  "stop_m": 0.25,
+  "turn_deg": 4.0,
+  "wall_tol_m": 0.03,
+  "warn_m": 1.2
+ },
+ "bakim": {
+  "dizin": null,
+  "isler": [
+   {
+    "ad": "Teker somunları",
+    "aralik": {
+     "gun": 30,
+     "km": 5
+    },
+    "id": "teker",
+    "nasil": "Dört somunu sık, tekerlerde boşluk var mı bak."
+   },
+   {
+    "ad": "Dişli boşluğu",
+    "aralik": {
+     "km": 20,
+     "saat": 4
+    },
+    "id": "disli",
+    "nasil": "Motor dişlisi ile ana dişli arasında kâğıt kalınlığında boşluk bırak."
+   },
+   {
+    "ad": "Filtre yıkama",
+    "aralik": {
+     "gun": 60,
+     "saat": 5
+    },
+    "id": "filtre",
+    "nasil": "Filtre kasetini çıkar, ılık suyla yıka, tam kurumadan takma."
+   },
+   {
+    "ad": "Pil iç direnci",
+    "aralik": {
+     "cevrim": 10,
+     "gun": 90
+    },
+    "id": "pil",
+    "nasil": "Şarj cihazının ölçümünü üç hücre için yaz, öncekiyle karşılaştır."
+   },
+   {
+    "ad": "Vida sıkma",
+    "aralik": {
+     "km": 15,
+     "saat": 3
+    },
+    "id": "vida",
+    "nasil": "Şasi, motor yatağı ve iskelet vidalarını elle kontrol et."
+   },
+   {
+    "ad": "Fren",
+    "aralik": {
+     "gun": 60,
+     "km": 10
+    },
+    "id": "fren",
+    "nasil": "En yavaş modda düz zeminde durma mesafesini ölç, uzadıysa sürme."
+   }
+  ],
+  "yaklasma": 0.8
+ },
+ "battery_cells": 3,
+ "battery_mah": 5000,
+ "battery_stop_s": 10,
+ "battery_temp_stop_c": 60.0,
+ "boost_extra": 0.15,
+ "camera": "auto",
+ "can": {
+  "bitrate": 500000,
+  "bridge_port": "auto",
+  "channel": "can0",
+  "charge": {
+   "active_low": true,
+   "cell_max_v": 4.25,
+   "cell_min_v": 3.0,
+   "charging_a": 0.1,
+   "current_sign": -1,
+   "cv_v": 12.45,
+   "fault_v": 12.65,
+   "full_v": 12.5,
+   "limit_pct": 80,
+   "limits": [
+    55,
+    80,
+    100
+   ],
+   "present_pin": null,
+   "r_int_ohm": 0.03,
+   "settle_s": 2.0,
+   "state_file": "~/.config/zifyr/charge.json",
+   "temp_max_c": 45.0,
+   "temp_min_c": 0.0,
+   "temp_zone": null
+  },
+  "interface": "kopru",
+  "keyframe_s": 2.0,
+  "led_budget": 0.5,
+  "led_fps": 30,
+  "offline_locks_drive": true,
+  "segments": null
+ },
+ "cutoff_cell_v": 3.3,
+ "default_mode": 0,
+ "dip_cell_v": 3.2,
+ "drive": "car",
+ "esc_ac": "role",
+ "esc_invert": false,
+ "esc_neutral_us": 1500,
+ "esc_range_us": 500,
+ "esp32": {
+  "baud": 115200,
+  "port": "auto",
+  "pulses_per_rev": 6.62,
+  "wheel_d_m": 0.1
+ },
+ "geometry": {
+  "body_half_m": 0.163,
+  "front_m": 0.455,
+  "half_width_m": 0.213,
+  "max_steer_deg": 24,
+  "rear_m": 0.121,
+  "v_full_mps": 8.0,
+  "wheelbase_m": 0.329
+ },
+ "i2c_bus": 1,
+ "ilk_deneme": {
+  "acik": false,
+  "geri": 0.12,
+  "ileri": 0.12,
+  "kartlar": [
+   "F",
+   "M",
+   "R"
+  ]
+ },
+ "ina_address": 65,
+ "karakter": {
+  "ayar": {},
+  "state_file": "~/.config/zifyr/karakter.json",
+  "titresim_file": "~/.config/zifyr/titresim.json"
+ },
+ "kayit": {
+  "acik": true,
+  "en_uzun_s": 120,
+  "kare_arka": 2,
+  "kare_on": 5,
+  "olay": {
+   "ani_dur_mps2": 20.0,
+   "carpma_g": 2.5,
+   "devrilme_deg": 60,
+   "devrilme_s": 0.5,
+   "stop_mps": 0.5
+  },
+  "olcum_hz": 20,
+  "once_s": 20,
+  "sd": {
+   "bos_birak_mb": 1024,
+   "kota_mb": 512
+  },
+  "sonra_s": 15,
+  "usb": {
+   "acik": true,
+   "bos_birak_mb": 64,
+   "dongu": true,
+   "kota_mb": 8192
+  }
+ },
+ "kit": "yok",
+ "kol_sessizlik_s": 2.0,
+ "konfor": {},
+ "koruma": {
+  "guc_karti": false,
+  "guncelleme": {
+   "adres": "",
+   "pil_en_az": 40
+  },
+  "isi": {
+   "esc": {
+    "takili": false
+   },
+   "motor": {
+    "takili": false
+   }
+  },
+  "saklama": {
+   "acik": true
+  },
+  "unutma": {
+   "acik": true,
+   "ertele_dk": 30,
+   "kapat_sn": 120,
+   "uyar_dk": 10
+  }
+ },
+ "kumanda": {
+  "dizin": "~/.config/zifyr"
+ },
+ "leds": {
+  "counts": {
+   "fin": 20,
+   "gill": 6,
+   "hood": [
+    6,
+    6,
+    6,
+    6,
+    4
+   ],
+   "intake": 18,
+   "sill": 18,
+   "tail_center": 21,
+   "tail_chamfer": 4,
+   "tail_tri": [
+    0,
+    0
+   ],
+   "v": 26
+  },
+  "lines": [
+   {
+    "chains": [
+     0,
+     1
+    ],
+    "max_amps": 8.0,
+    "name": "A"
+   },
+   {
+    "chains": [
+     2,
+     3
+    ],
+    "max_amps": 12.0,
+    "name": "B"
+   }
+  ],
+  "port": "auto",
+  "transport": "can"
+ },
+ "lights": {
+  "drl": 0.35,
+  "idle_after_s": 6.0,
+  "tail": 0.15,
+  "wake": true
+ },
+ "low_cell_v": 3.5,
+ "modes": [
+  {
+   "limit": 0.15,
+   "name": "Hız 1"
+  },
+  {
+   "limit": 0.3,
+   "name": "Hız 2"
+  },
+  {
+   "limit": 0.55,
+   "name": "Hız 3"
+  }
+ ],
+ "nav": {
+  "gnss_baud": [
+   38400,
+   9600,
+   115200
+  ],
+  "gnss_port": "/dev/ttyAMA0",
+  "hall_pin": 17,
+  "imu_address": 104,
+  "source": "auto"
+ },
+ "olculdu": {},
+ "opsiyon": {
+  "dusme": false,
+  "hava_freni": false,
+  "kalkan": false,
+  "kapak_algi": false,
+  "sarj_kapak_servo": false,
+  "ses": false,
+  "sht40": false,
+  "su": false,
+  "yuzgec_servo": false
+ },
+ "park": {
+  "auto": true,
+  "beep": true,
+  "cam_height_m": 0.096,
+  "cam_hfov_deg": 110,
+  "cam_tilt_deg": 15,
+  "forward_limit": 0.15,
+  "reverse_limit": 0.12
+ },
+ "park_sensors": {
+  "alternate": true,
+  "duzelt_m": 0.035,
+  "jitter": true,
+  "range_m": 1.5,
+  "ring_limit_us": null,
+  "slice_ms": 12.5,
+  "timeout_locks_drive": true,
+  "timeout_s": 0.2
+ },
+ "pca_address": 64,
+ "pca_channels": {
+  "esc": 1,
+  "steer": 0
+ },
+ "pil_sure": {
+  "bekle_s": 4,
+  "don_dk": 6,
+  "don_yuzde": 25,
+  "dur_dk": 2,
+  "dur_yuzde": 10,
+  "geri_bekle_s": 15,
+  "histerezis_dk": 2,
+  "histerezis_yuzde": 5,
+  "ic_direnc_ohm": 0.02,
+  "isinma_s": 20,
+  "ortalama_s": 60,
+  "rezerv_yuzde": 5
+ },
+ "power": {
+  "boot_s": 3.2,
+  "show": true,
+  "shut_s": 2.0,
+  "start_locked": false,
+  "wake_s": 0.5
+ },
+ "power_sensor": "ina226",
+ "rear_camera": "auto",
+ "rear_flip": false,
+ "reverse_limit": 0.45,
+ "shunt_ohm": 0.0005,
+ "sonars": [
+  {
+   "a": -35.0,
+   "ch": 0,
+   "f": 0.408,
+   "id": "F1",
+   "r": -0.126,
+   "tilt": 3.1,
+   "z": 0.033,
+   "zone": "F"
+  },
+  {
+   "a": -15.0,
+   "ch": 1,
+   "f": 0.449,
+   "id": "F2",
+   "r": -0.049,
+   "tilt": 3.1,
+   "z": 0.031,
+   "zone": "F"
+  },
+  {
+   "a": 15.0,
+   "ch": 2,
+   "f": 0.449,
+   "id": "F3",
+   "r": 0.049,
+   "tilt": 3.1,
+   "z": 0.031,
+   "zone": "F"
+  },
+  {
+   "a": 35.0,
+   "ch": 3,
+   "f": 0.408,
+   "id": "F4",
+   "r": 0.126,
+   "tilt": 3.1,
+   "z": 0.033,
+   "zone": "F"
+  },
+  {
+   "a": -82.0,
+   "ch": 0,
+   "f": 0.233,
+   "id": "SFL",
+   "r": -0.134,
+   "tilt": -6.7,
+   "z": 0.065,
+   "zone": "M"
+  },
+  {
+   "a": -105.0,
+   "ch": 1,
+   "f": 0.12,
+   "id": "SRL",
+   "r": -0.133,
+   "tilt": -5.1,
+   "z": 0.065,
+   "zone": "M"
+  },
+  {
+   "a": 105.0,
+   "ch": 2,
+   "f": 0.12,
+   "id": "SRR",
+   "r": 0.133,
+   "tilt": -5.1,
+   "z": 0.065,
+   "zone": "M"
+  },
+  {
+   "a": 82.0,
+   "ch": 3,
+   "f": 0.233,
+   "id": "SFR",
+   "r": 0.134,
+   "tilt": -6.7,
+   "z": 0.065,
+   "zone": "M"
+  },
+  {
+   "a": -152.3,
+   "ch": 0,
+   "f": -0.072,
+   "id": "R1",
+   "r": -0.132,
+   "tilt": 0.8,
+   "z": 0.057,
+   "zone": "R"
+  },
+  {
+   "a": -170.0,
+   "ch": 1,
+   "f": -0.077,
+   "id": "R2",
+   "r": -0.07,
+   "tilt": 0.9,
+   "z": 0.057,
+   "zone": "R"
+  },
+  {
+   "a": 170.0,
+   "ch": 2,
+   "f": -0.077,
+   "id": "R3",
+   "r": 0.07,
+   "tilt": 0.9,
+   "z": 0.057,
+   "zone": "R"
+  },
+  {
+   "a": 152.3,
+   "ch": 3,
+   "f": -0.072,
+   "id": "R4",
+   "r": 0.132,
+   "tilt": 0.8,
+   "z": 0.057,
+   "zone": "R"
+  }
+ ],
+ "sound": true,
+ "steer_center_us": 1500,
+ "steer_expo": 0.35,
+ "steer_invert": false,
+ "steer_left_us": null,
+ "steer_range_us": 400,
+ "steer_right_us": null,
+ "steer_speed_kaynak": "hiz",
+ "steer_speed_reduction": 0.3,
+ "tank": {
+  "accent": 10,
+  "ain1": 22,
+  "ain2": 25,
+  "bin1": 20,
+  "bin2": 4,
+  "brake": 9,
+  "head": 8,
+  "max_duty": 0.6,
+  "pwma": 12,
+  "pwmb": 13,
+  "stby": 7
+ },
+ "usb_copy": false,
+ "usb_device": "",
+ "volume": 0.35
+}

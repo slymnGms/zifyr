@@ -39,7 +39,8 @@ def _xh(n):
 
 
 FIS = {
-    'xh2': _xh(2), 'xh3': _xh(3), 'xh4': _xh(4), 'xh5': _xh(5), 'xh6': _xh(6), 'xh8': _xh(8),
+    'xh2': _xh(2), 'xh3': dict(_xh(3), aci=(.97, .68, .45)),      # aci: dik fisin uc ince teli govdenin ustunde tek tek yana kirilir (yan modul karti)
+    'xh4': _xh(4), 'xh5': _xh(5), 'xh6': _xh(6), 'xh8': _xh(8),
     'sh4': dict(kes=(.58, .20), ins=.30, L=.15, bot=.28, mat='jst', sok=(.70, .43, .30)),
     'ph4': dict(kes=(.80, .30), ins=.35, L=.20, bot=.30, mat='jst', sok=(.92, .45, .42)),
     'servo': dict(kes=(.76, .25), ins=.62, L=.78, bot=.0, mat='chip', pin=3),
@@ -69,6 +70,7 @@ FIS = {
     'nf2': dict(kes=(.55, .45), ins=.6, L=.55, bot=.35, mat='chip', sok=(.65, .90, .62)),
     'ph2': dict(kes=(.50, .30), ins=.35, L=.20, bot=.30, mat='jst', sok=(.59, .45, .42)),
     'ph3': dict(kes=(.70, .30), ins=.35, L=.20, bot=.30, mat='jst', sok=(.79, .45, .42)),
+    'ph6': dict(kes=(1.30, .30), ins=.35, L=.20, bot=.30, mat='jst', sok=(1.39, .45, .42), kabuk=(1.30, .30), aci=(1.30, .60, .34)),     # genisleme fisi (F_EK, R_EK). aci: teller govdenin hemen arkasinda tek tek 90 derece kirilir, makaronla baglanir
     'mermi': dict(kes=(.5, .5), ins=.6, L=1.0, bot=.4, mat='gold'),                            # 4 mm mermi fis (motor fazi)
     'vida': dict(ins=.45, bot=.0),
     'lehim': dict(ins=.0, bot=.40),
@@ -94,8 +96,8 @@ def yeni_kayit():
     return _AKTIF[0]
 
 
-def soket(g, ad, tip, p, a, u, ciz=True, kayit=None):
-    """g'nin yerel koordinatlarinda soket; dunya koordinatlariyla kaydedilir."""
+def soket(g, ad, tip, p, a, u, ciz=True, kayit=None, govde=None):
+    """g'nin yerel koordinatlarinda soket; dunya koordinatlariyla kaydedilir. govde: (en, derinlik[, yukseklik]) cm, FIS'teki kutunun yerine (cizilmis PCB'nin gercek kilifi)."""
     p, a, u = Vector(p), Vector(a).normalized(), Vector(u).normalized()
     R = cerceve(a, u)
     sp = FIS[tip]
@@ -103,7 +105,7 @@ def soket(g, ad, tip, p, a, u, ciz=True, kayit=None):
         def bx(c, size, m):
             g.box(p + R @ Vector(c), size, m, rot=R)
         if 'sok' in sp and not tip.startswith(('usb', 'xt', 'sm')):
-            w, d, h = sp['sok']
+            w, d, h = (*govde, sp['sok'][2])[:3] if govde else sp['sok']
             bx((0, -d / 2, 0), (w, d, h), 'jst')
             bx((0, -.012, 0), (w - .14, .03, h - .16), 'chip')
         elif tip == 'usb_c':
@@ -137,6 +139,8 @@ def soket(g, ad, tip, p, a, u, ciz=True, kayit=None):
     Mw = g.M.to_3x3()
     rec = dict(tip=tip, p=[round(c, 4) for c in g.M @ p], a=[round(c, 4) for c in (Mw @ a).normalized()],
                u=[round(c, 4) for c in (Mw @ u).normalized()], host=g.name)
+    if govde:
+        rec['sok'] = [round(c, 4) for c in (*govde, sp['sok'][2])[:3]]
     (_AKTIF[0] if kayit is None else kayit)[ad] = rec
     return rec
 
@@ -494,9 +498,9 @@ class Demet:
                 bx((0, sp['L'] / 2, 0), (w, sp['L'], h), sp['mat'])
             E, D = p + a * sp['L'], a
         else:
-            kw, kh = sp['kabuk']
+            kw, kh = sp.get('kabuk', sp['kes'])
             w, d, h = sp['aci']
-            bx((0, -sp['ins'] / 2 + .01, 0), (kw, sp['ins'], kh), 'silver', say=False)
+            bx((0, -sp['ins'] / 2 + .01, 0), (kw, sp['ins'], kh), 'silver' if 'kabuk' in sp else sp['mat'], say=False)
             bx((0, d / 2, 0), (w, d, h), sp['mat'])
             loc = {'x+': Vector((1, 0, 0)), 'x-': Vector((-1, 0, 0)), 'z+': Vector((0, 0, 1)), 'z-': Vector((0, 0, -1))}[var]
             off = (w / 2) if var[0] == 'x' else (h / 2)
@@ -622,10 +626,11 @@ class Demet:
         return ob
 
     # ---- klips / spiral ---------------------------------------------------
-    def klips(self, p, yon, w, h, ayak, mat='plastic2', taban=None, gom=0.0, dudak=True):
+    def klips(self, p, yon, w, h, ayak, mat='plastic2', taban=None, gom=0.0, dudak=True, pul=None):
         """Kablo eyeri: p demet merkezi, yon demet yonu, w x h demet zarfi, ayak: yuzeye dogru vektor (boyu = mesafe).
         taban verilirse BASKILI eyer: tasiyicinin kendi parcasi olan direk + ustu acik U yatak (kablo acik agizdan bastirilir, iki dudak tutar);
-        gom: egik yuzeyde diregin yuzeye gomulen payi. dudak=False: dudaksiz acik yuva (pil kablosu: pil her gun cikar, kablo kaldirilip alinir)."""
+        gom: egik yuzeyde diregin yuzeye gomulen payi. dudak=False: dudaksiz acik yuva (pil kablosu: pil her gun cikar, kablo kaldirilip alinir).
+        pul: (nokta, normal) hazir (basilmayan) parcaya YAPISTIRILAN eyerin O8 x 1,2 mm tabani."""
         self.nk += 1
         g = G("klips_%s_%d" % (self.grup, self.nk), self.coll)          # her klips ayri nesne (3. tur: bir dugum = bir modul)
         p, yon, ayak = Vector(p), Vector(yon).normalized(), Vector(ayak)
@@ -646,6 +651,9 @@ class Demet:
             g.box(p + dn * (h / 2 + (L + gom) / 2), (taban[0], taban[1], L + gom), mat, rot=R)
         else:
             g.box(p + dn * (h / 2 + L / 2), (w + 2 * t + .3, .42, L), mat, rot=R)               # taban / ayak
+        if pul:
+            pn_ = Vector(pul[1]).normalized()
+            g.cyl(Vector(pul[0]) + pn_ * .06, .4, .12, mat, d=pn_, seg=14)
         g.done()
         return g.name
 
@@ -786,6 +794,9 @@ class Demet:
             oran = (k['rmin'] / cap) if k['rmin'] < 90 else None
             if k['muaf'] is None and oran is not None and k['rmin'] < k['Rlim'] - .005:      # sinir: elektrik/fisler.md 'Bukulme' (kablo basina)
                 rapor['yaricap'].append(dict(kablo=k['kod'], oran=round(oran, 2), yaricap_cm=round(k['rmin'], 2), sinir_cm=round(k['Rlim'], 2), kose=k['dar']))
+            for ad_, rm_, sin_ in k.get('bolum', ()):      # kablonun ayri sinirli bolumu (or. mentesede esneyen parca)
+                if rm_ < sin_ - .005:
+                    rapor['yaricap'].append(dict(kablo=k['kod'] + ' ' + ad_, oran=round(rm_ / cap, 2), yaricap_cm=round(rm_, 2), sinir_cm=round(sin_, 2), kose=[]))
             for i in (0, 1):
                 en_az = min(KUYRUK_MIN, k['kuy'][i]) if k['kuy'][i] is not None else KUYRUK_MIN       # kisa kuyruk yalniz kablolar.KISA_KUYRUK'ta yazili uclarda
                 if k['fisli'][i] and k['duz'][i] < en_az - .005 and not k.get('duzhat'):       # duz hat (donus yok): kuyruk kurali anlamsiz

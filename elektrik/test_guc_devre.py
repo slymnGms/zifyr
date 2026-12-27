@@ -15,6 +15,12 @@ class Devre(unittest.TestCase):
         finally:
             b['5'] = eski
 
+    def test_dusuk_gerilim_kesmesi(self):
+        """U3 EN bölücüsü pili yazılımsız korur (LM74800: düşen eşik 1,091–1,159 V, yükselen 1,195–1,267 V)."""
+        r = [float(q['deger'].split('k')[0]) for n in ('V_ON', 'GND') for ref, q in G.P.items() if ref[0] == 'R' and set(q['bacak'].values()) == {n, 'U3_EN'}]
+        self.assertEqual(len(r), 2); k = 1 + r[0] / r[1]
+        self.assertGreater(1.091 * k * .98, 6.9); self.assertLess(1.159 * k * 1.02, 8.0); self.assertLess(1.267 * k * 1.02, 9.0)      # açılış, en boş pilde (9,9 V) kesin olmalı
+
 
 if __name__ == '__main__':
     unittest.main()

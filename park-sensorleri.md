@@ -190,9 +190,23 @@ bulunanlar** ateşler.
 | Belirsizlik menzili | 12,5 ms × 343 / 2 = 214 cm: bundan uzaktaki güçlü yansıtıcı bir sonraki dilimde sahte yakın hedef gibi görünebilir |
 
 Karışmaya karşı önlemler: (1) her çevrimde dilim başına ±0,5 ms rastgele kaydırma: sahte yankı yer değiştirir,
-gerçek hedef değiştirmez; (2) bir mesafe ancak art arda 3 çevrimin 2’sinde ± 3 cm içinde görülürse geçerli;
+gerçek hedef değiştirmez; (2) bir mesafe ancak son 3 ölçümün 2’si birbirini tutarsa geçerli (aşağıda);
 (3) aynı dilimdeki iki sensör arasındaki doğrudan yol (≥ 14 cm → ≥ 0,4 ms) çınlama maskesinin içinde kalır.
-Süzgeçten sonra geçerli veri gecikmesi ≈ 75 ms.
+Süzgeçten sonra geçerli veri gecikmesi ≈ 75 ms; dönüşümlü darbede (§ 6) menzile yeni giren engel en geç 5 çevrimde (≈ 190 ms) görülür.
+
+**Süzgeç** (`pi/bolge/src/park.h` → `parkFilter`; benzetimde geçti, sensörle denenmedi). Son 3 ölçüme sırayla bakar:
+
+| Son 3 ölçüm | Çıkış |
+|---|---|
+| en az ikisi ± 3 cm içinde | onların ortancası |
+| fark hareketle açıklanıyor (çevrim başına en çok 15 cm = 4 m/sn) | üçü aynı hızla yaklaşıyorsa en yenisi; değilse en yavaş değişen çiftin yakını |
+| üç geçerli yankı var, uyuşmuyor | en yakını |
+| iki geçerli yankı uyuşmuyor, üçüncüsü boş | `1020` “bilinmiyor”: asistan o yönde Hız 1 sınırına iner |
+| en çok bir yankı | `1022` yankı yok |
+
+İki geçerli yankı varken çıkış hiçbir zaman “yankı yok” olmaz. Eski kural yalnız ± 3 cm’ye bakıyordu; araç 1 m/sn’de çevrim
+başına 3,75 cm yol aldığı için yaklaşan duvar “yol açık” okunuyordu. Tek sahte yankı boş yolda engel saymaz, yaklaşırken de duvarı
+sildirmez; 15 cm’lik payın içine düşerse benzetimde 1,2 m/sn’ye kadar en çok 9 cm eksik okuttu.
 
 İsteğe bağlı: ateşlemeyen komşular da dinlerse (çapraz yankı) iki sensörün arasındaki ince direk konumlanabilir.
 İlk sürümde yok.
@@ -209,7 +223,10 @@ tipik davranışı; **bu donanımda ölçülmedi**). Aday parçanın veri sayfas
 | Çınlama süresi uzadı (zara çok yakın cisim) | — | mesafe yok, yalnız “çok yakın” bayrağı (≈ < 3 cm) |
 
 İstenen 2 cm alt sınır bu sensörle tutmuyor. Öneri: çevrimler dönüşümlü uzun / kısa darbe (kısa darbe yakın bölgeyi,
-uzun darbe menzili verir; hedef başına yenileme 13,3 Hz’e iner, yine ≥ 10 Hz). 6 cm’nin altı için sürüş yazılımı son
+uzun darbe menzili verir). Uygulanan (`alternate: true`): karttaki bir kanal 60 cm’den yakında yankı görüyorsa iki çevrimde bir,
+yoksa dört çevrimde bir kısa darbe atılır; böylece uzak ölçüm gereksiz seyrelmez. Bir darbenin “yankı yok” demesi yalnız o
+darbenin görebildiği yankıyı siler: kısa darbe 40 cm’den uzağı, uzun darbe 25 cm’den yakını silemez. `alternate: false` seçilirse
+çınlamanın örttüğü ≈ 24 cm’den yakın engel “yankı yok” okunabilir; varsayılanı kapatma. 6 cm’nin altı için sürüş yazılımı son
 geçerli ölçümü + tekerlek yolunu kullanmalı (gerçek araçlardaki gibi). 1:8 ölçekte 6 cm gerçek araçta 48 cm’ye karşılık
 gelir; “tampona 2 cm kala dur” bu sensörle yapılamaz.
 
@@ -275,9 +292,9 @@ sonra, LED akışından önce. Yük: iki kart × 26,7 kare/sn × ≈ 130 bit ≈
 | 60–63 | sıra no | her çevrimde + 1 (0–15); Pi atlanan kareyi buradan görür |
 
 Özel değerler: `1023` = sensör arızalı ya da kapalı, `1022` = yankı yok (menzilde cisim yok), `1021` = çok yakın
-(çınlama uzadı, mesafe yok), `1020` = bu çevrimde ölçülmedi (kanal maskesi dışında ya da kapak açık).
+(çınlama uzadı, mesafe yok), `1020` = ölçülmedi (kanal maskesi dışında ya da kapak açık) ya da ölçümler uyuşmuyor (§ 5).
 Kanal sırası: `ZONE_F` = SFL, F1, F2, F3, F4, SFR; `ZONE_R` = SRL, R1, R2, R3, R4, SRR (tampon boyunca soldan sağa).
-Mesafe kartta süzülmüş değerdir (3 çevrimin 2’si); kart `HEARTBEAT` durumu `RUN` değilken `PARK_DIST` göndermez.
+Mesafe kartta süzülmüş değerdir (son 3 ölçümün 2’si, § 5); kart `HEARTBEAT` durumu `RUN` değilken `PARK_DIST` göndermez.
 
 ### Zaman aşımı ve arıza kodları
 
@@ -307,9 +324,9 @@ Mesafe kartta süzülmüş değerdir (3 çevrimin 2’si); kart `HEARTBEAT` duru
 5. `ZONE_R`: arka servis kapağı (`LID0`) açıkken kanal 2 ve 3 için `1020`.
 6. `CAPS` özellik biti; `harita.h`’ye kanal → ad tablosu.
 
-**Pi (`pi/zifyr.py`, `config.json`):**
+**Pi (`pi/zifyr.py`, `araclar/zifyr.json`):**
 
-1. `config.json → sonars`: § 7’deki 12 satır; `trig` / `echo` yerine `zone` + `ch`.
+1. `araclar/zifyr.json → sonars`: § 7’deki 12 satır; `trig` / `echo` yerine `zone` + `ch`.
 2. `SonarArray`: GPIO tetik / yankı yerine `ZoneLink`’ten `PARK_DIST` okuyan kaynak; 200 ms zaman aşımı; benzetim
    kipi 12 sensörle.
 3. Çarpışma / park asistanı: `FC` ve `R` adlarına bağlı yerler § 8’deki eşlemeyle (`min(F2, F3)`, `min(R2, R3)`);

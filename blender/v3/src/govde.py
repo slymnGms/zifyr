@@ -10,13 +10,94 @@ import bpy
 import bmesh
 import math
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 import ortak as o
 from ortak import P, Q, mx, X, Y, Z, MB, G, SKIN
 import moduller
 import tutucu as tt
+from fiziki_olcu import CAM_MANDAL
 
 MATS = ['body', 'body_in', 'pin', 'magnet']
+
+FIN_CIDAR = .12          # yuzgec kabugu cidari (3 hat); cidar x boyunca .155 kaydirmadan cikar: yan yuzlerin |nx| en az .78
+
+
+def _islem(a, b, op):
+    """Iki kapali kati (V, F) -> birlesim / fark / kesisim (V, F)."""
+    import bosalt as b_
+    oa, ob_ = b_._mesh_ob('_a', a[0], a[1], [], [0] * len(a[1])), b_._mesh_ob('_b', b[0], b[1], [], [0] * len(b[1]))
+    m = oa.modifiers.new('k', 'BOOLEAN')
+    m.operation, m.object, m.solver = op, ob_, 'MANIFOLD'
+    bpy.context.view_layer.update()
+    ev = oa.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    e_ = ev.to_mesh()
+    r = np.array([tuple(p.co) for p in e_.vertices]).reshape(-1, 3), [tuple(p.vertices) for p in e_.polygons]
+    ev.to_mesh_clear()
+    b_._sil(oa)
+    b_._sil(ob_)
+    return r
+
+
+def _kati(mb, ad):
+    """Kapali MB -> (V, F); normaller disa."""
+    import bosalt as b_
+    me = mb.to_mesh('_kati')
+    V, F = np.array([tuple(p.co) for p in me.vertices]), [tuple(p.vertices) for p in me.polygons]
+    bpy.data.meshes.remove(me)
+    if not b_._kapali(F):
+        raise RuntimeError('%s: yuzgec katisi kapali degil' % ad)
+    return (V, [p[::-1] for p in F]) if b_._hacim(V, F) < 0 else (V, F)
+
+
+def _boy_kati(a, b):
+    """Es sayida noktali iki cokgen arasindaki kapali kati."""
+    mb, n = MB(), len(a)
+    mb.f(*a[::-1])
+    mb.f(*b)
+    for k in range(n):
+        j = (k + 1) % n
+        mb.f(a[k], a[j], b[j], b[k])
+    return _kati(mb, 'cokgen')
+
+
+def _nesne(r, ad, m, coll):
+    son = MB()
+    son.verts, son.faces, son.fmat = [Vector(p) for p in r[0]], [list(p) for p in r[1]], [0] * len(r[1])
+    return son.to_object(ad, [m], coll)
+
+
+def ici_bos(mb, agiz, ad, coll, kes=(), ek=(), kes2=()):
+    """Acik yuzey (mb) + agiz yuzleri = kapali kati; ici FIN_CIDAR kalinca bosaltilir, agizlar acik kalir.
+    Bosluk = katinin iki yana ve asagi kaydirilmis kopyalarinin kesisimi: her yuzde cidar en az FIN_CIDAR, LED olugunun tabani dahil.
+    (Eskiden yalniz acik yuzeydi: baski dosyasinda ici dolu blok cikiyor, itme pimi, vidasi ve cekirdek dili etin icinde kaliyordu.)
+    kes: sonra kesilen kutular [(alt kose, ust kose, donusum)]. ek: once eklenen katilar (mil gobekleri), kes2: en son cikarilanlar (mil deligi)."""
+    import bosalt as b_
+    dolu = MB()
+    for f in mb.faces:
+        dolu.f(*[mb.verts[i] for i in f])
+    for q in agiz:                                       # agizlar ucgen: dortgenler duzlemsel degil
+        for k in range(1, len(q) - 1):
+            dolu.f(q[0], q[k], q[k + 1])
+    V, F = _kati(dolu, ad)
+    dx, h0 = FIN_CIDAR / .775, b_._hacim(V, F)
+    bos = (V + (dx, 0, 0), F)
+    for d in ((-dx, 0, 0), (0, 0, -FIN_CIDAR * 1.02)):
+        bos = _islem(bos, (V + d, F), 'INTERSECT')
+    r = (V, F)
+    for d in ((0, 0, 0), (0, -.031, 0), (0, 0, -.037)):  # agizlarda zar kalmasin: bosluk one ve asagi da tasar
+        r = _islem(r, (bos[0] + d, bos[1]), 'DIFFERENCE')
+    for k in ek:
+        r = _islem(r, k, 'UNION')
+    for lo, hi, M in kes:
+        k = [tuple(M @ Vector([(lo, hi)[b][i] for i, b in enumerate(c)])) for c in ((0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1))]
+        r = _islem(r, (np.array(k), [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]), 'DIFFERENCE')
+    for k in kes2:
+        r = _islem(r, k, 'DIFFERENCE')
+    if not b_._kapali(r[1]) or not .1 * h0 < b_._hacim(*r) < .6 * h0:
+        raise RuntimeError('%s: yuzgecin ici bosaltilamadi (%.2f / %.2f cm3)' % (ad, b_._hacim(*r), h0))
+    print('GOVDE %s: ici bos, %.2f cm3 (dolu %.2f)' % (ad, b_._hacim(*r), h0))
+    return _nesne(r, ad, 'body', coll)
+
 
 XS = 7.75          # ust paneller ile yan paneller arasindaki derz
 XN = 10.44         # burun ortasi ile burun koseleri arasindaki derz (V kanadi ile pah arasindaki kirisim)
@@ -305,6 +386,8 @@ def tidy(bm):
     bm.normal_update()
 
 
+KANAT_YARIK = (41.95, 43.12, 10.5)      # davlumbazin ic duvarinda (s0, s1, alt z): yuzgec vidasinin iskelet kolu buradan gecer; ustu acik, davlumbaz yandan girip cikar
+
 def build(coll):
     surf = o.build_surface()
     raw = surf.copy()
@@ -348,7 +431,7 @@ def build(coll):
                      pred=lambda f, sgn=sgn, top=top: f.calc_center_median().x * sgn > o.ARCH_X
                      and f.calc_center_median().z < top + 0.6)
     # teker ustu inceltme bolgesinin sinirlari (kalinlik basamagi bu cizgilerde)
-    for co, no in [(Vector((sg * o.RELIEF_X, 0, 0)), X) for sg in (1, -1)] + \
+    for co, no in [(Vector((sg * x_, 0, 0)), X) for x_ in o.RELIEF_X for sg in (1, -1)] + \
                   [(Vector((0, s - o.HL, 0)), Y) for rng in o.RELIEF_S for s in rng]:
         bmesh.ops.bisect_plane(surf, geom=surf.verts[:] + surf.edges[:] + surf.faces[:], dist=1e-5, plane_co=co, plane_no=no)
     tidy(surf)
@@ -384,6 +467,8 @@ def build(coll):
         ex = extras[part_of(sum(q, Vector()) / 4)]
         of = lambda d: o.off_poly(q, n, [d * c for c in k])
         ex.ring(of(.17), of(.30), n, -SKIN + 0.01, -SKIN - w['kal'] - .02, 1)   # cam yatagi
+        for _s, p_, _u in o.cam_mandallari(name, CAM_MANDAL):                   # donen mandalin gobegi (O1,6 mm on delik, M2 kendi disini acar)
+            ex.prism(o.circle(p_, n, n.orthogonal().normalized(), CAM_MANDAL['r'], 14), n, w['kal'] + .07, 0.0, 1)
     # ---------------- panel tutuculari (3. tur): pabuc / pim gobegi panelde, insertli kulak iskelette ya da tasiyicida ----------------
     def mb_cyl(mb, c0, e, r, L, mi=1, k=12):
         u = e.orthogonal().normalized()
@@ -522,7 +607,7 @@ def build(coll):
         ob.data.validate()
         objs[name] = ob
 
-    # ---------------- kamera camlari (fume akrilik, on 1 mm, arka 2 mm; icten yataga oturur) ----------------
+    # ---------------- kamera camlari (1 mm polikarbonat; icten yataga oturur, ekler.cam_mandal tutar) ----------------
     for name, w in wins.items():
         gl = MB()
         gl.prism(o.off_poly(w['quad'], w['n'], [.15 * c for c in w['off']]), w['n'], -SKIN - 0.005, -SKIN - w['kal'])
@@ -570,6 +655,8 @@ def build(coll):
             if key == 'R':                                                      # X4 yuzgec kablosunun gecisi: ust kenara acik U yarik, 17 mm genis (kablolar.py rota.delik ile ayni yer)
                 on_, ar_ = [p for p in pts if o.s_of(p) < 48.85], [p for p in pts if o.s_of(p) > 50.55]
                 zu = lambda s: raw_bvh.ray_cast(Q(sgn * xw, s, L['zc'] - .5), Z)[0].z - SKIN - 0.06
+                on_ = ([p for p in on_ if o.s_of(p) < KANAT_YARIK[0]] + [Q(sgn * xw, KANAT_YARIK[0], zu(KANAT_YARIK[0])), Q(sgn * xw, KANAT_YARIK[0], KANAT_YARIK[2]), Q(sgn * xw, KANAT_YARIK[1], KANAT_YARIK[2]),
+                       Q(sgn * xw, KANAT_YARIK[1], zu(KANAT_YARIK[1]))] + [p for p in on_ if o.s_of(p) > KANAT_YARIK[1]])
                 pts = on_ + [Q(sgn * xw, 48.85, zu(48.85)), Q(sgn * xw, 48.85, 10.35), Q(sgn * xw, 50.55, 10.35), Q(sgn * xw, 50.55, zu(50.55))] + ar_
             pts += [Q(sgn * xw, L['s1'], L['zc']), Q(sgn * xw, L['s0'], L['zc'])]
             if min(p.z for p in pts[:n]) > L['zc'] + .2:
@@ -584,6 +671,8 @@ def build(coll):
     # sabit dar bir kaide (fincore_*) durur: kabuk yukselince alttan icerisi gorunmez, mil ve itme cubugu icinde kalir.
     f = o.MECH['fin']
     fold = o.fin_fold_angle()
+
+    MIL_UC = {}
 
     def oluklu(mb, o1, o2, i2, i1, q, mov):
         """Yuzgecin ust yuzu (o1, o2, i2, i1) + icinde LED seridinin dik oturdugu 3,6 mm derin oluk."""
@@ -618,8 +707,6 @@ def build(coll):
         mb = MB()
         B_o, B_i = P(sgn * (hx + w), sp, zs(hx + w, sp) - .05), P(sgn * (hx - w), sp, zs(hx - w, sp) - .05)
         A_b = P(sgn * hx, f['s0'] - .9, zs(hx, f['s0'] - .9) - .04)              # burun: yuzeye oturan on uc (kabugu delmez)
-        tr = f['recess'] / (sp - (f['s0'] - .9))
-        tk = f['recess'] / (sp - f['s0'])
 
         def ek(B, a, k_, t):                                                   # yan duzlemin panel yuzeyiyle kesistigi nokta (0.5 mm gomulu): duz taban yuzeyin 5 mm altina iniyor, ustten gecis agzi 1.7 mm oluk birakiyordu
             c, tp = A_b.lerp(B, t), a.lerp(k_, t)
@@ -632,20 +719,33 @@ def build(coll):
                 else:
                     hi = u
             return c.lerp(tp, lo)
-        TS = [0.0, .12, .25, .4, .55, .7, .84, 1 - tr, 1.0]
+        TS = [0.0, .12, .25, .4, .55, .7, .84, .952, 1.0]
         eo, ei = [A_b] + [ek(B_o, A_o, K_o, t_) for t_ in TS[1:]], [A_b] + [ek(B_i, A_i, K_i, t_) for t_ in TS[1:]]
         to, ti = [A_o.lerp(K_o, t_) for t_ in TS], [A_i.lerp(K_i, t_) for t_ in TS]
         for a_ in range(len(TS) - 1):
             b_ = a_ + 1
             mb.f(eo[a_], eo[b_], to[b_], to[a_])
             mb.f(ei[a_], ti[a_], ti[b_], ei[b_])
-            if b_ < len(TS) - 1:                                               # taban, yakanin ic duvarina kadar
-                mb.f(*([A_b, ei[b_], eo[b_]] if a_ == 0 else [eo[a_], ei[a_], ei[b_], eo[b_]]))
-        oluklu(mb, A_o, K_o, K_i, A_i, fq_[False], False)
+            mb.f(to[a_], to[b_], ti[b_], ti[a_])
+            mb.f(*([A_b, ei[b_], eo[b_]] if a_ == 0 else [eo[a_], ei[a_], ei[b_], eo[b_]]))
         mb.f(A_b, A_o, A_i)
-        # arka agiz acik (yaka): bicagin burnu buraya girer. Ic duvar 3.5 mm geride; taban yalniz duvara kadar kapali.
-        mb.f(eo[-2], ei[-2], K_i.lerp(A_i, tk), K_o.lerp(A_o, tk))
-        mb.prism(o.circle(P(sgn * hx, 42.6, zs(hx, 42.6) - .04), Z, X, .25, 12), Z, -.12, 0.0, 0)        # vida gobegi: panelin 1.5 mm etini gecer, iskelet kulagina oturur
+        mb.f(eo[-1], ei[-1], ti[-1], to[-1])                                   # arka yuz: dolu ve duz. (Eskiden 3,5 mm derin, KALINLIKSIZ bir yaka vardi: baskida yarisi yoktu, servo acilinca burun icine giriyordu.)
+        kd = _kati(mb, 'finbase_' + side)
+        a, b, y = o.fin_serit(fq_[False], False)                               # LED olugu 3,6 mm derin; arka ucu acik, bicaktakiyle uc uca
+        nu, y, d_ = o.qnormal([A_o, K_o, K_i, A_i], o.UP), y * .06, (b - a).normalized()
+        a, b = a - d_ * .01, b + d_ * .1
+        # onde kaide oluktan alcak: oluk tabani deliyordu. Olugun altina 1 mm omurga: panel agzinin icinde, ic yuzu panelin ic yuzuyle bir (tekere yaklasmaz)
+        so = [o.s_of(a) - .15 + .35 * k for k in range(7)]
+        om = [(s_, zs(hx - .1, s_) - .15) for s_ in so] + [(s_, zs(hx - .1, s_) + .03) for s_ in so[::-1]]
+        kd = _islem(kd, _boy_kati(*[[P(sgn * (hx - .1 + h), s_, z_) for s_, z_ in om] for h in (-.2, .2)]), 'UNION')
+        kd = _islem(kd, _boy_kati(*[[p + nu * h for p in (a + y, b + y, b - y, a - y)] for h in (-.36, .3)]), 'DIFFERENCE')
+        pv, dl = o.fin_pivot(sgn), f['dil']                                    # mafsal dili: kaideyle tek baski, bos bicagin icinde mili tasir
+        ds = [P(0, dl['s0'], pv.z + dl['r']), P(0, dl['s0'], dl['z0']), P(0, sp + .06, dl['z0'])] + \
+             [P(0, f['piv_s'] + dl['r'] * math.cos(q), pv.z + dl['r'] * math.sin(q)) for q in [math.radians(-60 + 15 * k) for k in range(11)]]
+        kd = _islem(kd, _boy_kati(*[[p + X * (pv.x + h) for p in ds] for h in (-dl['hw'], dl['hw'])]), 'UNION')
+        mb = MB()
+        mb.verts, mb.faces, mb.fmat = [Vector(p) for p in kd[0]], [list(p) for p in kd[1]], [0] * len(kd[1])
+        mb.prism(o.circle(P(sgn * hx, 42.6, zs(hx, 42.6) - .04), Z, X, .25, 12), Z, -.12, .06, 0)        # vida gobegi: panelin 1.5 mm etini gecer, iskelet kulagina oturur
         PIM_K.append(('g_kanat_%s_kaide' % side, 'finbase_' + side, 'body_haunch_' + side, (eo[4] + eo[5]) / 2))
         objs['finbase_' + side] = o.disari(mb.to_object('finbase_' + side, ['body'], coll), 1000)
         # ---- donen arka kabuk: taban noktalari park pozunda yuzeyin 0.8 mm ustunde tanimlanir, kurulum pozuna dondurulur
@@ -655,7 +755,7 @@ def build(coll):
         def park(x, s, dz=.08):
             return Mup @ P(sgn * x, s, zs(x, s) + dz)
         Mdn = o.fin_rot(sgn, -fold)
-        # burun: yakadan 0.4 mm dar; parkta yakanin 1.8 mm, fin = 1 pozunda 3.1 mm icinde (ic duvara 0.4 mm kalir): derz her pozda kapali
+        # burun: once kaidenin icine uzatilir, sonra iki uc pozda birden kesilir (asagida): hicbir pozda kaideye girmez
         wn = w - f['inset']
         sn = sp - f['nose'] - (f['piv_z'] - (zs(hx, sp) + .08)) * math.sin(fold)
         Bo2, Bi2 = park(hx + wn, sn), park(hx - wn, sn)
@@ -670,28 +770,70 @@ def build(coll):
                 mb.f(Rg, loop[k], loop[(k + 1) % 6])
         oluklu(mb, P_o, T_o, T_i, P_i, fq_[True], True)
         mb.f(T_o, T_i, N)
-        # burun yuzu yok: yakanin icinde kalir, LED kablosu buradan kaideye gecer
-        objs['fin_' + side] = o.disari(mb.to_object('fin_' + side, ['body'], coll), 1000)
+        # burun ve alt acik: LED kablosu burundan kaideye gecer; cekirdek, itme pimi ve vidasi alttan girer. Burun, kaidenin duz arka yuzunun `derz` kadar
+        # gerisinde baslar: mil eksenin altinda en yakin poz park (fin 0), ustunde fin 1; ikisi de kesilir, aradaki pozlarda aralik daha buyuktur.
+        # Mil: kabugun iki ic gobegindeki delikte; ic yandan surulur, dis yanda `kor` kadar et kalir (disaridan gorunmez).
+        bas, ml, dl = P(0, sp, 10).y + f['derz'], f['mil'], f['dil']
+        kes = [((min(0, sgn * 20), bas - 3, 5), (max(0, sgn * 20), bas, 20), M_) for M_ in (Mup, Matrix.Identity(4))]
+        dk = o.BVHTree.FromPolygons([tuple(v_) for v_ in mb.verts], [tuple(f_) for f_ in mb.faces])
+
+        def yanx(dz, yon):                                                     # kabugun dis yuzu, milden `dz` yukarida; yon + dis yan, - ic yan
+            h = dk.ray_cast(pv + Z * dz, X * sgn * yon)[0]
+            return (h.x - pv.x) * sgn
+        rg = dl['r'] - .01
+        d_dis, d_ic = min(yanx(rg, 1), yanx(-rg, 1)) - .03, max(yanx(rg, -1), yanx(-rg, -1)) + .03
+        m_dis, m_ic = yanx(ml['r'] + .01, 1) - ml['kor'], max(yanx(ml['r'], -1), yanx(-ml['r'], -1)) + .02
+        halka = lambda h, r_: [pv + X * sgn * h + Y * r_ * math.cos(q) + Z * r_ * math.sin(q) for q in [2 * math.pi * k / 16 for k in range(16)]]      # noqa: E731
+        gob = [_boy_kati(halka(a_, rg), halka(b_, rg)) for a_, b_ in ((dl['hw'] + .04, d_dis), (d_ic, -dl['hw'] - .04))]
+        MIL_UC[side] = (pv + X * sgn * m_ic, pv + X * sgn * (m_dis - .01))
+        objs['fin_' + side] = o.disari(ici_bos(mb, ((Bo2, P_o, P_i, Bi2), (Bo2, Bi2, Mi, Mo), (Mo, Mi, D)), 'fin_' + side, coll, kes, gob,
+                                               [_boy_kati(halka(-1.5, ml['r'] + .008), halka(m_dis, ml['r'] + .008))]), 1000)
         # ---- kaide (sabit, kabugun icinde): park pozundaki kabugun icine sigar
         # kaide: alti ve onu acik kabuk (LED kok kablosunun kanali); kablo kuyruktan govdedeki delikten icine cikar
         sc = f['core_s']                                                       # kaide mentesenin 1.1 cm arkasinda baslar: onu kok lehim pedinin yeri
         zc_ = f['zK'] - .55 - (sc - sg_ - .14) * .204
         c0 = [P(sgn * (hx + .55), sc, zs(hx + .55, sc) - .1), P(sgn * (hx - .7), sc, zs(hx - .7, sc) - .1),
               P(sgn * o.fin_x(zc_), sc, zc_)]
-        c1 = [P(sgn * (hx + .45), 52.05, zs(hx + .45, 52.05) - .1), P(sgn * (hx - .8), 52.05, zs(hx - .8, 52.05) - .1),
-              P(sgn * (hx - .2), 52.05, zs(hx, 52.05) + .95)]
+        sb = 51.90                                                             # 52,05'te ic arka kosesi parktaki bicagin ic cidarina giriyordu
+        c1 = [P(sgn * (hx + .42), sb, zs(hx + .42, sb) - .1), P(sgn * (hx - .60), sb, zs(hx - .60, sb) - .1),
+              P(sgn * (hx - .2), sb, zs(hx, sb) + .92)]
+        # Bicagin itme pimi cekirdege ustten iner: dolu cekirdekte pimin yolu kadar yarik gerekir (eskiden acik yuzeydi, baskida pim etin icinde kaliyordu).
         mb = MB()
         mb.f(c0[0], c0[2], c1[2], c1[0])
         mb.f(c0[1], c0[2], c1[2], c1[1])
         mb.f(c1[0], c1[1], c1[2])
-        objs['fincore_' + side] = o.disari(mb.to_object('fincore_' + side, ['body_in'], coll), 1000)
-        pv = o.fin_pivot(sgn)
-        g = G("finaxle_" + side, coll)                                          # 1.2 mm celik mil: uclari govdenin icinde kor yatakta, disaridan gorunmez
-        g.rod(pv - X * .215, pv + X * .215, .06, 'body_in', seg=8)
+        mb.f(c0[0], c0[1], c0[2])
+        mb.f(c0[0], c0[1], c1[1], c1[0])
+        ck = _kati(mb, 'fincore_' + side)
+        yr, pn = f['yarik'], P(sgn * f['pin'][0], f['pin'][1], f['pin'][2])
+        pk = o.fin_rot(sgn, -fold) @ pn                                        # pim parkta (sabit yuzgecte hep burada)
+        servo = moduller.OPSIYON['yuzgec_servo']
+        pb_ = 0.0 if servo else .07                                            # sabit yuzgecin pabucu pimden genis
+        yk = lambda x0, x1, z0: _boy_kati(*[[P(x_, s_, z_) for s_, z_ in ((o.s_of(pk) - yr['on'] - pb_, z0), (o.s_of(pn) + yr['ar'] + pb_, z0), (o.s_of(pn) + yr['ar'] + pb_, 14), (o.s_of(pk) - yr['on'] - pb_, 14))] for x_ in sorted((sgn * x0, sgn * x1))])      # noqa: E731
+        ck = _islem(ck, yk(11, 15, pk.z + yr['z']), 'DIFFERENCE')
+        if not servo:                                                          # sabit yuzgec: kilit vidasi (M2x6) alttan, cekirdegin tabanindan bicagin pabucuna: gecis deligi + bas yuvasi + alyan agzi
+            kv, daire = Vector(o.fin_kilit(sgn)), lambda r_, z_: [Vector((o.fin_kilit(sgn)[0] + r_ * math.cos(q), o.fin_kilit(sgn)[1] + r_ * math.sin(q), z_)) for q in [2 * math.pi * k / 20 for k in range(20)]]      # noqa: E731
+            for r_, zu in ((.11, kv.z + 1), (.22, kv.z - .3), (.31, kv.z - .5)):
+                ck = _islem(ck, _boy_kati(daire(r_, 9), daire(r_, zu)), 'DIFFERENCE')
+        if servo:                                                              # itme cubugu alttan, ic yandan gelir: ic yan da acilir, cekirdegin iki ucunu dis yandaki et baglar
+            ck = _islem(ck, yk(11, yr['x'], 10), 'DIFFERENCE')
+        # ortu dili: X4 kuyruk karti (eklentiler.py fin_fis_*, |x| 12,1-13, s 49,2-50,2, ustu z 11,28) kaidenin ic yanindan 4 mm tasiyor; panel agzinin bu
+        # serbest seridinden arkadan bakinca teker boslugunun isigi beyaz leke gibi gorunuyordu. Dil kaideyle tek baski (cekirdegin altina 4-6 mm girer, kart ona
+        # yapisir), kartin ustune oturur, ustu panel yuzunun 0,4 mm altinda; kenarlari kartinkiyle ayni: panel agzi buyumez.
+        ck = _islem(ck, _boy_kati(*[[P(sgn * x_, s_, z_) for x_, z_ in ((12.1, 11.275), (13.0, 11.275), (13.0, zs(13.0, s_) - .04), (12.1, zs(12.1, s_) - .04))]
+                                    for s_ in (49.2, 50.2)]), 'UNION')
+        objs['fincore_' + side] = o.disari(_nesne(ck, 'fincore_' + side, 'body_in', coll), 1000)
+        g = G("finaxle_" + side, coll)                                          # 1.2 mm celik mil: kaidenin dilinden gecer, uclari bicagin iki gobeginde; dis yandan gorunmez
+        g.rod(*MIL_UC[side], f['mil']['r'], 'body_in', seg=12)
         objs[g.name] = o.disari(g.done(), 1000)                          # yuzgec kabugunun icinde
+        if not servo:                                                          # sabit yuzgec: pim yerine ayni yarikta pabuc (kabugun ic cidarina yapisik), kilit vidasi buna girer; o1,6 delik, M2 disini kendi acar
+            pb = _islem(_boy_kati(*[[Vector((sgn * x_, kv.y + y_, kv.z + z_)) for y_, z_ in ((-.21, .03), (.21, .03), (.21, .40), (-.21, .40))] for x_ in (12.40, 13.30)]),
+                        _boy_kati(daire(.08, kv.z - 1), daire(.08, kv.z + 1)), 'DIFFERENCE')
+            pb = (np.array([tuple(Mup @ Vector(v_)) for v_ in pb[0]]), pb[1])      # kabuk fin 1 pozunda kurulur, rig parka indirir
+            objs['finpin_' + side] = o.disari(_nesne(pb, 'finpin_' + side, 'body_in', coll), 1000)
+            continue
         g = G("finpin_" + side, coll)                                           # kabugun ic yuzundeki itme pimi (kabukla doner)
-        pn = P(sgn * f['pin'][0], f['pin'][1], f['pin'][2])
-        g.rod(pn - X * sgn * .45, pn + X * sgn * .14, .07, 'body_in', seg=8)       # kabugun ic cidarina yapisik (eskiden 2,2 mm onunde bosta bitiyordu); kaide kanalindaki kabloya uzanmaz
+        g.rod(pn - X * sgn * .28, pn + X * sgn * .14, .07, 'body_in', seg=8)       # kabugun ic cidarina yapisik (eskiden 2,2 mm onunde bosta bitiyordu); kaide kanalindaki kabloya uzanmaz
         objs[g.name] = o.disari(g.done(), 1000)
 
     # ---------------- olcu + teker boslugu ----------------

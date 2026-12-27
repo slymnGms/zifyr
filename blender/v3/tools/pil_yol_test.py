@@ -9,6 +9,7 @@ arasindaki dort ara poz icin pil + kayis ile kalan butun parcalar arasindaki en 
  1 yol       hic kesisme yok; pil tabladan kalktiktan sonra (aci >= 6 derece) sert parcalara >= 2 mm. Kablolar ayri yazilir.
  2 tutma     kayis ucunun ustunde D20 mm dusey kolon acik; cikista pilin on ucunun iki yaninda D18 mm parmak yeri.
  3 fisler    'once' listesindeki fislere ve X6'ya acik kaputtan iki parcali parmak yolu (D15 mm: 5 cm uc + kaputa kadar kol).
+ 4 mandal    yayli kiskac mandal 1,4 mm acilinca hicbir parcaya degmez (kapali halde tabla dudagindan gecisi 'yay' kaydiyla serbest).
 Sonuc out/pil_yol_test.json; hata varsa cikis kodu 1.
 """
 import json
@@ -105,7 +106,9 @@ def main():
         pv.append(v)
         pt.append(t + n0)
         n0 += len(v)
+    sahip = np.concatenate([[n] * len(t) for n, t in zip(pil, pt)])
     pv, pt = np.concatenate(pv), np.concatenate(pt)
+    yay = Y.get('yay') or {}
     ps = ornekle(pv, pt, ADIM)
     pbvh = BVHTree.FromPolygons(pv.tolist(), pt.tolist())
     plo, phi = pv.min(0) - 1.0, pv.max(0) + 1.0
@@ -121,6 +124,8 @@ def main():
             b, bad = agac[tur]
             en = {}
             for i, j in pb.overlap(b):
+                if yay and aci <= yay['aci'] + 1e-6 and sahip[i] == yay['parca'] and adlar[bad[j]] == yay['karsi']:
+                    continue                         # yayli mandal: dudaktan esneyerek gecer (acilma payi 4. olcut)
                 en[bad[j]] = 0.0
             for q in s:
                 h = b.find_nearest(q, .6)
@@ -193,9 +198,23 @@ def main():
         rap['parmak_%s_pay_mm' % yan] = round(d * 10, 1)
         if d < 0:
             hata.append("pilin %s yaninda parmak yeri yok (%.1f mm eksik)" % (yan, -d * 10))
+    # ---------------------------------------------------------------- 4 mandal: kollar sikilinca (tirnaklar 1,4 mm disari) dudaktan cikar ve cevreye degmez
+    if yay:
+        mv, mt = ag(obs[yay['parca']], dg)
+        mv = mv.copy()
+        xo, zb = (mv[:, 0].min() + mv[:, 0].max()) / 2, 4.27
+        for i_, q in enumerate(mv):
+            if abs(q[0] - xo) > .5:                      # kol: boyun yuksekligi cevresinde doner
+                sg = 1 if q[0] > xo else -1
+                mv[i_, 0] += sg * (.14 if q[2] < zb else -.14) * abs(q[2] - zb) / (zb - 1.8)
+        mb = BVHTree.FromPolygons(mv.tolist(), mt.tolist())
+        deg = {adlar[agac['sert'][1][j]] for _i, j in mb.overlap(agac['sert'][0])}
+        rap['mandal_acik_pay_mm'] = round(min(agac['sert'][0].find_nearest(q, 3.0)[3] or 9 for q in ornekle(mv, mt, ADIM)) * 10, 1)
+        if deg:
+            hata.append("acilan mandal degiyor: %s" % sorted(deg))
     # ---------------------------------------------------------------- 3 fisler
     rng = np.random.RandomState(7)
-    fisler = [f + '_B' for f in Y['once']] + ['X6_A']
+    fisler = [f + '_B' for f in Y['once']] + ['X6_A', 'X7_B']
     rap['fis'] = {}
     for f in fisler:
         n = next((n for n in obs if re.match(r'^fis_[a-z]+_%s$' % f, n)), None)

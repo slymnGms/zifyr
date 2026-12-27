@@ -2,6 +2,9 @@
 #include <cstdio>
 #include <vector>
 #include "../src/anakart.h"
+#include "../src/ir.h"
+#include "../src/vl53.h"
+#include "../src/tani.h"
 
 using namespace bm;
 
@@ -66,6 +69,41 @@ static void sendLed(Zone& z, uint32_t now, uint8_t no, bool key, uint8_t base, c
     z.onCan(f, now);
   }
   if (sync) z.onCan(fr(ID_LED_SYNC, {no}), now);
+}
+
+static void testIlkAtis() {
+  printf("eşleşme, sonra ilk kalp atışı\n");
+  Zone z(N_F);
+  uint32_t now = 0;
+  z.begin(0, 1);
+  bool u022 = false;
+  auto git = [&](uint32_t son, bool pi) {
+    std::vector<CanFrame> o;
+    run(z, now, son, pi, 7, PS_RUN, &o);
+    for (const CanFrame& f : o) if (f.id == ID_DTC_EVT + N_F && (uint16_t)(f.d[0] | f.d[1] << 8) == dtc('U', 22)) u022 = true;
+  };
+  git(1005, false);
+  pair(z, now);
+  git(1080, false);                                         // Pi eşleşti, ilk atışı henüz yollamadı
+  CHECK(z.state() == ZS_SAFE);                              // arıza yok ama çalışmaya da başlamaz
+  CHECK(!u022);
+  git(2000, true);
+  CHECK(z.state() == ZS_RUN);
+  CHECK(!u022);
+  Zone y(N_F);                                              // atış hiç gelmezse kod yine yazılır
+  std::vector<CanFrame> o;
+  uint32_t t = 0;
+  y.begin(0, 1);
+  run(y, t, 1000, false);
+  pair(y, t);
+  run(y, t, 1590, false, 7, PS_RUN, &o);
+  bool var = false;
+  auto bak = [&] { for (const CanFrame& f : o) if (f.id == ID_DTC_EVT + N_F && (uint16_t)(f.d[0] | f.d[1] << 8) == dtc('U', 22)) var = true; };
+  bak();
+  CHECK(!var);
+  run(y, t, 1700, false, 7, PS_RUN, &o);
+  bak();
+  CHECK(var);
 }
 
 static void testProtocol() {
@@ -734,7 +772,29 @@ static void testPark() {
   { uint16_t h[3] = {300, 90, 304}; CHECK_EQ(parkFilter(h), 302); }            // tek sahte yankı elenir
   { uint16_t h[3] = {300, PD_NONE, 310}; CHECK_EQ(parkFilter(h), 305); }
   { uint16_t h[3] = {300, PD_NONE, PD_NONE}; CHECK_EQ(parkFilter(h), PD_NONE); }   // tek ölçüm yetmez
-  { uint16_t h[3] = {100, 300, 500}; CHECK_EQ(parkFilter(h), PD_NONE); }
+  { uint16_t h[3] = {100, 300, 500}; CHECK_EQ(parkFilter(h), 100); }           // üç geçerli yankı uyuşmuyor: en yakını, "yol açık" değil
+  { uint16_t h[3] = {90, PD_NONE, 500}; CHECK_EQ(parkFilter(h), PD_SKIP); }    // iki geçerli yankı uyuşmuyor: bilinmiyor
+  // Hareket: 1,2 m/sn'de çevrim başına 22 adım
+  { uint16_t h[3] = {256, 278, 300}; CHECK_EQ(parkFilter(h), 256); }           // yaklaşma: en yenisi
+  { uint16_t h[3] = {300, 278, 256}; CHECK_EQ(parkFilter(h), 278); }           // uzaklaşma: son ikisinin yakını
+  { uint16_t h[3] = {256, PD_NONE, 300}; CHECK_EQ(parkFilter(h), 256); }
+  { uint16_t h[3] = {90, 278, 300}; CHECK_EQ(parkFilter(h), 278); }            // yaklaşırken tek sahte yankı: üç konumda da elenir
+  { uint16_t h[3] = {256, 90, 300}; CHECK_EQ(parkFilter(h), 256); }
+  { uint16_t h[3] = {256, 278, 90}; CHECK_EQ(parkFilter(h), 256); }
+  { uint16_t h[3] = {160, 222, 244}; CHECK_EQ(parkFilter(h), 222); }           // sahte yankı yaklaşma payının içinde: yavaş çift kazanır
+  { uint16_t h[3] = {150, 260, PD_NONE}; CHECK_EQ(parkFilter(h), PD_SKIP); }   // tek çevrimde 22 cm: hareketle açıklanmaz
+  { uint16_t h[3] = {150, 260, PD_NONE}; CHECK_EQ(parkFilter(h, 2, 1), 150); } // arada bir çevrim atlandıysa açıklanır
+  { uint16_t h[3] = {PD_NEAR, 40, 62}; CHECK_EQ(parkFilter(h), PD_NEAR); }
+  { uint16_t h[3] = {PD_NEAR, 300, 322}; CHECK_EQ(parkFilter(h), 300); }       // tek uzun çınlama uzak engeli "çok yakın" yapmaz
+  CHECK_EQ(parkApproachUnits(125), 75);                    // 4 m/sn × 37,5 ms = 15 cm
+  // İki geçerli yankı varken hiçbir birleşim "yol açık" vermez; tek yankı ise engel saymaz
+  for (int a = 0; a <= 1000; a += 25) for (int b = 0; b <= 1000; b += 25) for (int g = 1; g <= 3; g++) {
+    uint16_t x = (uint16_t)a, y = (uint16_t)b;
+    uint16_t p[3][3] = {{x, y, PD_NONE}, {x, PD_NONE, y}, {PD_NONE, x, y}};
+    for (int k = 0; k < 3; k++) if (parkFilter(p[k], (uint8_t)g, 1) == PD_NONE) CHECK(false);
+    if (b == 0) { uint16_t q[3][3] = {{x, PD_NONE, PD_NONE}, {PD_NONE, x, PD_NONE}, {PD_NONE, PD_NONE, x}};
+      for (int k = 0; k < 3; k++) CHECK_EQ(parkFilter(q[k], (uint8_t)g, 1), PD_NONE); }
+  }
   { uint16_t h[3] = {PD_NEAR, PD_NEAR, 40}; CHECK_EQ(parkFilter(h), PD_NEAR); }
   { uint16_t h[3] = {PD_NEAR, 40, PD_NONE}; CHECK_EQ(parkFilter(h), PD_NEAR); }
   { uint16_t h[3] = {PD_NONE, PD_NONE, PD_NONE}; CHECK_EQ(parkFilter(h), PD_NONE); }
@@ -867,6 +927,98 @@ static void testPark() {
   CHECK_EQ(r.park().dist(0), PD_NONE);
 }
 
+// F1'in önünde sabit hızla yaklaşan duvar. Darbe modeli: kısa 0–50 cm, uzun 24–150 cm görür (24 cm: en kötü çınlama).
+// sahte ≥ 0: o çevrimde yankı sahte_u adım okunur. Çıkış: yakin…uzak (adım) arasında "yol açık" ve "bilinmiyor" denen
+// çevrim, gerçek mesafeden en büyük eksik ve fazla okuma.
+struct Yaklasma { int n, acik, bilinmiyor, eksik, fazla; };
+static Yaklasma yaklas(double mps, uint8_t bayrak, int yakin, int uzak, int sahte = -1, int sahte_u = 0, bool duvar = true) {
+  ParkDriver p;
+  p.begin(N_F);
+  p.command(PM_ON, 0x0F, 150, 0, bayrak);
+  Yaklasma y = {0, 0, 0, 0, 0};
+  double u = 850;                                          // 170 cm
+  uint8_t yuk[8];
+  int cevrim = 0;
+  for (uint32_t ms = 1; ms < 60000 && u > yakin && cevrim < 4000; ms++) {
+    u -= mps / 2.0;                                        // 1 m/sn = ms başına 0,5 adım
+    const uint8_t m = p.tick(ms, true);
+    for (uint8_t c = 0; c < PARK_CH; c++) if (m & (1u << c)) {
+      const bool gorur = duvar && (p.shortPulse() ? u <= 250 : u >= 120 && u <= 750);
+      double e = gorur ? u : 0;
+      if (c == 0 && cevrim == sahte) e = sahte_u;
+      p.onEcho(c, e > 0 ? (uint32_t)(e * 40000 / 3434 + 0.5) : 0, 700);
+    }
+    if (!p.popDist(yuk)) continue;
+    cevrim++;
+    if (u < yakin || u > uzak) continue;
+    const uint16_t d = p.dist(0);
+    y.n++;
+    if (d == PD_NONE) y.acik++;
+    else if (d == PD_SKIP) y.bilinmiyor++;
+    else if (d <= PD_MAX) {
+      if (u - d > y.eksik) y.eksik = (int)(u - d);
+      if (d - u > y.fazla) y.fazla = (int)(d - u);
+    }
+  }
+  return y;
+}
+
+static void testParkYaklasma() {
+  printf("park sensörü: yaklaşma\n");
+  const uint8_t VARSAYILAN = PKF_ALTERNATE | PKF_JITTER;
+  const double HIZ[] = {0.1, 0.2, 0.3, 0.5, 0.8, 1.0, 1.2, 2.0, 3.0, 3.5};
+  for (double v : HIZ) for (int k = 0; k < 2; k++) {
+    // Yalnız uzun darbe 24 cm'den yakını göremez (bu yüzden dönüşümlü kip var). İlk iki geçerli ölçümün yolu düşülür: menzile girince en geç 5 çevrimde görülür
+    const Yaklasma y = yaklas(v, k ? VARSAYILAN : PKF_JITTER, k ? 50 : 125, 750 - (int)(v * 19 * 5));
+    CHECK(y.n >= 4);
+    CHECK_EQ(y.acik, 0);
+    CHECK_EQ(y.bilinmiyor, 0);
+    CHECK(y.fazla <= (int)(v * 19 * 4) + 16);              // gecikme en çok 4 çevrim
+  }
+  // Yaklaşırken tek sahte yankı: her çevrimde, her mesafede. Duvarı sildirmez, "bilinmiyor" da dedirtmez;
+  // yaklaşma payının içine düşerse en çok 10 cm eksik okutur
+  const double SAHTE_HIZ[] = {0.3, 0.8, 1.2};
+  for (double v : SAHTE_HIZ) for (int k = 0; k < 2; k++) {
+    const int son = (int)(650 / (v * 18.75));              // 170 cm'den 40 cm'ye kadarki çevrimler
+    int acik = 0, bilinmiyor = 0, eksik = 0;
+    for (int c = 0; c < son; c++) for (int s = 30; s <= 740; s += 71) {
+      const Yaklasma y = yaklas(v, k ? VARSAYILAN : PKF_JITTER, 200, 750 - (int)(v * 19 * 6), c, s);
+      acik += y.acik;
+      if (y.bilinmiyor > bilinmiyor) bilinmiyor = y.bilinmiyor;
+      if (y.eksik > eksik) eksik = y.eksik;
+    }
+    printf("  %.1f m/sn %s: sahte yankıyla en çok %d mm eksik, %d çevrim bilinmiyor\n", v, k ? "dönüşümlü" : "uzun", eksik * 2, bilinmiyor);
+    CHECK_EQ(acik, 0);
+    CHECK_EQ(bilinmiyor, 0);
+    CHECK(eksik <= 50);
+  }
+  // Boş yolda tek sahte yankı (yakın ya da uzak): çıkış hep "yol açık"
+  for (int s = 30; s <= 740; s += 71) for (int c = 6; c < 14; c++) for (int k = 0; k < 2; k++) {
+    const Yaklasma y = yaklas(0.5, k ? VARSAYILAN : PKF_JITTER, 0, 750, c, s, false);
+    CHECK_EQ(y.acik, y.n);
+  }
+  // Duran engel, dönüşümlü kip: 8 cm (yalnız kısa darbe görür), 30 cm (ikisi de), 45 cm ve 1,2 m; kalkınca silinir
+  const int YER[] = {40, 150, 225, 600};
+  for (int yer : YER) {
+    ParkDriver p;
+    p.begin(N_F);
+    p.command(PM_ON, 0x0F, 150, 0, VARSAYILAN);
+    uint8_t yuk[8];
+    int kisa = 0, atim = 0;
+    for (uint32_t ms = 1; ms < 2000; ms++) {
+      const uint8_t m = p.tick(ms, true);
+      const bool var = ms < 1200, k = p.shortPulse();
+      if (m & 1) { atim++; kisa += k; }
+      for (uint8_t c = 0; c < PARK_CH; c++) if (m & (1u << c))
+        p.onEcho(c, c == 0 && var && (k ? yer <= 250 : yer >= 120) ? (uint32_t)(yer * 40000 / 3434.0 + 0.5) : 0, 700);
+      if (!p.popDist(yuk)) continue;
+      if (ms > 500 && ms < 1200) CHECK(p.dist(0) >= yer - 1 && p.dist(0) <= yer + 1);
+      if (ms > 1700) CHECK_EQ(p.dist(0), PD_NONE);
+    }
+    CHECK(yer > PARK_NEAR_WATCH ? kisa * 4 <= atim + 4 : kisa * 4 > atim + 4);   // uzakta engel: dört çevrimde bir kısa darbe
+  }
+}
+
 static void testPanels() {
   printf("panel kontakları\n");
   // Arka tampon sol paneli (K_RL: R1, R2) takılı değil: arıza değil. Kanallar 1019, C kodu yok, bilgi kodu B-067
@@ -913,6 +1065,61 @@ static void testPanels() {
   CHECK(hasDtc(r, dtcPark(N_R, 3)));
 }
 
+static void testKit() {
+  printf("kit tanıma pedleri\n");
+  Zone r(N_R);
+  uint32_t now = 0;
+  r.begin(0);
+  r.setTemp(0, 300);
+  run(r, now, 100, true);
+  pair(r, now);
+  // Verilen uç okumasıyla süre kadar yürütür (çizim 50 ms'de bir okur); son PANEL_STAT'ın 3. baytını döndürür (yoksa -1)
+  auto oku = [&](uint8_t bits, bool known, uint32_t ms) {
+    int son = -1;
+    for (uint32_t bitis = now + ms; now < bitis;) {
+      r.setKit(bits, known);
+      std::vector<CanFrame> out;
+      run(r, now, now + 50, true, 7, PS_RUN, &out);
+      for (const CanFrame& f : out) if (f.id == ID_PANEL_STAT + N_R) { CHECK_EQ(f.len, 3); son = f.d[2]; }
+    }
+    return son;
+  };
+  // Ped yok (hazır kart): kit bildirilmez
+  CHECK_EQ(oku(0, false, 1500), 0);
+  CHECK(!r.kitKnown());
+  // Pedler var, anahtar açık: karar süresi dolmadan "okundu" denmez, dolunca "kit yok"
+  r.setKit(0, true);
+  run(r, now, now + 200, true);
+  CHECK(!r.kitKnown());
+  CHECK_EQ(oku(0, true, 1500), KITF_OKUNDU | KIT_YOK);
+  // Panel takılırken anahtarlar sırayla kapanır: ara durum (yalnız A) karar süresinden kısa sürerse kabul edilmez
+  oku(1, true, 200);
+  CHECK_EQ(r.kit(), KIT_YOK);
+  CHECK_EQ(oku(3, true, 1500), KITF_OKUNDU | KIT_GIZLILIK);
+  // Titreyen kontak (her okumada değişir) eski değeri bozmaz
+  for (int i = 0; i < 40; i++) oku(i & 1 ? 3 : 2, true, 50);
+  CHECK_EQ(r.kit(), KIT_GIZLILIK);
+  // Tek anahtar: A = Güç, B = Hız. Gizlilikte bir tel koparsa kit küçülür (sensörler paneli engel görür: güvenli taraf)
+  CHECK_EQ(oku(1, true, 1500), KITF_OKUNDU | KIT_GUC);
+  CHECK_EQ(oku(2, true, 1500), KITF_OKUNDU | KIT_HIZ);
+  // Değişiklik saniyelik yayını beklemez: karar anından sonraki ilk adımda bildirilir
+  uint32_t t0 = now;
+  int son = -1;
+  while (son != (KITF_OKUNDU | KIT_YOK) && now < t0 + 2000) son = oku(0, true, 50);
+  CHECK(now - t0 <= KIT_KARAR_MS + 150);
+  CHECK_EQ(r.lockMask(), 0);                               // kit sürüşü kilitlemez, arıza kodu da üretmez
+  CHECK(!hasDtc(r, dtcPanel(2)));
+  // Öbür kartlar 3. baytı hep 0 yollar
+  Zone f(N_F);
+  uint32_t nf = 0;
+  f.begin(0);
+  std::vector<CanFrame> out;
+  run(f, nf, 1500, true, 7, PS_RUN, &out);
+  bool stat = false;
+  for (const CanFrame& c : out) if (c.id == ID_PANEL_STAT + N_F) { stat = true; CHECK_EQ(c.d[2], 0); }
+  CHECK(stat);
+}
+
 static void testRing() {
   printf("şarj portu halkası\n");
   uint8_t px[3 * RING_PX];
@@ -933,6 +1140,18 @@ static void testRing() {
   renderRing(CR_FAULT, 0, px);                             // amber
   CHECK(px[0] == 255 && px[1] > 60 && px[1] < 160 && px[2] == 0);
   for (int i = 1; i < RING_PX; i++) CHECK(!memcmp(px, px + 3 * i, 3));
+  // Durumlar renge bakmadan da ayrılır: yanan piksel sayısı ve zamanla değişmesi her durumda başkadır
+  auto yanan = [](uint8_t st, uint32_t t) { uint8_t q[3 * RING_PX]; int n = 0; renderRing(st, t, q); for (int i = 0; i < RING_PX; i++) n += q[3 * i] + q[3 * i + 1] + q[3 * i + 2] > 60; return n; };
+  CHECK_EQ(yanan(CR_DOOR, 0), RING_PX / 2);
+  renderRing(CR_DOOR, 0, px);
+  CHECK(px[3] > 0 && px[3 * (RING_PX - 1)] == 0);          // yan yana yarım halka
+  CHECK_EQ(yanan(CR_CONNECTED, 0), RING_PX / 2);
+  renderRing(CR_CONNECTED, 0, px);
+  CHECK(px[2] > 0 && px[5] == 0 && px[8] > 0);             // bir yanık bir sönük
+  CHECK_EQ(yanan(CR_FULL, 0), RING_PX);
+  CHECK_EQ(yanan(CR_FULL, 700), RING_PX);
+  CHECK_EQ(yanan(CR_FAULT, 0), RING_PX);
+  CHECK_EQ(yanan(CR_FAULT, 700), 0);
   // Kart: Pi'nin yazdığı durum 3 sn ömürlü; Pi yazmazsa kapak açıkken beyaz
   parkReset();
   Zone r(N_R);
@@ -960,6 +1179,39 @@ static void testRing() {
   // Halka 288 piksellik sıranın dışında: bölge piksel sayısı ve harita özeti değişmedi
   CHECK_EQ(r.pixelCount(), 90);
   CHECK_EQ(Zone(N_F).ringState(), CR_OFF);
+  // Halka stop bandı zincirinin sonunda (50…57): Pi'nin 238…287 aralığı ve öbür çıkışlar aynı kalır
+  int toplam = 0;
+  for (uint8_t z = N_F; z <= N_R; z++)
+    for (uint8_t p = 0; p < MAX_PORTS; p++) {
+      CHECK_EQ(chainPixels(z, p), portPixels(z, p) + (z == N_R && p == 0 ? RING_PX : 0));
+      toplam += chainPixels(z, p);
+    }
+  CHECK_EQ(toplam, TOTAL_PX + RING_PX);
+  uint8_t bolge[3 * MAX_ZONE_PX], halka[3 * RING_PX], duz[3 * MAX_ZONE_PX], zincir[3 * MAX_ZONE_PX];
+  for (int i = 0; i < 3 * MAX_ZONE_PX; i++) bolge[i] = (uint8_t)(i * 7 + 1);
+  for (uint8_t p = 0; p < MAX_PORTS; p++) {
+    memset(zincir, 0xEE, sizeof zincir);
+    memset(halka, 0x5A, sizeof halka);
+    int n = fillPort(N_R, p, bolge, duz);
+    CHECK_EQ(fillChain(N_R, p, bolge, halka, zincir), chainPixels(N_R, p));
+    CHECK(!memcmp(duz, zincir, 3 * n));                    // stop ve yüzgeç pikselleri bayt bayt aynı yerde
+    for (int i = 3 * n; i < 3 * MAX_ZONE_PX; i++) CHECK_EQ(zincir[i], i < 3 * chainPixels(N_R, p) ? 0x5A : 0xEE);      // taşma yok
+  }
+  // Halkanın içeriği stop piksellerini hiçbir durumda değiştirmez; stop kapalıyken halka yanar
+  uint8_t kapali[3 * MAX_ZONE_PX] = {0};
+  for (uint8_t st = 0; st < CR_COUNT; st++) {
+    renderRing(st, 700, halka);
+    CHECK_EQ(fillChain(N_R, 0, bolge, halka, zincir), 58);
+    CHECK(!memcmp(zincir, bolge, 3 * 50));
+    CHECK(!memcmp(zincir + 3 * 50, halka, sizeof halka));
+    CHECK_EQ(fillChain(N_R, 0, kapali, halka, zincir), 58);
+    for (int i = 0; i < 3 * 50; i++) CHECK_EQ(zincir[i], 0);
+    CHECK(!memcmp(zincir + 3 * 50, halka, sizeof halka));
+    int ak = 0;                                            // kanal başına 20 mA: en parlak halka durumu PTC'nin (0,5 A) yarısının altında
+    for (int i = 0; i < 3 * RING_PX; i++) ak += halka[i];
+    CHECK(ak * 20 / 255 < 250);
+  }
+  CHECK(chainPixels(N_R, 0) < chainPixels(N_F, 0));        // en uzun zincir hâlâ ön kart (70): FastLED.show() süresi değişmedi
 }
 
 static bool aktif(const Zone& z, uint16_t kod) {
@@ -1024,6 +1276,88 @@ static void testOptions() {
   int bildirim = 0;
   for (const CanFrame& f : out) if (idBase(f.id) == ID_SERVO_STATE) { bildirim++; CHECK_EQ(f.d[0], 0); }
   CHECK(bildirim >= 2);
+}
+
+// Düşme sensörü: PARK_DIST'in 5. yuvası. Opsiyon kapalı: ölçülmedi; açık ama sensör susuyor: arıza; yankı yok: boşluk
+static void testDusme() {
+  printf("düşme sensörü\n");
+  for (uint8_t node = N_F; node <= N_R; node++) {
+    Zone z(node);
+    uint32_t now = 0;
+    z.begin(0);
+    z.setTemp(0, 300);
+    run(z, now, 100, true);
+    auto yuva = [&](uint32_t sure, int32_t mm, bool olc) {
+      std::vector<CanFrame> out;
+      for (uint32_t son = now + sure; now < son;) { if (olc) z.setDusme(mm, now); run(z, now, now + 20, true, 7, PS_RUN, &out); }
+      uint16_t d[PARK_SLOTS] = {0, 0, 0, 0, 9999, 9999};
+      for (const CanFrame& f : out) if (f.id == ID_PARK_DIST + node) parkUnpack(f.d, d);
+      CHECK_EQ(d[5], PD_SKIP);
+      return d[4];
+    };
+    pair(z, now, 7, 0);
+    CHECK_EQ(yuva(200, 70, true), PD_SKIP);                  // opsiyon kapalı
+    z.onCan(fr(ID_PAIR + node, {PROTO_MAJOR, PROTO_MINOR, 7, 0, 0, OPT2_DUSME}), now);
+    const bool var = node != N_M;
+    CHECK_EQ(z.dusmeOn(), var);
+    CHECK_EQ(yuva(200, 70, true), var ? 35 : PD_SKIP);
+    CHECK_EQ(yuva(200, 170, true), var ? 85 : PD_SKIP);
+    CHECK_EQ(yuva(200, -1, true), var ? PD_NONE : PD_SKIP);
+    CHECK_EQ(yuva(400, 0, false), var ? PD_FAULT : PD_SKIP);  // sensör sustu: eski değer yaşamaz
+    pair(z, now, 7, 0);                                       // 5 baytlık PAIR: opsiyon kapanır
+    CHECK(!z.dusmeOn());
+  }
+}
+
+// Aşağı bakan sensörün sürücüsü (vl53.h), sahte yongayla: yalnız sıra ve hata yolları sınanır, gerçek yonga değil
+struct Vl53Yonga {
+  uint8_t r[256] = {};
+  bool var = true, donuk = false;
+  uint8_t durum = 11;
+  uint16_t mm = 70;
+  uint32_t t = 0, bas = 0, kurulus = 0;
+  bool olcuyor = false, banka = false;
+  Vl53Yonga() { r[0xC0] = 0xEE; r[0x91] = 0x3C; r[0x84] = 0x11; }
+  bool yaz8(uint8_t a, uint8_t reg, uint8_t v) {
+    if (!var || a != 0x29) return false;
+    if (reg == 0xFF) banka = v == 1;
+    if (reg == 0x91) { CHECK(banka); CHECK_EQ(v, 0x3C); }             // okunan değer olduğu gibi geri yazılır
+    if (reg == 0x88) kurulus++;
+    if (reg == 0x00 && v == 1 && !banka) { olcuyor = true; bas = t; }
+    if (reg == 0x0B) r[0x13] = 0;
+    r[reg] = v;
+    return true;
+  }
+  bool oku8(uint8_t a, uint8_t reg, uint8_t& v) {
+    if (!var || a != 0x29) return false;
+    if (reg == 0x13 && olcuyor && !donuk && t - bas >= 33) { olcuyor = false; r[0x13] = 4; r[0x14] = (uint8_t)(durum << 3); r[0x1E] = (uint8_t)(mm >> 8); r[0x1F] = (uint8_t)mm; }
+    v = r[reg];
+    return true;
+  }
+  bool oku16(uint8_t a, uint8_t reg, uint16_t& v) { if (!var || a != 0x29) return false; v = (uint16_t)((r[reg] << 8) | r[reg + 1]); return true; }
+};
+static void testVl53() {
+  printf("aşağı bakan sensörün sürücüsü\n");
+  Vl53 s;
+  Vl53Yonga y;
+  int32_t son = -99;
+  auto yuru = [&](uint32_t ms) { int n = 0; for (uint32_t b = y.t + ms; y.t < b; y.t += 5) { int32_t mm = 0; if (s.tik(y.t, y, mm)) { n++; son = mm; } } return n; };
+  int n = yuru(1000);
+  CHECK(n >= 20 && n <= 32);                                          // ≈ 40 ms'de bir: kartın 150 ms'lik eskime sınırının çok altında
+  CHECK_EQ(son, 70);
+  CHECK_EQ(y.kurulus, 1u);
+  y.mm = 340; yuru(100); CHECK_EQ(son, 340);
+  y.durum = 4; yuru(100); CHECK_EQ(son, -1);                          // zayıf yankı: boşluk sayılır
+  y.durum = 11; y.mm = 8191; yuru(100); CHECK_EQ(son, -1);            // menzil dışı
+  y.mm = 0; yuru(100); CHECK_EQ(son, -1);
+  y.mm = 70; yuru(100); CHECK_EQ(son, 70);
+  y.var = false; CHECK_EQ(yuru(2000), 0); CHECK(!s.calisiyor());      // hat koptu: değer verilmez
+  y.var = true; CHECK(yuru(1000) > 5); CHECK_EQ(son, 70); CHECK(y.kurulus >= 2);
+  y.donuk = true; yuru(50); CHECK_EQ(yuru(400), 0); y.donuk = false;  // cevap verip ölçmeyen yonga: baştan kurulur
+  CHECK(yuru(1500) > 5);
+  Vl53 b; Vl53Yonga z; z.r[0xC0] = 0x12; int32_t mm = 0;              // o adreste başka bir yonga
+  for (z.t = 0; z.t < 2000; z.t += 5) CHECK(!b.tik(z.t, z, mm));
+  CHECK_EQ(z.kurulus, 0u);
 }
 
 static void testCerceve() {
@@ -1149,23 +1483,608 @@ static void testKopru() {
   CHECK_EQ(k.dusen(), 400 - 319);                           // dolunca yeni kare düşer; LED özeti (CRC) tutmaz, anahtar kare istenir
 }
 
+// ESC açma: ortam benzetimi. Düğmeye en az 200 ms basılırsa ESC 400 ms sonra açılır (tepki = false: hiç açılmaz).
+struct EscMasa {
+  EscAc e;
+  uint32_t t = 0, bas_ms = 0, acilis = 0, en_uzun = 0;
+  int basis = 0;
+  bool tepki = true, acik = false, esc_p = true, var = true, izin = true, darbe = true, fis = false, onceki = false;
+  void yurut(uint32_t ms) {
+    for (uint32_t son = t + ms; t < son;) {
+      t += 5;
+      if (t % 25 == 0) e.giris(var, (uint8_t)((esc_p ? TG_ESC_P : 0) | (acik ? TG_ESC_ACIK : 0) | TG_6V), t);
+      e.step(t, izin, darbe, fis, false);
+      if (e.bas()) { if (!onceki) { basis++; bas_ms = 0; } bas_ms += 5; if (bas_ms > en_uzun) en_uzun = bas_ms; }
+      if (onceki && !e.bas() && bas_ms >= 200 && tepki) acilis = t + 400;
+      onceki = e.bas();
+      if (acilis && t >= acilis) { acik = true; acilis = 0; }
+      if (!esc_p) { acik = false; acilis = 0; }
+    }
+  }
+};
+static void testEscAc() {
+  {  // GÜÇ KARTI yok: basılmaz, gaz engellenmez
+    EscMasa m; m.var = false; m.yurut(5000);
+    CHECK_EQ(m.e.durum(), ED_OKUNMUYOR); CHECK(m.e.hazir()); CHECK_EQ(m.basis, 0);
+  }
+  {  // olağan yol: 1 sn otur, 0,3 sn bas, açıldı
+    EscMasa m; m.yurut(900);
+    CHECK_EQ(m.basis, 0); CHECK(!m.e.hazir());
+    m.yurut(2500);
+    CHECK_EQ(m.basis, 1); CHECK_EQ(m.e.durum(), ED_ACIK); CHECK(m.e.hazir()); CHECK(m.en_uzun <= 305); CHECK(m.en_uzun >= 290);
+    m.yurut(20000); CHECK_EQ(m.basis, 1);                    // açıkken bir daha basılmaz
+    m.acik = false; m.yurut(20000);                          // kendi kapandı: kendiliğinden açılmaz
+    CHECK_EQ(m.e.durum(), ED_KAPANDI); CHECK(!m.e.hazir()); CHECK_EQ(m.basis, 1);
+    m.e.step(m.t, true, true, false, true); m.yurut(3000);   // Pi "yeniden dene"
+    CHECK_EQ(m.basis, 2); CHECK_EQ(m.e.durum(), ED_ACIK);
+    m.esc_p = false; m.yurut(100); CHECK_EQ(m.e.durum(), ED_ELEKTRIK_YOK);
+    m.esc_p = true; m.yurut(3000); CHECK_EQ(m.basis, 3); CHECK_EQ(m.e.durum(), ED_ACIK);
+  }
+  {  // elektrik gelince kendiliğinden açılan ESC: hiç basılmaz
+    EscMasa m; m.acik = true; m.yurut(8000);
+    CHECK_EQ(m.basis, 0); CHECK_EQ(m.e.durum(), ED_ACIK);
+  }
+  {  // açılmıyor: 3 deneme, sonra durur; yeniden dene 3 hak daha verir
+    EscMasa m; m.tepki = false; m.yurut(60000);
+    CHECK_EQ(m.basis, ESC_DENEME); CHECK_EQ(m.e.durum(), ED_HATA); CHECK_EQ(m.e.deneme(), ESC_DENEME); CHECK(!m.e.hazir());
+    m.e.step(m.t, true, true, false, true); m.yurut(60000);
+    CHECK_EQ(m.basis, 2 * ESC_DENEME);
+  }
+  {  // koşul yokken basılmaz; basarken bozulursa röle hemen bırakılır
+    EscMasa m; m.izin = false; m.yurut(5000); CHECK_EQ(m.basis, 0);
+    m.izin = true; m.darbe = false; m.yurut(5000); CHECK_EQ(m.basis, 0);
+    m.darbe = true; m.fis = true; m.yurut(5000); CHECK_EQ(m.basis, 0);
+    m.fis = false; m.yurut(100); CHECK(m.e.bas());
+    m.fis = true; m.yurut(5); CHECK(!m.e.bas()); CHECK_EQ(m.e.deneme(), 0);
+  }
+  {  // I2C kısa süre susarsa durum korunur, uzun susarsa röle bırakılır
+    EscMasa m; m.yurut(3500); CHECK_EQ(m.e.durum(), ED_ACIK);
+    m.var = false; m.yurut(400); CHECK_EQ(m.e.durum(), ED_ACIK);
+    m.yurut(300); CHECK_EQ(m.e.durum(), ED_OKUNMUYOR); CHECK(!m.e.bas());
+  }
+  {  // bekçi: ESC hazır değilken gaz nötr, açılınca 2 sn daha nötr ister
+    Surus s;
+    uint32_t t = 0;
+    auto y = [&](uint32_t ms, uint16_t gaz, bool hazir) {
+      for (uint32_t son = t + ms; t < son;) { t += 5; if (t % 20 == 0) s.komut(1, SB_IZIN | SB_ESC_AC, 1500, gaz, 1500, t); s.step(t, true, false, hazir); }
+    };
+    y(5000, 1500, false); CHECK_EQ(s.durum(), SD_NOTR);
+    y(1500, 1500, true); CHECK_EQ(s.durum(), SD_NOTR);
+    y(700, 1500, true); CHECK_EQ(s.durum(), SD_ACIK);
+    y(100, 1700, true); CHECK_EQ(s.gazUs(), 1700);
+    y(5, 1700, false); CHECK_EQ(s.gazUs(), 1500);            // ESC kapandı
+    y(5000, 1700, true); CHECK_EQ(s.durum(), SD_NOTR);       // basılı gazla yeniden açılmaz
+    CHECK(s.bayrak(SB_ESC_AC)); CHECK(!s.bayrak(SB_ESC_DENE));
+  }
+  {  // çıkış yazmacı: P1 hep açık, P5 yalnız basarken, P0 yalnız veto varken
+    AnaKart k;
+    k.begin(0, 1);
+    CHECK_EQ(k.tcaCikis(), 0x02);
+  }
+}
+
+static void testParkYaka() {
+  // Sensörün sözü: kart bırakır (0), sensör 5–20 µs sonra tutar, çınlama bitince bırakır, yankıda yeniden çeker
+  for (uint32_t tut : {5u, 20u}) {
+    ParkYaka y = {1000, 0, 0, 1};
+    y.kenar(1002, true); y.kenar(1000 + tut, false); y.kenar(1000 + 900, true); y.kenar(1000 + 5800, false);
+    CHECK_EQ(y.st, 3); CHECK_EQ(y.cinlama(true, 9000), 900); CHECK_EQ(y.echo, 5800);
+  }
+  { ParkYaka y = {1000, 0, 0, 1}; y.kenar(1002, true); CHECK_EQ(y.cinlama(true, 9000), 0); }                          // sensör yok
+  { ParkYaka y = {1000, 0, 0, 1}; y.kenar(1002, true); y.kenar(1010, false); CHECK_EQ(y.cinlama(false, 9000), 9000); }  // hiç bırakmadı
+  { ParkYaka y = {1000, 0, 0, 1}; y.kenar(1002, true); y.kenar(1010, false); y.kenar(1700, true);                       // yankı yok
+    CHECK_EQ(y.cinlama(true, 9000), 700); CHECK_EQ(y.echo, 0); }
+}
+
+static void testIr() {
+  IrDarbe d[IR_DARBE];
+  irKare(0x31, d);
+  uint32_t v = 0, sure = 0;
+  for (int i = 0; i < 32; i++) if (d[1 + i].kapali_us > 1000) v |= 1u << i;
+  for (const IrDarbe& x : d) sure += x.acik_us + x.kapali_us;
+  CHECK_EQ(v & 0xFF, IR_ADRES); CHECK_EQ((v >> 8) & 0xFF, 0xFF ^ IR_ADRES);
+  CHECK_EQ((v >> 16) & 0xFF, 0x31); CHECK_EQ(v >> 24, 0xFF ^ 0x31);
+  CHECK_EQ(d[0].acik_us, 9000); CHECK_EQ(d[33].kapali_us, 0);
+  CHECK(sure < IR_ARA_MS * 1000);
+}
+
+static void testTani() {
+  CHECK_EQ(taniSayi(DTC_CAN_ERR), 1); CHECK_EQ(taniSayi(DTC_PROTO), 2); CHECK_EQ(taniSayi(DTC_PI_SILENT), 3);
+  CHECK_EQ(taniSayi(dtcCrit(2)), 4); CHECK_EQ(taniSayi(dtcFan(0)), 4); CHECK_EQ(taniSayi(dtcSensor(0)), 5);
+  CHECK_EQ(taniSayi(dtcPark(N_R, 3)), 5); CHECK_EQ(taniSayi(dtcPark(N_F, 0)), 5);
+  CHECK_EQ(taniSayi(DTC_NOSE_HOOD), 0); CHECK_EQ(taniSayi(DTC_REAR_HATCH), 0);
+  DtcStore s;
+  s.set(DTC_NOSE_HOOD, SEV_WARN, 0, 0); CHECK_EQ(taniSayi(s), 0);
+  s.set(dtcSensor(0), SEV_WARN, 0, 0); s.set(DTC_PI_SILENT, SEV_CRIT, 0, 0); CHECK_EQ(taniSayi(s), 3);     // en küçük sayı
+  s.clear(DTC_PI_SILENT); CHECK_EQ(taniSayi(s), 5);                                                        // yalnız etkinler
+  // Açılış denemesi, sonra bir turda tam sayı kadar yanma
+  for (uint8_t n = 0; n <= 5; n++) {
+    Tani t;
+    t.begin(1000); t.step(1000, n, false); CHECK(t.ariza()); t.step(1499, n, false); CHECK(t.ariza());
+    int kenar = 0; bool son = true;
+    const uint32_t tur = n * Tani::ADIM_MS + Tani::ARA_MS;
+    for (uint32_t k = 1500; k < 1500 + tur; k++) { t.step(k, n, false); if (t.ariza() && (!son || k == 1500)) kenar++; son = t.ariza(); }
+    CHECK_EQ(kenar, n);
+  }
+  // Tur ortasında değişen sayı o turu bozmaz
+  { Tani t; t.begin(0); t.step(0, 3, false); int kenar = 0; bool son = false;
+    for (uint32_t k = 500; k < 3200; k++) { t.step(k, k < 700 ? 3 : 1, false); if (t.ariza() && !son) kenar++; son = t.ariza(); }
+    CHECK_EQ(kenar, 3); }
+  // Veri: tek çerçeve 40 ms; sürekli trafikte kırpar; susunca söner; karartmada ikisi de sönük
+  { Tani t; t.begin(0); t.kare(); t.step(1000, 0, false); CHECK(t.veri()); t.step(1039, 0, false); CHECK(t.veri()); t.step(1040, 0, false); CHECK(!t.veri());
+    t.step(5000, 0, false); CHECK(!t.veri());
+    int yanik = 0; for (uint32_t k = 6000; k < 6800; k++) { t.kare(); t.step(k, 0, false); yanik += t.veri(); }
+    CHECK_EQ(yanik, 400);
+    t.kare(); t.step(7000, 2, true); CHECK(!t.veri() && !t.ariza()); }
+}
+
+// Sade ışık çıkışı: tek kartlı araç
+struct SadeMasa {
+  Zone z;
+  uint32_t t = 0, hb = 0;
+  uint8_t durum = PS_RUN;
+  bool pi = true, komut = true;
+  CanFrame stat = {};
+  uint16_t ozellik = 0;
+  int d[5] = {0, 0, 0, 0, 0};
+  explicit SadeMasa(bool ac = true) : z(N_M) { if (ac) z.enableSade(); z.setParkVar(false); z.setTemp(0, 300); z.begin(0); }
+  void ayar(int takili, int pwm, int a = 0, int b = 0, int c = 0, int e = 0, int g = 0) { z.onCan(fr(ID_ISIK_CFG | N_M, {takili, pwm, a, b, c, e, g}), t); }
+  void esle() { z.onCan(piHb(0, durum, 0, 9, t), t); z.onCan(fr(ID_PAIR | N_M, {PROTO_MAJOR, PROTO_MINOR, 9, 0, 0}), t); }
+  void yurut(uint32_t ms) {
+    for (uint32_t son = t + ms; t < son; t += 5) {
+      if (pi && t - hb >= 100) { hb = t; z.onCan(piHb(1, durum, 0, 9, t), t); if (komut) z.onCan(fr(ID_ISIK_CMD | N_M, {d[0], d[1], d[2], d[3], d[4]}), t); }
+      z.step(t);
+      CanFrame f;
+      while (z.popTx(f)) { if (idBase(f.id) == ID_ISIK_STAT) stat = f; if (idBase(f.id) == ID_CAPS) ozellik = rd16(f.d + 6); }
+    }
+  }
+  int g(int k) const { return z.sade().gorev((uint8_t)k); }
+  int pin(int k) const { return z.sade().pin((uint8_t)k); }
+};
+static void testSade() {
+  // Pin listesi: açılış, USB, konsol, CAN ve sürüş uçları kapalı; varsayılanlar listede ve birbirinden farklı
+  for (int p : {0, 3, 45, 46, 19, 20, 43, 44, 1, 2, 4, 5, 6, 12, 14, 15, 17, 18, 26, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 47, 48}) CHECK(!sadePin((uint8_t)p));
+  for (int k = 0; k < SK_N; k++) { CHECK(sadePin(SADE_VARSAYILAN[k])); for (int j = 0; j < k; j++) CHECK(SADE_VARSAYILAN[k] != SADE_VARSAYILAN[j]); }
+  { // Bizim araç: açılmayan kart ayarı ve komutu duymaz, özelliği bildirmez
+    SadeMasa m(false); m.ayar(31, 31); m.yurut(600); m.esle(); m.d[0] = 255; m.yurut(2000);
+    for (int k = 0; k < SK_N; k++) { CHECK_EQ(m.pin(k), -1); CHECK_EQ(m.g(k), 0); }
+    CHECK_EQ(m.stat.len, 0); CHECK(m.ozellik); CHECK(!(m.ozellik & FT_SADE_ISIK)); }
+  { // Ayar gelmeden çıkış yok; ayarla yalnız istenen kanallar takılır
+    SadeMasa m; m.yurut(1200); CHECK(m.ozellik & FT_SADE_ISIK); CHECK_EQ(m.stat.d[0], 0); CHECK_EQ(rd16(m.stat.d + 3), 0);
+    m.esle(); m.yurut(500); for (int k = 0; k < SK_N; k++) CHECK_EQ(m.pin(k), -1);
+    m.ayar(0x03, 0x01); m.yurut(20); CHECK_EQ(m.stat.d[0], 3); CHECK_EQ(m.stat.d[1], 3); CHECK_EQ(m.stat.d[2], SH_YOK); CHECK(rd16(m.stat.d + 3) != 0);
+    CHECK_EQ(m.pin(SK_FAR), 7); CHECK_EQ(m.pin(SK_FREN), 8); CHECK_EQ(m.pin(SK_SOL), -1);
+    m.d[0] = 100; m.d[1] = 63; m.d[2] = 255; m.yurut(200);
+    CHECK_EQ(m.g(SK_FAR), 100); CHECK_EQ(m.g(SK_FREN), 0); CHECK_EQ(m.g(SK_SOL), 0);       // kısılan aynen; aç-kapa eşiğin altında sönük; takılı olmayan hep 0
+    m.d[1] = 64; m.yurut(200); CHECK_EQ(m.g(SK_FREN), 255); }
+  { // Yasak ve çift pin: o kanal takılmaz, ötekiler çalışır
+    SadeMasa m; m.esle(); m.ayar(31, 31, 47, 9, 9, 21, 0); m.yurut(20);
+    CHECK_EQ(m.stat.d[0], 0x1A); CHECK_EQ(m.stat.d[1], 31); CHECK_EQ(m.stat.d[2], SH_CIFT);
+    CHECK_EQ(m.pin(SK_FAR), -1); CHECK_EQ(m.pin(SK_FREN), 9); CHECK_EQ(m.pin(SK_SOL), -1); CHECK_EQ(m.pin(SK_SAG), 21); CHECK_EQ(m.pin(SK_GERI), 16);
+    m.ayar(1, 1, 19); m.yurut(20); CHECK_EQ(m.stat.d[0], 0); CHECK_EQ(m.stat.d[2], SH_PIN);
+    m.ayar(1, 1, 0); m.yurut(20); CHECK_EQ(m.stat.d[0], 1); CHECK_EQ(m.pin(SK_FREN), -1); }
+  { // Pi susar: 600 ms sonra park deseni; dönünce komut
+    SadeMasa m; m.esle(); m.ayar(31, 0x03); m.d[0] = 200; m.yurut(1000); CHECK_EQ(m.z.state(), ZS_RUN); CHECK_EQ(m.g(SK_FAR), 200); CHECK_EQ(m.g(SK_SOL), 0);
+    m.pi = false; m.yurut(500); CHECK_EQ(m.g(SK_FAR), 200); m.yurut(200); CHECK_EQ(m.z.state(), ZS_SAFE);
+    int sol = 0, fark = 0;
+    for (int i = 0; i < 400; i++) { m.yurut(5); CHECK_EQ(m.g(SK_FAR), 38); CHECK_EQ(m.g(SK_FREN), 64); CHECK_EQ(m.g(SK_GERI), 0); sol += m.g(SK_SOL) == 255; fark += m.g(SK_SOL) != m.g(SK_SAG); }
+    CHECK_EQ(sol, 200); CHECK_EQ(fark, 0);
+    m.pi = true; m.yurut(300); CHECK_EQ(m.g(SK_FAR), 200); CHECK_EQ(m.g(SK_FREN), 0); }
+  { // Kalp atışı sürüyor ama ışık komutu kesildi: aynı güvenli desen. Çalışmaya girişte ilk komut için 600 ms tanınır
+    SadeMasa m; m.komut = false; m.ayar(31, 31); m.esle(); m.yurut(500); CHECK_EQ(m.z.state(), ZS_RUN); CHECK_EQ(m.g(SK_FREN), 0); m.yurut(200); CHECK_EQ(m.g(SK_FREN), 64);
+    m.komut = true; m.d[1] = 25; m.yurut(200); CHECK_EQ(m.g(SK_FREN), 25); m.komut = false; m.yurut(800); CHECK_EQ(m.z.state(), ZS_RUN); CHECK_EQ(m.g(SK_FREN), 64); }
+  { // Aç-kapa stop: güvenli desende tam yanar, far (38) sönük kalır
+    SadeMasa m; m.ayar(31, 0); m.esle(); m.yurut(200); m.pi = false; m.yurut(900); CHECK_EQ(m.g(SK_FREN), 255); CHECK_EQ(m.g(SK_FAR), 0); }
+  { // Acil durdurma: stop ve dörtlüler 2 Hz; karartma: hepsi sönük; eşleşmeden önce aç-kapa kanallar sönük
+    SadeMasa m; m.ayar(31, 1); m.yurut(1000); CHECK_EQ(m.z.state(), ZS_WAIT); CHECK(m.g(SK_FAR) > 0 && m.g(SK_FAR) <= 16); CHECK_EQ(m.g(SK_FREN), 0); CHECK_EQ(m.g(SK_SOL), 0);
+    m.esle(); m.yurut(100); m.z.onCan(fr(ID_ESTOP, {1}), m.t); int kenar = 0, son = -1;
+    for (int i = 0; i < 400; i++) { m.yurut(5); if (son == 0 && m.g(SK_FREN) == 255) kenar++; son = m.g(SK_FREN); CHECK_EQ(m.g(SK_FREN), m.g(SK_SOL)); }
+    CHECK_EQ(kenar, 4);
+    SadeMasa k; k.ayar(31, 31); k.esle(); k.d[0] = 255; k.yurut(300); CHECK_EQ(k.g(0), 255);
+    k.z.onCan(fr(ID_MODE_CMD, {MC_BLACKOUT, 0}), k.t); k.pi = false; k.yurut(20); for (int i = 0; i < SK_N; i++) CHECK_EQ(k.g(i), 0); }
+  { // Servis: sinyaller nabız; deneme takılı kanalları sırayla, birer birer yakar
+    SadeMasa m; m.durum = PS_SERVICE; m.ayar(0x15, 0); m.esle(); m.yurut(100); CHECK_EQ(m.z.state(), ZS_SERVICE);
+    m.z.onCan(fr(ID_LED_FX | N_M, {FX_TEST, 0, 0, 0, 10, 0}), m.t);
+    bool gordu[SK_N] = {};
+    for (int i = 0; i < 380; i++) { m.yurut(5); int yanan = 0; for (int k = 0; k < SK_N; k++) if (m.g(k)) { yanan++; gordu[k] = true; } CHECK_EQ(yanan, 1); }
+    CHECK(gordu[0] && gordu[2] && gordu[4] && !gordu[1] && !gordu[3]);
+    m.z.onCan(fr(ID_LED_FX | N_M, {FX_OFF, 0, 0, 0, 10, 0}), m.t); m.yurut(20); CHECK_EQ(m.g(SK_FAR), 0); }
+  { // Hiç kanalsız deneme bölme hatası vermez
+    SadeMasa m; m.durum = PS_SERVICE; m.esle(); m.z.onCan(fr(ID_LED_FX | N_M, {FX_TEST, 0, 0, 0, 10, 0}), m.t); m.yurut(100); CHECK_EQ(m.g(0), 0); }
+}
+
+// Beyin kartı (UART): açılış yazısı ve gürültü paket sayılmaz, hat susarsa gaz nötr, kart sıfırlanınca "yeni açıldım" der
+struct HatMasa {
+  AnaKart k;
+  PaketOku oku;
+  uint32_t t;
+  uint8_t bayrak = 0, seq = 0;
+  int durum_n = 0;
+  explicit HatMasa(bool uart, uint32_t t0 = 0) : t(t0) { if (uart) { k.uartHat(); k.zone.enableSade(); } k.zone.setTemp(0, 300); k.begin(t0, 1); }
+  void ver(const uint8_t* p, int n) { for (int i = 0; i < n; i++) k.usbBayt(p[i], t); }
+  void yaz(const char* s) { ver((const uint8_t*)s, (int)strlen(s)); }
+  void paket(uint8_t tip, const uint8_t* y, int n, int parca = 0) {
+    uint8_t p[KP_KABLO];
+    int b = paketYaz(tip, y, n, p);
+    if (parca) { ver(p, parca); t += 5; adim(); ver(p + parca, b - parca); } else ver(p, b);
+  }
+  void surus(uint16_t gaz, int parca = 0) { uint8_t y[8] = {seq++, SB_IZIN, 0, 0, 0, 0, 0, 0}; wr16(y + 2, 1500); wr16(y + 4, gaz); wr16(y + 6, 1500); paket(KP_SURUS, y, 8, parca); }
+  void kalp() {
+    uint8_t y[20];
+    int n = kareYaz(piHb(seq, PS_RUN, PF_ARMED, 7, t), y);
+    paket(KP_CAN, y, n + kareYaz(fr(ID_PAIR | N_M, {PROTO_MAJOR, PROTO_MINOR, 7, 0, 0}), y + n));
+  }
+  void adim() {
+    k.step(t);
+    uint8_t b[256];
+    while (int n = k.usbOku(b, sizeof b)) for (int i = 0; i < n; i++) if (oku.feed(b[i]) && oku.tip() == KP_DURUM) { bayrak = oku.yuk()[11]; durum_n++; }
+    while (k.kopru.canBas()) k.kopru.canGitti(t);
+  }
+  void yurut(uint32_t ms, uint16_t gaz, bool pi = true, const char* gurultu = nullptr, int parca = 0) {
+    for (uint32_t son = t + ms; t < son; t += 5) {
+      if (gurultu && t % 50 == 0) { yaz(gurultu); uint8_t z = 0; ver(&z, 1); }
+      if (pi && t % 100 == 0) kalp();
+      if (pi && t % 20 == 0) surus(gaz, parca);
+      adim();
+    }
+  }
+};
+static void testBeyinHat() {
+  const char* ROM = "ESP-ROM:esp32s3-20210327\r\nBuild:Mar 27 2021\r\nrst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)\r\nentry 0x403c98d0\r\n";
+  { // Açılış yazısı ilk paketle birleşirse yalnız o paket gider; sonra sürüş her zamanki gibi 2 sn nötr ister
+    HatMasa m(true); m.yaz(ROM); m.kalp(); CHECK_EQ(m.k.surus.durum(), SD_KAPALI);
+    m.yurut(2600, 1500); CHECK_EQ(m.k.surus.durum(), SD_ACIK); m.yurut(100, 1700); CHECK_EQ(m.k.surus.gazUs(), 1700);
+    // Hat koptu: 300 ms sonra nötr, 600 ms sonra çıkış kapalı, lambalar güvenli duruma
+    m.yurut(280, 1700, false); CHECK_EQ(m.k.surus.gazUs(), 1700); m.yurut(40, 1700, false); CHECK_EQ(m.k.surus.gazUs(), 1500); CHECK(m.k.surus.acik());
+    m.yurut(320, 1700, false); CHECK(!m.k.surus.acik()); m.yurut(100, 1700, false); CHECK_EQ(m.k.zone.state(), ZS_SAFE);
+    // Hat geri geldi ama gaz basılı: açılmaz
+    m.yurut(4000, 1700); CHECK_EQ(m.k.surus.durum(), SD_NOTR); CHECK_EQ(m.k.surus.gazUs(), 1500);
+    m.yurut(2600, 1500); CHECK_EQ(m.k.surus.durum(), SD_ACIK); }
+  { // Paketler arasındaki gürültü ve ikiye bölünen paketler sürüşü bozmaz, bozuk sayacı artar
+    HatMasa m(true); m.yurut(3000, 1500, true, "\x7f~brownout\xff"); CHECK_EQ(m.k.surus.durum(), SD_ACIK);
+    for (int parca = 1; parca < 13; parca++) { m.yurut(200, (uint16_t)(1500 + 10 * parca), true, nullptr, parca); CHECK_EQ(m.k.surus.gazUs(), 1500 + 10 * parca); } }
+  { // Yalnız gürültü: 200.000 bayt rastgele veri hiçbir zaman sürüşü açmaz (CRC'yi rastlantıyla geçen de sürüş paketi biçiminde olmalı)
+    HatMasa m(true); uint32_t x = 12345;
+    for (int i = 0; i < 200000; i++) { x = x * 1103515245u + 12345u; uint8_t b = (uint8_t)(x >> 16); m.ver(&b, 1); if (i % 460 == 0) { m.t += 5; m.adim(); } }
+    CHECK_EQ(m.k.surus.durum(), SD_KAPALI); CHECK(!m.k.surus.acik()); }
+  { // "Yeni açıldım": ilk saniyede 5 paket, sonra yok; kapanış bayrağıyla karışmaz; USB'li kartta hiç yok
+    HatMasa m(true, 70000); m.yurut(900, 1500); CHECK_EQ(m.bayrak, 2); CHECK(m.durum_n >= 4); m.yurut(400, 1500); CHECK_EQ(m.bayrak, 0);
+    uint8_t y[3] = {0xB7, 0x4D, 30}; m.paket(KP_KAPAT, y, 3); m.yurut(300, 1500); CHECK_EQ(m.bayrak, 1);
+    HatMasa u(false); for (int i = 0; i < 20; i++) { u.yurut(100, 1500); CHECK_EQ(u.bayrak, 0); } }
+}
+
+// İkinci ADS1115'in taklidi (motor A0, ESC A1, servo akımı A2). Gerçek yonga gibi: yazılan ayar geri okunur, çevrim bitince 15. bit 1'dir.
+struct IsiYonga {
+  bool var = true, donuk = false;
+  int16_t ham[3] = {13200, 13200, 1600};
+  uint16_t ayar = 0x8583, sonuc = 0;
+  int yazma = 0;
+  bool yaz16(uint8_t adr, uint8_t reg, uint16_t v) {
+    yazma++;
+    if (!var || adr != 0x49 || reg != 1) return false;
+    ayar = donuk ? (uint16_t)(v & 0x7FFF) : v;
+    if (!donuk) sonuc = (uint16_t)ham[(v >> 12) & 3];
+    return true;
+  }
+  bool oku16(uint8_t adr, uint8_t reg, uint16_t& v) {
+    if (!var || adr != 0x49) return false;
+    v = reg == 1 ? ayar : sonuc;
+    return true;
+  }
+};
+static void isiYuru(IsiOlcer& i, IsiYonga& y, uint32_t& now, uint32_t ms) { for (uint32_t s = now + ms; now != s; now += 5) i.tik(now, y); }
+
+static void testIsi() {
+  printf("motor ve ESC sıcaklığı\n");
+  { IsiOlcer i; IsiYonga y; uint32_t t = 0;               // ısınma: iki kanal karışmadan izlenir
+    CHECK_EQ(i.ham(0, 0), ISI_YOK);
+    CHECK(!i.var(0));
+    y.ham[0] = 13200; y.ham[1] = 5000;
+    isiYuru(i, y, t, 300);
+    CHECK_EQ(i.ham(0, t), 13200); CHECK_EQ(i.ham(1, t), 5000);
+    y.ham[0] = 2976;                                       // ≈ 80 °C
+    isiYuru(i, y, t, 300);
+    CHECK_EQ(i.ham(0, t), 2976); CHECK_EQ(i.ham(1, t), 5000); CHECK_EQ(i.ham(2, t), 1600); }
+  { IsiOlcer i; IsiYonga y; uint32_t t = 0;               // kopuk ve kısa: ham değer olduğu gibi gider, öbür kanal etkilenmez
+    y.ham[0] = 26400; y.ham[1] = 0;
+    isiYuru(i, y, t, 300);
+    CHECK_EQ(i.ham(0, t), 26400); CHECK_EQ(i.ham(1, t), 0); }
+  { IsiOlcer i; IsiYonga y; uint32_t t = 0;               // yonga susar: 0,5 sn sonra değer kalkar, saniyede bir yoklanır, dönünce ölçer
+    isiYuru(i, y, t, 300);
+    y.var = false;
+    isiYuru(i, y, t, 700);
+    CHECK_EQ(i.ham(0, t), ISI_YOK); CHECK_EQ(i.ham(1, t), ISI_YOK); CHECK(!i.var(t));
+    int n = y.yazma;
+    isiYuru(i, y, t, 5000);
+    CHECK(y.yazma - n <= 6);
+    y.var = true;
+    isiYuru(i, y, t, 1500);
+    CHECK_EQ(i.ham(0, t), 13200); CHECK_EQ(i.ham(1, t), 13200); }
+  { IsiOlcer i; IsiYonga y; uint32_t t = 0;               // donmuş: cevap verir ama çevrim bitmez, eski sonuç yeni sayılmaz
+    isiYuru(i, y, t, 300);
+    y.donuk = true;
+    isiYuru(i, y, t, 700);
+    CHECK(!i.var(t)); }
+  { IsiOlcer i; IsiYonga y; uint32_t t = 0;               // beslemesi gidip geldi: ayarı açılış değerinde, sonucu kabul edilmez
+    i.tik(t, y);
+    y.ayar = 0x8583; y.sonuc = 9999;
+    i.tik(t + 60, y);
+    CHECK_EQ(i.ham(0, t + 60), ISI_YOK); }
+  { IsiOlcer i; IsiYonga y; uint32_t t = 0xFFFFFF00u;     // saat taşması
+    isiYuru(i, y, t, 600);
+    CHECK_EQ(i.ham(0, t), 13200);
+    y.var = false;
+    isiYuru(i, y, t, 700);
+    CHECK_EQ(i.ham(0, t), ISI_YOK); }
+  // Güç paketi: sensör yokken eskisi gibi 13 bayt; varken bayrak 16 ve 17 bayt; yenilenmeyen değer ikinci pakete girmez
+  AnaKart* a = new AnaKart;
+  a->begin(0, 1);
+  GucHam g = {true, true, 0, 9000, {0, 0, 0, 13200}};
+  auto paket = [&](int& boy, int& bayrak, int& m, int& e) {
+    uint8_t b[600];
+    PaketOku o;
+    boy = 0;
+    int n = a->usbOku(b, sizeof b);
+    for (int i = 0; i < n; i++) if (o.feed(b[i]) && o.tip() == KP_GUC) {
+      boy = o.boy(); bayrak = o.yuk()[0];
+      m = boy >= 17 ? (int16_t)rd16(o.yuk() + 13) : -1; e = boy >= 17 ? (int16_t)rd16(o.yuk() + 15) : -1;
+    }
+  };
+  int boy, bayrak, m, e;
+  a->guc(g); paket(boy, bayrak, m, e);
+  CHECK_EQ(boy, 13); CHECK_EQ(bayrak & GB_ISI, 0);
+  a->isi(true, 2976, ISI_YOK);
+  a->guc(g); paket(boy, bayrak, m, e);
+  CHECK_EQ(boy, 17); CHECK_EQ(bayrak & GB_ISI, GB_ISI); CHECK_EQ(m, 2976); CHECK_EQ(e, ISI_YOK);
+  a->isi(true, 2976, 5000, 1600);                          // servo akımı da ölçülüyor: 19 bayt, eski Pi ilk 17'yi okur
+  a->guc(g); paket(boy, bayrak, m, e);
+  CHECK_EQ(boy, 19); CHECK_EQ(m, 2976); CHECK_EQ(e, 5000);
+  a->guc(g); paket(boy, bayrak, m, e);
+  CHECK_EQ(boy, 13); CHECK_EQ(bayrak & GB_ISI, 0);
+  delete a;
+}
+
+// Savrulma düzeltmesi (savrulma.h): kapalı çevrim. Araç: bisiklet modeli + servo gecikmesi + 20 ms'lik darbe tutması; "kay" arkanın kattığı dönüş
+struct SavArac {
+  Savrulma s;
+  uint32_t us = 0, son_paket = 0;
+  float v = 2.5f, servo = 0, aci = 0, kay = 0, sapma = 0, r = 0;
+  uint16_t dir = 1500, cikan = 1500;
+  uint8_t guc = 12, bayrak = SVB_ACIK | SVB_ILERI;
+  bool paket = true, surus = true, imu = true, donuk = false;
+  int gurultu = 0, isaret_degis = 0;
+  float en_ek = 0, son_isaret = 0;
+  void adim(uint32_t dt_us = 4000) {
+    us += dt_us;
+    const uint32_t ms = us / 1000;
+    const float dt = dt_us * 1e-6f;
+    if (paket && ms - son_paket >= 100) {
+      son_paket = ms;
+      uint8_t y[SAV_PAKET] = {bayrak, guc, 0, 0, 0, 0, 24, 0, 0, 0, 0};
+      wr16(y + 2, 4746); wr16(y + 4, 329); wr16(y + 7, 1500); wr16(y + 9, 400);
+      s.ayar(y, ms);
+    }
+    if (us % 20000 < dt_us) cikan = s.direksiyon(dir);
+    servo += ((cikan - 1500) / 400.0f * 0.418879f - servo) * dt / 0.08f;
+    r = -v * std::tan(servo) / 0.329f / (1 + (v / 6) * (v / 6)) + kay;
+    if (!donuk) aci += r * dt;
+    gurultu = (gurultu * 1103 + 12345) & 0x7FFF;
+    const int16_t g = (int16_t)savKirp((r * 57.29578f + sapma) * 65.5f + (gurultu % 120) - 60, 32767);
+    static int16_t sabit = 0;
+    if (!donuk) sabit = g;
+    const int16_t w[6] = {(int16_t)(donuk ? 7 : gurultu % 40), 0, 8192, 0, 0, sabit};
+    const uint32_t ara = v > 0.05f ? (uint32_t)(0.04746f / v * 1e6f) : 900000u;
+    s.step(imu, w, ara, v > 0.05f ? ara / 2 : 2000000u, surus, dir, ms, us);
+    const float e = s.ek();
+    if (std::fabs(e) > std::fabs(en_ek)) en_ek = e;
+    if (std::fabs(e) > 0.02f) { if (son_isaret * e < 0) isaret_degis++; son_isaret = e; }
+  }
+  void yurut(float sn) { for (int i = 0; i < (int)(sn / 0.004f); i++) adim(); }
+  void otur() { const float h = v; v = 0; yurut(4); v = h; yurut(1); en_ek = 0; isaret_degis = 0; son_isaret = 0; aci = 0; }
+};
+
+static void testSavrulma() {
+  puts("savrulma düzeltmesi");
+  auto olc = [](uint8_t guc, float v, uint16_t dir, float kay) {
+    SavArac a; a.guc = guc; a.v = v; a.otur(); a.dir = dir; a.yurut(1.0f); a.aci = 0;
+    SavArac* b = &a; b->kay = kay; b->yurut(0.5f); b->kay = 0; const float x = b->aci; b->yurut(1.0f);
+    struct S { float aci, ek, son; int isaret; } r = {x, a.en_ek, a.s.ek(), a.isaret_degis}; return r; };
+  for (float v : {1.5f, 2.5f, 4.0f, 7.0f}) for (uint16_t dir : {1500, 1650, 1350}) {       // düz ve viraj
+    const float kay = dir < 1500 ? 2.5f : dir > 1500 ? -2.5f : 2.5f;                       // arka, viraj yönünde fazla dönüyor
+    const auto yok = olc(0, v, dir, kay), var = olc(12, v, dir, kay);
+    CHECK(std::fabs(var.aci) < std::fabs(yok.aci) - 0.05f);                               // açı küçüldü
+    CHECK(var.ek * kay > 0 && std::fabs(var.ek) <= 0.121f);                              // ters yöne, sınırın içinde
+    CHECK(std::fabs(var.son) < 0.01f && var.isaret == 0);                                 // bitince söndü, salınmadı
+  }
+  { SavArac a; a.guc = 100; a.otur(); a.kay = 6; a.yurut(0.5f); CHECK(a.en_ek > 0.15f && a.en_ek <= SAV_TAVAN + 0.001f); }     // tavan paketle aşılamaz
+  { SavArac a; a.otur(); a.dir = 1800; a.yurut(1); const float e = a.en_ek; a.kay = 2.0f; a.yurut(0.5f); CHECK(std::fabs(e) < 0.01f && std::fabs(a.en_ek) < 0.01f); }      // önden kayma: dokunmaz
+  { SavArac a; a.otur(); a.yurut(3); CHECK(std::fabs(a.en_ek) < 0.005f); }                   // düz giderken gürültüye tepki yok
+  { SavArac a; a.sapma = 3; a.otur(); a.yurut(3); CHECK(std::fabs(a.en_ek) < 0.005f); }      // jiroskop sıfırı dururken öğrenildi
+  { SavArac a; a.yurut(2); a.kay = 3; a.yurut(0.3f); CHECK(a.s.durum() == SVD_BEKLIYOR && a.s.ek() == 0); }                    // hiç durmadı: sıfırı bilinmiyor
+  struct Durum { const char* ad; void (*f)(SavArac&); SavDurum d; };
+  const Durum D[] = {{"stop", [](SavArac& a) { a.bayrak = 0; }, SVD_KAPALI}, {"kopma", [](SavArac& a) { a.paket = false; }, SVD_KAPALI}, {"bekci", [](SavArac& a) { a.surus = false; }, SVD_KAPALI},
+                     {"imu yok", [](SavArac& a) { a.imu = false; }, SVD_SUPHELI}, {"donuk", [](SavArac& a) { a.donuk = true; }, SVD_SUPHELI}, {"dolu", [](SavArac& a) { a.kay = 12; }, SVD_SUPHELI}};
+  for (const Durum& d : D) {
+    SavArac a; a.otur(); a.kay = 3; a.yurut(0.3f);
+    CHECK(a.s.durum() == SVD_DUZELTIYOR);
+    d.f(a); a.yurut(0.5f);
+    CHECK(a.s.ek() == 0 && a.s.durum() == d.d && a.s.direksiyon(1500) == 1500);
+  }
+  { SavArac a; a.otur(); a.kay = 3; a.yurut(0.2f); a.bayrak = SVB_ACIK; a.yurut(0.4f); CHECK(std::fabs(a.s.ek()) < 0.001f); }      // geri giderken yok
+  { SavArac a; a.v = 0.6f; a.otur(); a.kay = 3; a.yurut(0.5f); CHECK(a.en_ek == 0); }        // yavaşken yok
+  { SavArac a; a.otur(); a.kay = 6; a.yurut(1.6f); CHECK(a.s.durum() == SVD_BIRAKTI && std::fabs(a.s.ek()) < 0.001f); }          // sınırda uzun kaldı: bıraktı
+  { SavArac a; a.bayrak |= SVB_GAZ_KES; a.otur(); CHECK_EQ(a.s.gaz(1700, 1500), 1700); a.kay = 4; a.yurut(0.3f);
+    CHECK_EQ(a.s.gaz(1700, 1500), 1620); CHECK_EQ(a.s.gaz(1500, 1500), 1500); CHECK_EQ(a.s.gaz(1300, 1500), 1300); CHECK_EQ(a.s.gaz(0, 1500), 0); }              // fren ve kapalı çıkış aynen
+  { SavArac a; a.bayrak |= SVB_DIR_TERS; a.otur(); a.kay = 0; CHECK_EQ(a.s.direksiyon(0), 0); }
+  { Savrulma s; uint8_t y[SAV_PAKET] = {1, 12, 0, 0, 0, 0, 24, 0, 0, 0, 0}; s.ayar(y, 0); CHECK(!s.ayarli()); }                 // bozuk ayar kabul edilmez
+  { // Bütün kart: SAVRULMA paketi hiç gelmezse ya da çıkış kapalıysa darbeler eskisiyle aynı
+    HatMasa m(false); m.yurut(3000, 1500); CHECK_EQ(m.k.surus.durum(), SD_ACIK);
+    const int16_t w[6] = {1, 2, 8192, 0, 0, 20000}; const ImuHam i = {true, {w[0], w[1], w[2], w[3], w[4], w[5]}}; const HallHam h = {9, 19000, 9000};
+    for (int q = 0; q < 100; q++) m.k.imuHizli(i, h, m.t, 1000000u + 4000u * q);
+    CHECK_EQ(m.k.direksiyonUs(), 1500); CHECK_EQ(m.k.gazUs(), 1500);
+    m.yurut(700, 1500, false); CHECK_EQ(m.k.direksiyonUs(), 0); CHECK_EQ(m.k.gazUs(), 0); }
+}
+
+// Radyo: STOP düğmesi, tekrar koruması, kızılötesi alıcı (radyo.h, ir.h; kapisma.md)
+static const uint8_t K_ARAC[16] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}, K_SAHA[16] = {9, 9, 9}, K_BASKA[16] = {7, 7, 7};
+static void radyoAyar(Zone& z, uint32_t now, uint8_t kip) {
+  uint8_t h[36] = {0x34, 0x12, 6, kip};
+  memcpy(h + 4, K_ARAC, 16); memcpy(h + 20, K_SAHA, 16);
+  z.onCan(fr(ID_RADYO_CFG + N_F, {0, h[0], h[1], h[2], h[3]}), now);
+  for (int p = 0; p < 5; p++) {
+    CanFrame f = fr(ID_RADYO_CFG + N_F, {p + 1, 0, 0, 0, 0, 0, 0, 0});
+    for (int i = 0; i < 7 && p * 7 + i < 32; i++) f.d[1 + i] = h[4 + p * 7 + i];
+    z.onCan(f, now);
+  }
+  const uint16_t c = crc16(h, 36);
+  z.onCan(fr(ID_RADYO_CFG + N_F, {15, c & 0xFF, c >> 8}), now);
+}
+static uint32_t sonDavet(Zone& z) {
+  uint8_t p[RD_BOY];
+  RadyoPaket q;
+  uint32_t n = 0;
+  while (z.radyo().popHava(p)) if (radyoCoz(K_ARAC, p, RD_BOY, q) && q.tip == RT_DAVET) n = rd32(q.yuk);
+  return n;
+}
+static void dugme(Zone& z, Verici& v, const uint8_t* k, uint32_t taze, uint8_t bayrak) {
+  uint8_t y[5], p[RD_BOY];
+  wr32(y, taze); y[4] = bayrak;
+  v.yaz(k, RT_STOP, y, p);
+  z.radyo().hava(p, RD_BOY);
+}
+static int say(const std::vector<CanFrame>& v, uint16_t id) { int n = 0; for (const CanFrame& f : v) if (f.id == id) n++; return n; }
+static void testRadyo() {
+  printf("radyo ve STOP düğmesi\n");
+  // SipHash-2-4 yayımlanmış sınama değeri: anahtar 00…0f, ileti 00…0e
+  uint8_t k[16], m[15];
+  for (int i = 0; i < 16; i++) k[i] = (uint8_t)i;
+  for (int i = 0; i < 15; i++) m[i] = (uint8_t)i;
+  CHECK(sipHash(k, m, 15) == 0xa129ca6149be45e5ULL);
+  Zone z(N_F);
+  uint32_t now = 0;
+  std::vector<CanFrame> out;
+  z.begin(0);
+  z.radyo().basla(1);
+  pair(z, now);
+  run(z, now, 500, true);
+  CHECK_EQ(z.state(), ZS_RUN);
+  radyoAyar(z, now, SK_DUGME);
+  CHECK(z.radyo().ayarli());
+  CHECK_EQ(z.radyo().kanal(), 6);
+  run(z, now, 5000, true);
+  CHECK_EQ(z.state(), ZS_RUN);                       // kip 1: düğme hiç duyulmasa da araç durmaz
+  Verici v, w;
+  v.kur(77, 1); w.kur(78, 1);
+  dugme(z, w, K_BASKA, sonDavet(z), 1);              // başkasının düğmesi
+  dugme(z, w, K_SAHA, sonDavet(z), 1);               // oyun kutusu ya da öbür araç, saha anahtarıyla
+  run(z, now, 5100, true, 7, PS_RUN, &out);
+  CHECK_EQ(z.state(), ZS_RUN);
+  CHECK_EQ(say(out, ID_ESTOP + N_F), 0);
+  dugme(z, v, K_ARAC, sonDavet(z), 1);
+  run(z, now, 5105, true, 7, PS_RUN, &out);
+  CHECK_EQ(z.state(), ZS_ESTOP);                     // bir döngü turunda
+  CHECK_EQ(say(out, ID_ESTOP + N_F), 1);
+  run(z, now, 7000, false, 7, PS_RUN, &out);         // Pi sustu, düğme bırakıldı: durma sürer
+  CHECK_EQ(z.state(), ZS_ESTOP);
+  z.onCan(fr(ID_MODE_CMD, {MC_RUN, MCF_CLEAR_ESTOP}), now);
+  run(z, now, 7500, true);
+  CHECK_EQ(z.state(), ZS_RUN);                       // yalnız panelden kalkar
+  dugme(z, v, K_ARAC, 0, 1);                         // düğme daveti duymuyor (tek yönlü bağlantı): basış yine durdurur
+  z.onCan(fr(ID_MODE_CMD, {MC_RUN, MCF_CLEAR_ESTOP}), now);
+  run(z, now, 7600, true);
+  CHECK_EQ(z.state(), ZS_ESTOP);                     // basılıyken kaldırılamaz
+  run(z, now, 8200, true);
+  z.onCan(fr(ID_MODE_CMD, {MC_RUN, MCF_CLEAR_ESTOP}), now);
+  run(z, now, 8300, true);
+  CHECK_EQ(z.state(), ZS_RUN);
+  // Kip 2: sinyal kesilince durur, sinyal dönmeden kaldırılamaz
+  radyoAyar(z, now, SK_SINYAL);
+  const uint32_t bas = now;
+  while (now < bas + 3000) { dugme(z, v, K_ARAC, sonDavet(z), 0); run(z, now, now + 100, true); }
+  CHECK_EQ(z.state(), ZS_RUN);
+  // Kaydedilmiş "buradayım" paketi yeniden çalınırsa sinyal sayılmaz
+  uint8_t kayit[RD_BOY], y[5];
+  wr32(y, sonDavet(z)); y[4] = 0;
+  v.yaz(K_ARAC, RT_STOP, y, kayit);
+  z.radyo().hava(kayit, RD_BOY);
+  for (int i = 0; i < 15; i++) { run(z, now, now + 100, true); z.radyo().hava(kayit, RD_BOY); }
+  CHECK_EQ(z.state(), ZS_ESTOP);
+  for (int i = 0; i < 5; i++) { dugme(z, v, K_ARAC, 12345, 0); run(z, now, now + 20, true); }      // bayat davete yanıt da sayılmaz
+  z.onCan(fr(ID_MODE_CMD, {MC_RUN, MCF_CLEAR_ESTOP}), now);
+  run(z, now, now + 50, true);
+  CHECK_EQ(z.state(), ZS_ESTOP);
+  for (int i = 0; i < 3; i++) { dugme(z, v, K_ARAC, sonDavet(z), 0); run(z, now, now + 250, true); }
+  z.onCan(fr(ID_MODE_CMD, {MC_RUN, MCF_CLEAR_ESTOP}), now);
+  run(z, now, now + 50, true);
+  CHECK_EQ(z.state(), ZS_RUN);
+  // Yarım ayar uygulanmaz
+  Zone b(N_F);
+  b.radyo().basla(1);
+  b.onCan(fr(ID_RADYO_CFG + N_F, {0, 1, 0, 6, 1}), 0);
+  b.onCan(fr(ID_RADYO_CFG + N_F, {15, 1, 2}), 0);
+  CHECK(!b.radyo().ayarli());
+  // Radyosuz kart ayarı yok sayar ve hiçbir şey bildirmez
+  Zone c(N_F);
+  radyoAyar(c, 0, SK_SINYAL);
+  uint32_t t = 0;
+  out.clear();
+  pair(c, t);
+  run(c, t, 3000, true, 7, PS_RUN, &out);
+  CHECK_EQ(c.state(), ZS_RUN);
+  CHECK_EQ(say(out, ID_RADYO_DURUM + N_F), 0);
+}
+static void testIrAlici() {
+  printf("kızılötesi alıcı\n");
+  for (int kod = 1; kod < 256; kod++) {
+    for (int sapma = -120; sapma <= 120; sapma += 60) {
+      IrDarbe d[IR_DARBE];
+      IrCoz c;
+      int n = 0;
+      irKare((uint8_t)kod, d);
+      for (const IrDarbe& a : d) { c.darbe(true, (uint32_t)(a.acik_us + sapma)); if (c.darbe(false, (uint32_t)((int)a.kapali_us - sapma < 0 ? 0 : (int)a.kapali_us - sapma))) n++; }
+      CHECK_EQ(n, 1);
+      CHECK_EQ(c.kod(), kod);
+    }
+  }
+  IrCoz c;                                           // gürültü ve başka kumanda
+  uint32_t r = 1;
+  int n = 0;
+  for (int i = 0; i < 200000; i++) { r = r * 1664525u + 1013904223u; if (c.darbe(i & 1, (r >> 16) % 10000)) n++; }
+  CHECK_EQ(n, 0);
+}
+
 int main() {
+  testRadyo();
+  testIrAlici();
+  testBeyinHat();
+  testSade();
+  testTani();
+  testEscAc();
+  testIr();
+  testParkYaka();
   testOptions();
+  testDusme();
+  testVl53();
   testCerceve();
   testSurus();
   testKopru();
+  testSavrulma();
   testProtocol();
+  testIlkAtis();
   testMap();
   testRuns();
   testLedStream();
   testSafeState();
   testServo();
   testThermal();
+  testIsi();
   testInputs();
   testDtcDisplay();
   testEffects();
   testPark();
+  testParkYaklasma();
   testPanels();
+  testKit();
   testRing();
   printf("%d denetim, %d hata\n", checks, fails);
   return fails ? 1 : 0;

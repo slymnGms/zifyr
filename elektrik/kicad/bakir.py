@@ -53,7 +53,7 @@ def ad(a, n, h=.9): return [round(a + h * i, 2) for i in range(n)]
 
 # Akım taşıyan delikler: 0,6 / 0,3 mm. (Q2 ve Q1 akaç padlerindekiler reçineyle doldurulmalı ya da lehim maskesiyle kapatılmalı.)
 DELIK = (iz('ESC_N', ad(15.75, 3), ad(10.95, 7)) + iz('ESC_N', (38.75, 39.65), ad(13.5, 6)) + iz('ESC_N', ad(44, 6), (16.25, 17.15, 18.05))
-         + iz('BAT_F', ad(44.6, 4), (10.1, 11., 11.9)) + iz('P', ad(44.4, 7), (19.5, 20.4)) + iz('P', ad(44.4, 7), (24.3, 25.1))
+         + iz('BAT_F', ad(44.6, 4), (10.1, 11., 11.9)) + iz('P', ad(44.4, 7), (19.15, 20.05)) + iz('P', ad(44.4, 7), (24.3, 25.1))
          + iz('P', (39.9, 42.1), ad(82.3, 4, 1.13)) + iz('P', (47.7, 49.9), ad(82.3, 4, 1.13))      # aralıklı sütun: arasından iç kat 1'de ESC_N döner
          
          + iz('ESC_P', (44.87,), (83.05, 83.95, 84.85)) + iz('ESC_P', (45.6, 46.5), (87.3, 88.2, 89.1))

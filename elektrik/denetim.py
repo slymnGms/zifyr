@@ -4,6 +4,7 @@
   python3 denetim.py            özet + bulgular (hata varsa çıkış kodu 1)
   python3 denetim.py --ayrinti  fiş, düşüm ve sigorta tabloları da
   python3 denetim.py --hepsi    bütün opsiyonlar açıkmış gibi (--ac sht40,su: yalnız bunlar)
+  python3 denetim.py --yapi eski   Pi şeridi olmayan eski kurulum: K_PI, K_USBC, K_USB (--hepsi ile birlikte de olur)
   python3 denetim.py --tablo    fisler.md içindeki üretilen tabloları yeniler
 """
 import copy
@@ -18,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 NETLIST = HERE / "netlist.json"
 ANCHORS = HERE.parent / "blender" / "v3" / "out" / "anchors.json"
 CONFIG = HERE.parent / "pi" / "config.json"
+PROFIL = HERE.parent / "pi" / "araclar" / "zifyr.json"      # netlist kendi aracımızındır; config.json profili ezebilir
 PINLER = HERE.parent / "pi" / "bolge" / "pinler.h"
 BOYLAR = HERE / "boylar.json"          # son modelden okunan boylar; out/ klasörü depoda olmadığı için
 MODULLER = HERE.parent / "blender" / "v3" / "moduller.json"
@@ -36,10 +38,16 @@ def yukle(yol=NETLIST):
     return json.loads(Path(yol).read_text(encoding="utf-8"))
 
 
-def surum(n, ac=None):
+def surum(n, ac=None, yapi=None):
     """Netlist'in belli opsiyonlarla kurulmuş hâli. ac: None → dosyadaki anahtarlar, "hepsi" ya da ad listesi.
-    Kapalı opsiyonun fişi, yükü, güç elemanı ve kartı çıkar; ortak fişteki telleri boş pim olur; `buyur` alanı olan sigorta büyür."""
+    Kapalı opsiyonun fişi, yükü, güç elemanı ve kartı çıkar; ortak fişteki telleri boş pim olur; `buyur` alanı olan sigorta büyür.
+    yapi: kurulum seçimleri (netlist → yapilar); None → dosyada açık olanlar (Pi şeridi); [] → eski kurulum."""
     n = copy.deepcopy(n)
+    yp = n.get("yapilar", {})
+    for k in ([k for k in yp if yp[k]["acik"]] if yapi is None else yapi):
+        if k not in yp:
+            raise ValueError(f"yapı yok: {k} (var olanlar: {', '.join(yp)})")
+        yapi_kur(n, yp[k])
     ops = n["opsiyon"]
     if ac is not None:
         for k in ([] if ac == "hepsi" else ac):
@@ -62,6 +70,17 @@ def surum(n, ac=None):
     return n
 
 
+def yapi_kur(n, y):
+    """Kurulum seçimini uygular: `cikar` listesi düşer, yerine gelenler eklenir."""
+    var = {x["ad"] for k in ("fisler", "yukler", "elemanlar") for x in n[k]} | set(n["kartlar"])
+    if yok := set(y["cikar"]) - var:
+        raise ValueError(f"yapı, olmayan parçayı çıkarıyor: {', '.join(sorted(yok))}")
+    for k in ("fisler", "yukler", "elemanlar"):
+        n[k] = [x for x in n[k] if x["ad"] not in y["cikar"]] + y[k]
+    n["kartlar"] = {**{k: v for k, v in n["kartlar"].items() if k not in y["cikar"]}, **y["kartlar"]}
+    n["pi_pin"] = {**n["pi_pin"], **y["pi_pin"]}
+
+
 def gercek_boylar(yol=ANCHORS):
     """out/anchors.json → baglanti.kablolar: {ad: boy_cm}; derleme yoksa boylar.json, o da yoksa boş."""
     try:
@@ -75,9 +94,9 @@ def gercek_boylar(yol=ANCHORS):
 
 
 class Denetim:
-    def __init__(self, n, boylar=None, config=None, pinler_h=None, opsiyonlar=None, ac=None):
+    def __init__(self, n, boylar=None, config=None, pinler_h=None, opsiyonlar=None, ac=None, yapi=None):
         self.n_opsiyon = n["opsiyon"]
-        n = surum(n, ac)
+        n = surum(n, ac, yapi)
         self.n, self.boy, self.cfg = n, boylar or {}, config
         self.pinler_h, self.opsiyonlar = pinler_h, opsiyonlar or {}
         self.k = n["kosul"]
@@ -169,6 +188,27 @@ class Denetim:
                     continue
                 if not f[uc]["kart"]:
                     self.h("E01", f["ad"], "karşı ucu yok")
+
+    def ayrilan_ve_telsiz(self):
+        """kartta: yalnız telsiz (BOS) gözde. ayrilir: her tel, adı yazılı fişin aynı hatlı gözünden çıkar ve o gözün akımına sayılmıştır."""
+        fis = {f["ad"]: f for f in self.n["fisler"]}
+        for f in self.n["fisler"]:
+            for uc in "ab":
+                for p in f[uc]["pimler"]:
+                    if p.get("kartta") and p["hat"] != "BOS":
+                        self.h("E01", f["ad"], f"pim {p['no']}: hem tel ({p['hat']}) hem telsiz göz (kartta {p['kartta']})")
+                ay = f[uc].get("ayrilir")
+                if not ay:
+                    continue
+                ana = {p["no"]: p for p in fis.get(ay["fis"], {uc: {"pimler": []}})[uc]["pimler"]}
+                if len(ay["pim"]) != len(f[uc]["pimler"]):
+                    self.h("E01", f["ad"], f"{len(f[uc]['pimler'])} tel, {len(ay['pim'])} göz")
+                for p, no in zip(f[uc]["pimler"], ay["pim"]):
+                    q = ana.get(no)
+                    if not q or q["hat"] != p["hat"]:
+                        self.h("E01", f["ad"], f"pim {p['no']} {p['hat']}: {ay['fis']}-{no} {q['hat'] if q else 'yok'}")
+                    elif p["i_max"] + sum(y["i_max"] for y in self.n["yukler"] if y.get("fis") == ay["fis"] and y["ag"] == p["hat"]) > q["i_max"] + 1e-9:
+                        self.h("E02", ay["fis"], f"pim {no} {q['hat']}: {f['ad']} ile birlikte bildirilen {q['i_max']} A yetmiyor")
 
     def akim_kesit(self):
         for f in self.n["fisler"]:
@@ -457,7 +497,7 @@ class Denetim:
                 self.h("E08", "J_ESCS", "ESC’nin BEC artısı bağlı: iki 5–6 V kaynağı paralel")
 
     def pinler(self):
-        """ESP32 (ANA KART) ve Pi pinleri: çakışma yok, pinler.h ile aynı; I2C adresleri; config.json ve opsiyon anahtarları."""
+        """ESP32 (ANA KART) ve Pi pinleri: çakışma yok, pinler.h ile aynı; I2C adresleri; araç profili ve opsiyon anahtarları."""
         for ad, liste, yasak in (("ESP32 GPIO", self.n["esp_pin"], {0, 3, 19, 20, 26, 45, 46, 43, 44}), ("Pi GPIO", self.n["pi_pin"], {0, 1})):
             ters = defaultdict(list)
             for hat, no in liste.items():
@@ -484,12 +524,19 @@ class Denetim:
             c = self.cfg
             sont = next(e for e in self.n["elemanlar"] if e["tur"] == "sont")
             if abs(c.get("shunt_ohm", 0) * 1000 - sont["r_mohm"]) > 1e-9:
-                self.h("E16", "config.json", f"shunt_ohm {c.get('shunt_ohm')}; netlist {sont['r_mohm']} mΩ")
+                self.h("E16", "zifyr.json", f"shunt_ohm {c.get('shunt_ohm')}; netlist {sont['r_mohm']} mΩ")
             if c["can"]["charge"].get("current_sign") != -1:
-                self.h("E16", "config.json", "can.charge.current_sign −1 olmalı (IN+ pil tarafında)")
+                self.h("E16", "zifyr.json", "can.charge.current_sign −1 olmalı (IN+ pil tarafında)")
         for ad, ops in self.opsiyonlar.items():
-            if ops != self.n_opsiyon:
-                self.h("E16", ad, f"opsiyon {ops}; netlist {self.n_opsiyon}")
+            if ad == "moduller.json":                          # modelin anahtarları netlist ile birebir aynı
+                if ops != self.n_opsiyon:
+                    self.h("E16", ad, f"opsiyon {ops}; netlist {self.n_opsiyon}")
+                continue
+            # araç profili: takılı parça hesapta ve modelde de olmalı; netlist'te hazır olup araca takılmamış parça hata değil
+            if fazla := sorted(k for k, v in ops.items() if v and not self.n_opsiyon.get(k)):
+                self.h("E16", ad, f"araçta açık, netlist'te kapalı ya da yok: {', '.join(fazla)}")
+            if fark := sorted(set(ops) ^ set(self.n_opsiyon)):
+                self.h("E16", ad, f"opsiyon adı iki dosyada birden yok: {', '.join(fark)}")
 
     def denge(self):
         """Denge ve şarj pimlerinin komşuluğu: kısa devrede en çok 2 hücre; sinyal pimine komşu değil. Canlı uç dişi."""
@@ -541,8 +588,8 @@ class Denetim:
         self.saha = (len(s), sum(self.kablo_boy(f) for f in s))
         if self.saha[0] > 12:
             self.u("U01", "saha", f"{self.saha[0]} saha kablosu (hedef ≤ 12)")
-        if self.saha[1] > 220:
-            self.u("U01", "saha", f"toplam {self.saha[1]:.0f} cm (hedef ≤ 220)" + ("" if self.boy else ", tahminî boylarla"))
+        if self.saha[1] > 230:                                    # 220 idi; X6 fanın, X7 kaputun eski modül içi kablosunu da sayıyor (+15 cm), toplam kablo kısaldı
+            self.u("U01", "saha", f"toplam {self.saha[1]:.0f} cm (hedef ≤ 230)" + ("" if self.boy else ", tahminî boylarla"))
 
         # şasi: üç motor fazı ayrı ayrı / tek demet
         c = [f for f in self.n["fisler"] if f["sinif"] == "sasi" and f["kablo"]]
@@ -555,7 +602,7 @@ class Denetim:
 
     def calistir(self):
         self.pil_dengesi()
-        for k in (self.es_uclar, self.akim_kesit, self.gerilim_dusumu, self.karisma, self.pil_sigorta, self.sigorta,
+        for k in (self.es_uclar, self.ayrilan_ve_telsiz, self.akim_kesit, self.gerilim_dusumu, self.karisma, self.pil_sigorta, self.sigorta,
                   self.can, self.toprak, self.pinler, self.denge, self.ozet_saha):
             k()
         return self
@@ -566,14 +613,22 @@ def denetle(n=None, boylar=None, config=None, **k):
 
 
 def cevre():
-    """Karşılaştırılan öteki dosyalar: config.json, pinler.h, opsiyon anahtarlarının öbür iki kopyası."""
+    """Karşılaştırılan öteki dosyalar: araç profili (config.json üstüne yazmışsa o), pinler.h, opsiyon anahtarlarının öbür iki kopyası."""
     oku = lambda y: json.loads(y.read_text(encoding="utf-8")) if y.exists() else {}    # noqa: E731
-    cfg = oku(CONFIG)
-    ops = {ad: d["opsiyon"] for ad, d in (("config.json", cfg), ("moduller.json", oku(MODULLER))) if "opsiyon" in d}
+    cfg = {**oku(PROFIL), **oku(CONFIG)}
+    ops = {ad: d["opsiyon"] for ad, d in (("zifyr.json", cfg), ("moduller.json", oku(MODULLER))) if "opsiyon" in d}
+    if "zifyr.json" in ops:                                                             # bu iki parçanın anahtarı yazılımda başka yerde durur
+        isi = (cfg.get("koruma") or {}).get("isi") or {}
+        ops["zifyr.json"] = {**ops["zifyr.json"], "isi": any(bool(c.get("takili")) for c in isi.values()), "ir_alici": bool((cfg.get("kapisma") or {}).get("ir_alici"))}
     return {"config": cfg or None, "pinler_h": PINLER.read_text(encoding="utf-8") if PINLER.exists() else None, "opsiyonlar": ops}
 
 
 # --- fisler.md tabloları -----------------------------------------------------
+def ops_ad(f):
+    o = f.get("opsiyon")
+    return "" if not o else " (ops. " + ", ".join(f"`{k}`" for k in ([o] if isinstance(o, str) else o)) + ")"
+
+
 def tablo(d):
     n, o = d.n, []
     o.append("### Fişler\n")
@@ -585,15 +640,23 @@ def tablo(d):
         p = max((p for p in f["a"]["pimler"]), key=lambda p: p["i_max"])
         g = f["govde_mm"]
         boy = "–" if not k else f"{d.kablo_boy(f):g}" + ("" if f["ad"] in d.boy and not d.boy_eski(f) else " (T)")
-        o.append(f"| **{f['ad']}**{' (ops. `' + f['opsiyon'] + '`)' if 'opsiyon' in f else ''} | {f['a']['kart']} → {f['b']['kart']} | {f['aile']} {f['dizilis']}{' ' + f['anahtar'] if f['anahtar'] else ''} | {g[0]:g} × {g[1]:g} × {g[2]:g} | {a['kuvvet_N']} "
+        o.append(f"| **{f['ad']}**{ops_ad(f)} | {f['a']['kart']} → {f['b']['kart']} | {f['aile']} {f['dizilis']}{' ' + f['anahtar'] if f['anahtar'] else ''} | {g[0]:g} × {g[1]:g} × {g[2]:g} | {a['kuvvet_N']} "
                  f"| {k['demet_cap_mm'] if k else '–'} | {k['bukulme_mm'] if k else '–'} | {boy} | {p['i_max']:.2f} A / {a['pim_A']:g} A (%{100 * p['i_max'] / a['pim_A']:.0f}) |")
+    for ad, y in n.get("yapilar", {}).items():
+        o.append(f"\n### Yapı `{ad}`{' (olağan kurulum)' if y['acik'] else ' (kapalı)'}\n")
+        o.append(f"{y['not']} Düşenler: {', '.join(f'`{x}`' for x in y['cikar'])}. Gelenler:\n")
+        o.append("| Fiş | a → b | Aile, diziliş, anahtar | Boy (cm) | Pimler |")
+        o.append("|---|---|---|---|---|")
+        for f in y["fisler"]:
+            ps = " · ".join(f"{p['no']} `{p['hat']}`" + (f" ({p['i_max']:g} A)" if p["i_max"] >= .05 else "") for p in f["a"]["pimler"] if p["hat"] != "BOS")
+            o.append(f"| **{f['ad']}** | {f['a']['kart']} → {f['b']['kart']} | {f['aile']} {f['dizilis']} {f['anahtar']} | {f['kablo']['boy_cm'] if f['kablo'] else '–'}{' (T)' if f['kablo'] else ''} | {ps} |")
     o.append("\n### Etiketler (özdeş fişler)\n")
     o.append("Aynı kartta birbirine takılabilen fişler. Metin kablonun **iki ucuna** ve kart başlığının yanına aynen yazılır; yanlış takılırsa bir şey yanmaz, kanal karışır.\n")
     o.append("| Kart | Etiket metni | Gider |")
     o.append("|---|---|---|")
     for f in n["fisler"]:
         if f.get("etiket"):
-            o.append(f"| {f['a']['kart']} | `{f['etiket']}`{' (ops. `' + f['opsiyon'] + '`)' if 'opsiyon' in f else ''} | {f['b']['kart']} |")
+            o.append(f"| {f['a']['kart']} | `{f['etiket']}`{ops_ad(f)} | {f['b']['kart']} |")
     o.append("\n### Pim düzenleri (saha ve şasi fişleri)\n")
     o.append("Çift sıralı fişte ilk yarı üst sıradır (1…n/2), ikinci yarı alt sıra. Parantez: AWG, en yüksek akım.\n")
     o.append("| Fiş | Pimler |")
@@ -627,8 +690,10 @@ def tablo_yaz(d, yol=FISLER):
 def main(arg):
     boy = gercek_boylar()
     ac = "hepsi" if "--hepsi" in arg else arg[arg.index("--ac") + 1].split(",") if "--ac" in arg else None
-    d = denetle(boylar=boy, ac=ac, **cevre())
-    print("Sürüm: " + (", ".join(k for k, v in d.n["opsiyon"].items() if v) or "başlangıç (opsiyonların hepsi kapalı)"))
+    yapi = arg[arg.index("--yapi") + 1].split(",") if "--yapi" in arg else None
+    yapi = [] if yapi == ["eski"] else yapi
+    d = denetle(boylar=boy, ac=ac, yapi=yapi, **cevre())
+    print("Sürüm: " + (", ".join(k for k, v in d.n["opsiyon"].items() if v) or "başlangıç (opsiyonların hepsi kapalı)") + f"; yapı: {', '.join(yapi if yapi is not None else [k for k, y in yukle()['yapilar'].items() if y['acik']]) or 'eski (üç kablo)'}")
     if "--tablo" in arg:
         tablo_yaz(denetle(boylar=boy, ac="hepsi"))
         BOYLAR.write_text(json.dumps(boy, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

@@ -7,7 +7,7 @@ import unittest
 
 import denetim as dn
 
-CFG = json.loads(dn.CONFIG.read_text(encoding="utf-8"))
+CFG = json.loads(dn.PROFIL.read_text(encoding="utf-8"))
 TEMIZ = dn.yukle()
 
 
@@ -30,18 +30,19 @@ class Bozuk(unittest.TestCase):
         self.assertTrue([x for x in h if x[0] == kod and (yer is None or yer in x[1] or yer in x[2])], f"{kod} {yer}: {h}")
 
     def test_temiz(self):
-        """Başlangıç sürümü, bütün opsiyonlar ve her opsiyon tek başına: hata yok (config.json, pinler.h ve anahtarlarla birlikte)."""
+        """Başlangıç sürümü, bütün opsiyonlar ve her opsiyon tek başına: hata yok (araç profili, pinler.h ve anahtarlarla birlikte)."""
         cevre = dn.cevre()
-        self.assertIn("config.json", cevre["opsiyonlar"])
+        self.assertIn("zifyr.json", cevre["opsiyonlar"])
         for ac in (None, "hepsi", *([k] for k in self.n["opsiyon"])):
             with self.subTest(ac):
                 self.assertEqual(dn.denetle(self.n, ac=ac, **cevre).hata, [])
 
     def test_baslangic_surumu(self):
-        self.assertEqual(set(self.n["opsiyon"].values()), {False})
-        az, cok = dn.denetle(self.n), dn.denetle(self.n, ac="hepsi")
+        # açık dört opsiyon: yeri, kablosu ve akımı hazır olan ucuz parçalar (araçta takılı demek değil; o pi/araclar/zifyr.json'da)
+        self.assertEqual({k for k, v in self.n["opsiyon"].items() if v}, {"ses", "dusme", "isi", "ir_alici"})
+        az, cok = dn.denetle(self.n, ac=[]), dn.denetle(self.n, ac="hepsi")
         fark = {f["ad"] for f in cok.n["fisler"]} - {f["ad"] for f in az.n["fisler"]}
-        self.assertEqual(fark, {"X8L", "X8R", "F_E1", "R_E2", "R_E8", "F_LID", "R_LID0", "R_LID1", "R_TC", "ZL_SRV", "ZR_SRV", "K_SES", "K_SPK"})
+        self.assertEqual(fark, {"X8L", "X8R", "F_E1", "R_E2", "R_E8", "F_LID", "R_LID0", "R_LID1", "R_TC", "ZL_SRV", "ZR_SRV", "K_SES", "K_SPK", "F_EK", "R_EK", "J_ISIM", "J_ISIE", "X6_ISI"})
         x4 = next(f for f in az.n["fisler"] if f["ad"] == "X4L")["b"]["pimler"]
         self.assertEqual([p["no"] for p in x4 if p["hat"] == "BOS"], [1, 3])       # 6 V ve servo pimi ayrılmış, telsiz
         servolar = [f["ad"] for f in az.n["fisler"] if any("STEER" in p["hat"] or "_PWM" in p["hat"] and "ESC" not in p["hat"] for p in f["b"]["pimler"])]
@@ -51,6 +52,67 @@ class Bozuk(unittest.TestCase):
         self.assertFalse([e for e in az.n["elemanlar"] if e["ad"] == "U_6R"])
         self.assertTrue([e for e in dn.surum(self.n, ["hava_freni"])["elemanlar"] if e["ad"] == "U_6R"])
         self.assertLess(az.pil["ev"], cok.pil["ev"])
+
+    def test_pi_seridi(self):
+        """Pi şeridi olağan kurulum: üç kablo ve hazır modül gider, tek kablo gelir. Eski kurulum (yapi=[]) da her opsiyonla temiz."""
+        y, cevre = self.n["yapilar"]["pi_seridi"], dn.cevre()
+        self.assertIs(y["acik"], True)
+        eski, yeni = dn.surum(self.n, yapi=[]), dn.surum(self.n)
+        self.assertEqual(yeni, dn.surum(self.n, yapi=["pi_seridi"]))
+        ad = lambda n, k="fisler": {x["ad"] for x in n[k]}      # noqa: E731
+        self.assertEqual(ad(eski) - ad(yeni), {"K_PI", "K_USBC", "K_USB"})
+        self.assertEqual(ad(yeni) - ad(eski), {"K_BEYIN", "J_PI"})
+        self.assertEqual((ad(eski, "elemanlar") ^ ad(yeni, "elemanlar")), {"U_5PI", "U_5SR"})
+        for ac in (None, "hepsi", *([k] for k in self.n["opsiyon"])):
+            with self.subTest(ac):
+                self.assertEqual(dn.denetle(self.n, ac=ac, yapi=[], **cevre).hata, [])
+        self.assertLess(dn.denetle(self.n, yapi=["pi_seridi"]).talep("VBAT_PI"), 5 * .5)      # F8 5 A
+        with self.assertRaises(ValueError):
+            dn.surum(self.n, yapi=["yok"])
+
+    def test_pi_seridi_bozuk(self):
+        y = self.n["yapilar"]["pi_seridi"]
+        y["fisler"][0]["b"]["pimler"][1]["hat"] = "KB_RX"
+        y["pi_pin"]["PI_RESET"] = self.n["pi_pin"]["I2S_BCLK"]                                 # ses amfisinin pini
+        y["yukler"][0].update(i_max=5.0, i_sur=5.0)
+        for p in y["fisler"][1]["a"]["pimler"] + y["fisler"][1]["b"]["pimler"]:
+            if p["hat"] == "V5_PI":
+                p["i_max"] = 2.5                                                              # USB'ye 1,6 A yerine 2,6 A: pim sınırının %80'ini aşar
+        for kod, yer in (("E01", "K_BEYIN"), ("E09", "Pi GPIO 18"), ("E02", "J_PI")):
+            self.bekle(kod, yer, yapi=["pi_seridi"])
+        y["cikar"].append("K_YOK")
+        with self.assertRaises(ValueError):
+            dn.surum(self.n, yapi=["pi_seridi"])
+
+    def test_pi_seridi_kartlarla_ayni(self):
+        """Netlist'teki pimler şeridin ve ANA KART'ın devresiyle, Pi pinleri yazılımla aynı."""
+        import sys
+        for k in ("serit", "ana", "../pi"):
+            sys.path.insert(0, str(dn.HERE / k))
+        import ana_devre
+        import beyin_bagi
+        import serit_devre
+        y = self.n["yapilar"]["pi_seridi"]
+        k, j = y["fisler"]
+        pim = {p["no"]: p["hat"] for p in k["a"]["pimler"]}
+        self.assertEqual(pim, serit_devre.KABLO)
+        for m in (ana_devre, serit_devre):
+            self.assertEqual({int(a): b for a, b in m.P["K_BEYIN"]["bacak"].items()}, pim, m.__name__)
+        self.assertEqual({p["no"] for p in j["a"]["pimler"] if p["hat"] == "GND"}, {int(a) for a, b in serit_devre.P["J_PI"]["bacak"].items() if b == "GND"})
+        dolu = {p["no"] for p in j["a"]["pimler"] if p["hat"] != "BOS"}
+        self.assertEqual(dolu, {int(a) for a, b in serit_devre.P["J_PI"]["bacak"].items() if b != "NC"})
+        B = beyin_bagi
+        self.assertEqual(y["pi_pin"], {"PI_TXD": B.PIN_TX, "PI_RXD": B.PIN_RX, "PI_RESET": B.PIN_RESET, "PI_BOOT": B.PIN_BOOT})
+
+    def test_ara_kart_yok(self):
+        """HAVA ve KAPUT kartları yok: fanın teli doğrudan X6'ya, X7 doğrudan LED şeridine gider; menteşe sınırı durur."""
+        self.assertFalse({"HAVA", "KAPUT"} & set(self.n["kartlar"]))
+        self.assertFalse({"H_FAN", "KP_LED"} & {f["ad"] for f in self.n["fisler"]})
+        x6, x7 = self.fis("X6"), self.fis("X7")
+        self.assertEqual((x6["b"]["kart"], x7["b"]["kart"]), ("FAN", "LED_KAPUT"))
+        self.assertEqual({p["no"]: p["hat"] for p in x6["b"]["pimler"] if "opsiyon" not in p}, {1: "VBAT_FAN", 2: "FAN_DRN", 4: "FAN_TACH"})
+        self.assertGreaterEqual(x7["kablo"]["bukulme_mm"], 10 * x7["kablo"]["demet_cap_mm"])
+        self.assertGreaterEqual(x7["kablo"]["sabit_bukulme_mm"], 5 * x7["kablo"]["demet_cap_mm"])
 
     def test_yuzgec_kuyrugu(self):
         """Yüzgeç kartı yok: X4 doğrudan yüzgece gider, LED yükü ondan geçer; modeldeki eski kısa boy hesaba girmez."""
@@ -72,18 +134,52 @@ class Bozuk(unittest.TestCase):
 
     def test_sasi_sayimi(self):
         d = dn.denetle(self.n)
-        self.assertEqual((d.sasi["ayri"][0], d.sasi["demet"][0]), (10, 8))
+        self.assertEqual((d.sasi["ayri"][0], d.sasi["demet"][0]), (12, 10))              # 10 + iki sıcaklık ucu
+        self.assertEqual(dn.denetle(self.n, ac=[]).sasi["ayri"][0], 10)
 
     def test_opsiyon_uyusmazligi(self):
         c = copy.deepcopy(self.n["opsiyon"])
-        c["ses"] = True
-        self.bekle("E16", "config.json", opsiyonlar={"config.json": c})
+        c["su"] = True                                                               # araçta açık, netlist'te kapalı
+        self.bekle("E16", "zifyr.json", opsiyonlar={"zifyr.json": c})
+        self.bekle("E16", "moduller.json", opsiyonlar={"moduller.json": c})
+        c = {**self.n["opsiyon"], "ses": False}                                      # yeri hazır, araca takılmamış: profilde hata değil, modelde hata
+        self.assertFalse([x for x in dn.denetle(self.n, opsiyonlar={"zifyr.json": c}).hata if x[0] == "E16"])
+        self.bekle("E16", "moduller.json", opsiyonlar={"moduller.json": c})
+        self.bekle("E16", "uydurma", opsiyonlar={"zifyr.json": {**c, "uydurma": True}})
+        self.bekle("E16", "zifyr.json", opsiyonlar={"zifyr.json": {k: v for k, v in c.items() if k != "su"}})
         with self.assertRaises(ValueError):
             dn.surum(self.n, ["yok"])
 
-    def test_ir_alici_yok(self):
-        hatlar = {p["hat"] for f in self.n["fisler"] for uc in "ab" for p in f[uc]["pimler"]}
-        self.assertEqual({h for h in hatlar if "IR" in h}, {"IR_TX"})
+    def test_genisleme_fisi(self):
+        """F_EK / R_EK: uç sırası iki kartta aynı, 5 V kendi PTC'sinden, I2C kartın öbür I2C'sinden ayrı; akım sürekli sınırın (0,35 A) altında."""
+        for z in "FR":
+            f = self.fis(z + "_EK")
+            self.assertEqual({p["no"]: p["hat"] for p in f["a"]["pimler"]}, {1: f"V5_EK{z}", 2: "GND", 3: f"{z}_EKSDA", 4: f"{z}_EKSCL", 5: "BOS", 6: f"{z}_EKRX"})
+            self.assertLess(sum(y["i_sur"] for y in self.n["yukler"] if y["ag"] == f"V5_EK{z}"), .35)
+            ptc = next(e for e in self.n["elemanlar"] if e["ad"] == f"PTC2_{z}")
+            self.assertEqual((ptc["a"], ptc["b"], ptc["A"]), (f"V5_{z}", f"V5_EK{z}", .5))
+            yalniz_ir = next(x for x in dn.surum(self.n, ["ir_alici"])["fisler"] if x["ad"] == z + "_EK")
+            self.assertEqual([p["no"] for p in yalniz_ir["a"]["pimler"] if p["hat"] == "BOS"], [3, 4, 5])
+        self.assertNotIn("F_EK", {f["ad"] for f in dn.surum(self.n, ["ses"])["fisler"]})
+        self.assertEqual(self.fis("F_EK")["a"]["pimler"][4]["kartta"], "F_EKTX")
+        self.fis("F_EK")["a"]["pimler"][5]["kartta"] = "F_EKRX"                      # hem telli hem telsiz olamaz
+        self.bekle("E01", "F_EK")
+
+    def test_isi_modulu(self):
+        """Isı modülü SHT40 ile aynı dört teli kullanır; ayrı adres. Motor ve ESC fişi farklı boyda, yer değiştiremez."""
+        for ac, bos in ((["isi"], []), (["sht40"], []), ([], [3, 5, 6, 7])):
+            x6 = next(f for f in dn.surum(self.n, ac)["fisler"] if f["ad"] == "X6")
+            self.assertEqual([p["no"] for p in x6["a"]["pimler"] if p["hat"] == "BOS"], bos)
+        ay = self.fis("X6_ISI")["a"]["ayrilir"]
+        ay["pim"] = [3, 5, 7, 6]
+        self.bekle("E01", "X6-7")                                                     # SDA teli SCL gözünde
+        ay["pim"] = [3, 5, 6, 7]
+        self.fis("X6")["a"]["pimler"][4]["i_max"] = self.fis("X6")["b"]["pimler"][4]["i_max"] = .01      # iki algılayıcı 0,02 A ister
+        self.bekle("E02", "X6_ISI", ac=["isi", "sht40"])
+        self.fis("X6")["a"]["pimler"][4]["i_max"] = self.fis("X6")["b"]["pimler"][4]["i_max"] = .02
+        self.assertNotEqual(self.fis("J_ISIM")["pim"], self.fis("J_ISIE")["pim"])
+        self.n["i2c"]["ANA"]["ADS1115 ısı (isi)"] = "0x48"
+        self.bekle("E09", "I2C ANA")
 
     def test_kart_pini(self):
         self.n["esp_pin"]["KILL"] = 11
@@ -126,7 +222,7 @@ class Bozuk(unittest.TestCase):
         self.bekle("E04", "Kaput", boy={"X7": 60})
 
     def test_karisan_fis(self):
-        self.fis("X9")["b"]["kart"] = "PORT"                                     # X5 ile aynı 1×8 aynı kartta
+        self.fis("F_L1")["a"]["kart"] = "ZONE_R"                                 # R_L4 ile aynı 1×5 aynı kartta
         self.bekle("E05")
 
     def test_anahtar_ayni(self):

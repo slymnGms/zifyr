@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zifyr Tanı</title>
+<script src="s/dil.js"></script>
+<script src="s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<link rel="icon" href="s/gorsel/simge-192.png">
+<link rel="stylesheet" href="s/tani.css">
+<script type="importmap">{ "imports": { "three": "./s/uc/three.module.min.js", "three/addons/": "./s/uc/addons/" } }</script>
+</head>
+<body>
+<header>
+  <a id="geri" href="/bakim#sina" aria-label="Bakım ekranına dön"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4L7 12L15 20"/></svg></a>
+  <h1>Zifyr Tanı</h1>
+  <div id="kip" role="tablist" aria-label="Verinin kaynağı"></div>
+  <p id="hal" role="status"></p>
+  <button id="dur" type="button" data-basma="yok" aria-label="STOP: motoru durdur"><span>STOP</span></button>
+</header>
+<main>
+  <nav id="katman" aria-label="Katmanlar"></nav>
+  <section id="sahne" aria-label="Araç üzerinde ölçümler">
+    <div id="bos" role="status"></div>
+    <div id="isaret"></div>
+    <div id="arac-dugme"></div>
+  </section>
+  <aside id="yan" aria-label="Ayrıntı" tabindex="-1"></aside>
+  <section id="zaman" aria-label="Zaman çizgisi" hidden></section>
+</main>
+<div id="haber" role="alert"></div>
+<script type="module" src="s/tani.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zifyr: nöbet</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="/s/yetki.css">
+<link rel="stylesheet" href="/s/disari.css">
+</head>
+<body>
+<div class="sayfa">
+  <header class="ust"><span class="marka" id="ad" translate="no">Zifyr</span><button class="yalin" type="button" data-dil translate="no"><span lang="en">English</span><span lang="tr">Türkçe</span></button></header>
+  <main class="govde">
+    <div class="iskelet" id="bekle" role="status" aria-label="Yükleniyor"></div>
+    <form class="govde" id="giris" novalidate hidden>
+      <h1>Erişim kodunu yaz</h1>
+      <p>Kodu araç sana evdeyken gösterdi. Yeni kod almak için aracın Ev ve dışarıdan izleme sayfasını aç.</p>
+      <label class="alan">Erişim kodu<input id="kod" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password" maxlength="40"></label>
+      <p class="hata" id="gHata" role="alert" hidden></p>
+      <button class="ana">Nöbeti göster</button>
+    </form>
+    <section class="govde" id="durum" hidden>
+      <h1 id="nobet" role="status"></h1>
+      <div class="sayi"><b id="pil"></b><span id="sarj"></span></div>
+      <p id="zaman" role="status"></p>
+      <p id="gizli" hidden>Araçta kameralar kapatılmış, fotoğraf gösterilmiyor.</p>
+      <ul class="olaylar" id="olaylar"></ul>
+      <p id="bos" hidden>Kayıtlı nöbet olayı yok. Araç sarsılırsa burada görünür.</p>
+      <details><summary>Araç çalındıysa</summary><div class="govde"><p>Tünel anahtarını araçtan sil. Bu sayfa hemen kapanır ve araç evdeki ağına bir daha giremez. Araç internete bağlı değilse anahtarı kendi sunucundan da kaldır.</p>
+        <button class="ikinci" id="sil">Anahtarı sil</button></div></details>
+    </section>
+    <section class="govde" id="bitti" hidden><h1>Anahtar siliniyor</h1><p>Tünel birkaç saniye içinde kapanır. Emin olmak için aracın anahtarını kendi WireGuard sunucundan da kaldır.</p></section>
+  </main>
+</div>
+<dialog id="sor"><h2>Aracın tünel anahtarı silinsin mi?</h2><p>Geri alınamaz. Aracı dışarıdan yeniden izlemek için evde baştan kurman gerekir.</p><div class="ikili"><button class="ikinci" id="yok">Vazgeç</button><button class="ikinci sil" id="var">Anahtarı sil</button></div></dialog>
+<script type="module" src="/s/disari.js"></script>
+</body>
+</html>

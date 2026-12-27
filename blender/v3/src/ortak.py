@@ -70,6 +70,20 @@ KIT = dict(
     servo=(4.0, 2.0, 4.05),  # 40 x 20 x 40,5
 )
 
+# Baska sasi: BAT_SASI=<ad> -> sasiler/<ad>.json icindeki "kit" alanlari yukaridaki degerlerin ustune yazilir.
+# Secilmezse ya da hobao-gtse ise hicbir sey degismez. Ciktisi ayri klasore gider (out-<ad>), ana modeli ezmez.
+SASI = os.environ.get('BAT_SASI') or 'hobao-gtse'
+with open(os.path.join(V3_DIR, 'sasiler', SASI + '.json'), encoding='utf-8') as _f:
+    _kit = json.load(_f)['kit']
+if set(_kit) - set(KIT):
+    raise ValueError('sasiler/%s.json: bilinmeyen alan %s' % (SASI, sorted(set(_kit) - set(KIT))))
+KIT.update({k: tuple(v) if isinstance(v, list) else v for k, v in _kit.items()})
+if SASI != 'hobao-gtse':
+    os.environ.setdefault('BAT_OUT', os.path.join(V3_DIR, 'out-' + SASI))
+    OUT_DIR = os.environ['BAT_OUT']
+    os.environ.setdefault('BAT_PREVIEW', os.path.join(OUT_DIR, 'previews'))
+    PREVIEW_DIR = os.environ['BAT_PREVIEW']
+
 # ----------------------------------------------------------------------------
 # Olculer (cm)
 # ----------------------------------------------------------------------------
@@ -99,11 +113,12 @@ DECK_FRONT = (15.6, 7.8)    # on dil: (baslangic s, yari genislik) - on tekerler
 DECK_REAR = (43.4, 9.4)    # arka dil: (bitis s, yari genislik)
 POSTS = [(3.4, 13.9), (-3.4, 13.9), (2.9, 44.3), (-2.9, 44.3)]   # govde direkleri (x, s); govdenin icinde biter
 RELIEF = 0.15           # teker ustunde kabuk icten bu kalinliga inceltilir (teker yuvasi icten kazanilir)
-RELIEF_X = 10.7
-RELIEF_S = ((6.4, 19.2), (39.9, 51.1))
+RELIEF_X = (10.3, 10.7)     # on / arka: onde tam direksiyonda lastigin ic yanagi burun dudaginin altina giriyor (10,7'de 1,5 mm)
+ARKA_KAY = round(REAR_AXLE_S - 45.5, 4)       # baska dingil: arka teker yuvasi (inceltme, davlumbaz) aksla birlikte kayar
+RELIEF_S = ((6.4, 19.2), (39.9 + ARKA_KAY, 51.1 + ARKA_KAY))
 ARCH = {'F': dict(s=FRONT_AXLE_S, a=5.9, top=11.35), 'R': dict(s=REAR_AXLE_S, a=5.45, top=10.8)}
 ARCH_X = 10.0           # kemer yalniz |x| > ARCH_X yuzlerinde acilir
-LINER = {'F': dict(s0=6.6, s1=19.45, xin=8.55, zc=8.7), 'R': dict(s0=39.75, s1=51.22, xin=9.8, zc=9.0)}
+LINER = {'F': dict(s0=6.6, s1=19.45, xin=8.55, zc=8.7), 'R': dict(s0=39.75 + ARKA_KAY, s1=51.22 + ARKA_KAY, xin=9.8, zc=9.0)}
 
 # LED: 8 mm COB adreslenebilir serit, 160 piksel/m (6.25 mm adim). Piksel sayilari isiklar.py'de serit
 # uzunluklarindan hesaplanir ve anchors.json'a yazilir.
@@ -346,6 +361,13 @@ MATDEF = {
     'label_w': dict(color=(0.85, 0.85, 0.83), rough=0.6),
     'xt60': dict(color=(0.90, 0.72, 0.05), rough=0.5),
     'velcro': dict(color=(0.03, 0.03, 0.03), rough=0.95),
+    'kap_siyah': dict(color=(0.012, 0.0125, 0.0135), rough=0.62),              # Zifyr kapak dili: mat siyah, koyu gri, tek kirmizi, acik gri yazi (kaplama.py)
+    'kap_gri': dict(color=(0.075, 0.078, 0.084), rough=0.5),
+    'kap_kirmizi': dict(color=(0.42, 0.006, 0.012), rough=0.42),
+    'kap_acik': dict(color=(0.62, 0.63, 0.64), rough=0.5),
+    'label_kap_acik': dict(color=(0.62, 0.63, 0.64), rough=0.5),                # yapistirma: baskiya girmez
+    'label_kap_kirmizi': dict(color=(0.42, 0.006, 0.012), rough=0.42),
+    'kap_film': dict(color=(0.014, 0.0145, 0.016), rough=0.38),
     'acrylic': dict(color=(0.55, 0.75, 0.85), rough=0.08, alpha=0.30),
     'nylon': dict(color=(0.88, 0.87, 0.82), rough=0.6),
     'pcb_green': dict(color=(0.02, 0.22, 0.09), rough=0.45),
@@ -709,10 +731,14 @@ MECH = dict(
     # A1 yuzgec (v2 bicimi: camurluktan yukselen fasetli kama, govdeye kesintisiz baglanir). Eksenin (sp) onu sabit ve
     # govdenin parcasi; arkasi enine eksen etrafinda doner: fin 0 = park (ust kenar ~7 derece), 1 = en yuksek hiz
     # (~14 derece = kurulum pozu, ust kenar bastan uca duz). Ust kenar 8 derece iceri yatik (v2'deki gibi).
-    # Birlesim: mil ust kenarin 3 mm altinda (LED cizgisi derzde yalniz kirilir, acilmaz); bicagin burnu sabit on
-    # kismin arka agzina (yaka) girer: gorunen derz yakanin duz arka kenari (faset cizgisi), bosluk 0.4 mm.
-    fin=dict(hx=13.2, s0=41.5, sp=47.9, zA=11.72, zK=13.26, piv_z=12.96, park_deg=7.0, lean=8.0, gap=0.04,
-             w=0.95, sM=51.7, wM=1.0, D=(53.4, 0.10), N=(54.9, 13.35), inset=0.04, nose=0.05, recess=0.35,
+    # Birlesim (2026-12-27): kaide dolu ve arka yuzu duz; ortasindan cikan dil bos bicagin icinde mili tasir (dayanim: tools/yuzgec_test.py).
+    # Bicagin burnu kaideye hicbir pozda girmez: iki uc pozda birden kesilir, en dar yerde 0,3 mm (tools/yuzgec_test.py). Mil disaridan gorunmez.
+    fin=dict(hx=13.2, s0=41.5, sp=47.9, zA=11.72, zK=13.26, piv_z=12.45, piv_s=48.15, park_deg=7.0, lean=8.0, gap=0.04,
+             w=0.95, sM=51.7, wM=1.0, D=(53.4, 0.10), N=(54.9, 13.35), inset=0.04, nose=0.05,
+             # mafsal: kaideden cikan dil (dolu et) bos bicagin icinde mili tasir; dil r / hw: goz yaricapi ve yari en, mil r / kor: yaricap ve bicagin dis yaninda
+             # delinmeyen et. derz: bicagin burnu ile kaidenin dolu arka yuzu arasi, en yakin pozda
+             dil=dict(r=.16, hw=.16, s0=47.40, z0=12.02), mil=dict(r=.06, kor=.045), derz=0.03,
+             yarik=dict(on=.17, ar=.17, z=-.11, x=12.95),   # cekirdekteki pim yarigi: pimin iki pozunun onunde / arkasinda ve altinda pay; x: servoda ic yanin acildigi yer
              pin=(12.72, 51.45, 12.05),                 # donen kabugun icindeki itme pimi (x, s, z) - fin = 1 pozu
              hole=(13.15, 51.45), hole_hw=0.32, hole_hs=0.50, riser=(13.15, 51.6), core_s=49.0),         # kaide icine cikan LED kablosu deligi (x, s), yari kenar
     # A2 hava freni: kuyruk guverte paneli, on kenarindan menteseli
@@ -743,7 +769,7 @@ def fin_x(z):
 def fin_pivot(sgn=1):
     """Donen arka kismin enine ekseni (kesitin orta yuksekliginde; servo, mil ve kablo kabugun icinde kalir)."""
     f = MECH['fin']
-    return P(sgn * fin_x(f['piv_z']), f['sp'], f['piv_z'])
+    return P(sgn * fin_x(f['piv_z']), f['piv_s'], f['piv_z'])
 
 
 def fin_pivot_axis(sgn=1):
@@ -765,6 +791,13 @@ def fin_rot(sgn, ang):
     """Eksen etrafinda donus matrisi (+ = arka uc yukari)."""
     pv = fin_pivot(sgn)
     return Matrix.Translation(pv) @ Matrix.Rotation(ang, 4, 'X') @ Matrix.Translation(-pv)
+
+
+def fin_kilit(sgn):
+    """Sabit yuzgecin kilit vidasi: cekirdek yariginin tabaninda (pim parkta), eksen dusey."""
+    f = MECH['fin']
+    pk = fin_rot(sgn, -fin_fold_angle()) @ P(sgn * f['pin'][0], f['pin'][1], f['pin'][2])
+    return Vector((sgn * 13.1, (pk.y + P(0, f['pin'][1], 0).y) / 2, pk.z + f['yarik']['z']))
 
 
 def fin_top(side):
@@ -956,8 +989,17 @@ def windows():
     hw = 1.75 / (2 * TAIL_ST[2].x)
     return {
         'cam_glass_front': dict(quad=sub(F_GLASS, .27, .73, .30, .88), n=qnormal(F_GLASS, FWD), off=(.3, .3, .45, .3), kal=.1, mercek=.43),     # on cam 1 mm: mercek pencereye yanassin, dusey goruse cerceve girmesin
-        'cam_glass_rear': dict(quad=sub(T_PLANE, .5 - hw, .5 + hw, .03, .27), n=qnormal(T_PLANE, BACK), off=(.3, 1, .45, 1), kal=.2, mercek=.60),
+        'cam_glass_rear': dict(quad=sub(T_PLANE, .5 - hw, .5 + hw, .03, .27), n=qnormal(T_PLANE, BACK), off=(.3, 1, .45, 1), kal=.1, mercek=.60),
     }
+
+
+def cam_mandallari(ad, K):
+    """Kamera cami mandal milleri: [(yan isareti, gobek ust yuzundeki nokta, cam ortasina dogru birim yon)]; eksen = -n (icten disari vidalanir: +n)."""
+    w = windows()[ad]
+    q, n = w['quad'], w['n']
+    u, up = (q[1] - q[0]).normalized(), ((q[0] + q[1]) / 2 - (q[3] + q[2]) / 2).normalized()
+    c = sum(q, Vector()) / 4 + up * K['z'] - n * (SKIN + w['kal'] + .02)
+    return [(s, c + u * s * K['x'][ad], -u * s) for s in (1, -1)]
 
 
 def small_windows():
@@ -981,7 +1023,7 @@ SONAR_WING_U = 0.50    # kanat sonarinin kanat boyunca konumu
 
 def in_relief(p):
     s = p.y + HL
-    return abs(p.x) > RELIEF_X and any(a < s < b for a, b in RELIEF_S)
+    return any(abs(p.x) > x and a < s < b for x, (a, b) in zip(RELIEF_X, RELIEF_S))
 
 
 def sonar_slots():

@@ -41,8 +41,8 @@ class Yollar(unittest.TestCase):
             self.assertLess(self.boy[n], en, n)
 
     def test_guc_delikleri_esli(self):
-        k = [q[1:] for q in self.Y['delik'] if q[0] == 'Q3_S']                            # 3 A tek 0,3 mm delikten geçmesin (elle.py unutulursa yakalar)
-        self.assertEqual([q for q in k if not any(r is not q and math.dist(r, q) < 1.6 for r in k)], [])
+        k = [q[1:] for q in self.Y['delik'] if q[0] == 'Q3_S' and q[2] > 50]              # 3 A tek 0,3 mm delikten geçmesin (elle.py unutulursa yakalar); y < 50'deki yalnız R140'ın
+        self.assertGreaterEqual(len(k), 2); self.assertEqual([q for q in k if not any(r is not q and math.dist(r, q) < 1.6 for r in k)], [])
         self.assertLessEqual(self.Y['tek'], 2)
 
     def test_kopru_teli_uclari(self):
@@ -73,6 +73,38 @@ class Yollar(unittest.TestCase):
             p = [q for q in kl[k]['pad'] if q[0]]
             en = min(max(abs(a[1] - b[1]) - (a[3] + b[3]) / 2, abs(a[2] - b[2]) - (a[4] + b[4]) / 2) for i, a in enumerate(p) for b in p[i + 1:])
             self.assertGreaterEqual(round(en, 3), .195, k)                                # 2 oz dış bakır
+
+
+class Isi(unittest.TestCase):
+    def test_levha(self):
+        """Isı çözücüsü: girdiği kadar ısı çıkar; tek delikli bakır levhada sonuç elle hesaba yakın."""
+        import numpy as np, isi
+        kutu = [(0, 0), (60, 0), (60, 99), (0, 99)]; D = {'X': dict(alan=[[k, kutu, []] for k in range(4)], yol=[], delik=[], pad=[['Q9', '1', [0], 20, 40, 40, 60, 0]])}
+        eski = isi.SABIT['kutle']; isi.SABIT['kutle'] = {}
+        try: K = isi.Kart(D, 3., {})
+        finally: isi.SABIT['kutle'] = eski
+        b = np.zeros(K.b); b[K.pad['Q9']] = 5 / K.pad['Q9'].sum(); g = np.zeros(K.b); g[0] = g[3] = 10e-6 * 9                      # 10 W/m²K, iki yüz
+        T = K.cg(b, g, b * 0); self.assertAlmostEqual((g * T).sum(), 5, 2); self.assertAlmostEqual(T.mean(), 5 / (2 * 10 * .06 * .099), delta=1)
+
+
+class Uretim(unittest.TestCase):
+    def test_her_parca_listede(self):
+        import uretim as U
+        l = [r for b in U.bom() for r in b[3].split()]; dis = {r for r, q in G.P.items() if q['kilif'] in ('NetTie', 'TestPad')} | set(U.DIZILMEZ) | set(U.ELLE)
+        self.assertEqual(sorted(l), sorted(set(G.P) - dis)); self.assertEqual(set(U.PARCA) - {q['deger'] for q in G.P.values()}, set())
+
+    def test_paket_guncel(self):
+        import csv
+        c = os.path.join(BU, 'uretim'); y = json.load(open(os.path.join(BU, 'yerles.json')))['yer']
+        with open(os.path.join(c, 'dizgi.csv')) as f: d = {q['Designator']: q for q in csv.DictReader(f)}
+        for r, q in d.items():
+            fark = math.dist((float(q['Mid X']) - 100, -float(q['Mid Y']) - 50), y[r][:2]); self.assertTrue(fark < .02 and (q['Layer'] == 'bottom') == bool(y[r][3]), r + ': kicad/uretim.py yeniden koşulmalı')
+        self.assertGreater(os.path.getsize(os.path.join(c, 'guc-karti-gerber.zip')), 1e5)
+
+    def test_sont_brakete_degmiyor(self):
+        y = json.load(open(os.path.join(BU, 'yerles.json')))['yer']['RS1']
+        self.assertLess(y[1] + 6.9 / 2, 21.7 - .4)                          # 3,2 mm sarkan gövde ile braket kolu (kart altında 2,4 mm) arası
+
 
 if __name__ == '__main__':
     unittest.main()

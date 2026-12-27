@@ -9,7 +9,7 @@
 namespace bm {
 
 constexpr uint8_t PROTO_MAJOR = 1, PROTO_MINOR = 1;
-constexpr uint8_t FW_MAJOR = 0, FW_MINOR = 2, FW_PATCH = 0;
+constexpr uint8_t FW_MAJOR = 0, FW_MINOR = 4, FW_PATCH = 0;   // paket eklenince artır; pi/surum.json → kart_en_az, tests/test_koruma.py denetler
 
 // Düğümler: kimliğin son 3 biti. Pi → bölge mesajlarında hedef (0 = hepsi), bölge → Pi mesajlarında kaynak.
 enum Node : uint8_t { N_PI = 0, N_F = 1, N_M = 2, N_R = 3, N_TOOL = 7 };
@@ -30,19 +30,26 @@ constexpr uint16_t ID_SERVO_CMD   = 0x108;  // Pi → bölge         [kanal, kon
 constexpr uint16_t ID_SERVO_CFG   = 0x110;  // Pi → bölge         [kanal, min µs u16, max µs u16, güvenli ‰ u16, bayrak]
 constexpr uint16_t ID_OUTPUT_CMD  = 0x118;  // Pi → bölge         [çıkış, değer, süre ms u16]
 constexpr uint16_t ID_PARK_CMD    = 0x120;  // Pi → bölge         [kip, kanal maskesi, menzil cm, dilim 0,1 ms, bayrak]
+constexpr uint16_t ID_RADYO_YAY   = 0x128;  // Pi → ön            [radyo tipi, 5 bayt yük]  (radyo.h)
 constexpr uint16_t ID_INPUT_EVT   = 0x200;  // bölge → Pi         [giriş, değer, zaman ms u16, ek u16]
 constexpr uint16_t ID_PARK_DIST   = 0x208;  // bölge → Pi         [6 × 10 bit mesafe (2 mm), 4 bit sıra no]  (park.h)
+constexpr uint16_t ID_RADYO       = 0x210;  // ön → Pi            [radyo tipi, gönderen u16, 5 bayt yük]: kimliği doğrulanmış paket
+constexpr uint16_t ID_IR_VURUS    = 0x218;  // bölge → Pi         [vuranın kodu, sayaç, zaman ms u16]: kızılötesi alıcı (ir.h)
 constexpr uint16_t ID_LED_BEGIN   = 0x300;  // Pi → bölge         [kare no, bayrak, taban no, uzunluk u16, crc16]
 constexpr uint16_t ID_LED_DATA    = 0x308;  // Pi → bölge         [sıra, 7 bayt]
 constexpr uint16_t ID_LED_SYNC    = 0x310;  // Pi → hepsi         [kare no]
 constexpr uint16_t ID_LED_FX      = 0x318;  // Pi → bölge         [efekt, r, g, b, hız, ek]
+constexpr uint16_t ID_ISIK_CMD    = 0x320;  // Pi → tek kart      [5 × düzey: far, stop, sol, sağ, geri]  (sade.h)
+constexpr uint16_t ID_ISIK_CFG    = 0x328;  // Pi → tek kart      [takılı maske, kısılabilen maske, 5 × pin (0 = varsayılan)]
 constexpr uint16_t ID_THERMAL     = 0x400;  // bölge → Pi         [kart i16, hava i16 (0,1 °C), fan, devir0 / 30, devir1 / 30, bayrak]
 constexpr uint16_t ID_CHARGE      = 0x408;  // ayrıldı: şarj durumu şasi tarafında (Pi: GPIO 22 fiş pimi + INA226)
 constexpr uint16_t ID_SERVO_STATE = 0x410;  // bölge → Pi         [kanal, konum ‰ u16, hedef ‰ u16, bayrak]
 constexpr uint16_t ID_INPUT_STATE = 0x418;  // bölge → Pi         [bitler u16, kilit maskesi]
 constexpr uint16_t ID_LED_STAT    = 0x420;  // bölge → Pi         [gösterilen no, mod, iyi u16, bozuk u16]
 constexpr uint16_t ID_PARK_STAT   = 0x428;  // bölge → Pi         [sağlam, kirli, gürültü, çınlama (10 µs), çevrim u16, atılan, takılı]
-constexpr uint16_t ID_PANEL_STAT  = 0x430;  // bölge → Pi         [takılı panel maskesi, izlenen panel maskesi]
+constexpr uint16_t ID_PANEL_STAT  = 0x430;  // bölge → Pi         [takılı panel maskesi, izlenen panel maskesi, kit (yalnız arka kart)]
+constexpr uint16_t ID_ISIK_STAT   = 0x438;  // tek kart → Pi      [takılan maske, istenen maske, hata, ayar özeti crc16]
+constexpr uint16_t ID_RADYO_DURUM = 0x440;  // ön → Pi            [bayrak, STOP kipi, düğmeden beri 10 ms, ayar özeti crc16, alınan, geri çevrilen]
 constexpr uint16_t ID_DTC_EVT     = 0x500;  // bölge → Pi         [kod u16, durum, sayı, değer i16, zaman sn u16]
 constexpr uint16_t ID_DTC_CMD     = 0x508;  // Pi → bölge         [komut, kod u16]
 constexpr uint16_t ID_DISP_LINE   = 0x510;  // Pi → ön            [satır << 4 | parça, 7 bayt UTF-8]
@@ -51,6 +58,7 @@ constexpr uint16_t ID_CAPS        = 0x608;  // bölge → Pi         [piksel, se
 constexpr uint16_t ID_PAIR        = 0x610;  // Pi → bölge         [proto büyük, küçük, oturum, sonuç, opsiyonlar]
 constexpr uint16_t ID_PARAM_SET   = 0x618;  // Pi → bölge         [anahtar, sıra, değer i16]
 constexpr uint16_t ID_RESET       = 0x620;  // Pi → bölge         [0xB7, 0x4D]
+constexpr uint16_t ID_RADYO_CFG   = 0x628;  // Pi → ön            [parça, 7 bayt]: radyo ayarı ve anahtarları (radyo.h RadyoKart::ayar)
 constexpr uint16_t ID_DIAG_REQ    = 0x700;  // ayrıldı (servis aracı)
 constexpr uint16_t ID_DIAG_RESP   = 0x708;  // ayrıldı
 
@@ -72,6 +80,8 @@ enum Opsiyon : uint8_t {
   OPT_SHT40 = 1, OPT_SU = 2, OPT_KAPAK_ALGI = 4, OPT_SARJ_KAPAK_SERVO = 8, OPT_YUZGEC_SERVO = 16, OPT_HAVA_FRENI = 32, OPT_KALKAN = 64,
   OPT_SES = 128, OPT_HEPSI = 255
 };
+// PAIR'in 6. baytı (yoksa 0): ilk bayt doldu
+enum OpsiyonEk : uint8_t { OPT2_DUSME = 1 };     // aşağı bakan mesafe sensörü (ön ve arka kart), PARK_DIST 5. yuva
 
 // Girişler. Kartlarda olanlar harita.h INPUTS tablosunda; 1, 7, 8 ileride eklenecek donanım için ayrıldı.
 enum Input : uint8_t {
@@ -83,9 +93,16 @@ enum EvtValue : uint8_t { EV_OFF = 0, EV_ON = 1, EV_LONG = 2 };  // düğme: 1 k
 
 // Çıkışlar (OUTPUT_CMD)
 enum Output : uint8_t { OUT_LASER = 0, OUT_IR_GUN = 1, OUT_FAN = 2, OUT_CHG_RING = 3, OUT_COUNT = 4 };
-// Şarj portu ışık halkası (ZONE_R LED3, 8 piksel; OUT_CHG_RING değeri). Pi yazmazsa kart kendi karar verir: kapak açıksa beyaz.
+// Şarj portu ışık halkası (ZONE_R LED0 zincirinin son 8 pikseli; OUT_CHG_RING değeri). Pi yazmazsa kart kendi karar verir: kapak açıksa beyaz.
 enum ChargeRing : uint8_t { CR_OFF = 0, CR_DOOR = 1, CR_CONNECTED = 2, CR_CHARGING = 3, CR_FULL = 4, CR_FAULT = 5, CR_COUNT = 6 };
 constexpr int RING_PX = 8;
+
+// Takılı kit (PANEL_STAT 3. bayt, yalnız arka kart): alt 2 bit kit, bit 7 "pedler okunuyor ve okuma oturdu".
+// Uçlar: bit 0 = R_KIT A ucu (PIN_KIT0), bit 1 = B ucu (PIN_KIT1); kapalı anahtar = 1. En çok yönü kapatan kit iki anahtarı
+// birden ister: kopan tel ya da kayan mıknatıs kiti olduğundan küçük gösterir, sensörler paneli engel sayar (güvenli taraf).
+enum Kit : uint8_t { KIT_YOK = 0, KIT_GUC = 1, KIT_HIZ = 2, KIT_GIZLILIK = 3 };
+constexpr uint8_t KITF_OKUNDU = 0x80;
+constexpr uint32_t KIT_KARAR_MS = 500;         // okuma bu süre aynı kalmadan kabul edilmez (panel takılırken anahtarlar sırayla kapanır)
 
 // Zaman aşımları (ms)
 constexpr uint32_t PI_HB_MS = 100, ZONE_HB_MS = 200, PI_TIMEOUT_MS = 600, ZONE_TIMEOUT_MS = 1000;

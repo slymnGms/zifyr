@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 0 -4.5 0)
 		(layer "F.SilkS")
-		(uuid "da8450a4-d959-4794-bf13-e4f51b149280")
+		(uuid "dbe8a3c5-81e7-4eb9-a39f-e2e4a3c8fefa")
 		(effects
 			(font
 				(size 1 1)
@@ -19,7 +19,7 @@
 	(property "Value" "R_Shunt_Isabellenhuette_BVR4026"
 		(at 0 4.699 0)
 		(layer "F.Fab")
-		(uuid "aab9e6fc-c304-49a2-8aae-eec357c15d87")
+		(uuid "cc321439-28ff-44d5-a10a-253c928fe676")
 		(effects
 			(font
 				(size 1 1)
@@ -32,7 +32,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "9ecab9b9-8989-42ab-a661-fc335b5e9de1")
+		(uuid "18c145c9-c114-4469-98f0-37ec25162fc3")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -45,7 +45,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "1389f228-d7a2-4a59-9c9f-0c691fbb72ef")
+		(uuid "95cee173-8d27-4f28-bdb9-00704696e940")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -63,7 +63,7 @@
 			(type default)
 		)
 		(layer "F.SilkS")
-		(uuid "e82f2146-1102-479f-9695-28a4f99d5b4e")
+		(uuid "c7ab8cc1-d817-4455-86ac-a74c5f8004b4")
 	)
 	(fp_line
 		(start -2.5 -3.5)
@@ -73,7 +73,7 @@
 			(type default)
 		)
 		(layer "F.SilkS")
-		(uuid "01528016-3140-40c0-8af0-2050cf4bd863")
+		(uuid "96c85fb8-357f-49ee-8e93-8a8c5eb5bdad")
 	)
 	(fp_line
 		(start -2.4 3.5)
@@ -83,7 +83,7 @@
 			(type default)
 		)
 		(layer "F.SilkS")
-		(uuid "d38c0cf1-09d0-4925-8c15-d91964659f5b")
+		(uuid "f6f07dfc-c2f5-465a-a059-608009645fd7")
 	)
 	(fp_line
 		(start 5.2 2.2)
@@ -93,7 +93,7 @@
 			(type default)
 		)
 		(layer "F.SilkS")
-		(uuid "a8e712fa-931a-411e-82c2-9784d7c21eb0")
+		(uuid "d07193f1-17d6-4c0c-b9e5-ce9d7b979038")
 	)
 	(fp_rect
 		(start -5.55 -3.9)
@@ -104,7 +104,7 @@
 		)
 		(fill no)
 		(layer "F.CrtYd")
-		(uuid "67c550e4-cf9d-4617-a477-e519543969df")
+		(uuid "aac3d319-ffc1-496b-89b4-f8025e5f585a")
 	)
 	(fp_rect
 		(start -5.05 -3.3375)
@@ -115,12 +115,12 @@
 		)
 		(fill no)
 		(layer "F.Fab")
-		(uuid "b2c92151-31c2-4d62-965c-03b88fe2449b")
+		(uuid "2e90a09a-98d0-4ef1-a018-1c94af3de5c0")
 	)
 	(fp_text user "${REFERENCE}"
 		(at 0 0 0)
 		(layer "F.Fab")
-		(uuid "a18ec26e-8067-404f-a339-486090131aa5")
+		(uuid "e1a99462-5eeb-43c6-9ecd-ecf7b54df38a")
 		(effects
 			(font
 				(size 1 1)
@@ -134,7 +134,7 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.25)
 		(thermal_bridge_angle 45)
-		(uuid "78e4ce2a-c4f4-499d-92b6-e6d8d248c09a")
+		(uuid "3cecbc1b-5762-4a9b-8877-294f32c128c7")
 	)
 	(pad "2" smd roundrect
 		(at -4.025 3.2)
@@ -142,7 +142,7 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.25)
 		(thermal_bridge_angle 45)
-		(uuid "b27da3bf-a554-4aa9-9a95-00f09e4ccff7")
+		(uuid "774a7e6c-6c2e-4a4d-a493-11734336a8b9")
 	)
 	(pad "3" smd roundrect
 		(at 4.025 3.2)
@@ -150,7 +150,7 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.25)
 		(thermal_bridge_angle 45)
-		(uuid "e02bc502-f76b-4580-8430-bcdca14fea5b")
+		(uuid "841aab2f-a40d-4ad5-89d5-a73744d45dd0")
 	)
 	(pad "4" smd roundrect
 		(at 4.025 -0.85)
@@ -158,7 +158,7 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.25)
 		(thermal_bridge_angle 45)
-		(uuid "01994d46-836a-448f-b702-48362e2050af")
+		(uuid "08a861f6-e72b-465a-99d3-672ac3e67582")
 	)
 	(embedded_fonts no)
 	(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_Shunt_Isabellenhuette_BVR4026.step"

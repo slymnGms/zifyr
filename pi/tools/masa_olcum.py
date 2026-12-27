@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Masa denemesi ölçümleri (bolge/masa-denemesi.md). Pi'de, sunucu kapalıyken çalışır; motor ve pil bağlı OLMAMALI.
-  python3 tools/masa_olcum.py kopru                USB gidiş dönüş süresi, bozuk paket, düşen kare
+  python3 tools/masa_olcum.py kopru                Pi ↔ ANA KART gidiş dönüş süresi, bozuk paket, düşen kare
   python3 tools/masa_olcum.py izle                 kartların bağlanma / kopma anları ve arıza kodları (Ctrl+C ile biter)
   python3 tools/masa_olcum.py renk --piksel 8      arka kartın ilk pikselleri: kırmızı, yeşil, mavi, koşan nokta
   python3 tools/masa_olcum.py yuk                  en ağır LED sahnesi: hat yükü, kare/sn, bozuk kare, hata sayacı
   python3 tools/masa_olcum.py gecikme --gpio 5     gaz komutundan darbeye süre + Pi susunca bekçi (ANA KART GPIO 41 → Pi pini)
-config.json'ı okur ama değiştirmez: leds.transport yalnız bu betiğin belleğinde "can" sayılır."""
+config.json'ı okur ama değiştirmez: leds.transport ne olursa olsun bu betikte "can" sayılır."""
 import argparse
 import importlib.util
 import os
@@ -53,7 +53,7 @@ def darbeler(kenarlar):
 
 def gecikme_hesap(komutlar, darbe, pay_us=30):
     """komutlar: [(ns, µs)]. Her komut için: toplam = yeni genişlikteki ilk darbenin başlangıcı − komut anı (ms).
-    kacan = komuttan sonraki ilk darbe hâlâ eski genişlikteyse o darbeye kalan süre (ms): en büyüğü USB + kart işleme süresinin
+    kacan = komuttan sonraki ilk darbe hâlâ eski genişlikteyse o darbeye kalan süre (ms): en büyüğü hat + kart işleme süresinin
     alt sınırıdır (kart komutu o kadar sürede yetiştirememiş). Toplamın geri kalanı 50 Hz darbenin sırasını beklemektir."""
     toplam, kacan, kayip, i = [], [], 0, 0
     for k, (t, us) in enumerate(komutlar):
@@ -122,7 +122,7 @@ def ayar(bm, yol):
 def bagla(bm, cfg):
     kopru = bm.EspBridge(cfg)
     if not kopru.wait_ready(8):
-        sys.exit("ANA KART USB'de yok: Pi, modülün \"USB\" yazılı girişine mi takılı? Sunucu kapalı mı (sudo systemctl stop zifyr)?")
+        sys.exit(bm.kart_yok_metni(kopru) or "ANA KART USB'de yok: Pi, modülün \"USB\" yazılı girişine mi takılı? Sunucu kapalı mı (sudo systemctl stop zifyr)?")
     print(f"ANA KART {kopru.port}: yazılım {kopru.status[1]['fw']}")
     return kopru
 
@@ -168,7 +168,7 @@ def kopru_komut(bm, cfg, a):
     if not ms:
         sys.exit("Kart KIM sorusuna cevap vermedi")
     ok = sonuc("cevap", f"{len(ms)}/{a.adet}", len(ms) == a.adet)
-    ok &= sonuc("USB gidiş dönüş", f"ortanca {yuzde(ms, 50):.1f} ms, %95 {yuzde(ms, 95):.1f} ms, en uzun {max(ms):.1f} ms", yuzde(ms, 95) < 10)
+    ok &= sonuc(f"{'seri hat' if k.uart else 'USB'} gidiş dönüş", f"ortanca {yuzde(ms, 50):.1f} ms, %95 {yuzde(ms, 95):.1f} ms, en uzun {max(ms):.1f} ms", yuzde(ms, 95) < 10)
     ok &= sonuc("bozuk paket", f"kartta +{s1[1] - s0[1]}, Pi'de +{s1[2] - s0[2]}", s1[1:] == s0[1:])
     sonuc("düşen CAN karesi", f"+{s1[0] - s0[0]}" + ("" if s1[0] == s0[0] else " (öbür kart bağlı değilse beklenir)"))
     return ok
@@ -263,7 +263,7 @@ def gecikme_komut(bm, cfg, a):
     if not toplam:
         sys.exit("Komut darbede görülmedi")
     isleme = max(kacan, default=0.0)
-    ok = sonuc("komut → darbe işleme (USB + kart)", f"≈ {isleme:.1f} ms (en kötü, {len(toplam)} komut)", isleme < 5)
+    ok = sonuc("komut → darbe işleme (hat + kart)", f"≈ {isleme:.1f} ms (en kötü, {len(toplam)} komut)", isleme < 5)
     ok &= sonuc("komut → yeni darbenin başlangıcı", f"ortanca {yuzde(toplam, 50):.1f} ms, en uzun {max(toplam):.1f} ms (50 Hz darbe 0–20 ms bekletir)", max(toplam) < 25)
     ok &= sonuc("darbede görülmeyen komut", kayip, kayip == 0)
     ok &= sonuc("Pi susunca gaz nötr", f"{notr_ms:.0f} ms", 280 <= notr_ms <= 350)

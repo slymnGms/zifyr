@@ -35,9 +35,9 @@ KABLO = ('kb_', 'fis_', 'klips_', 'spiral_')
 # bilerek temas edenler (conta - komsu yuzey, vida - iskelet gobegi): carpma sayilmaz
 IZINLI = (('alt_conta', 'body_'), ('alt_conta', 'chassis_plate'), ('alt_conta', 'side_guards'), ('alt_conta', 'bumper_front'),
           ('hava_conta', 'bumper_front'), ('hava_conta', 'chassis_plate'), ('vida_alt_', 'frame_'), ('vida_alt_', 'alt_panel_'), ('vida_alt_', 'carrier_'), ('vida_alt_', 'deck_plate'), ('alt_panel_', 'frame_kulak_'), ('kopru_kanali', 'frame_nodes'), ('kopru_kanali', 'vida_hava'), ('hava_karti', 'vida_havakart'),
-          ('hava_karti', 'fis_'), ('fan_emis', 'fis_hava_'), ('fan_emis', 'kb_hava_'), ('vida_hava', 'frame_'),
+          ('fan_emis', 'fis_hava_'), ('fan_emis', 'kb_hava_'), ('vida_hava', 'frame_'),
           ('sensor_T_cikis', 'fis_govde_TC'),
-          ('fan_govdesi', 'fis_hava_H_FAN_B'),         # fanin kendi teli govdeden cikar (lehimli uc, fis degil)
+          ('fan_govdesi', 'kb_hava_X6'), ('fan_govdesi', 'fis_hava_X6_B'), ('hava_tipa', 'on_perde'),         # fanin kendi teli govdeden cikar; TPU tipa pencereye sikisir
           ('fan_govdesi', 'klips_hava_'), ('kopru_kanali', 'klips_hava_'), ('on_perde', 'klips_hava_'))      # baskili kablo eyeri: kanal parcasinin kendi direği          # sensorun kendi soketine takili fis
 CEK = 0.015
 

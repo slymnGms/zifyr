@@ -6,7 +6,7 @@
 	(property "Reference" "REF**"
 		(at 0 0 0)
 		(layer "F.SilkS")
-		(uuid "cdc5e7cf-4167-4d12-be39-0d7263ef4b65")
+		(uuid "743dde81-6d13-4929-837c-c25b8760046c")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -16,7 +16,7 @@
 	(property "Value" "CP_D8x15_yatik_P3.50mm"
 		(at 0 0 0)
 		(layer "F.Fab")
-		(uuid "3986b156-eb29-4c0d-a52a-7bcb8b3ec6d5")
+		(uuid "9bada4ba-f54a-47a6-9278-99d4c90f6c9d")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -27,7 +27,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "60b33c1f-d4b9-4f58-96b4-c7d1c9db5e7e")
+		(uuid "67a9c9d6-2b46-494a-b0b2-fde10ed4f21f")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -38,7 +38,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "8741de23-658c-449a-ba1e-9db1d41a72dd")
+		(uuid "c5b5526e-270a-42f2-93fb-2d554942bded")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -55,7 +55,7 @@
 		)
 		(fill no)
 		(layer "F.CrtYd")
-		(uuid "65fc6040-efed-4231-b071-7b5f99c747ec")
+		(uuid "edff2434-8651-490f-8ecb-2a5e67c0aa2d")
 	)
 	(fp_rect
 		(start -0.9 -4.099999)
@@ -66,7 +66,7 @@
 		)
 		(fill no)
 		(layer "F.Fab")
-		(uuid "f4a05123-1d53-49e8-968b-9be0484ef13e")
+		(uuid "5b3df8bf-1756-4a43-abea-3dfc2b264e40")
 	)
 	(pad "1" thru_hole rect
 		(at 0 -1.75)
@@ -75,7 +75,7 @@
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(thermal_bridge_angle 45)
-		(uuid "e4e02990-c113-4555-91c3-cc5f0ba04c22")
+		(uuid "589cdd1d-dadc-44b2-8fa0-3b3f9bbeb8a3")
 	)
 	(pad "2" thru_hole circle
 		(at 0 1.75)
@@ -83,7 +83,7 @@
 		(drill 0.8)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(uuid "a9ace021-5f1c-4d49-ada6-396ddcd4a71d")
+		(uuid "243c0a82-4527-41ff-92cf-02a519304caf")
 	)
 	(embedded_fonts no)
 )

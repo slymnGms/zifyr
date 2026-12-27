@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zifyr: konum ve hareket</title>
+<script src="s/dil.js"></script>
+<script src="s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<link rel="icon" href="s/gorsel/simge-192.png">
+<script type="module" src="s/surus-tema.js"></script>
+<link rel="stylesheet" href="s/konum.css">
+</head>
+<body>
+<header>
+  <a class="geri" href="./" aria-label="Sürüş ekranına dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h1>Konum</h1>
+  <p id="uydu" role="status"></p>
+</header>
+<div id="uyari" role="alert" hidden></div>
+<div id="dortlu" hidden></div>
+<nav aria-label="Bölümler">
+  <button data-sekme="harita" aria-pressed="true">Harita</button>
+  <button data-sekme="hareket" aria-pressed="false">Hareket</button>
+  <button data-sekme="surusler" aria-pressed="false">Sürüşler</button>
+</nav>
+<main>
+  <section id="harita" aria-label="Harita">
+    <div class="alan">
+      <canvas id="tuval" role="img" aria-label="Aracın izi"></canvas>
+      <p id="bos" class="bos">Konum yükleniyor</p>
+      <a id="atif" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" hidden>© OpenStreetMap katkıcıları</a>
+    </div>
+    <div class="yan">
+      <div class="eve">
+        <svg id="ok" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M32 10l13 32-13-7-13 7z"/></svg>
+        <div><b id="uzak">–</b><span id="uzakAlt">Başlangıç bekleniyor</span></div>
+      </div>
+      <button id="baslangic" class="ana" disabled>Burayı başlangıç yap</button>
+      <div class="satir">
+        <span id="sinirAd">Sürüş sınırı<small id="sinirAlt">Dışına çıkınca hız düşer. Birkaç metre şaşabilir.</small></span>
+        <button class="anahtar" role="switch" id="sinir" aria-labelledby="sinirAd" aria-checked="false"></button>
+      </div>
+      <div id="yaricap" class="secim" role="group" aria-label="Sınır yarıçapı" hidden></div>
+    </div>
+  </section>
+  <section id="hareket" aria-label="Hareket" hidden>
+    <div class="gkutu">
+      <svg id="g" viewBox="-110 -110 220 220" role="img" aria-label="g kuvveti">
+        <circle r="50"/><circle r="100"/><path d="M-100 0H100M0-100V100"/>
+        <text x="4" y="-54">0,5 g</text><text x="4" y="-103">1 g</text>
+        <circle id="gn" r="9"/>
+      </svg>
+      <dl>
+        <div><dt>En yüksek viraj</dt><dd id="tYan">–</dd></div>
+        <div><dt>En yüksek gaz ve fren</dt><dd id="tBoy">–</dd></div>
+        <div><dt>Yokuş</dt><dd id="yokus" data-baglam="egim">–</dd></div>
+        <div><dt>Yana yatma</dt><dd id="yatma" data-baglam="egim">–</dd></div>
+      </dl>
+    </div>
+    <div class="yan">
+      <div class="satir" id="dgSatir">
+        <span id="dgAd">Düz gitme desteği<small id="dgAlt"></small></span>
+        <button class="anahtar" role="switch" data-ne="duz_gitme" aria-labelledby="dgAd" aria-checked="false"></button>
+      </div>
+      <div class="satir" id="ooSatir">
+        <span id="ooAd">Kendi ayarlanan direksiyon<small id="ooAlt"></small></span>
+        <button class="anahtar" role="switch" data-ne="orta_ogren" aria-labelledby="ooAd" aria-checked="false"></button>
+      </div>
+      <button id="ooSifir" class="metin" hidden>Öğrenileni sıfırla</button>
+      <div class="satir">
+        <span id="paAd">Park alarmı<small id="paAlt"></small></span>
+        <button class="anahtar" role="switch" data-ne="park_alarmi" aria-labelledby="paAd" aria-checked="false"></button>
+      </div>
+      <h2>Son olaylar</h2>
+      <ul id="olaylar"></ul>
+      <div id="dene" hidden>
+        <h2>Benzetimde dene</h2>
+        <div class="secim">
+          <button data-dene="devril">Devrilme</button><button data-dene="carp">Çarpma</button><button data-dene="egim">Yokuş</button><button data-dene="uydu">Zayıf uydu</button><button data-dene="kacik">Kaçık direksiyon</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="surusler" aria-label="Sürüşler" hidden>
+    <div id="liste"></div>
+    <div id="detay" hidden>
+      <button id="listeye" class="metin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Bütün sürüşler</button>
+      <h2 id="dAd"></h2>
+      <div class="alan"><canvas id="dTuval" role="img" aria-label="Sürüşün izi"></canvas><p id="dBos" class="bos" hidden>Bu sürüşte konum alınamadı</p><a id="dAtif" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" hidden>© OpenStreetMap katkıcıları</a></div>
+      <dl id="dOlcu"></dl>
+      <button id="sil" class="metin sil">Bu sürüşü sil</button>
+    </div>
+  </section>
+</main>
+<dialog id="onay" aria-labelledby="onayAd">
+  <h2 id="onayAd"></h2>
+  <p>Kayıt Zifyr’den silinir, geri alınamaz.</p>
+  <div><button id="vazgec">Vazgeç</button><button id="silTamam" class="sil">Sil</button></div>
+</dialog>
+<div id="bilgi" role="status" hidden></div>
+<script type="module" src="s/konum.js"></script>
+</body>
+</html>

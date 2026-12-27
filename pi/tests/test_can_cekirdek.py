@@ -4,6 +4,7 @@
 (SimZone) değil, karta yüklenecek kodun kendisi sınanır: pikseller, veri çıkışı sırası, güvenli durum deseni,
 servo darbeleri, ekran satırları. Derleyici yoksa bu dosyadaki testler atlanır."""
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -317,6 +318,31 @@ class GercekCekirdek(unittest.TestCase):
         # Pi susunca ölçüm durur; Pi tarafı bunu zaman aşımı değil "kart yok" olarak görür
         self.pi_sus(1.0)
         self.assertEqual(self.bus.durum()["F"]["state"], bm.ZS_SAFE)
+
+    def test_kit_gercek_cekirdekten(self):
+        """Arka kartın kit tanıma pedleri: çekirdeğin PANEL_STAT 3. baytı Pi'de kit adına dönüyor mu? Kodlar iki yanda aynı mı?"""
+        with open(os.path.join(os.path.dirname(os.path.abspath(bm.__file__)), "bolge", "src", "protokol.h"), encoding="utf-8") as f:
+            metin = f.read()
+        for komut in ("S 1 0 200", "S 2 0 200", "S 3 0 200"):
+            self.bus._cmd(komut)
+        kod = dict(re.findall(r"KIT_(\w+) = (\d)", re.search(r"enum Kit[^{]*\{([^}]*)\}", metin).group(1)))
+        self.assertEqual([k.lower() for k, _ in sorted(kod.items(), key=lambda x: int(x[1]))], list(bm.KIT_KOD))
+        self.assertEqual(int(re.search(r"KITF_OKUNDU = (0x[0-9A-Fa-f]+)", metin).group(1), 16), bm.KITF_OKUNDU)
+        self.ilerle(1.5)
+        self.assertIsNone(self.link.kit_okunan())                        # ped yok (hazır kart): kit bildirilmez
+        for uclar, ad in ((0, "yok"), (1, "guc"), (2, "hiz"), (3, "gizlilik"), (0, "yok")):
+            self.bus._cmd(f"E 3 {uclar}")
+            self.ilerle(0.3)
+            if ad != "yok":
+                self.assertNotEqual(self.link.kit_okunan(), ad)          # karar süresi dolmadan kabul edilmez
+            self.ilerle(0.5)
+            self.assertEqual(self.link.kit_okunan(), ad)
+        self.bus._cmd("E 1 3")                                           # ön kartın yazdığı kit baytına bakılmaz
+        self.bus._cmd("E 3 -1")
+        self.ilerle(1.5)
+        self.assertIsNone(self.link.kit_okunan())
+        self.assertEqual(self.link.dtc_list(), [])
+        self.assertEqual(self.link.drive_lock(), [])
 
     def test_sarj_halkasi_ve_kapak_gercek_cekirdekte(self):
         halka = lambda: int([x for x in self.bus._cmd("G") if x.startswith("RING")][0].split(" ")[1])   # noqa: E731

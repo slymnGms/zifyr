@@ -1,0 +1,16 @@
+/* Zifyr ev ayarları ve dışarıdan izleme sayfası: yetki.css'in üstüne (renkler oradaki değişkenlerden) */
+.bolum { margin: 0; } #icerik { border-bottom: 1px solid var(--cizgi); }
+.bolum > summary { min-height: 68px; font-weight: 600; } .bolum small { display: block; font-size: .9rem; font-weight: 400; color: var(--yazi2); }
+.bolum > .govde { padding: 4px 0 28px; }
+.alan { display: grid; gap: 6px; } .alan small { color: var(--yazi2); font-size: .9rem; }
+.alan input { width: 100%; min-width: 0; min-height: 52px; padding: 0 14px; border: 1px solid var(--kenar); border-radius: 0; background: var(--yuzey); }
+.alan input::placeholder { color: var(--yazi2); opacity: .75; } [aria-invalid="true"] { border-color: var(--uyari) !important; outline: 1px solid var(--uyari); }
+.onay { min-height: 44px; display: flex; align-items: center; gap: 12px; cursor: pointer; } .onay input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--dolu); }
+.tek { color: var(--yazi); font-family: ui-monospace, Menlo, monospace; font-weight: 400; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; } output.tek { display: block; margin-top: 8px; } .buyuk { font-size: 1.25rem; }
+dialog { width: min(calc(100% - 32px), 400px); padding: 24px; border: 0; background: var(--yuzey2); color: var(--yazi); } dialog::backdrop { background: rgb(6 7 8 / .72); }
+dialog p { margin: 8px 0 20px; } dialog .ikinci { background: var(--cizgi); } dialog .sil { color: var(--uyari); }
+.sayi { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; } .sayi b { font-size: 2.6rem; line-height: 1; font-weight: 400; }
+.olaylar { margin: 0; padding: 0; list-style: none; display: grid; gap: 28px; } .olaylar small { color: var(--yazi2); font-size: .95rem; }
+.olaylar h2 { display: flex; justify-content: space-between; gap: 12px; } .olaylar h2 small { font-weight: 400; white-space: nowrap; }
+.fotolar { margin-top: 10px; display: grid; gap: 8px; } .fotolar img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; display: block; background: var(--yuzey); }
+.eski { color: var(--uyari); }

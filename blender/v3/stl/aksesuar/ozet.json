@@ -1,0 +1,494 @@
+{
+ "takoz_a": {
+  "mm": [
+   59.5,
+   39.7,
+   22.0
+  ],
+  "cm3": 19.7,
+  "gram": 14.2,
+  "asili_mm": 5.7,
+  "adet": 2,
+  "malzeme": "PETG"
+ },
+ "vurgu_takoz_a": {
+  "mm": [
+   14.8,
+   12.8,
+   1.0
+  ],
+  "cm3": 0.1,
+  "gram": 0.1,
+  "asili_mm": 0.0,
+  "adet": 2,
+  "malzeme": "PETG kirmizi"
+ },
+ "takoz_b": {
+  "mm": [
+   51.0,
+   112.0,
+   22.0
+  ],
+  "cm3": 21.5,
+  "gram": 16.1,
+  "asili_mm": 4.6,
+  "adet": 2,
+  "malzeme": "PETG"
+ },
+ "vurgu_takoz_b": {
+  "mm": [
+   14.8,
+   12.8,
+   1.0
+  ],
+  "cm3": 0.1,
+  "gram": 0.1,
+  "asili_mm": 0.0,
+  "adet": 2,
+  "malzeme": "PETG kirmizi"
+ },
+ "takoz_taban_TPU95A": {
+  "mm": [
+   40.5,
+   39.7,
+   1.0
+  ],
+  "cm3": 1.6,
+  "gram": 1.9,
+  "asili_mm": 0.0,
+  "adet": 4,
+  "malzeme": "TPU 95A"
+ },
+ "koni": {
+  "mm": [
+   152.0,
+   152.0,
+   110.0
+  ],
+  "cm3": 62.3,
+  "gram": 79.1,
+  "asili_mm": 0.9,
+  "adet": 6,
+  "malzeme": "PETG"
+ },
+ "vurgu_koni": {
+  "mm": [
+   30.1,
+   25.8,
+   1.0
+  ],
+  "cm3": 0.3,
+  "gram": 0.4,
+  "asili_mm": 0.0,
+  "adet": 6,
+  "malzeme": "PETG kirmizi"
+ },
+ "direk_yuva": {
+  "mm": [
+   55.0,
+   55.0,
+   43.5
+  ],
+  "cm3": 95.7,
+  "gram": 41.9,
+  "asili_mm": 0.0,
+  "adet": 2,
+  "malzeme": "PETG"
+ },
+ "kapi_kose": {
+  "mm": [
+   52.0,
+   52.0,
+   19.0
+  ],
+  "cm3": 23.6,
+  "gram": 18.3,
+  "asili_mm": 7.5,
+  "adet": 2,
+  "malzeme": "PETG"
+ },
+ "park_ayak": {
+  "mm": [
+   70.0,
+   120.0,
+   34.0
+  ],
+  "cm3": 125.4,
+  "gram": 72.3,
+  "asili_mm": 1.6,
+  "adet": 2,
+  "malzeme": "PETG"
+ },
+ "vurgu_park_ayak": {
+  "mm": [
+   15.8,
+   15.8,
+   1.0
+  ],
+  "cm3": 0.1,
+  "gram": 0.1,
+  "asili_mm": 0.0,
+  "adet": 2,
+  "malzeme": "PETG kirmizi"
+ },
+ "sehpa_eyer_on": {
+  "mm": [
+   110.5,
+   55.0,
+   29.6
+  ],
+  "cm3": 61.8,
+  "gram": 53.4,
+  "asili_mm": 20.4,
+  "adet": 1,
+  "malzeme": "PETG"
+ },
+ "sehpa_eyer_arka": {
+  "mm": [
+   49.2,
+   48.0,
+   29.6
+  ],
+  "cm3": 25.4,
+  "gram": 23.1,
+  "asili_mm": 18.9,
+  "adet": 1,
+  "malzeme": "PETG"
+ },
+ "sehpa_kol": {
+  "mm": [
+   49.0,
+   102.1,
+   58.5
+  ],
+  "cm3": 175.3,
+  "gram": 75.6,
+  "asili_mm": 20.4,
+  "adet": 2,
+  "malzeme": "PETG"
+ },
+ "vurgu_sehpa_kol": {
+  "mm": [
+   23.3,
+   21.8,
+   1.0
+  ],
+  "cm3": 0.2,
+  "gram": 0.2,
+  "asili_mm": 0.0,
+  "adet": 2,
+  "malzeme": "PETG kirmizi"
+ },
+ "sehpa_ayak": {
+  "mm": [
+   200.0,
+   210.0,
+   16.0
+  ],
+  "cm3": 286.6,
+  "gram": 140.0,
+  "asili_mm": 3.0,
+  "adet": 2,
+  "malzeme": "PETG"
+ },
+ "vurgu_sehpa_ayak": {
+  "mm": [
+   21.6,
+   16.8,
+   1.0
+  ],
+  "cm3": 0.1,
+  "gram": 0.2,
+  "asili_mm": 0.0,
+  "adet": 2,
+  "malzeme": "PETG kirmizi"
+ },
+ "sehpa_cita": {
+  "mm": [
+   16.0,
+   170.0,
+   24.0
+  ],
+  "cm3": 46.0,
+  "gram": 26.6,
+  "asili_mm": 0.0,
+  "adet": 4,
+  "malzeme": "PETG"
+ },
+ "tepsi_01_12": {
+  "mm": [
+   210.0,
+   164.0,
+   29.0
+  ],
+  "cm3": 148.1,
+  "gram": 188.1,
+  "asili_mm": 0.5,
+  "adet": 1,
+  "malzeme": "PETG"
+ },
+ "tepsi_13_24": {
+  "mm": [
+   210.0,
+   164.0,
+   29.0
+  ],
+  "cm3": 148.6,
+  "gram": 188.7,
+  "asili_mm": 0.5,
+  "adet": 1,
+  "malzeme": "PETG"
+ },
+ "tepsi_kapak": {
+  "mm": [
+   164.0,
+   210.0,
+   5.2
+  ],
+  "cm3": 78.0,
+  "gram": 99.1,
+  "asili_mm": 11.8,
+  "adet": 1,
+  "malzeme": "PETG"
+ },
+ "vurgu_tepsi_kapak": {
+  "mm": [
+   30.1,
+   25.8,
+   1.0
+  ],
+  "cm3": 0.3,
+  "gram": 0.4,
+  "asili_mm": 0.0,
+  "adet": 1,
+  "malzeme": "PETG kirmizi"
+ },
+ "aski_kol": {
+  "mm": [
+   81.0,
+   208.0,
+   10.0
+  ],
+  "cm3": 40.4,
+  "gram": 33.2,
+  "asili_mm": 3.8,
+  "adet": 20,
+  "malzeme": "PETG"
+ },
+ "vurgu_aski_kol": {
+  "mm": [
+   6.8,
+   12.9,
+   1.0
+  ],
+  "cm3": 0.0,
+  "gram": 0.0,
+  "asili_mm": 0.0,
+  "adet": 20,
+  "malzeme": "PETG kirmizi"
+ },
+ "aski_tarak_TPU95A": {
+  "mm": [
+   188.0,
+   12.8,
+   12.5
+  ],
+  "cm3": 16.1,
+  "gram": 17.9,
+  "asili_mm": 2.0,
+  "adet": 20,
+  "malzeme": "TPU 95A"
+ },
+ "aski_levha_guc": {
+  "mm": [
+   100.0,
+   26.0,
+   3.0
+  ],
+  "cm3": 7.2,
+  "gram": 9.1,
+  "asili_mm": 0.0,
+  "adet": 1,
+  "malzeme": "PETG"
+ },
+ "vurgu_aski_levha_guc": {
+  "mm": [
+   18.8,
+   14.8,
+   1.0
+  ],
+  "cm3": 0.1,
+  "gram": 0.1,
+  "asili_mm": 0.0,
+  "adet": 1,
+  "malzeme": "PETG kirmizi"
+ },
+ "aski_levha_hiz": {
+  "mm": [
+   100.0,
+   26.0,
+   3.0
+  ],
+  "cm3": 7.3,
+  "gram": 9.2,
+  "asili_mm": 0.0,
+  "adet": 1,
+  "malzeme": "PETG"
+ },
+ "vurgu_aski_levha_hiz": {
+  "mm": [
+   18.8,
+   14.8,
+   1.0
+  ],
+  "cm3": 0.1,
+  "gram": 0.1,
+  "asili_mm": 0.0,
+  "adet": 1,
+  "malzeme": "PETG kirmizi"
+ },
+ "aski_levha_gizlilik": {
+  "mm": [
+   100.0,
+   26.0,
+   3.0
+  ],
+  "cm3": 7.4,
+  "gram": 9.3,
+  "asili_mm": 0.0,
+  "adet": 1,
+  "malzeme": "PETG"
+ },
+ "vurgu_aski_levha_gizlilik": {
+  "mm": [
+   18.8,
+   14.8,
+   1.0
+  ],
+  "cm3": 0.1,
+  "gram": 0.1,
+  "asili_mm": 0.0,
+  "adet": 1,
+  "malzeme": "PETG kirmizi"
+ },
+ "telefon_alt": {
+  "mm": [
+   84.0,
+   61.0,
+   34.2
+  ],
+  "cm3": 47.7,
+  "gram": 37.0,
+  "asili_mm": 24.0,
+  "adet": 1,
+  "malzeme": "PETG"
+ },
+ "vurgu_telefon_alt": {
+  "mm": [
+   17.7,
+   15.8,
+   1.0
+  ],
+  "cm3": 0.1,
+  "gram": 0.1,
+  "asili_mm": 0.0,
+  "adet": 1,
+  "malzeme": "PETG kirmizi"
+ },
+ "telefon_ust": {
+  "mm": [
+   64.0,
+   68.0,
+   28.0
+  ],
+  "cm3": 18.0,
+  "gram": 16.6,
+  "asili_mm": 0.0,
+  "adet": 1,
+  "malzeme": "PETG"
+ },
+ "telefon_masa": {
+  "mm": [
+   52.6,
+   110.0,
+   44.0
+  ],
+  "cm3": 86.5,
+  "gram": 46.3,
+  "asili_mm": 2.0,
+  "adet": 1,
+  "malzeme": "PETG"
+ },
+ "vurgu_telefon_masa": {
+  "mm": [
+   8.8,
+   13.6,
+   1.0
+  ],
+  "cm3": 0.0,
+  "gram": 0.1,
+  "asili_mm": 0.0,
+  "adet": 1,
+  "malzeme": "PETG kirmizi"
+ },
+ "telefon_kol": {
+  "mm": [
+   64.0,
+   58.1,
+   49.0
+  ],
+  "cm3": 36.5,
+  "gram": 24.2,
+  "asili_mm": 3.2,
+  "adet": 1,
+  "malzeme": "PETG"
+ },
+ "vurgu_telefon_kol": {
+  "mm": [
+   5.3,
+   9.3,
+   1.0
+  ],
+  "cm3": 0.0,
+  "gram": 0.0,
+  "asili_mm": 0.0,
+  "adet": 1,
+  "malzeme": "PETG kirmizi"
+ },
+ "telefon_yastik_TPU95A": {
+  "mm": [
+   64.0,
+   46.0,
+   2.0
+  ],
+  "cm3": 5.6,
+  "gram": 6.8,
+  "asili_mm": 0.0,
+  "adet": 1,
+  "malzeme": "TPU 95A"
+ },
+ "kapak_on_TPU95A": {
+  "mm": [
+   75.8,
+   143.8,
+   34.3
+  ],
+  "cm3": 10.8,
+  "gram": 13.0,
+  "asili_mm": 1.8,
+  "adet": 1,
+  "malzeme": "TPU 95A"
+ },
+ "kapak_arka_TPU95A": {
+  "mm": [
+   114.7,
+   122.4,
+   35.1
+  ],
+  "cm3": 11.0,
+  "gram": 13.3,
+  "asili_mm": 0.0,
+  "adet": 1,
+  "malzeme": "TPU 95A"
+ }
+}

@@ -37,13 +37,13 @@ flowchart LR
 | F5 → ZONE_F | 2,7 A | 5 A |
 | F6 → ZONE_R | 3,7 A | **5 A**; servo opsiyonu açılınca 10 A |
 | F7 kaput · F10 yan + mantık · F8 Pi | 2,1 · 2,9 · 2,4 A | 5 A |
-| U_5K · U_5M · U_5PI (hazır modül) | 3,5 · 4,8 · 4,0 A | 6 A anma; **%90’dan fazla yükleme** |
+| U_5K · U_5M (hazır modül) · Pi şeridi | 3,5 · 4,8 · 4,0 A | 6 A anma; **%90’dan fazla yükleme** |
 | U_5F · U_5R | 4,8 · 6,5 A | 8 · 10 A |
 
-**Düşüm:** sürekli en kötüde en büyük %2,82 (kaput LED), hepsi açıkken aynı; anlık başlangıçta %3,54 (direksiyon kilitli), hepsi açıkken %4,24 (ZONE_R düşürücü girişi, sınır %6). Anlık sınır benim seçimim: düşürücü çıkışı girişteki bu düşümden etkilenmez.
+**Düşüm:** sürekli en kötüde en büyük %2,78 (park sensörü R1), hepsi açıkken %2,88; anlık başlangıçta %3,54 (direksiyon kilitli), hepsi açıkken %4,24 (ZONE_R düşürücü girişi, sınır %6). Anlık sınır benim seçimim: düşürücü çıkışı girişteki bu düşümden etkilenmez.
 **Yüzgeç kenarı (20 px, 1,20 A):** 10,8 cm X4 ile 88 mV, %1,7 (X4 46 mV, 2 A sigorta 42 mV); sınır %3. Pim payı %24. Servo açılınca LED yolu değişmez, 6 V ayrı pimden gider.
-**Pi beslemesi (4 A):** 8 cm `K_USBC` ile 109 mV, %2,1: Pi’ye ≈ 5,09 V kalır.
-**Kaput LED (56 px, 3,36 A):** X7 kaput kartında biter; oradan LED başına `KP_LED` gider (3 tel, iki ucu lehimli, 8,4 cm). Besleme telleri 18 AWG: toplam düşüm %2,82, sınır %3. X7 bu yüzden 17 cm’yi geçmemeli (şimdi 13,9).
+**Pi beslemesi (4 A):** Pi şeridinin üstündeki düşürücüden, 40 pinli başlıktan: Pi’ye 5,0–5,2 V hedeflenir ([hesap](pi-seridi-sema.md#3-güç)). `K_BEYIN` 12 V taşır. Eski kurulumda 8 cm `K_USBC` ile 109 mV, %2,1. İki yan ayna kamerası (`dikiz-ayna.md`) bu 4 A’nın içinden ≈ 0,35 A ister (T); kamera girişinden beslenir, USB’nin 1,6 A sınırına ve bölge kartlarına yük bindirmez.
+**Kaput LED (56 px, 3,36 A):** `X7` doğrudan LED şeridine lehimlidir; arada kart ve ikinci kablo yok. Toplam düşüm 92 mV, **%1,77** (kartlı hâlinde %2,82), sınır %3.
 **Pil ve ESC tellerinin bükülmesi:** `J_BAT` ve `J_ESC` ortak kılıfı olmayan iki ayrı 12 AWG silikon teldir. Her tel kendi başına büküldüğü için sınır tek telin dış çapından gelir: 5 × 4,5 = **22,5 mm (T)**; 7,3 mm’lik demetten çıkan 36,5 mm yalnız ortak kılıflı kabloda geçerlidir. Teller bükümde birbirine bağlanmaz, bağ düz bölüme atılır. 5 × çap kuralı ve 4,5 mm üretici belgesinden doğrulanmadı.
 **Seçicilik:** F0 60 → F1 20 → 5 A’lik dallar (ya da F6 10); her basamakta oran ≥ 1,6. Gerçek seçicilik sigorta eğrilerinden (I²t) doğrulanmalı.
 

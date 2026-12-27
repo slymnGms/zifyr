@@ -1,0 +1,123 @@
+# Çevrilmeyen metinler: tests/test_dil.py bunları atlar. Her satır, metnin tamamını tutan bir düzenli ifade; # ile başlayan satır gerekçedir.
+# Buraya eklemek "bu yazı telefonda hiç görünmez" demektir. Görünüyorsa static/dil-en.js'e ekle.
+
+# Yazı değil: tarayıcı sorgusu, sınıf adı, seçici, tuş adı, canlandırma, HTTP başlığı
+\((pointer|prefers-|display-mode).*
+(kyd|kyb|kyi|kmd) .*|kf dn( dn-kalkis koyu)?|krm-\w+ koyu|(is|resim|ic) (koyu|iki)|koyu kmr|(nav|header) button|button, .*|label\.fld output|band unk|(chip num( \{\})?|batt card|park card)(\{\})?
+\{\}(Bas|Ac|Birak|Kapat|Ciz|Takip|Çizgi|Tur)|Enter|Escape|Tab|Space|Arrow|Notification|Polygon|Origin|Pragma|Lax|no-cache, private
+transform.*|(nefes|akis) [\d.]+s .*|color-mix\(.*
+Android|Macintosh|Mac|Windows|Espressif|Bakim|Hata
+
+# config.json yanlışsa sunucu açılmaz; yazı yalnız bilgisayardaki günlükte görünür
+config\.json.*|\(true / false\)|\(sıfırdan büyük sayı\)|nav\.source kopru.*
+\{\} → (opsiyon|kit|akim_koruma|esc_ac|olculdu|sonars).*|\{\} \{\} dosyasına yazılamadı.*
+\{\} bilinmiyor\. Yazılabilenler: \{\}|\{\} = \{\}: .*|\{\} config\.json.*
+arıza kodu biçimi .*|bilinmeyen bölge: \{\}|segmentler .*|\{\}: \{\} kartında böyle bir giriş yok|bilinmeyen olay: .*
+
+yalnız tek kartlı araçta ve donanim\.isik.*|serit üç kartlı yerleşim ister.*|yalnız|tek kartta mesafe sensörü ile lamba.*|\{\} için donanim\.isik.*|\{\}: pin .*|\{\} ve \{\} aynı pinde.*
+
+# Komut satırı: --check, --olc ve açılış günlüğü
+bu sistemde SocketCAN yok|gpiochip bulunamadı|ICM-42688-P .*|ne CSI ne USB .*|ffmpeg (yok|kurulu).*
+kartın en uzun döngü .*|GÜÇ KARTI yok: .*|hücreler:|hücre gerilimi yok .*|pil NTC.*|ANA KART sensörlerinden .*
+· park kamerası için .*|USB kamera \{\}|, MJPEG destekli|: MJPEG yok.*|Ses kartı .*|Park sensörü \{\} \(.*|sürüş kilidi:
+En az 15 m boş.*|Araç en az 1 m/sn.*|Önce tekerler havada .*|Zifyr kumanda sunucusu
+
+# Aracın kendi küçük ekranı (burun): telefonun dilini bilmez, Türkçe kalır
+BAKIM MODU|(SÜRÜŞ )?KİLİTLİ|İLK DENEME|KOD YOK|EŞLEŞTİRME KODU
+
+# İndirilen dosyaların içi (bakım CSV'si, kayıt zip'i): belge sayılır, Türkçe kalır
+No|Tarih|İş|Toplam km|Sürüş saati|geri alındı \{\}|Zifyr sürüş kaydı|Zaman 0, .*|Mesafe: metre.*|Zifyr kayıtları: .*|Araçtaki kayıtlar .*|Okunamayan ya da .*
+
+# Takvim dosyası: İngilizcesi koruma_pil.py'dedir (?dil=en)
+Zifyr: (pile bak|check the battery)|Zifyr’s battery .*|UID:.*|SUMMARY:.*|DESCRIPTION:.*|Zifyr pili (dolu|boş) bekliyor\..*
+
+# Cümlenin "{} ve {}" ile başa eklenen parçası; tamamı tabloda: "{} sıcaklığı ölçülmüyor: …" (koruma.py)
+sıcaklığı ölçülmüyor: ısınınca .*
+
+# Araç kurulumu (kurulum.py): ad çevirme tablosu ve araç dosyasının içindeki açıklama; ikisi de ekrana çıkmaz
+çğıöşüâîûÇĞİIÖŞÜ|Araç kurulumu ekranında yazıldı .*
+Araç şifreli bağlantıyla açılmış; yarış uygulaması ona bağlanamaz.
+Yarışa katılmak için teker hızı ve hareket sensörü gerekir: araç pistteki yerini onlarla bulur.
+# Yarış uygulaması ve ana uygulama gösterir, web paneli göstermez (yaris_bag.py, misafir.py → _yarisci_ws)
+Araç bu telefonda çok fazla kez açık.
+Aracı yalnız sahibi açabilir.
+Aracın sahibi sürüşü durdurdu. Geri verince sürersin.
+Aracı yalnız sahibi yeniden başlatabilir.
+Araçta davetle gelen bir misafir var. Önce Misafir sayfasından onu çıkar.
+Bu araç için sürüş iznin yok. Araç listesinden yeniden iste.
+Araçta yarış sürücüsü yok.
+
+# beyin_bagi.py: profil yanlışsa sunucu açılmaz (günlük) ve komut satırındaki "ne yapmalı" sözleri. Ekrandaki SORUN cümleleri çevrilir.
+seri hat|kart sıfırlama|kart yükleme|kart 40'lı uca tam oturuyor mu.*|kartta \{\} yazılımı yüklü mü.*|K_BEYIN kablosu iki uçta da oturuyor mu|.*R7 direnci sökülü mü.*|.*3,3 V ışığı yanıyor mu.*|.*Söküldüyse K_BEYIN kablosunun.*|motor (pilini çıkar|pili çıkık|sürücüsünün güç fişi.*)|kart_yukle\.py ile kart yazılımını güncelle
+hat (usb ya da uart|uart yalnız beyin kartında.*)|drive car, leds.transport can.*|bridge_port auto .*|beyin kartının yazılımı \(\{\}\) .*|(gnss_port|port) ile ESP32 kartı aynı .*|\{\} GPIO\{\} olamaz: .*
+
+# Ölçüm kaydı okuyucusunun hatası: yalnız günlükte ve olcum_kaydi.py'yi kullanan betikte görünür
+\{\}: ölçüm kaydı değil ya da sürümü tanınmıyor
+# Ortak sürüş ve çocuk modu: seçici, sınıf adı, adres; yalnız açılışta görülen kayıt hatası
+ort koyu|b, small, button|\{\}://\{\}/ws/yardim|geçersiz mod|geçersiz sürüş PIN'i ayarı
+# Motor ve ESC sıcaklığı: yalnız bilgisayardaki --check çıktısında
+okunmuyor: tel kopuk, kısa devre ya da ölçüm modülü.*|\{\} sıcaklığı \{\} °C ölçülüyor ama ayarı kapalı.*
+# Titreşim uyarısının günlük satırı; telefondaki karşılığı surus-olcumler.js'tedir
+(Teker|Orta mil) turuyla yinelenen titreşim
+
+# Araç sağlığı: kopyalanacak uçbirim komutları ve sistem dosyası yolları çevrilmez (kurulum_denet.py)
+nmcli connection show|sudo (sshd|apt) .*|printf 'PasswordAuthentication.*|var/log/apt/.*
+
+# Python kumandası (program.py): bu iletiler bilgisayardaki programa gider, zifyr.py yazdırır; telefonda görünmez
+Işık isteği \{bölge: renk\} biçiminde olmalı\.|Işık bölgesi yok:.*|Renk #rrggbb, efekt.*|, parlaklık 0 ile 1 arasında olmalı\.
+Çocuk modu açıkken program bağlanamaz\.|Araçta zaten bir misafir ya da program var\. Sahibi önce onu çıkarmalı\.|Bu bağlantı zaten giriş yapmış\.
+Bu program zaten bağlı\.|Program bunu yapamaz:.*|Çok sık ileti: saniyede en çok 60\.|Aracın sahibi kontrolü geri aldı\.|Araç kilitli ya da kapalı\.
+Önce gazı bırak \(0 yolla\), sonra yeniden ver\.|Aracı başka biri sürüyor\.|Programın süresi doldu\.
+
+# İşaretle sürüş: içeride yakalanan hata adları ve bozuk kayıt günlüğü (kamera_ayar.py, oda.py)
+çözüm yok|uzaklık|işaret dik değil|oda haritası geçersiz
+# belge.js: örnek sorular Türkçe kalır, belgeler Türkçedir (translate=no)
+U-037 ne demek|Pili nasıl çıkarırım|Kamera camı nasıl temizlenir|Nöbet modu nasıl çalışır
+# belge-ara.js: ek ve dolgu sözcüğü listeleri (aksansız), ekrana çıkmaz
+(lerinden larindan|nin nun den|yorum iyor|ne nedir demek|gerek gerekir|istiyorum olmali)[a-z ]+
+# surus-araba-ses.js: seçici ve sınıf adları
+input, textarea, select|ses-sus koyu alarm-sus
+
+# saglik.js: öğe seçicisi, metin değil
+label\.\{\}\.cek
+# Arıza raporu: yardım istenen kişiye giden dosyanın içi (ariza_raporu.py metin()); İngilizcesi report.txt için o dosyadadır, ekranda görünen kısmı çevrilir
+ZİFYR ARIZA RAPORU|Başka araç|Konum, görüntü, ağ adı, kişi adı ve tarih bu dosyada yoktur\.|Yazılım: \{\}|Sürüşten sürüşe değişim|\{\}\. Ölçümleri olcum\.csv dosyasında.*|açıldı
+Ölçümleri olcum\.csv dosyasında, saniye 0 olay anıdır\.|ZIFYR FAULT REPORT|This file has no location, .*|Vehicle|Software|not responding|(Current|Past) fault codes|Parts not fitted|Change from drive to drive|Last event|No recorded event|Its measurements are in olcum\.csv; .*|Another vehicle|unknown code|(front|rear) (board|camera)
+# İçeride yakalanan hata adları (ariza_raporu.py, parca_foto.py)
+rapora izin verilmeyen (metin|değer) giriyordu|JPEG (değil|bozuk|ölçüsü uygun değil)
+# surus-cekim.js, surus-maske.js: indirilen dosyanın adı
+zifyr-\{\}\.olcum|zifyr-\{\}-paylas\.\{\}
+kapi sirada
+sözlük değil
+yg-cip koyu
+{}://{}/ws/izle
+# egitim.js: websocket adresi ve uçbirim komutu
+\{\}://\{\}/ws/egitim
+# kaplama.py: basılan kesim şablonunun içi Türkçedir (isaret_bas.py gibi); dosya adları ve komut satırı
+Gbreve|Idotaccent|Scedilla|zifyr-kaplama-\{\}\.svg|Zifyr kaplama şablonu|Kaplama tasarımından 1:1 kesim şablonu|, \{\} parçası|Sayfa \{\} / \{\}
+Yatay ve dikey çizgi 100 mm olmalı\.|%100 ölçekle bas\. Dolu çizgiden kes; kesikli çizgi yalnız panelin yeridir\.|Panel yüzü iki A4’e sığmıyor\.
+# sanal_garaj.py: yalnız benzetimin komut satırında
+Bu motorun devri bilinmiyor, ikizde sürülemez\.
+# sanal_garaj.json: ürün adları iki dilde aynıdır
+Remo 8085|Maverick Quantum R Flux|QuicRun 4274SL, 2000 kV|X-Car 4074, 2150 kV
+
+# ev_bagi.py, disari.py, tunel.py: MQTT konusu, tünel ayar satırı, çerez değeri; bağlantı katmanında kalan nedenler (ekrana genel cümle gelir)
+homeassistant/.*|inet \{\}_tunel|Address = .*|Endpoint = .*|Strict|kullanım: zifyr-tunel .*
+sunucu bağlantıyı kapattı|bozuk çerçeve|çerçeve çok büyük|nabız yanıtı gelmedi
+# Home Assistant'ta görünen algılayıcı adı; aracın ekranında görünmez
+Yeni nöbet olayı
+# studyo.py: güvenlik başlığının parçaları
+(script|img|connect)-src 'self'.*
+
+# surus-operasyon.js ve murettebat.js: sınıf adı ve websocket adresi
+op-cip koyu
+{}://{}/ws/murettebat
+# Motor sesi: günlük ve geliştirici hataları
+^motor\.bin tanınmadı$
+^aplay (kapandı|ses almıyor)$
+
+# yan_kamera.py: libcamera'nın alan adları · surus.js: kesim çokgeni
+Num|Id
+(\{\}px,? ?)+0 0
+# Zifyr Tanı: ölçüm anahtarı, soket adı, sınıf adı, akış adresi
+kart\.\{\}\.\w+|\{\}://\{\}/ws/tani|(J|YL|YR|R|K)_\w+(, \w+)+|soluk kucuk|metin olay|dugme ana

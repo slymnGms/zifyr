@@ -16,6 +16,14 @@ Her modül `out/<modül>.blend` yazar (geçici dosya + `os.replace`). `out/monta
 rig'i kurar ve tek başına taşınabilir: oyun sahneleri bu dosyadaki `zifyr` koleksiyonunu bağlar.
 `out/` git'e girmez; `previews/` küçük JPEG önizlemelerdir.
 
+`gercek.py` sonrası `tools/ana_dosya.py`, bütün parçaları `../zifyr.blend` dosyasında toplar ve dokuları gömer. Model değişince `SURUM` artırılır.
+
+## Başka bir şasi
+
+`BAT_SASI=buggy-1-8` ile derle: `sasiler/<ad>.json` içindeki ölçüler `ortak.KIT` üstüne yazılır, çıktı `out-<ad>/` klasörüne gider.
+Seçilmezse varsayılan `hobao-gtse` kullanılır ve hiçbir şey değişmez. Yeni şasi = yeni bir JSON. Derledikten sonra
+`tools/sozlesme_test.py` çalıştır; sonuçlar `sasiler/README.md` içinde.
+
 ## Dosyalar
 
 | Dosya | İçerik |
@@ -26,14 +34,27 @@ rig'i kurar ve tek başına taşınabilir: oyun sahneleri bu dosyadaki `zifyr` k
 | `src/isiklar.py` | 4_Isiklar: opal difüzör, COB, taşıyıcılar; piksel hesabı → `out/led_pixels.json` |
 | `src/govde.py` | 4_Govde: 21 parça kabuk (ışık bantları ayrım çizgisi; üç kaput, arka servis ve şarj kapağı ayrı parça) + astarlar, yüzgeçler, camlar; teker boşluğu tablosu |
 | `src/iskelet.py` | 7_Iskelet: kablo kanalları + kapak + ray kartı, panel yaylı pim kontakları (`anchors.json` → `iskelet.kontaklar`), iç iskelet (2 karbon boru, 4 enine kiriş, 2 çember, eşik rayları, menteşe yanakları), burun paneli (düğme, OLED, USB-C), bölge kartları `zone_F/M/R` ve soketleri; `anchors.json → iskelet.arayuz` (alt taban ve havalandırma modülleri için bağlantı noktaları, boş hacimler, ısı kaynakları) |
-| `src/eklentiler.py` | 6_Eklentiler: yüzgeç ve hava freni tahrikleri, burun kalkanı, burunda sabit IR tabancası, IR alıcılar, ToF, yan kameralar; servo ve kart lehim uçları (`soketler`) |
+| `src/eklentiler.py` | 6_Eklentiler: yüzgeç ve hava freni tahrikleri, burun kalkanı, burunda sabit IR tabancası, IR alıcılar, ToF; servo ve kart lehim uçları (`soketler`) |
 | `src/demet.py` | Kablo demeti kitaplığı: fiş ölçüleri (`FIS`), `soket()`, köşe yuvarlama, `Engel` (geçiş + dikey/yanal boşluk sondası), `Demet` (kablo, fiş, klips, spiral, denetim) |
 | `src/park.py` | 10_Park: 12 park sensörü (`park_<AD>`), yerleşim + kama, görüş konisi ve kapsama denetimi, ateşleme planı; `anchors.json` → `park`. Görseller `tools/park_render.py` |
+| `src/ekler.py` | 11_Ekler: acil durdurma düğmesi ve braketi, takip etiketi yuvası, yumuşak ön tampon; ölçüler `src/fiziki_olcu.py`. Şarj istasyonu `src/stand.py` araca girmez (yalnız onu üretmek: `tools/fiziki_stl.py -- --stand`; görseller `tools/istasyon_render.py`, `tools/canta_render.py`). STL + kapalılık denetimi `tools/fiziki_stl.py`, istasyon çakışması, kol yolu, devrilme `tools/stand_test.py`, çanta köpüğü `tools/kopuk_sablon.py`. Karar: `../../fiziki-ekler.md` |
+| `src/yan_kamera.py` | 13_YanKamera: iki yan ayna kamerası (`yan_kamera_*`), yan taşıyıcıya vidalı yuvası (`yan_yuva_*`, `yan_kapak_*`) ve Pi’ye giden şerit kablosu (`kb_yan_*_kamera`). Yan paneldeki pencereyi `bosalt.py` açar. Kapatmak: `BAT_YAN_KAMERA=0`. Belge `../../dikiz-ayna.md` |
 | `src/kablolar.py` | 3_Kablolar: 37 kablo (2026-12-22, 2. tur; özet `anchors.json` → `kablolar.ozet`), üç söküm grubu (`kb_sasi_*`, `kb_kat_*`, `kb_govde_*`); denetim sonucu `out/anchors.json` → `kablolar.denetim` |
 | `src/rig.py` | `BAT_Kontrol`, sürücüler, `pt_*` noktaları, `LED_chain*` / `LED_fin_*`, fiziksel değerler |
 | `src/sahne.py` | montaj, GLB, renderlar, v2–v3 karşılaştırması |
+| `src/onbellek.py`, `src/siralama.py` | kesim önbelleği ve yardımcı Blender'lar; modül sırası (`gercek.md`, Kesim önbelleği). Testi `tools/onbellek_test.py` |
+| `tools/yuzgec_test.py` | yüzgeç mafsalı: 21 pozda aralıklar, kapalı katılar, kaide dilinin dayanımı (T). Servolu derlemede servo teli de. `Blender -b -P tools/yuzgec_test.py` (`BAT_OUT` okur) |
 | `tools/kamera_gorus.py` | iki kameranın görüş alanını ışınla tarar: cam çerçevesi ya da başka parça görüntüye giriyor mu |
 | `tools/sozlesme_test.py` | kontrol sözleşmesi testi (yapı, işaretler, her özellik uçlarda çarpışma, kapalıyken taşma, kablo demeti) |
+| `src/yol_payi.py` | her derlemede, `bosalt`tan sonra: karbon boru yatakları ve takma yolu payları (elle yazılı `YOL` tablosu) gerçek etten kesilir; ikinci aşamada derz ağzında kalan kâğıt inceliğindeki çapaklar alınır (`KIRP` tablosu) |
+| `tools/dayanim.py` | kaba dayanım: iskelet + kat levhası + ANA KART, 3B kiriş modeli, yük durumları (T). `Blender -b out/montaj.blend --python tools/dayanim.py` |
+| `tools/havalandirma_hesap.py` | ısı bütçesi, fan çalışma noktası, akış payları kaydı (saf Python). Denetimi `python3 -B tools/hava_test.py` |
+| `tools/hava_benzetim.py`, `.c` | kabin içi hava akışı ve yerel sıcaklık: modeli ızgaraya döker, perde denemelerini yan yana koşturur (T); clang ister |
+| `src/on_bolme.py` | alt ön bölme (`havalandirma.md`, § 9) |
+| `tools/bos_yer_test.py` | katın sağ şeridindeki boş modül yeri: kutu boş, sekiz delik modelde ve baskı dosyasında açık |
+| `src/kit_yuva.py` | kit tanıma yuvası (11_Ekler içinde): `kit_yuva` baskı parçası, iki manyetik anahtar `kit_anahtar_A/B`, `kit_tel`; mıknatısın kit panelindeki yeri `anchors.json → ekler.kit`. Denetimi `Blender -b out/montaj.blend -P tools/kit_yuva_test.py` |
+| `tools/kutle.py` | ağırlık ve ağırlık merkezi; satın alınan parçaların ağırlık tablosu (T) |
+| `tools/baski.py` | basılacak parçaları mm ölçekli STL olarak `zifyr/baski/` altına döker, `zifyr/baski.md` tablolarını yeniler |
 | `tools/montaj_adimlari.sh` | montaj kılavuzu görselleri: `previews/montaj/adim_XX.jpg` (beyaz zemin, çizgi çizim; ok ve numaraları `montaj_gorsel.py` çizer). Adımlar `assets/montaj.json`dan (`tools/montaj_kilavuz.py`). `out/` içine yazmaz. |
 
 ## Kontrol arayüzü
@@ -100,6 +121,10 @@ başınadır: `fis_<grup>_<KOD>_<A|B>` (montaj animasyonu ve kılavuz görseller
 
 Deneme build'i `out/` klasörüne dokunmadan: `BAT_OUT=<klasör> BAT_PREVIEW=<klasör> Blender -b -P build.py …`
 (sözleşme testi de `BAT_OUT` okur).
+
+Olağan kurulum [Pi şeritlidir](../../elektrik/pi-seridi-sema.md) (`netlist.json` → `yapilar.pi_seridi.acik`). `BAT_YAPI=eski`: ayrı 5 V modülü ve üç Pi kablosu (`K_PI`, `K_USBC`, `K_USB`); `BAT_OUT` ile birlikte kullan.
+
+**Boş `out/` ile iki kez derle** (`katalog/model.sh 2`): park sensörü yerleri önceki turdan okunur. `--only` ile çok kez üst üste derlemek yüzgeç yatağı ve yan panel gibi kesilmiş parçaları az az değiştirir; teslimden önce hepsini derle.
 
 Görünümler: `11_kablo_demeti`, `12_sokum` (gövde / kat / şasi ayrılmış), `13_fis_yakin`, `19_yuzgec_derz` (yüzgeç birleşimi yakın plan: sol park, sağ sürüş pozu).
 

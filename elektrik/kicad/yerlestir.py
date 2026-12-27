@@ -13,14 +13,14 @@ import yer
 import yerlesim as Y
 EN, BOY, H = 60.0, 99.0, .25
 KL = json.load(open(os.path.join(BU, 'kilif.json')))
-YUK = {'0603': .9, '0805': 1.3, '1210': 2.7, '2512': .8, '1812': 1.0, '2410': 2.7, '4026': 1.0, 'SMC': 2.6, 'SMB': 2.5, 'SMA': 2.4, 'SOD-323': 1.1, 'SOT-23': 1.15, 'SOT-23-5': 1.15, 'SOT-23-8': 1.1, 'TSOT-23-8': 1.1, 'SOT-363': 1.1,
+YUK = {'0603': .9, '0805': 1.3, '1210': 2.7, '2512': .8, '1812': 1.0, '2410': 2.7, '4026': 3.25, 'SMC': 2.6, 'SMB': 2.5, 'SMA': 2.4, 'SOD-323': 1.1, 'SOT-23': 1.15, 'SOT-23-5': 1.15, 'SOT-23-8': 1.1, 'TSOT-23-8': 1.1, 'SOT-363': 1.1,
        'VSSOP-8': 1.1, 'VSSOP-10': 1.1, 'TSSOP-16': 1.2, 'SOP-4': 2.3, 'WSON-12': .8, 'WSON-8': .8, 'SON5x6': 1.1, 'PowerDI5060-8': 1.1, 'XAL7070': 7.0, 'TestPad': .1, 'TelDelik': 6.0, 'VQFN-16': 1.0, 'D8x15-yatık': 8.2, 'D8x11.5-dik': 11.8, 'NetTie': .05, 'PH-2': 5.0}
 VIDA = [(x - 17, 371 - s) for x, s in Y.VIDA]
 #        ref: (x, y, açı) — bacak 1'in yeri; fiş ağızları: J_BAT/J_BAL/J_NTC sola, ötekiler aşağı (öne)
-SABIT = {'X0': (32.75, 83.9, 90), 'F1': (16.25, 78.75, 0), 'W1': (48.6, 33.2, 0), 'W2': (16.7, 8.7, 0), 'F3': (43.2, 74.65, 0), 'F0': (39.2, 6.5, 0), 'J_BAT': (9.4, 11.9, 90), 'J_BAL': (9.6, 22.9, 270), 'J_NTC': (6.7, 36.2, 270),
+SABIT = {'X0': (32.75, 83.9, 90), 'F1': (16.25, 78.75, 0), 'W1': (48.6, 33.2, 0), 'W2': (16.7, 8.7, 0), 'F3': (44.3, 75.15, 0), 'F0': (39.2, 6.5, 0), 'J_BAT': (9.4, 11.9, 90), 'J_BAL': (9.6, 22.9, 270), 'J_NTC': (6.7, 36.2, 270),
          'J_STEER': (14.5, 94.9, 270), 'J_ESCS': (18.85, 92.5, 0), 'J_HALL': (28.0, 92.45, 0), 'J_ESC': (42.6, 89.6, 180),
          # güç katı elle: dört paralel MOSFET iki yüzde simetrik, kaynakları (ESC_P) ortada x ≈ 45'te buluşur; dağılırlarsa akım eşit bölünmez. Şönt F0'ın yanında.
-         'Q2A': (41.4, 84.0, 0, 1), 'Q2B': (48.4, 84.0, 180, 1), 'Q2C': (48.4, 84.0, 0, 0), 'Q2D': (41.4, 84.0, 180, 0), 'RS1': (47.95, 18.35, 90, 1)}
+         'Q2A': (41.4, 84.0, 0, 1), 'Q2B': (48.4, 84.0, 180, 1), 'Q2C': (48.4, 84.0, 0, 0), 'Q2D': (41.4, 84.0, 180, 0), 'RS1': (47.95, 17.75, 90, 1)}
 # Direksiyon regülatörü elle (TI yerleşim örneği): U5 altta, SW ucu yukarı (−y) çıkar; 470 nF'lar 1/2 ve 14/15 bacaklarına bitişik, 10 µF'lar hemen dışında. L1 üstte, SW padi U5'in tam üstünde;
 # çıkış kondansatörleri L1'in V6_S padinin önünde, iki yüzde.
 UX, UY = 21.0, 25.6

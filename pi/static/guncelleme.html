@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zifyr: yazılım güncelleme</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<link rel="manifest" href="/s/panel.webmanifest">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<script type="module" src="/s/surus-tema.js"></script>
+<link rel="stylesheet" href="/s/guncelleme.css">
+</head>
+<body>
+<div class="sayfa">
+  <header><a class="geri" href="/"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 4L7 12L15 20"/></svg>Araç</a></header>
+  <main>
+    <div class="iskelet" id="bekle" role="status" aria-label="Yükleniyor"></div>
+    <section id="icerik" hidden>
+      <h1 id="baslik" tabindex="-1"></h1>
+      <p id="yazi" aria-live="polite"></p>
+      <progress id="oran" max="100" aria-label="Aktarılan" hidden></progress>
+      <p class="hata" id="hata" role="alert" hidden></p>
+      <ul class="hata" id="engel" hidden></ul>
+      <p class="not" id="pil" hidden>Pil bu araçta ölçülmüyor. Kurmadan önce dolu olduğundan emin ol.</p>
+      <button class="ana" id="ana"></button>
+      <button class="ikinci" id="ikinci" hidden></button>
+      <input type="file" id="dosya" accept=".zfr" hidden>
+    </section>
+  </main>
+  <section id="alt" hidden>
+    <h2 id="kartBas">Kart yazılımları</h2>
+    <dl id="kartlar"></dl>
+    <button class="yalin" id="don" hidden></button>
+  </section>
+</div>
+<script type="module" src="/s/guncelleme.js"></script>
+</body>
+</html>

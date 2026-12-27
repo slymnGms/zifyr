@@ -1,0 +1,11 @@
+{
+  "ad": "Remo 8085, kendi lastiğiyle (109,5 mm)",
+  "durum": "Taslak. Dingil satıcı verisi. 296 mm “iz genişliği” yazıyor ama ürün eni 30 cm: dış genişlik kabul edildi, ÖLÇÜLMELİ. Alt yükseklik satıcıda 72 mm (modelde 12 mm): gövde yüksek durur.",
+  "kaynak": "https://www.hobbytime.com.tr/remo-8085-18-olcek-4wd-on-road-rally-master-racer-turuncu-kaportali-fircasiz-motorlu-7.4v-4200mah-li-po-pilli-rc-model-a-19092",
+  "kit": {
+    "name": "Remo 8085",
+    "wheelbase": 32.4,
+    "track": 25.3,
+    "tyre_d": 10.95
+  }
+}

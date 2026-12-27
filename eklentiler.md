@@ -4,11 +4,11 @@
 
 ## Yeri hazır olanlar
 
-Parçayı tak, `pi/config.json` içindeki anahtarı `true` yap. Kart yazılımı yeniden yüklenmez.
+Parçayı tak, `pi/araclar/zifyr.json` içindeki anahtarı `true` yap. Kart yazılımı yeniden yüklenmez.
 
 | Anahtar | Parça | ≈ $ | Ne zaman | Takılana kadar |
 |---|---|---|---|---|
-| `ses` | Hoparlör + amfi modülü | 5 | İlk sürüşlerden sonra, en kolayı | Araç sessiz |
+| `ses` | Hoparlör + amfi modülü | 5 | İlk sürüşlerden sonra, en kolayı | Araç sessiz ([ne eklenir](arac-sesi.md)) |
 | `kapak_algi` | 5 kapak algılayıcısı + mıknatıs | 5 | Gövde bitince | Açık kapağı yazılım görmez |
 | `su` | 2 su pedi + kablo | 3 | Islak zeminden önce | Islak zeminde sürme |
 | `sht40` | 2 sıcaklık/nem sensörü | 8 | Yazın uzun sürüşten önce | Pil ve kart sıcaklığı yine ölçülür |
@@ -19,13 +19,19 @@ Parçayı tak, `pi/config.json` içindeki anahtarı `true` yap. Kart yazılımı
 
 Yüzgeç, hava freni ve şarj kapağı servolarından ilki takılırken arka karta bir kez 6 V besleme eklenir (≈ 5 $). Hepsi birlikte ≈ 53 $.
 
+Yeri, kablosu ve yazılımı hazır üç ek daha var. Takma ve ayar adımları kendi sayfalarında:
+
+- **Kodlu atış (düello):** burundaki IR tabancası her araca özel kodla ateş eder; isabeti ön ve arka kamera camının arkasındaki iki kızılötesi alıcı okur (2 × TSOP38238, ≈ 4 $). Modelde ve kablo listesinde yerleri var, parçalar alınmadı. Takınca karta `zone_f_oyun` ve `zone_r_oyun` yazılımı yüklenir, `"kapisma": {"ir_alici": true}` yapılır. Alıcısız araç hedef kutusuna ateş edebilir, ama vurulduğunu bilmez. Oyun gazı yalnız kısar. Yazılım bilgisayarda sınandı, gerçek donanımda denenmedi ([kurallar ve kutular](kapisma.md)).
+- **Yan kameralar:** iki yan ayna olur (`opsiyon.yan_kamera`, ≈ 73 $, [ayrıntı](dikiz-ayna.md)).
+- **Zemin sensörleri:** masa kenarını ve basamağı görür (`opsiyon.dusme`, ≈ 16 $, [ayrıntı](dusme-algilama.md)).
+
+Başka bir modül için boş yer: katın sağ şeridinde 29 × 84 × 27 mm, 100 g’a kadar ([ölçüler ve besleme](elektrik/kartlar.md)). Hoparlör takılırsa bu yerin ortasını kullanır.
+
 ## Sonraki sürümlere bırakılanlar
 
 Modelde yeri ayrılmadı; istenirse yeniden tasarlanır.
 
-- **IR oyunu:** burunda IR tabancası ve nişan LED’i takılı, ama kodlu atış yazılımı yazılmadı ve araçta IR alıcı yok. Oyun için hedef kutuları (ESP32 + IR alıcı + LED) ve ikinci bir ekran gerekir. Fikirler: süreli devriye, iki araçla takip, ışıklar kapalı gizlilik görevi.
 - **LiDAR:** odanın haritasını çıkarır, park sensörünün göremediği uzaklığı görür.
-- **Yan kameralar:** park ekranında 360° görünüm.
 - **Yan lazer mesafe sensörleri:** yan park sensörleri yeterli olduğu için ertelendi.
 
 ## Vazgeçilenler

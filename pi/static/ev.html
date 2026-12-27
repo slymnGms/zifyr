@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zifyr: ev ve dışarıdan izleme</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<script type="module" src="/s/surus-tema.js"></script>
+<link rel="stylesheet" href="/s/yetki.css">
+<link rel="stylesheet" href="/s/disari.css">
+</head>
+<body>
+<div class="sayfa">
+  <header class="ust"><a class="geri" href="/misafir"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 4L7 12L15 20"/></svg>Misafir</a></header>
+  <main class="govde">
+    <h1>Ev ve dışarıdan izleme</h1>
+    <p>İkisi de kapalı gelir. Yalnız durum gider, araç buradan sürülemez.</p>
+    <p class="hata" id="hata" role="alert" hidden></p>
+    <button class="ikinci" id="yeniden" hidden>Yeniden dene</button>
+    <div class="iskelet" id="bekle" role="status" aria-label="Yükleniyor"></div>
+    <div id="icerik" hidden>
+      <details class="bolum" name="ev"><summary><span>Home Assistant<small id="haDurum" role="status"></small></span></summary>
+        <form class="govde" id="ha" novalidate>
+          <p>Pil, şarj ve nöbet durumu kendi MQTT sunucuna yazılır. Araç Home Assistant’ta kendiliğinden görünür.</p>
+          <label class="alan">Sunucu adresi<input name="adres" placeholder="homeassistant.local" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" inputmode="url"></label>
+          <label class="alan">Kapı<input name="kapi" inputmode="numeric" autocomplete="off" maxlength="5"></label>
+          <label class="alan">Kullanıcı adı<input name="kullanici" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+          <label class="alan">Parola<input name="parola" type="password" autocomplete="off"><small id="haParola"></small></label>
+          <label class="anahtar"><span>Şifreli bağlantı<small>Sunucunda sertifika varsa aç</small></span><input type="checkbox" role="switch" name="tls"></label>
+          <label class="anahtar"><span>Durumu gönder</span><input type="checkbox" role="switch" name="acik"></label>
+          <button class="ana">Kaydet</button>
+          <button class="yalin" type="button" id="haSil">Bağlantıyı ve parolayı sil</button>
+        </form>
+      </details>
+      <details class="bolum" name="ev"><summary><span>Dışarıdan nöbet izleme<small id="dDurum" role="status"></small></span></summary>
+        <section class="govde" id="dKurulu" hidden>
+          <label class="anahtar"><span>Dışarıdan izlenebilsin<small>Kamera kapatılınca fotoğraflar da gitmez</small></span><input type="checkbox" role="switch" id="dAcik"></label>
+          <p id="dAdresK">İzleyecek telefonda tüneli aç, sonra bu adrese git: <b class="tek" id="dAdres"></b></p>
+          <div id="kodK" hidden><p>Erişim kodu bir daha gösterilmez, şimdi not al.</p><output class="tek buyuk" id="kod"></output></div>
+          <button class="ikinci" id="kodYeni"></button>
+          <div><p>Aracın açık anahtarı. Bunu kendi WireGuard sunucuna ekle.</p><output class="tek" id="acikAnahtar"></output></div>
+          <button class="yalin" id="dSil">Tüneli ve anahtarı sil</button>
+        </section>
+        <form class="govde" id="tunel" novalidate>
+          <p>Araç kendi WireGuard sunucuna bağlanır. Evden uzaktayken yalnız nöbet kaydını ve pili görürsün.</p>
+          <label class="alan">Sunucunun açık anahtarı<input name="sunucu" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="44"></label>
+          <label class="alan">Sunucunun internet adresi<input name="uc" placeholder="ev.ornek.com:51820" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" inputmode="url"></label>
+          <label class="alan">Aracın tüneldeki adresi<input name="adres" placeholder="10.9.0.5" autocomplete="off" inputmode="decimal"></label>
+          <label class="alan">Telefonun tüneldeki adresi<input name="izin" placeholder="10.9.0.2" autocomplete="off" inputmode="decimal"></label>
+          <label class="onay"><input type="checkbox" name="onay"><span>Nöbet fotoğraflarının evin dışından görülebileceğini biliyorum</span></label>
+          <button class="ana">Tüneli kur</button>
+        </form>
+      </details>
+    </div>
+  </main>
+</div>
+<dialog id="sor"><h2 id="sorBas"></h2><p id="sorYazi"></p><div class="ikili"><button class="ikinci" id="sorYok">Vazgeç</button><button class="ikinci sil" id="sorVar"></button></div></dialog>
+<script type="module" src="/s/ev.js"></script>
+</body>
+</html>

@@ -21,6 +21,7 @@ inline float breath01(uint32_t now, uint32_t period_ms) {
 // Şarj portu ışık halkası (8 piksel, kartta üretilir): beyaz kapak açık · mavi bağlandı · yeşil nabız şarj ediyor ·
 // sabit yeşil doldu · amber hata. px: 3 × RING_PX bayt.
 inline void renderRing(uint8_t st, uint32_t now, uint8_t* px) {
+  // Her durumun biçimi de ayrıdır, renk seçilmese de okunur: yarım halka, aralıklı, nefes, tam sabit, yanıp sönen (1 Hz)
   uint8_t r = 0, g = 0, b = 0;
   float k = 1.0f;
   switch (st) {
@@ -28,10 +29,13 @@ inline void renderRing(uint8_t st, uint32_t now, uint8_t* px) {
     case CR_CONNECTED: r = 0; g = 70; b = 255; break;
     case CR_CHARGING: r = 0; g = 220; b = 60; k = 0.15f + 0.85f * breath01(now, 2000); break;
     case CR_FULL: r = 0; g = 200; b = 50; break;
-    case CR_FAULT: r = 255; g = 110; b = 0; break;
+    case CR_FAULT: r = 255; g = 110; b = 0; k = now % 1000 < 500 ? 1.0f : 0.0f; break;
     default: break;
   }
-  for (int i = 0; i < RING_PX; i++) setPx(px, i, (uint8_t)(r * k), (uint8_t)(g * k), (uint8_t)(b * k));
+  for (int i = 0; i < RING_PX; i++) {
+    bool on = st == CR_DOOR ? i < RING_PX / 2 : st == CR_CONNECTED ? i % 2 == 0 : true;
+    setPx(px, i, on ? (uint8_t)(r * k) : 0, on ? (uint8_t)(g * k) : 0, on ? (uint8_t)(b * k) : 0);
+  }
 }
 
 // px: bölge içi sırada 3 × zonePixels bayt

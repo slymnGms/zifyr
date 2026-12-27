@@ -1,0 +1,11 @@
+{
+ "kart_sha256": "b680715604b22a3b23cc2c450d98ab216ca0d9adef4272c16f33c398edb48c69",
+ "kural_sha256": "8e9df112e4dd8d2d2a1757809c376dc48c9eb81a5320f035aa545c553fe0632f",
+ "kicad": "10.0.9",
+ "hata": 0,
+ "baglanmamis": 0,
+ "uyari": {
+  "silk_edge_clearance": 1
+ },
+ "hatalar": []
+}

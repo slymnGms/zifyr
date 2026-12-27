@@ -1,8 +1,10 @@
 """Ic iskelet (7_Iskelet, 3. tur): govdenin altindaki uzay kafes = M-ISKELET. Sasiye DORT govde diregiyle (4 x M3) baglanir;
 elektronik kati alttan asilidir, butun moduller ve sabit paneller iskeletteki pirinc insertli kulaklara vidalanir.
 
-  boyuna kirisler : 2 x O6 / O4 mm karbon boru (|x| = 7.9), dugumlerde PETG kovanlara epoksiyle yapisik
-  enine dugumler  : T0 burun koprusu (+ burun besigi: teshis paneli kollari, on modul ayaklari), T1, T2 omurga, T3
+  boyuna kirisler : her yanda UC duz O6 / O4 mm karbon boru (|x| = 7.9): on, orta, arka. Kirilma T1 ve T2'nin icinde (3,4 ve 7,2 derece);
+                    tek parca boru bukulmedigi icin kovanlardan gecemezdi. Boru uclari dugum kovanlarina epoksiyle yapisik
+  enine dugumler  : ayri baskilar: T0 burun koprusu (+ burun besigi: teshis paneli kollari, on modul ayaklari), T1, T2 omurga, T3, K kuyruk ayaklari.
+                    Kovanlar kapali (boru eksenel girer); cember, mentese ve kulaklar alti acik eyerle boruya USTTEN oturur (yol_payi.py acar)
   cemberler       : her yanda iki B-cemberi + esik kirisi (alt taban ve yan modul kulaklari)
   kulaklar        : frame_kulak_<hedef>: her modul / panel tutucusu icin insertli gobek + en yakin kirise kol.
                     Noktalar parcalarin kendi modullerinden (anchors.json -> <modul>.baglanti.tutucular) okunur.
@@ -21,13 +23,13 @@ import moduller
 import ortak as o
 import tutucu as tt
 from demet import Engel, soket
-from iskelet_olcu import XL, TR, LON, S_T0, S_T1, S_T2, S_T3, HOOPS, SILL_S, SILL_Z, ZF, KUY, KUY_V, ZB0, lon_z
+from fiziki_olcu import ESTOP_VIDA
+from iskelet_olcu import XL, TABLA_Z, TR, LON, S_T0, S_T1, S_T2, S_T3, HOOPS, SILL_S, SILL_Z, ZF, KUY, KUY_V, ZB0, lon_z
 from ortak import G, Q
 
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
-SILL_M = (21.4, 25.0, 28.6, 32.2, 35.2)          # alt taban gomme somunlari (s)
+SILL_M = (21.4, 22.9, 28.6, 33.7, 35.2)          # gomme somunlar (s): 1, 3, 5 alt panel; 2 ve 4 kaldirma tutamagi
 KX, KW, KZ0, KZ1 = 7.75, 1.1, 9.0, 9.95
-PANEL = dict(s=(7.8, 9.75), hw=3.0, z=(9.52, 10.16))            # teshis paneli = burun paneli karti (60 x 22 mm)
 ISI = (('pi5', 0.85, 22.5, 8.6, 7.0, 12.0), ('esc', -1.0, 33.0, 3.6, 6.0, 20.0), ('motor', 3.5, 38.5, 3.2, 15.0, 40.0),
        ('ZONE_F', 0.0, 7.6, 4.3, 2.5, 4.5), ('ZONE_M', 3.3, 26.4, 9.05, 4.5, 8.0), ('ZONE_R', 1.0, 48.9, 6.7, 4.5, 9.0),
        ('guc_karti', 4.7, 32.0, 7.5, 3.0, 5.0), ('sarj_portu', 0.5, 51.5, 9.8, 0.5, 2.0),
@@ -64,6 +66,8 @@ def build(coll):
                 ISTEK.setdefault(t['karsi'], []).append(t)
     for i, (x, s, z) in enumerate(tt.HAVA_VIDA):
         ISTEK.setdefault('frame_nodes', []).append(dict(id='v_hava_%d' % (i + 1), tur='vida', nokta=[x, s, z], eksen=[0, 0, -1], olcu='M3x8'))
+    for i, (x, s, z) in enumerate(ESTOP_VIDA):                                        # acil durdurma braketi (ekler.py)
+        ISTEK.setdefault('frame_nodes_T2', []).append(dict(id='v_estop_%d' % (i + 1), tur='vida', nokta=[x, s, z], eksen=[0, 0, -1], olcu='M3x8'))
     ANA_G = []                                  # kok aramasi icin ana kafes nesneleri
 
     def tq(t):
@@ -85,56 +89,93 @@ def build(coll):
         return hp.x if hp else sg * 30.0
 
     # ---------------- boyuna kirisler (karbon boru) ----------------
-    g = G("frame_tubes", coll)
-    for sg in (1, -1):
-        for (s0, z0), (s1, z1) in zip(LON, LON[1:]):
-            g.rod(Q(sg * XL, s0, z0), Q(sg * XL, s1, z1), TR, 'carbon', seg=14)
-            g.rod(Q(sg * XL, s0 + .02, z0), Q(sg * XL, s0 - .02, z0), TR - .1, 'chip', seg=10)
-    ANA_G.append(g.done())
+    A['borular'] = []
+    for ad, (s0, z0), (s1, z1) in zip(('frame_tubes_on', 'frame_tubes', 'frame_tubes_arka'), LON, LON[1:]):
+        g = G(ad, coll)
+        for sg in (1, -1):
+            a_, b_ = Q(sg * XL, s0, z0), Q(sg * XL, s1, z1)
+            u_ = (b_ - a_).normalized()
+            a_, b_ = a_ + u_ * (.05 if s0 > LON[0][0] else 0), b_ - u_ * (.05 if s1 < LON[-1][0] else 0)      # kirilmada iki boru arasinda 1 mm
+            g.rod(a_, b_, TR, 'carbon', seg=14)
+            if s0 == LON[0][0]:
+                g.rod(a_ + u_ * .02, a_ - u_ * .02, TR - .1, 'chip', seg=10)
+        A['borular'].append(dict(ad=ad, a=[XL, s0, z0], b=[XL, s1, z1], boy_mm=round((b_ - a_).length * 10, 1)))
+        ANA_G.append(g.done())
+
+    def eyer(g, sg, s, L=1.0, dis=.5, ic=.5, ust=.42, alt=.3):
+        """Boruyu saran blok (cm, boru ekseninden): kapali kovan ya da eyer; boru yatagini yol_payi.py keser."""
+        a, b = Q(sg * XL, s - L / 2, lon_z(s - L / 2)), Q(sg * XL, s + L / 2, lon_z(s + L / 2))
+        g.bar(a + X * sg * (dis - ic) / 2 + Z * (ust - alt) / 2, b + X * sg * (dis - ic) / 2 + Z * (ust - alt) / 2, dis + ic, ust + alt, F)
+
+    def eyer_olcu(s):
+        """Kabuk ve davlumbaz paylarina gore: on tekerin yaninda dista 0,8 mm, kaput dudaginin altinda ustte 0,6 mm cidar kalir."""
+        return dict(dis=.38 if s < 20 else .5, ic=.42 if s < 20 else .5, ust=.36 if 17.4 < s < 22 else .42)
 
     # ---------------- enine dugumler ----------------
-    g = G("frame_nodes", coll)
+    # Kovan olculeri tools/dayanim.py'den: eski kovan 15 mm boyunda, yanlarda 0,4 mm cidarliydi; T2 kirilmasi X0'in kuvvetini tasimiyordu.
+    g = G("frame_nodes", coll)                                                        # T1
 
-    def sleeve(s, L=1.5, w=.68):
+    def kovan(s0, s1, **ol):
+        """s0-s1 arasi kapali kovan; kirilma icerideyse iki dilim."""
         for sg in (1, -1):
-            a, b = Q(sg * XL, s - L / 2, lon_z(s - L / 2)), Q(sg * XL, s + L / 2, lon_z(s + L / 2))
-            g.bar(a - Z * .08, b - Z * .08, w, .74, F)
-            g.cyl(Q(sg * XL, s, lon_z(s) + .33), .14, .06, 'steel', seg=8)            # kovan sikma vidasi (M2.5)
+            nk = [s0] + [q[0] for q in LON if s0 < q[0] < s1] + [s1]
+            for a_, b_ in zip(nk, nk[1:]):
+                eyer(g, sg, (a_ + b_) / 2, b_ - a_ + (.06 if len(nk) > 2 else 0), **ol)
 
-    def beam(s, z, w=1.0, h=.56, hw=XL - .3):
+    def beam(s, z, w=1.0, h=.56, hw=XL - .3, derin=0):
         g.box(Q(0, s, z), (2 * hw, w, h), F)
-    sleeve(S_T1)
-    beam(S_T1, 10.3)
+        if derin:                                                                       # ters donme yuku cemberden kirise, kiristen direge gider (tools/dayanim.py)
+            g.box(Q(0, s, z - h / 2 - derin / 2 + .02), (12.0, w * .8, derin + .04), F)              # x +-6: kanal kapagi (x 7.2) ve hava modulu perdesi disinda
+    kovan(15.65, 17.1, dis=.36, ic=.42, ust=.45, alt=.5)                              # ondeki 15,65: davlumbaz ustten inerken buradan gecer; ic yanda hava modulunun perdesi var
+    kovan(17.05, 18.3, dis=.36, ic=.5, ust=.36, alt=.5)                               # orta boru T1'e 18 mm girer (6 mm iken moment tasimazdi); kaput dudaginin altinda ust alcak
+    beam(S_T1, 10.3, derin=.8)
     POST = []
     for sg in (1, -1):
         px, ps = sg * abs(o.POSTS[0][0]), o.POSTS[0][1]
-        g.bar(Q(px, S_T1 - .4, 10.5), Q(px, ps - .55, 10.5), 1.1, .5, F)             # direge uzanan kulak
+        g.bar(Q(px, S_T1 - .4, 10.5), Q(px, ps - .65, 10.5), 1.3, .5, F)             # direge uzanan kulak
+        g.bar(Q(px, S_T1 - .4, 9.95), Q(px, ps + .62, 9.95), .9, .7, F)             # kulagin altinda kaburga: direge 1 mm kala biter
+        g.box(Q(sg * 3.445, o.DECK_FRONT[0] - .12, 8.62), (1.21, .16, 3.36), F)       # on perdenin sabit dili (z 6,95-10,3): perde ustten inerken kulaga takilmasin
         POST.append((0 if sg > 0 else 1, Q(px, ps, 10.25), .5))
-    sleeve(S_T2)
+    for x_, s_ in tt.KAT_ASKI_ON:                                                       # kat yarimadasinin on askilari
+        g.box(Q(x_, (S_T1 + .2 + s_ + .4) / 2, 9.95), (.9, s_ + .2 - S_T1, 1.1), F)
+        g.box(Q(x_, s_, (tt.KAT_Z + 9.5) / 2), (.9, .8, 9.5 - tt.KAT_Z), F)
+    gomme(g, 'frame_nodes')
+    ANA_G.append(g.done())
+    g = G("frame_nodes_T2", coll)
+    kovan(32.35, 35.2, dis=.75, ic=.75, ust=.44, alt=.72)
     beam(S_T2, lon_z(S_T2) - .02, w=1.0, h=.6)
-    sleeve(S_T3)
+    gomme(g, 'frame_nodes_T2')
+    ANA_G.append(g.done())
+    g = G("frame_nodes_T3", coll)
+    kovan(43.1, 45.5, dis=.55, ic=.6, ust=.5, alt=.5)
     z3 = lon_z(S_T3) + .17
-    beam(S_T3, z3, w=1.0, h=.5)
+    beam(S_T3, z3, w=1.0, h=.5, derin=.8)
     for sg in (1, -1):
         px, ps = sg * abs(o.POSTS[2][0]), o.POSTS[2][1]
         POST.append((2 if sg > 0 else 3, Q(px, ps, z3 - .25), .5))
-    for sg in (1, -1):                                                                # arka uc tapalari
-        g.cyl(Q(sg * XL, LON[-1][0] + .06, LON[-1][1]), TR + .04, .2, F, d=(0, 1, -.07), seg=12)
-    sleeve(S_T0, 1.1, .68)
+    gomme(g, 'frame_nodes_T3')
+    ANA_G.append(g.done())
+    g = G("frame_nodes_T0", coll)
+    kovan(8.9, 10.4, dis=.38, ic=.6, ust=.5, alt=.5)
     zb = ZB0
     g.box(Q(0, S_T0, zb), (10.4, .5, .5), F)
     for sg in (1, -1):
         g.bar(Q(sg * 5.1, S_T0, zb), Q(sg * (XL - .4), S_T0, lon_z(S_T0)), .5, .5, F)
+    gomme(g, 'frame_nodes_T0')
+    ANA_G.append(g.done())
+    g = G("frame_nodes_K", coll)
+    kovan(46.2, LON[-1][0], dis=.5, ic=.5, ust=.5, alt=.5)
     for sg in (1, -1):                                                                # kuyruk ayaklari (alt taban + arka modul + tampon kulaklari)
+        g.cyl(Q(sg * XL, LON[-1][0] + .1, LON[-1][1]), .46, .24, F, d=(0, 1, -.07), seg=12)                # kovanin kapali ucu
         g.bar(Q(sg * XL, LON[-1][0] - .1, LON[-1][1] - .06), Q(sg * KUY[0], KUY[1] - .67, 10.3), .45, .4, F)
-        g.rod(Q(sg * KUY[0], KUY[1] - .67, 10.45), Q(sg * KUY[0], KUY[1] - .67, 2.75), .22, F, seg=8)
+        g.rod(Q(sg * KUY[0], KUY[1] - .67, 10.45), Q(sg * KUY[0], KUY[1] - .67, 2.75), .30, F, seg=10)
         g.bar(Q(sg * KUY[0], KUY[1] - .67, 2.75), Q(sg * (KUY[0] + .7), KUY_V, 2.75), .6, .5, F)
         g.cyl(Q(sg * (KUY[0] + .7), KUY_V, 2.75), .32, .5, F, seg=12)
         g.cyl(Q(sg * (KUY[0] + .7), KUY_V, 2.66), .21, .3, 'brass', seg=10)
-    gomme(g, 'frame_nodes')
+    gomme(g, 'frame_nodes_K')
     ANA_G.append(g.done())
     for i, p, t in POST:                                                              # 4 govde diregi: iskelet -> sasi (arac ustunde, ustten)
-        tt.bagla(coll, 'v_iskelet_%d' % (i + 1), 'frame_nodes', 'body_post_%d' % i, p, -Z, 'M3x10', 'arac', t=t)
+        tt.bagla(coll, 'v_iskelet_%d' % (i + 1), 'frame_nodes' if i < 2 else 'frame_nodes_T3', 'body_post_%d' % i, p, -Z, 'M3x10', 'arac', t=t)
 
     # ---------------- B-cemberleri + esik kirisleri ----------------
     g = G("frame_hoops", coll)
@@ -147,15 +188,18 @@ def build(coll):
             for z_ in (9.2, 7.6, 6.0, 4.4, SILL_Z + .3):
                 pts.append(Vector((wall(hs, z_, sg) - sg * (1.10 if z_ > 4 else 1.50), 0, z_)))
             pts[2].x = sg * min(abs(pts[2].x), abs(pts[3].x) - .1)
-            for a, b in zip(pts, pts[1:]):
+            for i_, (a, b) in enumerate(zip(pts, pts[1:])):
                 g.bar(Q(a.x, hs, a.z), Q(b.x, hs, b.z), .7, .5, F)
+                if i_ < 2:                                       # tavan kolu iceri dogru 8,5 mm derin: ters donmede en zorlanan yer (tools/dayanim.py)
+                    g.bar(Q(a.x, hs, a.z - .37), Q(b.x, hs, b.z - .37), .7, .35, F)
             sill[(sg, hs)] = pts[-1].x
-            a_, b_ = Q(sg * XL, hs - .45, lon_z(hs - .45)), Q(sg * XL, hs + .45, lon_z(hs + .45))
-            g.rod(a_, b_, TR + .13, F, seg=14)                                        # cemberin boruya gecen kovani
+            eyer(g, sg, hs, 1.1 if hs > 21 else .86, dis=.5 if hs > 21 else .38, ic=.5, ust=.42 if hs > 21 else .40)         # cemberin boruya ustten oturan eyeri
         xs0 = sg * min(abs(sill[(sg, HOOPS[0])]), abs(sill[(sg, HOOPS[1])]),
                        *[abs(wall(s_, SILL_Z, sg)) - 1.72 for s_ in (SILL_S[0], 25.0, 29.5, 34.0, SILL_S[1])])
         g.bar(Q(xs0, SILL_S[0], SILL_Z), Q(xs0, SILL_S[1], SILL_Z), .7, .5, F)
         sill[sg] = xs0
+        for hs in HOOPS:                                        # cember ayagi esige gomulur (arada 1 mm bosluk kaliyordu: iki ayri parca basilirdi)
+            g.bar(Q(sill[(sg, hs)], hs, SILL_Z + .55), Q(xs0, hs, SILL_Z), .7, .5, F)
         for s_ in SILL_M:                                   # alt taban icin M3 gomme somun
             g.cyl(Q(xs0, s_, SILL_Z - .2), .23, .12, 'brass', seg=10)
     ANA_G.append(g.done())
@@ -168,23 +212,29 @@ def build(coll):
         for xo in (4.95, 5.7, 6.45):                                                   # uc yanak: aralarinda iki dil kanali
             sv = o.s_of(pv)
             g.poly([Vector((sg * xo, pv.y + dy, z_)) for dy, z_ in ((-1.3, ceil(sg * xo, sv - 1.3) - .42), (0, ceil(sg * xo, sv) - .42),
-                                                                    (1.3, ceil(sg * xo, sv + 1.3) - .42), (.5, lon_z(S_T2) + .28), (-.5, lon_z(S_T2) + .28))], X, -.07, .07, F)
+                                                                    (1.3, ceil(sg * xo, sv + 1.3) - .42), (.5, lon_z(S_T2) + .2), (-.5, lon_z(S_T2) + .2))], X, -.07, .07, F)
         for a_ in (-38, 38):                                                          # kanal makaralari (O3 mm celik pim)
             p_ = arc_pts(pv, RV, a_, a_, 0, n=1)[0]
             g.rod(Vector((sg * 4.95, p_.y, p_.z - .22)), Vector((sg * 6.45, p_.y, p_.z - .22)), .07, 'steel', seg=8)
+    ANA_G.append(g.done())
+    g = G("frame_hinges_T1", coll)
     pn, _d = o.lid_axis('hood_nose')
     RN = 1.2
     for sg in (1, -1):
         for xo in (5.1, 5.6):
             sn = o.s_of(pn)
-            g.poly([Vector((sg * xo, pn.y + dy, z_)) for dy, z_ in ((-.2, ceil(sg * xo, sn - .2) - .42), (1.2, ceil(sg * xo, sn + 1.2) - .42), (.9, 10.78), (.1, 10.78))],
+            g.poly([Vector((sg * xo, pn.y + dy, z_)) for dy, z_ in ((-.2, ceil(sg * xo, sn - .2) - .42), (1.2, ceil(sg * xo, sn + 1.2) - .42), (.9, 10.5), (.1, 10.5))],
                    X, -.07, .07, F)
     # servis kapaklari icin miknatis yataklari (boyuna kirislerin ustunde, kapagin ic yuzune bakar)
+    ANA_G.append(g.done())
+    g = G("frame_dayama", coll)                                                       # her biri boruya ustten oturan ayri kucuk baski
     for sg in (1, -1):
         for s_ in (18.8, 30.1, 37.0, 42.5):                                         # pil agzinda (s 20-28) miknatis yok
             xm = XL - .95
             zt = min(ceil(sg * xm, s_) - .36, lon_z(s_) + 1.2)
-            g.bar(Q(sg * (XL - .25), s_, lon_z(s_) + .2), Q(sg * xm, s_, zt - .1), .5, .3, F)
+            sk = {18.8: 18.95, 30.1: 29.5, 42.5: 42.1}.get(s_, s_)                      # eyer komsu eyerlerin (nose, kat, haunch, yuzgec) arasina kaydirildi; miknatis yerinde
+            g.bar(Q(sg * (XL - .25), sk, lon_z(sk) + .2), Q(sg * xm, s_, zt - .1), .5, .3, F)
+            eyer(g, sg, sk, .7, **eyer_olcu(sk))
             g.cyl(Q(sg * xm, s_, zt), .25, .14, 'magnet', seg=12)
     ANA_G.append(g.done())
     # yay diller: kapakla birlikte doner (rig bunlari kapak eklemine baglar)
@@ -206,46 +256,25 @@ def build(coll):
         g.bar(arc_pts(pn, RN, -55, -55, sg * 5.35, 1)[0], Vector((sg * 5.35, pn.y - 1.5, ceil(sg * 5.35, o.s_of(pn) - 1.5) - .135)), .3, .22, 'steel')
     g.done()
 
-    # ---------------- burun besigi: T0'dan inen iki ayak (on modul alttan vidalanir) + teshis paneli kollari ----------------
+    # ---------------- burun besigi: T0'dan inen iki ayak (on modul alttan vidalanir) ----------------
     g = G("frame_nose_cradle", coll)
-    zt = ZF['z'] - .16 - .34                                                          # on tasiyici tablasinin ust yuzu
+    zt = TABLA_Z                                                                      # on tasiyici tablasinin ust yuzu
     for sg in (1, -1):
         g.bar(Q(sg * 4.45, 9.3, zt + .5), Q(sg * 4.45, 9.3, zb - .2), .4, .4, F)
         g.bar(Q(sg * 4.45, 9.3, zb - .3), Q(sg * 5.0, S_T0 + .1, zb + .05), .4, .4, F)
-    (ps0, ps1), (pz0, pz1) = PANEL['s'], PANEL['z']
-    for sg in (1, -1):
-        g.bar(Q(sg * 2.7, ps0 + .1, pz0 - .34), Q(sg * 2.7, ps1 - .1, pz1 - .34), .5, .28, F)
     gomme(g, 'frame_nose_cradle')
     ANA_G.append(g.done())
 
-    # ---------------- burun paneli (M-BURUN): kart (60 x 22 mm), iki kola ustten 2 x M2.5 ----------------
-    tilt = math.atan2(pz1 - pz0, ps1 - ps0)
-    Mp = Matrix.Translation(Q(0, (ps0 + ps1) / 2, (pz0 + pz1) / 2)) @ Matrix.Rotation(tilt, 4, 'X')
-    g = G("nose_panel", coll, Mp)
-    L_ = math.hypot(ps1 - ps0, pz1 - pz0)
-    g.box((0, 0, -.08), (2 * PANEL['hw'], L_, .16), 'pcb_black')
-    g.box((-.95, .05, .1), (3.8, 1.2, .2), 'pcb_blue')                                # 0.91" OLED modulu
-    g.box((-.75, .05, .26), (2.3, .75, .12), 'screen')
-    g.cyl((1.75, 0, .22), .62, .44, 'alu', seg=20)                                    # ana anahtar: isikli basmali dugme
-    g.cyl((1.75, 0, .47), .46, .1, 'led_green', seg=20)
-    g.box((2.55, -.55, .16), (.75, .7, .32), 'silver')                                # USB-C teshis portu
-    g.box((-.95, -.85, .02), (1.6, .22, .04), 'label_w')
-    g.done()
-    for i, sg in enumerate((1, -1)):
-        tt.bagla(coll, 'v_burun_%d' % (i + 1), 'nose_panel', 'frame_nose_cradle', Mp @ Vector((sg * 2.7, .75, 0)), -(Mp.to_3x3() @ Z), 'M2.5x6', 'tezgah', t=.16)
-    g = G("nose_panel_port", coll)                                                    # kartin altinda, asagi bakan X9 basligi (Nano-Fit 1x8)
-    soket(g, 'NP_X9', 'nf8', Q(0, 8.55, 9.2 + .32), -Z, Y)
-    g.done()
-    moduller.tutucu('l_burun_port', 'yapistirma', 'nose_panel_port', 'nose_panel', (0, 8.55, 9.6), (0, 0, 1), 'lehim (kart ustu baslik)', 'tezgah')
-    A['nose_panel'] = dict(s=PANEL['s'], z=PANEL['z'], hw=PANEL['hw'], tilt_deg=round(math.degrees(tilt), 1))
+    # burun paneli: tasiyici.burun_paneli (ZONE_F'nin ustune oturur)
 
     # ---------------- kablo kanali: sol boyuna kirisin yaninda uc parca U profil + gecme kapak ----------------
     KM = 'plastic2'
     gk_ = G("kanal_govde", coll)
     gl_ = G("kanal_kapak", coll)
     KANALLAR = []
-    KANAL_CENTIK = ((21.95, 22.85), (32.2, 33.55))                                   # ANA KART direkleri (x 7.3) ve v_ana_6'nin alttan inen basi (x 7.1, s 32.6)
-    ASKI_BOS = (S_T1, S_T2, S_T3, HOOPS[0], 16.7, 18.2, 20.6, 28.95, 30.6, 31.9, 35.9, 38.5, 40.6, 41.3, 42.6, 45.2)      # kovan / kulak kollarinin s yerleri
+    KANAL_CENTIK = ((21.95, 22.85), (32.2, 34.95))                                   # ANA KART direkleri (x 7.3), v_ana_6'nin alttan inen basi (x 7.1, s 32.6) ve ANA_X2: gercek govdesi 16,15 mm, sol yani x 7,36 (kart alttan gelir), fisi s 34,75'e kadar
+    ASKI_BOS = ((8.9, 10.4), (15.65, 18.3), (32.35, 35.2), (43.1, 45.5), (19.5, 20.4), (35.35, 36.45), (30.0, 31.2), (28.55, 29.85), (31.4, 32.35),
+                (18.5, 19.3), (20.3, 20.9), (36.65, 37.35), (38.1, 38.9), (40.3, 41.7), (41.75, 42.45), (42.5, 43.1))      # kovan / eyer / kulak kollarinin s araliklari
     for ad, kd in tt.KANAL.items():
         (x0, x1), (z0, z1), (s0, s1) = kd['x'], kd['z'], kd['s']
         xm, zm, sm, L, W, H = (x0 + x1) / 2, (z0 + z1) / 2, (s0 + s1) / 2, s1 - s0, x1 - x0, z1 - z0
@@ -260,7 +289,7 @@ def build(coll):
         gk_.box(Q(8.14, sm, z1 - .13), (.12, L, .06), KM)                                # kapagin oturdugu ray (dis duvarda)
         for k_ in range(3):                                                            # aski: boruya klips
             o_ = s0 + L * (k_ + .5) / 3
-            s_ = max((o_ + d_ * .1 for d_ in range(int(-L * 1.5), int(L * 1.5) + 1)), key=lambda q: min(1.2, min(abs(q - b_) for b_ in ASKI_BOS)) - .03 * abs(q - o_))      # kovan ve kulaklardan en uzak yer
+            s_ = max((o_ + d_ * .1 for d_ in range(int(-L * 1.5), int(L * 1.5) + 1)), key=lambda q: min(1.2, min(max(b_[0] - q, q - b_[1]) for b_ in ASKI_BOS)) - .03 * abs(q - o_))      # kovan ve kulaklardan en uzak yer
             zt_ = lon_z(s_) - TR + .03
             gk_.box(Q(x1 - .03, s_, (z1 + zt_) / 2 - .05), (.10, .4, zt_ - z1 + .5), F)             # dis duvardan boruya yukselen aski
             gk_.box(Q(XL + .02, s_, zt_ - .08), (.68, .4, .16), F)
@@ -279,66 +308,117 @@ def build(coll):
     kafes = BVHTree.FromPolygons(vs, fs)
     ANA_BV = {ob.name: BVHTree.FromPolygons([ob.matrix_world @ v.co for v in ob.data.vertices], [tuple(p.vertices) for p in ob.data.polygons]) for ob in ANA_G}
     NK = len(ISTEK)
+    ek = {'frame_nodes': 'T1', 'frame_nodes_T0': 'T0', 'frame_nose_cradle': 'T0', 'frame_nodes_T2': 'T2', 'frame_hinges': 'T2', 'frame_hinges_T1': 'T1',
+          'frame_nodes_T3': 'T3', 'frame_nodes_K': 'K', 'frame_hoops': 'C'}                       # ev sahibi -> kulak nesnesinin eki; boruya oturan: 'B'
+    DUGUM = [n_ for n_ in ANA_BV if n_.startswith('frame_nodes')]
+
+    def ev_kok(c, kaf=None):
+        """Kulak merkezine en yakin kafes noktasi ve sahibi. Borunun 6 mm yaninda dugum kovani varsa boruya eyer degil, kovana kol."""
+        en = min(((ANA_BV[n_].find_nearest(c), n_) for n_ in ANA_BV), key=lambda q: q[0][3])
+        kok, n_ = en[0][0], en[1]
+        if n_.startswith('frame_tubes'):
+            q = min(((ANA_BV[d_].find_nearest(kok), d_) for d_ in DUGUM), key=lambda q: q[0][3])
+            if q[0][3] < .6:
+                sgx = 1 if kok.x > 0 else -1
+                u_ = 1 if q[0][0].y > kok.y else -1
+                kok, n_ = Vector((sgx * (abs(q[0][0].x) if abs(c.x) < XL else XL + .35), q[0][0].y + u_ * .3, q[0][0].z)), q[1]
+        return kok, n_
+
+    def kulak_ciz(g, t):
+        """Bir tutucunun kulagini g'ye cizer; doner: (ev sahibi nesne, kok)."""
+        p, e = tq(t)
+        cap = t['olcu'].split('x')[0] if t['tur'] == 'vida' else 'M3'
+        L = .6
+        if t['id'].startswith('v_kat_') and abs(p.x) < 10.6:                     # kat orta askilari: boyuna kiristen disa, sonra asagi (kanalin ustunden)
+            sgx = 1 if p.x > 0 else -1
+            xd = sgx * tt.KAT_ASKI_DIREK                                          # direk vidadan iceride: disindan yan kameranin serit kablosu duz gecer (yan_kamera.py)
+            top = Vector((xd, p.y, lon_z(o.s_of(p)) - .52))                       # X0'in takma kuvvetinin cogu bu iki kola gelir (tools/dayanim.py): 8 x 8 mm
+            kok = Vector((sgx * XL, p.y, top.z))
+            g.bar(kok, top + X * sgx * .35, .8, .8, F)
+            zd = p.z + 1.65                                                       # dirsek: alttaki direkten icteki direge
+            on = Vector((0, -.1, 0))                                              # direkler 7 x 9 mm: dirsegin egmesini karsilar; fazla 2 mm one dogru (arkada guc braketi)
+            g.bar(top + on, Vector((xd, p.y, zd - .4)) + on, .7, .9, F)
+            g.bar(Vector((xd - sgx * .35, p.y, zd)) + on, Vector((p.x + sgx * .35, p.y, zd)) + on, .9, .8, F)
+            g.bar(Vector((p.x, p.y, zd + .4)) + on, p + e * L + on, .7, .9, F)
+            eyer(g, sgx, o.s_of(p), 1.2, dis=.5, ic=.5, ust=.42, alt=.9)
+            tt.kulak(g, p, e, None, olcu=cap, L=L, mat=F)
+            return 'frame_tubes', kok
+        if t['tur'] == 'pim' and abs(e.x) > .9:                                  # yatay pim gobegi borunun ustunden gecmesin
+            L = max(.3, min(L, abs(p.x) - XL - TR - .05))
+        c = p + e * (L / 2)
+        kok, ev = ev_kok(c)
+        boru = ev.startswith('frame_tubes')
+        if t['tur'] == 'pim' and abs(e.x) > .9 and abs(kok.x) < XL + TR + .05 and abs(p.x) < XL + 1.5:      # kol borunun ustune degil dis yanina iner
+            kok = Vector(((1 if p.x > 0 else -1) * (XL + TR + .2), p.y, lon_z(o.s_of(p))))
+        elif (kok - c).length > .3 and not boru:
+            kok = kok + (kok - c).normalized() * .08                             # kol ucu kafese gomulur (yuzeyde biterse kopuk iki parca)
+        if t['id'].startswith('v_kanat_'):
+            # yuzgec vidasinin gobegi: kol tekerin onunden gecer. Tekerin ustunde (|x| > 10,9) 8 x 4,4 mm (tam sikismada lastige 2 mm: teker_pay.py), ustu panelin ic yuzunun altinda.
+            # Icte 8 x 9 mm, |x| 10,6'da biter (lastigin ic yanagi): davlumbazin ic duvari (x 9,8) ustu acik yarigiyla bu kesitin uzerinden kayar (govde.py KANAT_YARIK)
+            sg, y_ = (1 if p.x > 0 else -1), p.y - .15
+            ust = p.z - .13
+            tt.kulak(g, p, e, None, olcu=cap, L=min(L, .52), mat=F, r=.38)
+            g.box(Vector((sg * (abs(p.x) + 10.5) / 2, y_, ust - .22)), (abs(p.x) - 10.5, .8, .44), F)
+            g.box(Vector((sg * 9.8, y_, ust - .45)), (1.6, .8, .9), F)
+            g.bar(Vector((sg * 9.35, y_, ust - .45)), Vector((sg * 8.0, max(kok.y, y_) + .25, ust - .45)), .8, .9, F)
+        elif t['tur'] == 'pim':
+            g.cyl(p + e * (L / 2), .32, L, F, d=e, seg=12)
+            tt.pim(g, p, -e)
+            if (kok - c).length > .05:
+                g.bar(c, kok, .5, .4, F)
+        else:
+            tt.kulak(g, p, e, kok, olcu=cap, L=L, mat=F)
+        if boru:                                                                  # yuzeye degmek yetmez: eyerle sarar
+            eyer(g, 1 if kok.x > 0 else -1, o.s_of(kok), .8, **eyer_olcu(o.s_of(kok)))
+        if (kok - c).length > 4.0:
+            print("ISKELET kulak %s: kol %.1f cm (uzun)" % (t['id'], (kok - c).length))
+        return ev, kok
+
     for ad0 in sorted(ISTEK):
         ad = ad0 if ad0.startswith('frame_kulak_') else 'frame_kulak_' + ad0[6:]      # ana kafes parcasina istenen kulak: ayri dugum (ad cakismasin)
-        g = G(ad, coll)
-        kok = None
+        grup = {}                                                                     # ek -> [(tutucu, ev, kok)]: her kulak nesnesi tek baskinin parcasidir
         for t in ISTEK[ad0]:
             p, e = tq(t)
-            cap = t['olcu'].split('x')[0] if t['tur'] == 'vida' else 'M3'
-            L = .6
-            if t['id'].startswith('v_kat_') and abs(p.x) < 10.6:                     # kat orta askilari: boyuna kiristen disa, sonra asagi (kanalin ustunden)
-                sgx = 1 if p.x > 0 else -1
-                top = Vector((p.x, p.y, lon_z(o.s_of(p)) - .1))
-                kok = Vector((sgx * XL, p.y, top.z))
-                g.bar(kok, top, .6, .4, F)
-                g.bar(top, p + e * L, .5, .5, F)
-                tt.kulak(g, p, e, None, olcu=cap, L=L, mat=F)
+            ev, _k = ('frame_tubes', None) if t['id'].startswith('v_kat_') and abs(p.x) < 10.6 else ev_kok(p + e * .3)[::-1]
+            grup.setdefault(ek.get(ev, 'B'), []).append(t)
+        for uc, ts in sorted(grup.items()):
+            nm = ad if len(grup) == 1 else ad + '_' + uc
+            g = G(nm, coll)
+            for t in ts:
+                ev, kok = kulak_ciz(g, t)
+            g.done()
+            nk = [round(c_, 2) for c_ in (kok.x, o.s_of(kok), kok.z)]
+            if uc == 'B':
+                moduller.tutucu('b_boru_' + nm[12:], 'gecme', nm, ev, nk, (0, 0, -1), 'eyer: boruya ustten oturur + epoksi', 'tezgah')
                 continue
-            if t['tur'] == 'pim' and abs(e.x) > .9:                                  # yatay pim gobegi borunun ustunden gecmesin: boru kovanlara eksenel surulurken oradan gecer
-                L = max(.3, min(L, abs(p.x) - XL - TR - .05))
-            c = p + e * (L / 2)
-            kok = kafes.find_nearest(c)[0]
-            if t['tur'] == 'pim' and abs(e.x) > .9 and abs(kok.x) < XL + TR + .05 and abs(p.x) < XL + 1.5:      # kol borunun ustune degil dis yanina iner
-                kok = Vector(((1 if p.x > 0 else -1) * (XL + TR + .2), p.y, lon_z(o.s_of(p))))
-            elif (kok - c).length > .3 and abs(abs(kok.x) - XL) > TR + .06:
-                kok = kok + (kok - c).normalized() * .08                             # kol ucu kafese gomulur (yuzeyde biterse kopuk iki parca)
-            if t['tur'] == 'pim':
-                g.cyl(p + e * (L / 2), .32, L, F, d=e, seg=12)
-                tt.pim(g, p, -e)
-                if (kok - c).length > .05:
-                    g.bar(c, kok, .5, .4, F)
-            else:
-                tt.kulak(g, p, e, kok, olcu=cap, L=L, mat=F)
-            if (kok - c).length > 4.0:
-                print("ISKELET kulak %s: kol %.1f cm (uzun)" % (t['id'], (kok - c).length))
-        g.done()
-        # kulak kafese degiyorsa kafesle tek baskidir; yalniz boruya degiyorsa boruya gecen kovandir. Iki durumda da boru icinden EKSENEL gecer.
-        kv = BVHTree.FromPolygons([ob_.matrix_world @ v.co for ob_ in (bpy.data.objects[ad],) for v in ob_.data.vertices], [tuple(p_.vertices) for p_ in bpy.data.objects[ad].data.polygons])
-        deg = [ob_.name for ob_ in ANA_G if ANA_BV[ob_.name].overlap(kv)]
-        nk = [round(c_, 2) for c_ in (kok.x, o.s_of(kok), kok.z)]
-        ana = next((n_ for n_ in ('frame_hoops', 'frame_nodes', 'frame_nose_cradle', 'frame_hinges') if n_ in deg), None)
-        if ana:
-            ob_, ara_ = bpy.data.objects[ad], None           # iki parcanin yuzeylerinin gercekten kesistigi nokta (kol ucu kafese 0,8 mm gomulu: uc noktasi yuzeyde degil)
+            ob_, ara_ = bpy.data.objects[nm], None           # iki parcanin yuzeylerinin gercekten kesistigi nokta (kol ucu kafese 0,8 mm gomulu: uc noktasi yuzeyde degil)
             for ed_ in ob_.data.edges:
                 a_, b_ = (ob_.matrix_world @ ob_.data.vertices[i_].co for i_ in ed_.vertices)
-                h_ = ANA_BV[ana].ray_cast(a_, (b_ - a_).normalized(), (b_ - a_).length) if (b_ - a_).length > 1e-4 else (None,)
+                h_ = ANA_BV[ev].ray_cast(a_, (b_ - a_).normalized(), (b_ - a_).length) if (b_ - a_).length > 1e-4 else (None,)
                 if h_[0] is not None and (ara_ is None or (h_[0] - kok).length < (ara_ - kok).length):
                     ara_ = h_[0].copy()
+            if ara_ is None:
+                print("ISKELET kulak %s: %s parcasina degmiyor" % (nm, ev))
             ek_ = dict(arayuz=[round(ara_.x, 3), round(o.s_of(ara_), 3), round(ara_.z, 3)]) if ara_ is not None else {}
-            moduller.tutucu('b_' + ad, 'yapistirma', ad, ana, nk, (0, 0, 1), 'kafesle tek baski', 'tezgah', **ek_)
-        if 'frame_tubes' in deg or not ana:
-            moduller.tutucu('b_boru_' + ad[12:], 'gecme', 'frame_tubes', ad, nk, (0, 1, 0), 'kovan: boru eksenel gecer + epoksi', 'tezgah')
-    for a_, n_ in (('frame_nodes', (XL, S_T2, lon_z(S_T2))), ('frame_hoops', (XL + .35, HOOPS[0], lon_z(HOOPS[0]))), ('frame_hinges', (7.6, 30.1, lon_z(30.1) + .2))):
-        moduller.tutucu('b_boru_' + a_[6:], 'gecme', 'frame_tubes', a_, n_, (0, 1, 0), 'kovan: boru eksenel gecer + epoksi', 'tezgah')
-    for a_, b_, n_ in (('frame_hinges', 'frame_nodes', (5.7, S_T2, lon_z(S_T2) + .28)), ('frame_nose_cradle', 'frame_nodes', (5.0, S_T0, ZB0))):
-        moduller.tutucu('b_' + a_, 'yapistirma', a_, b_, n_, (0, 0, 1), 'kafesle tek baski', 'tezgah')
+            moduller.tutucu('b_' + nm, 'yapistirma', nm, ev, nk, (0, 0, 1), 'kafesle tek baski', 'tezgah', butunlesik=True, **ek_)
+    EKSEN = {n_: (0, round((s1 - s0) / math.hypot(s1 - s0, z1 - z0), 4), round((z1 - z0) / math.hypot(s1 - s0, z1 - z0), 4)) for n_, (s0, z0), (s1, z1) in zip(('on', 'orta', 'arka'), LON, LON[1:])}
+    ters = lambda v: tuple(-c for c in v)
+    # KURULUS SIRASI: orta boru -> T2 arkadan, T1 onden -> arka boru T2'ye, on boru T1'e -> T3 ve K arkadan, T0 onden -> cember, mentese, kulaklar ustten
+    for id_, a_, b_, s_, e_ in (('T2', 'frame_nodes_T2', 'frame_tubes', 33.0, ters(EKSEN['orta'])), ('T1', 'frame_nodes', 'frame_tubes', 16.8, EKSEN['orta']),
+                                ('arka', 'frame_tubes_arka', 'frame_nodes_T2', 34.6, ters(EKSEN['arka'])), ('on', 'frame_tubes_on', 'frame_nodes', 15.8, EKSEN['on']),
+                                ('T3', 'frame_nodes_T3', 'frame_tubes_arka', 44.3, ters(EKSEN['arka'])), ('K', 'frame_nodes_K', 'frame_tubes_arka', 46.8, ters(EKSEN['arka'])),
+                                ('T0', 'frame_nodes_T0', 'frame_tubes_on', 9.6, EKSEN['on'])):
+        moduller.tutucu('b_boru_' + id_, 'gecme', a_, b_, (XL + TR, s_, lon_z(s_)), e_, 'kovan: boru eksenel girer + epoksi', 'tezgah')
+    for a_, b_, n_ in (('frame_hoops', 'frame_tubes', (XL, HOOPS[0], lon_z(HOOPS[0]) + TR)), ('frame_dayama', 'frame_tubes', (XL, 29.5, lon_z(29.5) + TR))):
+        moduller.tutucu('b_boru_' + a_[6:], 'gecme', a_, b_, n_, (0, 0, -1), 'eyer: boruya ustten oturur + epoksi', 'tezgah')
+    for a_, b_, n_ in (('frame_hinges', 'frame_nodes_T2', (5.7, S_T2, lon_z(S_T2) + .28)), ('frame_hinges_T1', 'frame_nodes', (5.6, 16.5, 10.58)), ('frame_nose_cradle', 'frame_nodes_T0', (5.0, S_T0, ZB0))):
+        moduller.tutucu('b_' + a_, 'yapistirma', a_, b_, n_, (0, 0, 1), 'kafesle tek baski', 'tezgah', butunlesik=True)
 
     # ---------------- arayuz (alt taban + havalandirma modulleri icin) ----------------
     eng = Engel(['sasi', 'elektronik', 'eklentiler', 'isiklar', 'govde'], haric=('wheel',))
     ZM = dict(z=tt.ANA['z'], s=tt.ANA['s'], hw=5.25)
     ZR = dict(z=tt.ZR['z'][1], s=(tt.ZR['s'] - 1.3, tt.ZR['s']), hw=4.0)
-    zf0, zf1 = ZF['s']
+    zf0, zf1 = 5.35, 9.85                                             # taban tablasi
 
     def bos(b):
         (x0, x1), (s0, s1), (z0, z1) = b

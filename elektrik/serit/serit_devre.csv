@@ -1,0 +1,28 @@
+ref,deger,uretici_no,kilif,takilan,birim_usd,kaynak
+C11 C14,100n,X7R / C0G 100n,C0603,2,0.05,genel; fiyat (T)
+C10,100n 50V,X7R / C0G 100n 50V,C0603,1,0.05,genel; fiyat (T)
+C1 C3,10u 50V,GRM32ER71H106KA12L,1210,2,[?],genel
+CE1,150u 6V3,T520D157M006ATE025,7343-31,1,[?],"https://www.digikey.cn/en/products/detail/kemet/T520D157M006ATE025/818895 ; polimer tantal, 25 mΩ, dalga akımı 0,7 A (tek kaynak: datasheets.com)"
+C13,15p,X7R / C0G 15p,C0603,1,0.05,genel; fiyat (T)
+C12,1u,X7R / C0G 1u,C0603,1,0.05,genel; fiyat (T)
+C15 C16,22u 10V,X7R / C0G 22u 10V,C0805,2,0.15,genel; fiyat (T)
+C5 C6 C7 C8 C9,22u 25V,GRM32ER71E226KE15L,1210,5,0.65,"DigiKey (€0,65)"
+C2 C4,470n 50V,X7R / C0G 470n 50V,C0603,2,0.05,genel; fiyat (T)
+D1,SMBJ18A,SMBJ18A,SMB,1,[?],"18 V çalışma, 29,2 V kesme; çift yönlüsü https://www.digikey.ca/en/products/detail/littelfuse-inc/SMBJ18CA/285987"
+D2,SMBJ5.0A,SMBJ5.0A,SMB,1,[?],"5,0 V çalışma, en az 6,4 V’ta iletir, 9,2 V kesme; tek yönlü"
+J_PI,2x20 soket 16 mm,"2×20 yığma soketi, kart arası 16 mm",Pi 2x20,1,[?],"Raspberry Pi M.2 HAT+ kutusundan çıkan tür; ayrı satılanın üreticisi, numarası ve pin akımı bilinmiyor [?]"
+K_BEYIN,NF 2x3 yatık,105314-1206,NF 2x3 yatık,1,[?],"siyah; DigiKey 6131619, 0,38 µm altın; karşısı 105308-1206"
+LD1,LED yeşil,APTD1608LCGCK,LED0603,1,[?],"Kingbright, LCSC C5342733; 570 nm, 1,9 V, 8 mcd / 2 mA"
+L1,XAL7070-472MEC,XAL7070-472MEC,XAL7070,1,4.06,Mouser / DigiKey
+Q1,AO4430,AO4430,SOIC-8,1,[?],"https://www.aosmd.com/products/mosfets/low-voltage-mosfets-12v-30v/ao4430 ; 30 V, 7,5 mΩ @ 4,5 V; DigiKey 1855970"
+Q2 Q3,BSS138,BSS138,SOT-23,2,[?],LCSC C52895; ANA KART ile aynı
+R1,0,kalın film 0,R0603,1,0.02,genel; fiyat (T)
+R8 R9 R11,100k,kalın film 100k,R0603,3,0.02,genel; fiyat (T)
+R2,100k 1%,kalın film 100k 1%,R0603,1,0.02,genel; fiyat (T)
+R6 R7,1k,kalın film 1k,R0603,2,0.02,genel; fiyat (T)
+R3,24k3 1%,kalın film 24k3 1%,R0603,1,0.02,genel; fiyat (T)
+R10,2k2,kalın film 2k2,R0603,1,0.02,genel; fiyat (T)
+R5,40k2 1%,kalın film 40k2 1%,R0603,1,0.02,genel; fiyat (T)
+R4,4k99 1%,kalın film 4k99 1%,R0603,1,0.02,genel; fiyat (T)
+U1,LM61480RPHR,LM61480RPHR,VQFN-HR-16,1,5.08,DigiKey 15853851
+U2,LM74700QDBVRQ1,LM74700QDBVRQ1,SOT-23-6,1,1.05,https://www.ti.com/product/LM74700-Q1 ; LCSC C2941042

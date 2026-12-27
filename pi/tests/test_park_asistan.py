@@ -232,6 +232,8 @@ class ParkVeriYolu(unittest.TestCase):
         adim = lambda sn: k.ilerle(sn, her_adim=lambda t: pilot.update_zones(t))   # noqa: E731
         adim(1.5)
         pilot.armed_at = 0.0
+        pilot.sonar.update()
+        pilot.command("ws", 0.0, 0.0, False)                             # engel kalktı: önce gaz bırakılır
         pilot.command("ws", 1.0, 0.0, False)
         self.assertGreater(pilot.out_t, 0.1)
         k.zones["F"].park_mute = True
@@ -473,6 +475,7 @@ class KapaliCevrim(unittest.TestCase):
             dizi.set({u["id"]: olc(u, e) for u in cfg["sonars"]})
         dizi.sim_step = olcum
         en_hizli, asamalar = 0.0, []
+        pilot.bosta("ws")
         for _ in range(int(sn / 0.02)):
             bm.time.t += 0.02
             pilot.command("ws", 1.0 * yon, 0.0, False)
@@ -516,6 +519,7 @@ class KapaliCevrim(unittest.TestCase):
         pilot = bm.Pilot(cfg, bm.SimDrive(), bm.NullLights(), dizi, bm.Battery(None, cfg, True), bm.Turbine(cfg, enabled=False))
         pilot.armed_at = 0.0
         pilot.set_mode(index=2)
+        pilot.bosta("ws")
         pilot.command("ws", 1.0, 0.0, False)
         pilot.tick(0.02)
         pilot.apply()
@@ -640,6 +644,8 @@ class Guc(unittest.TestCase):
         self.assertEqual(pilot.power.state, "on")
         adim(0.5)
         pilot.armed_at = 0.0
+        pilot.sonar.update()
+        pilot.command("ws", 0.0, 0.0, False)                             # engel kalktı: önce gaz bırakılır
         pilot.command("ws", 1.0, 0.0, False)
         self.assertGreater(pilot.out_t, 0.1)
         self.assertFalse(k.link.pi["flags"] & bm.PF_LOCKED)
@@ -655,7 +661,7 @@ class Sarj(unittest.TestCase):
         s = m.update(0.0, False, 11.4, 1.2)
         self.assertEqual((s["state"], s["plugged"], s["ring"]), ("none", False, "sönük"))
         s = m.update(1.0, True, 11.4, 0.9)                               # takıldı; akım araçtan dışarı (şarj cihazı kapalı)
-        self.assertEqual((s["state"], s["ring"], s["text"]), ("connected", "mavi", "bağlandı"))
+        self.assertEqual((s["state"], s["ring"], s["text"]), ("connected", "aralıklı mavi", "bağlandı"))
         s = m.update(2.0, True, 11.7, -2.0)                              # şarj akımı (ana hat şöntünde eksi)
         self.assertEqual(s["state"], "connected")                        # 2 sn sürmeden değişmez
         s = m.update(4.1, True, 11.8, -2.0)
@@ -677,7 +683,7 @@ class Sarj(unittest.TestCase):
                                  (11.8, -2.0, 47.0, "sıcaklık"), (11.8, -2.0, -2.0, "sıcaklık")):
             m = bm.ChargeMonitor(self.C)
             s = m.update(0.0, True, v, a, sic)
-            self.assertEqual((s["state"], s["ring"]), ("fault", "amber"), parca)
+            self.assertEqual((s["state"], s["ring"]), ("fault", "yanıp sönen amber"), parca)
             self.assertIn(parca, s["text"])
         m = bm.ChargeMonitor(dict(self.C, limit_pct=100))
         self.assertEqual(m.update(0.0, True, 12.64, -0.5, 44.0)["state"], "charging")     # sınırın içinde
@@ -715,10 +721,10 @@ class Sarj(unittest.TestCase):
     def test_akim_olculemiyorsa(self):
         m = bm.ChargeMonitor(self.C)
         s = m.update(0.0, True)
-        self.assertEqual((s["state"], s["note"], s["ring"]), ("connected", "akım ölçülemiyor", "mavi"))
+        self.assertEqual((s["state"], s["note"], s["ring"]), ("connected", "akım ölçülemiyor", "aralıklı mavi"))
 
     def test_halka_ve_kapak_kartta(self):
-        """Port halkası (ZONE_R LED3) ve kapak servosu (SRV3): renkler duruma göre, fiş takılıyken kapak kapanmaz."""
+        """Port halkası (ZONE_R, stop zincirinin ucu) ve kapak servosu (SRV3): renkler duruma göre, fiş takılıyken kapak kapanmaz."""
         k = Kurulum()
         k.cfg["can"]["charge"]["state_file"] = None
         k.link.charge_mon = bm.ChargeMonitor(dict(k.cfg["can"]["charge"], limit_pct=100))

@@ -21,9 +21,11 @@ import bpy
 from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt
 import ortak as o
+import algilayici
 import demet
 import moduller
 import tutucu as tt
+from fiziki_olcu import TUTAMAK
 
 o.MATDEF.setdefault('at_panel', dict(color=(0.035, 0.037, 0.042), rough=0.6))
 o.MATDEF.setdefault('at_conta', dict(color=(0.80, 0.33, 0.05), rough=0.8))            # TPU 95A (turuncu: cizimde okunur)
@@ -344,6 +346,20 @@ def _build(coll):
     dren = o.G("alt_drenaj", coll)
     moduller.sifirla()
 
+    def agizda(x, y, w):
+        """Zemin algilayicisinin bakis agzinin ustunde mi: panel orada delinir (yol_payi PENCERE), dil havada kalirdi."""
+        for ad in algilayici.ZEMIN if moduller.OPSIYON['dusme'] else ():
+            k = algilayici.pencere(ad)
+            n = len(k) // 2
+            a = []
+            for (x0, s0, z0_), (x1, s1, z1_) in zip(k[:n], k[n:]):
+                u = (Z0 - z0_) / (z1_ - z0_)
+                a.append((x0 + (x1 - x0) * u, s0 + (s1 - s0) * u - o.HL))
+            cx, cy = sum(p[0] for p in a) / n, sum(p[1] for p in a) / n
+            if math.hypot(x - cx, y - cy) < max(math.hypot(p[0] - cx, p[1] - cy) for p in a) + w / 2 + .05:
+                return True
+        return False
+
     def serbest_serit(g, yol, w, z0, z1, m):
         """serit(), ama komsu parcaya (govde dikis flansi, braket, ayak) degen parcalari atlar: dil oralarda kesilir."""
         dens = []
@@ -352,7 +368,7 @@ def _build(coll):
             k = max(1, int(L / 0.25))
             dens += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
         dens.append(yol[-1])
-        ok = [all(S.bos((x, y, z), w / 2 + 0.07) for z in (z0 + 0.1, z1 - 0.02)) for x, y in dens]
+        ok = [all(S.bos((x, y, z), w / 2 + 0.07) for z in (z0 + 0.1, z1 - 0.02)) and not agizda(x, y, w) for x, y in dens]
         run, atlanan = [], 0
         for p, f in zip(dens, ok):
             if f:
@@ -432,7 +448,7 @@ def _build(coll):
 
     esik = {'L': [], 'R': []}
     for b in AI.get('alt_taban_baglanti', []):
-        if b['ad'].startswith('esik_'):
+        if b['ad'].startswith('esik_') and int(b['ad'][-1]) % 2 == 0:               # temizlik icin az vida: 5 insertten 1, 3, 5; 2 ve 4 kaldirma tutamaginin. (aralik 72 / 66 mm)
             esik[b['ad'][5]].append((b['p'][0], b['p'][1] - o.HL, b['p'][2], 'frame_hoops'))
     SK_ = o.anchors_load().get('sasi', {}).get('alt_kulak', [])                       # sasiden gelen insertli kulaklar (yan koruma, on tampon)
 
@@ -447,9 +463,11 @@ def _build(coll):
     for sg, sd in ((1, 'L'), (-1, 'R')):
         def tf(pts):
             return pts if sg > 0 else [(-x, y) for x, y in pts]
-        vid = esik[sd] + sasi_kulak('orta_' + sd)                                      # dis kenar: esik kirisi; ic kenar: sasi yan korumasi
-        drn = [(sg * (xi(y) + 1.6), y) for y in (yA + 2.5, yA + 4.0, yB - 4.0, yB - 2.5)]
-        panel("alt_panel_orta_" + sd, tf(om['dis']), [tf(om['kabuk'])], [tf(om['sasi'])], [], vid, drn)
+        vid = esik[sd] + sasi_kulak('orta_' + sd)[::2]                                      # dis kenar: esik kirisi; ic kenar: sasi yan korumasi
+        drn = [(sg * (xi(y) + .90), y) for y in (yA + 2.5, yA + 4.0, yB - 4.0, yB - 2.5)]
+        q_ = TUTAMAK['pay']                                                                  # tutamak ceplerinin agizlari
+        agiz = [(*sorted((sg * (TUTAMAK['x'][0] - q_), sg * (TUTAMAK['x'][1] + q_))), a - q_ - o.HL, b + q_ - o.HL) for a, b in TUTAMAK['s']]
+        panel("alt_panel_orta_" + sd, tf(om['dis']), [tf(om['kabuk'])], [tf(om['sasi'])], agiz, vid, drn)
     # --- burun ---
     bm_ = C['burun']
     yb = bm_['yb']
@@ -469,7 +487,7 @@ def _build(coll):
     xr = max(p[0] for p in kab)
     y0 = min(p[1] for p in km['dis'])
     y1 = min(p[1] for p in kab)
-    vid = [(b['p'][0], b['p'][1] - o.HL, b['p'][2], 'frame_nodes') for b in AI.get('alt_taban_baglanti', []) if b['ad'].startswith('kuyruk_')]
+    vid = [(b['p'][0], b['p'][1] - o.HL, b['p'][2], 'frame_nodes_K') for b in AI.get('alt_taban_baglanti', []) if b['ad'].startswith('kuyruk_')]
     panel("alt_panel_kuyruk", km['dis'], [kab_tam], [km['sasi'], [(-x, y) for x, y in km['sasi']]], D['cikis'], vid, [], pay=0.2)
     for g in (conta, dren):
         o.disari(g.done(), 1000)                                                    # alt yuzun derzinde / deliklerinde

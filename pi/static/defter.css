@@ -1,0 +1,36 @@
+/* Çarpma sonrası kontrol ve hayat defteri: bakim.css ve teshis.css'e ekler */
+#icerik{max-width:720px}
+.satir b,.sayilar dd,.kart{font-variant-numeric:tabular-nums}
+h3{font-size:1.125rem;line-height:1.3;font-weight:600}
+/* adımlar */
+.adimlar{margin:0 0 38px;padding:0;list-style:none}
+.adimlar li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--cizgi)}
+.adimlar .no{width:32px;height:32px;display:grid;place-items:center;background:var(--yuzey2);color:var(--soluk);font-weight:600;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.adimlar [aria-current] .no{background:var(--haber);color:var(--haber-yazi)}
+.adimlar .bas2{display:flex;align-items:baseline;justify-content:space-between;gap:16px;min-height:32px;align-items:center}
+.adimlar .bekliyor h3{color:var(--soluk)}
+.adimlar p{max-width:56ch}
+.adimlar p.not{margin:4px 0 0}
+.adimlar p.uy{margin-top:6px}
+.soru{margin-top:4px;font-size:1.125rem;line-height:1.4;font-weight:600;text-wrap:balance}
+.ilerle i{transition:transform .3s ease-out}
+/* ay kartı */
+.kart{padding:8px 20px 22px;background:var(--yuzey)}
+.kbas{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin:0 -12px;text-align:center}
+.kbas h2{font-size:1.25rem}
+.kbas .ok{display:grid;place-items:center;padding:0;background:none}
+.kbas .ok:disabled{visibility:hidden}
+.arac{position:relative;margin:4px -20px 20px;aspect-ratio:2;overflow:hidden;background:#000;isolation:isolate}
+.arac img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.arac img+img{mix-blend-mode:screen}
+.yol{text-align:center;font-size:1.25rem;line-height:1}
+.yol b{font-size:clamp(3.25rem,16vw,4.75rem);font-weight:300;letter-spacing:-.02em}
+.ozet{margin-top:8px;text-align:center;color:var(--yazi3)}
+.dort{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:22px}
+.dort dt{color:var(--soluk);font-size:.875rem}
+.dort dd{font-size:1.25rem;line-height:1.3;font-weight:600}
+.kart>.soluk{margin-top:18px;text-align:center}
+.sayilar{margin-bottom:14px}
+.sil{margin-top:4px}
+@media (min-width:560px){
+.arac{margin:4px -28px 24px;aspect-ratio:2.6}.dort,.sayilar{grid-template-columns:repeat(4,minmax(0,1fr))}.kart{padding:12px 28px 28px}}

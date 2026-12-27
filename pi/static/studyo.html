@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Stüdyo · Zifyr</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<link rel="stylesheet" href="/s/bakim.css">
+<link rel="stylesheet" href="/s/teshis.css">
+<link rel="stylesheet" href="/s/studyo.css">
+<script type="importmap">{ "imports": { "three": "/s/uc/three.module.min.js", "three/addons/": "/s/uc/addons/" } }</script>
+<script type="module" src="/s/surus-tema.js"></script>
+</head>
+<body>
+<header class="ust">
+  <a class="geri" href="/bakim#sina" aria-label="Bakım ekranına dön"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4L7 12L15 20"/></svg></a>
+  <h1>Stüdyo</h1>
+  <span id="sim" class="soluk" hidden>Benzetim</span>
+</header>
+<main data-baglam="studyo">
+  <div id="kopuk" class="bildirim" role="alert" hidden><span></span> <button id="yeniden" class="metin" type="button">Yeniden dene</button></div>
+  <div id="bekle" class="iskelet" role="status" aria-label="Stüdyo yükleniyor"><i></i><i></i><i></i><i></i></div>
+  <div id="sekme" class="sekme" role="tablist" aria-label="Stüdyo bölümleri" hidden></div>
+  <section id="p-garaj" role="tabpanel" aria-labelledby="s-garaj" hidden></section>
+  <section id="p-kaplama" role="tabpanel" aria-labelledby="s-kaplama" hidden></section>
+  <section id="p-foto" role="tabpanel" aria-labelledby="s-foto" hidden></section>
+</main>
+<div id="haber" class="haber" role="status"></div>
+<script type="module" src="/s/studyo.js"></script>
+</body>
+</html>

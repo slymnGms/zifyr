@@ -83,7 +83,7 @@ GOR = {
     '44_yan_modul_panel_ayri': (lambda n, m: m in ('M-YAN_L', 'M-ISKELET', 'P-side_L', 'M-KAT'), (52, 6, 20), (12, 28, 6), 50, {},
                                 [(r'^(body_side_L|vida_side_L_\d+)$', (7, 0, 0))]),
     '45_kaput_kablosu_acik': (lambda n, m: m in ('M-KAT', 'M-ISKELET', 'M-KAPUT'), (-24, 10, 30), (2, 30, 11), 50, {'hood_mid': 1.0}, []),
-    '46_kat_kartlar_ust': (lambda n, m: m == 'M-KAT', (0, 30, 120), (0, 30, 8), ('o', 40), {}, []),
+    '46_kat_kartlar_ust': (lambda n, m: m == 'M-KAT', (0, 32.5, 120), (0, 32.5, 8), ('o', 42), {}, []),
     '47_sasi_ust': (lambda n, m: m in ('M-SASI', 'PIL'), (0, 29, 120), (0, 29, 3), ('o', 52), {}, []),
     '48_kablolar_govdesiz': (lambda n, m: ICI(n, m), (-40, -22, 52), (0, 29, 6), 44, {}, []),
     # gunluk pil cikisi: kaput acik, pil yerinde (cekme kayisi ustte); ustten ek isik

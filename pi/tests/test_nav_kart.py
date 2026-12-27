@@ -78,6 +78,7 @@ class NavKart(unittest.TestCase):
 
     def test_kaynak(self):
         cfg = copy.deepcopy(bm.DEFAULTS)
+        cfg["leds"]["transport"] = "esp32"
         self.assertEqual(bm.nav_source(cfg), "usb")
         cfg["leds"]["transport"] = "can"
         self.assertEqual(bm.nav_source(cfg), "kopru")
@@ -108,7 +109,9 @@ class NavKart(unittest.TestCase):
         """pinler.h: her kartta GPIO tek kez; 3. turda panel varlık pimi yok; orta kartta sürüş izni bağlı."""
         metin = open(os.path.join(PI, "bolge", "pinler.h"), encoding="utf-8").read()
         ortak = dict(re.findall(r"^#define (PIN_CAN_TX|PIN_CAN_RX|PIN_NTC0) (\d+)", metin, re.M))
-        for z, govde in re.findall(r"defined\(ZONE_([FMR])\).*?\n(.*?)(?=#elif|#else)", metin, re.S):
+        bolum = re.findall(r"^#(?:el)?if defined\(ZONE_([FMR])\)[^\n|&]*\n(.*?)(?=^#elif|^#else)", metin, re.S | re.M)
+        self.assertEqual(sorted(z for z, _ in bolum), ["F", "M", "R"])
+        for z, govde in bolum:
             pin = dict(ortak, **dict(re.findall(r"#define (PIN_\w+)\s+(-?\d+)", govde)))
             dolu = [int(v) for v in pin.values() if int(v) >= 0]
             self.assertEqual(len(dolu), len(set(dolu)), z)
@@ -119,10 +122,10 @@ class NavKart(unittest.TestCase):
             self.assertFalse([k for k in pin if "IR_" in k and k != "PIN_IR_TX"], z)       # IR alıcı yok
 
     def test_config_ayni(self):
-        user = json.load(open(os.path.join(PI, "config.json"), encoding="utf-8"))
+        user = json.load(open(os.path.join(PI, "araclar", "zifyr.json"), encoding="utf-8"))
         self.assertEqual(user["nav"], bm.DEFAULTS["nav"])
         self.assertEqual(user["shunt_ohm"], bm.DEFAULTS["shunt_ohm"])
-        self.assertEqual(user["leds"]["transport"], "esp32")
+        self.assertEqual(user["leds"]["transport"], bm.DEFAULTS["leds"]["transport"])
 
 
 if __name__ == "__main__":

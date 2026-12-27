@@ -17,7 +17,7 @@ import math
 import os
 import sys
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 OUT = os.environ.get("BAT_OUT") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out")
@@ -43,7 +43,7 @@ POINTS.update({'pt_park_' + _ad: ('range', 'cone') for _ad in
 BODY_ONLY = ('body_pitch', 'body_roll')
 # ayni mafsali paylasan komsular (pim/rotil yuvasi ic ice doner): carpisma sayilmaz
 JOINTS = [('arm_', 'diff_'), ('spring_', 'shock'), ('tierod_', 'steering'), ('tierod_', 'knuckle_'), ('upright_', 'knuckle_'),
-          ('fin_rod_', 'fin_'), ('fin_horn_', 'fin_servo_'), ('fin_rod_', 'body_'), ('fin_L', 'finbase_L'), ('fin_R', 'finbase_R'), ('finpin_', 'fin_'), ('fin_rod_', 'finpin_'), ('fin_rod_', 'fincore_'), ('finpin_', 'fincore_'), ('airbrake_rod', 'airbrake_'),
+          ('fin_rod_', 'fin_horn_'), ('fin_horn_', 'fin_servo_'), ('finpin_', 'fin_'), ('fin_rod_', 'finpin_'), ('airbrake_rod', 'airbrake_'),
           ('airbrake_hinge', 'body_airbrake'),
           ('hinge_tongue_', 'frame_hinges'), ('hinge_tongue_', 'body_'),            # sanal eksenli yay-ray mentese: dil yanaklarin arasinda kayar
           ('kb_govde_H2', 'kb_govde_L2'), ('kb_govde_H2', 'fis_govde'),             # kaput ara fisi: kaput acilirken servis bogumu esner
@@ -58,7 +58,7 @@ except Exception:
     OPS = {}
 if os.environ.get('BAT_OPSIYON'):
     _ac = os.environ['BAT_OPSIYON']
-    OPS = {k: _ac == 'hepsi' or k in _ac.split(',') for k in ('sht40', 'su', 'kapak_algi', 'sarj_kapak_servo', 'yuzgec_servo', 'hava_freni', 'kalkan', 'ses')}        # opsiyon: kapaliyken surucu etkisiz, parca uretilmez
+    OPS = {k: _ac == 'hepsi' or k in _ac.split(',') for k in OPS}        # opsiyon: kapaliyken surucu etkisiz, parca uretilmez
 
 errors, warns, report = [], [], {}
 
@@ -124,6 +124,37 @@ def kabuk_tasmasi(meshes, M):
     for n, (d, p) in sorted(tasan.items(), key=lambda kv: -kv[1][0]):
         err("kabuk disina tasan parca: %s %.2f mm (x, s, z %s)" % (n, d, p))
     print("KABUK TASMASI: %d parca + %d LED zinciri denetlendi, modelde isaretli dis parca %d, tasan %d" % (len(meshes), len(pikseller), len(isaret), len(tasan)))
+
+
+def hiz_sensoru():
+    """Orta milin iki miknatisi tam tur atarken hall sensorune en yakin yer: 1,0..3,0 mm (makaron payi / A3144'un gorme mesafesi)."""
+    mil, hall = bpy.data.objects.get('center_shafts'), bpy.data.objects.get('hall_sensor')
+    if mil is None or hall is None:
+        err("hiz sensoru: center_shafts / hall_sensor yok")
+        return
+    mi = {i for i, m in enumerate(mil.data.materials) if m and 'magnet' in m.name}
+    V = [mil.matrix_world @ mil.data.vertices[i].co for i in {i for p in mil.data.polygons if p.material_index in mi for i in p.vertices}]
+    if not V:
+        err("hiz sensoru: milde miknatis yok")
+        return
+    c = sum(V, Vector()) / len(V)
+    ust = [v for v in V if v.z > c.z]
+    if len(ust) * 2 != len(V):
+        err("hiz sensoru: miknatislar karsilikli degil")
+        return
+    k = (sum(ust, Vector()) / len(ust) - c).normalized()
+    d = Vector((1, 0, 0)).cross(k).normalized()
+    T = BVHTree.FromPolygons([hall.matrix_world @ v.co for v in hall.data.vertices], [tuple(p.vertices) for p in hall.data.polygons])
+    en = 9.0
+    for a in range(0, 360, 2):
+        R = Matrix.Rotation(math.radians(a), 3, d)
+        for v in V:
+            q = c + R @ (v - c)
+            en = min(en, T.find_nearest(q)[3])                # isaretsiz: iceri giren kose yuzeyden gecerken 0'a yaklasir (adim 0,3 mm)
+    report['hiz_sensoru_mm'] = round(en * 10, 2)
+    print("HIZ SENSORU: donen miknatisla en dar aralik %.2f mm" % (en * 10))
+    if not .1 <= en <= .3:
+        err("hiz sensoru: miknatis araligi %.2f mm, 1,0..3,0 olmali" % (en * 10))
 
 
 def main():
@@ -197,8 +228,22 @@ def main():
     bad = [n for n, fc in drv if not fc.driver.is_simple_expression or not fc.driver.is_valid]
     if bad:
         err("basit olmayan/gecersiz surucu: %s" % bad[:8])
+    if OPS.get('dusme'):                                       # yazilimin kullandigi yer ile modeldeki yer ayni mi (pi/araclar/zifyr.json 'dusme')
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
+        import algilayici
+        import ortak
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'pi', 'araclar', 'zifyr.json'), encoding='utf-8') as _f:
+            c = json.load(_f)['dusme']
+        model = dict(egim_deg=algilayici.EGIM, on_aks_m=(ortak.FRONT_AXLE_S - algilayici.ZEMIN['on']['p'][1]) / 100, arka_aks_m=(algilayici.ZEMIN['arka']['p'][1] - ortak.REAR_AXLE_S) / 100)
+        for ad in ('on', 'arka'):
+            model['yukseklik_m'] = algilayici.ZEMIN[ad]['p'][2] / 100
+            for k, v in model.items():
+                if abs(c[k] - v) > .0011:
+                    err('zemin sensoru %s: %s modelde %.4f, zifyr.json %.4f' % (ad, k, v, c[k]))
     report['yapi'] = dict(ozellik=len(PROPS), nokta=len(POINTS), zincir=counts, surucu=len(drv), nesne=len(car.all_objects))
     print("YAPI: %d ozellik, %d nokta, LED %s = %d, %d surucu, %d nesne" % (len(PROPS), len(POINTS), counts, sum(counts), len(drv), len(car.all_objects)))
+
+    hiz_sensoru()
 
     # ---------------- 2. hareket + carpisma ----------------
     meshes = [ob for ob in car.all_objects if ob.type == 'MESH' and not ob.name.startswith("LED_chain") and len(ob.data.polygons)]
@@ -402,7 +447,7 @@ def main():
                 wp = [fin.matrix_world @ v.co for v in fin.data.vertices]
                 tip = max(wp, key=lambda p: p.y)
                 loc = [jm.inverted() @ p for p in wp]
-                root = max((p for p, q in zip(wp, loc) if abs(q.y) < 0.12), key=lambda p: p.z)
+                root = max((p for p, q in zip(wp, loc) if abs(q.y) < 0.3), key=lambda p: p.z)          # kok tepesi: bicagin burnu eksenin 2 mm onunde (0,12 yalniz ic gobekleri goruyordu)
                 ang[fv] = (math.degrees(math.atan2(tip.z - root.z, tip.y - root.y)), tip.z, min(p.z for p in wp))
             chk(abs(ang[0.0][0] - 7.0) < 0.6, "fin=0: yuzgec %s ust kenari 7 derece degil (%.2f)" % (sd, ang[0.0][0]))
             chk(12.0 < ang[1.0][0] < 14.6, "fin=1: yuzgec %s ust kenari ~13-14 derece degil (%.2f)" % (sd, ang[1.0][0]))

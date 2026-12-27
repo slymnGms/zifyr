@@ -29,17 +29,18 @@ import demet
 from demet import soket
 import alt_taban as at
 import moduller
+import on_bolme
 import tutucu as tt
 from mathutils import Vector
 
-o.MATDEF.setdefault('hv_kanal', dict(color=(0.10, 0.22, 0.34), rough=0.6))
+o.MATDEF.setdefault('hv_kanal', dict(color=(0.075, 0.078, 0.084), rough=0.6))
 o.MATDEF.setdefault('hv_filtre', dict(color=(0.47, 0.49, 0.40), rough=0.95))
 o.MATDEF.setdefault('hv_fan', dict(color=(0.76, 0.66, 0.53), rough=0.55))            # fan cercevesi (bej)
 o.MATDEF.setdefault('hv_rotor', dict(color=(0.33, 0.18, 0.11), rough=0.5))           # pervane (kahve)
 o.MATDEF.setdefault('hv_sensor', dict(color=(0.02, 0.16, 0.22), rough=0.45))
 
-AYAK = 0.50                  # hava karti ayaklari: 5 mm (arka yuzdeki HAVA_X6 soketi 9 mm; agzi perde arka yuzunu 2,4 mm gecer, T1 on yuzu s 15,6'ya degmez)
-KART = (5.8, 8.05)            # hava modulu karti merkezi (x, z)
+GECIT = dict(x=5.4, z=8.67, en=2.0, boy=.72, r=.17)      # on perdedeki X6 gecidi: 7'li Nano-Fit fis (19 x 6,2 mm) buradan gecer; yarikli TPU tipa kapatir, telin deligi O3,4 mm (SHT40 telleri de sigar)
+T1_YUK = 1.36                # iskeletin T1 kirisi (s 16,4) kanal agzinin hemen onunden gecer: orttugu yukseklik
 W = 0.12                     # kanal / govde duvar kalinligi
 FAN = dict(a=5.0, t=1.5, r=2.35, hub=1.25, delik=4.0)     # 50 x 50 x 15 mm; vida ekseni 40 mm
 
@@ -155,7 +156,7 @@ def _build(coll):
     g.done()
     for i_, (vx, vs, vz) in enumerate(tt.HAVA_VIDA):
         tt.bagla(coll, 'v_hava_%d' % (i_ + 1), 'kopru_kanali', 'frame_nodes', Vector((vx, Y(vs), vz)), -o.Z, 'M3x10', 'arac', t=z1 + W - vz)
-    for a_, b_, n_ in (('fan_govdesi', 'kopru_kanali', (0, D['s_n1'], zm)), ('on_perde', 'kopru_kanali', (hw + W, D['s_p'], 8.5)), ('hava_conta', 'on_perde', (D['perde_hw'], D['s_p'], 8.0)),
+    for a_, b_, n_ in (('fan_govdesi', 'kopru_kanali', (0, D['s_n1'], zm)), ('on_perde', 'kopru_kanali', (4.4, D['s_p'], 10.85)), ('hava_conta', 'on_perde', (D['perde_hw'], D['s_p'], 8.0)),
                        ('rakor_tavan_L', 'on_perde', (6.9, D['s_p'], 9.0)), ('rakor_tavan_R', 'on_perde', (-6.9, D['s_p'], 9.0)), ('cikis_panjuru', 'alt_panel_kuyruk', (0, 50.0, at.ZT))):
         moduller.tutucu('b_' + a_, 'yapistirma' if 'conta' not in a_ and 'rakor' not in a_ else 'gecme', a_, b_, n_, (0, 0, 1), 'tek baski / yapistirma', 'tezgah')
     moduller.tutucu('g_filtre', 'gecme', 'filtre_kaseti', 'fan_govdesi', (0, D['s_f0'], z1), (0, 0, -1), 'kizak (yukari cekilir)', 'arac')
@@ -170,16 +171,21 @@ def _build(coll):
     xk = min([abs(ser[k]['x'][0 if k == 'tavan_sol' else 1]) for k in ('tavan_sol', 'tavan_sag') if k in ser] or [6.6]) - 0.15
     xk = max(xk, 4.2)
     zb = D['perde_zb']
-    xo = hw + W + 0.02                                         # kanalin gectigi orta bosluk
+    xo, xa, za = 4.15, 4.60, z1 - .13                                # x 2,84-4,05 arasini iskeletteki sabit dil kapatir (direk kulagi perdeyi ustten indirtmiyordu); kanat koprunun iskelet koluna asilir
     for sg in (1, -1):                                         # iki kanat: kanalin iki yaninda
-        dis = [(sg * xo, zb), (sg * ph, zb), (sg * ph, zk), (sg * xk, zk), (sg * xk, zt), (sg * xo, zt)]
-        # sol kanatta HAVA_X6 penceresi: soket kartin ARKA yuzunde, perdeden kabine bakar (X6 perdeyi dolanmaz; fis kabin tarafindan takilir)
-        pen = [[(KART[0] - .4 - 1.0, KART[1] + .62 - .36), (KART[0] - .4 + 1.0, KART[1] + .62 - .36), (KART[0] - .4 + 1.0, KART[1] + .62 + .36), (KART[0] - .4 - 1.0, KART[1] + .62 + .36)]] if sg > 0 else []
+        dis = [(sg * xo, zb), (sg * ph, zb), (sg * ph, zk), (sg * xk, zk), (sg * xk, zt), (sg * xa, zt), (sg * xa, za), (sg * xo, za)]
+        # sol kanatta X6 gecidi: fanin kendi teli buradan kabine cikar (ara kart yok, elektrik/kablo-ikinci-bakis.md)
+        gx, gz, ge, gb = GECIT['x'], GECIT['z'], GECIT['en'] / 2, GECIT['boy'] / 2
+        pen = [[(gx - ge, gz - gb), (gx + ge, gz - gb), (gx + ge, gz + gb), (gx - ge, gz + gb)]] if sg > 0 else []
         xz_levha(g, yp, yp + 0.16, dis if sg > 0 else dis[::-1], pen, 'at_panel')
-    for sx in (-1.3, 1.3):                                     # hava karti ayaklari (3 mm)
-        c_ = (KART[0] + sx, KART[1] - .55)
-        xz_levha(g, yp - AYAK, yp + .005, daire(*c_, .24), [daire(*c_, .11)], 'at_panel')
     g.done()
+    g = o.G("hava_tipa", coll)                                 # gecit tipasi (TPU): kabin tarafinda dudak + pencereye siki giren govde; delikten alt kenara yarik, tel yandan sokulur
+    yar = [(gx + GECIT['r'] * math.cos(a_), gz + GECIT['r'] * math.sin(a_)) for a_ in [math.radians(-84 + 12 * i_) for i_ in range(30)]]
+    for y0_, y1_, pay_ in ((yp - .10, yp + .162, -.01), (yp + .162, yp + .26, .14)):
+        ge_, gb_ = GECIT['en'] / 2 + pay_, GECIT['boy'] / 2 + pay_
+        xz_levha(g, y0_, y1_, [(gx + .015, gz - gb_), (gx + ge_, gz - gb_), (gx + ge_, gz + gb_), (gx - ge_, gz + gb_), (gx - ge_, gz - gb_), (gx - .015, gz - gb_)] + yar[::-1], [], 'at_conta')
+    g.done()
+    moduller.tutucu('g_hava_tipa', 'gecme', 'hava_tipa', 'on_perde', (gx + GECIT['en'] / 2, D['s_p'] + .08, gz), (1, 0, 0), 'TPU tipa; yarigindan tele gecirilir, pencereye bastirilir', 'tezgah')
     g = o.G("hava_conta", coll)
     for sg in (1, -1):                                         # perde yan kenarlari: davlumbaz ic duvarina TPU dudak
         g.box((sg * (ph + 0.09), yp + 0.08, (zb + zk) / 2), (0.18, 0.2, zk - zb), 'at_conta')
@@ -200,6 +206,7 @@ def _build(coll):
              [[(-fw + cer, z0 + cer + .04), (fw - cer, z0 + cer + .04), (fw - cer, z1 - cer - .04), (-fw + cer, z1 - cer - .04)]], 'at_panel')
     g.box((0, (fy0 + fy1) / 2, zm), (2 * fw - 2 * cer + 0.1, fy1 - fy0 - 0.08, z1 - z0 - 2 * cer), 'hv_filtre')      # sunger + elek
     g.box((0, (fy0 + fy1) / 2, z1 + 0.09), (2 * hw + 2 * WF, fy1 - fy0 + 0.06, 0.08), 'at_panel')                     # ust kapak (kasetle cikar)
+    g.box((0, (fy0 + fy1) / 2, z1 + 0.01), (2 * fw - .1, fy1 - fy0 - .1, 0.12), 'at_panel')                              # kapagi kaset cercevesine baglayan bilezik (tek baski)
     g.box((0, (fy0 + fy1) / 2, z1 + 0.2), (1.6, 0.2, 0.14), 'at_panel')                                                # tutamak
     g.done()
     filtre_alan = (2 * fw - 2 * cer) * (z1 - z0 - 0.08 - 2 * cer)
@@ -208,19 +215,9 @@ def _build(coll):
     c = Vector((0, Y((D['s_n0'] + D['s_n1']) / 2), zm))
     fan(coll, "fan_emis", c)
     fan_c = {'emis': c}
-    # hava modulu karti (30 x 16 mm; fisler kartin UST kenarinda: ust salincak tam sikismada z 8.3'e kalkar): on perdenin ARKA yuzunde dik (kanal ustunde kaputa yer yok); fisler yuzde, arkaya bakar
-    yk = Y(D['s_p']) - AYAK - 0.16
-    pc = Vector((KART[0], yk, KART[1]))                         # perdenin ON yuzunde: modul ustten inerken T1 kirisine (s 15.95) degmez; sol yanda: X6 pilin yolundan uzak
-    gg = o.G("hava_karti", coll, Matrix.Translation(pc) @ Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0))).transposed().to_4x4())      # yerel Z = -y (one)
-    gg.box((0, 0, -0.08), (3.0, 1.6, 0.16), 'hv_sensor')
-    soket(gg, 'HAVA_X6', 'nf7', (-0.4, .62, -.16 - demet.FIS['nf7']['sok'][1]), (0, 0, -1), (0, 1, 0), kayit=SK)      # arka yuzde: agiz perdenin 2,4 mm arkasinda (T1 kirisinin 0,5 mm onunde), kabine bakar
-    soket(gg, 'HAVA_FAN', 'ph3', (1.0, .62, demet.FIS['ph3']['sok'][1]), (0, 0, 1), (0, 1, 0), kayit=SK)
-    gg.done()
     gf = o.G("_fan_uc", coll)
     soket(gf, 'fan_emis', 'lehim', Vector((hw + WF + .035, c.y, c.z + 1.6)), o.X, o.Z, kayit=SK, ciz=False)
     SK['fan_emis']['host'] = 'fan_govdesi'
-    for i_, sx in enumerate((-1.3, 1.3)):
-        tt.bagla(coll, 'v_havakart_%d' % (i_ + 1), 'hava_karti', 'on_perde', pc + Vector((sx, 0.16, -.55)), o.Y, 'M2x4', 'tezgah', t=0.16)
     moduller.tutucu('v_fan', 'vida', 'fan_emis', 'fan_govdesi', (2.2, D['s_n0'] + .02, zm + 2.2), (0, 1, 0), '4 x M3x20 (fan cercevesinden)', 'tezgah')
 
     # ------------------------------------------------------------------ giris labirentleri (burun paneli agizlarinin ustunde)
@@ -309,8 +306,7 @@ def _build(coll):
     kanal_alan = 2 * hw * (z1 - D['zk0'])               # kopru kanali kesiti (direkler arasi)
     kat_alan = 2 * (o.LINER['F']['xin'] - o.DECK_FRONT[1]) * 9.0 + 12.0     # kat on dili ile davlumbaz arasi + kat arkasi inis
     hs = _hesap()
-    sonuc = hs.hesap({0: giris_alan + on_acik, 1: filtre_alan, 2: fan_alan, 3: kanal_alan, 4: kat_alan, 5: cikis_alan + arka_acik},
-                     isi=AI.get('isi_kaynaklari'))
+    sonuc = hs.hesap({0: giris_alan + on_acik, 1: filtre_alan, 2: fan_alan, 3: kanal_alan, 4: kanal_alan - 2 * hw * T1_YUK, 5: kat_alan, 6: cikis_alan + arka_acik})
     A.update(giris=dict(agiz_cm2=round(giris_alan, 1), on_salincak_acikligi_cm2=round(on_acik, 1), agizlar=DL.get('giris', [])),
              filtre=dict(alan_cm2=round(filtre_alan, 1), s=[round(D['s_f0'], 2), round(D['s_f1'], 2)], adet=1, cikarma="yukari (burun kaputu acikken)"),
              fan=dict(tip="50x50x15, 12 V (3S pil hattindan, PWM)", adet=1, merkez={k: [round(c, 2) for c in v] for k, v in fan_c.items()}, yon=[0, 1, 0]),
@@ -320,6 +316,7 @@ def _build(coll):
              cikis=dict(panjur_cm2=round(cikis_alan, 1), arka_salincak_acikligi_cm2=round(arka_acik, 1), yariklar=DL.get('cikis', [])),
              unite=dict(x=[-hw - 0.08, hw + 0.08], s=[round(D['s_f0'], 2), round(D['s_n1'], 2)], z=[z0 - 0.08, z1 + 0.27]),
              hesap=dict(senaryo=sonuc['senaryo'], yol=sonuc['yol'], fan=sonuc['fan'][0], secenekler=sonuc['fan'], kaynak=sonuc['kaynak']))
+    on_bolme.build(coll)                                       # kayittan once: tutuculari da yazilsin
     A['baglanti'] = moduller.kayit()
     o.anchors_save('havalandirma', A)
     f = sonuc['fan'][0]['nokta']

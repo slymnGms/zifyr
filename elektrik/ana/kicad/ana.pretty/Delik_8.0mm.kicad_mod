@@ -1,0 +1,68 @@
+(footprint "Delik_8.0mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(uuid "75108f44-a6db-466c-9dab-44767dfc5cef")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "Delik_8.0mm"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "4986d248-1f4a-4603-a545-0d55c4d8a6f8")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f93a4afa-9fe7-46d9-ac04-e3ef586b94c3")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "5f9ad0a5-03fa-47ee-929a-74cef8a1d602")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_circle
+		(center 0 0)
+		(end 4 0)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "c915ff72-1f77-4e4d-afe3-f1942df379ed")
+	)
+	(pad "" np_thru_hole circle
+		(at 0 0)
+		(size 8 8)
+		(drill 8)
+		(layers "*.Cu" "*.Mask")
+		(uuid "3ed5f87a-10fb-4c82-b608-68b183ec3bc2")
+	)
+	(embedded_fonts no)
+)

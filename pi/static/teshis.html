@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Araç sağlığı · Zifyr</title>
+<script src="/s/dil.js"></script>
+<script src="/s/basma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<link rel="icon" href="/s/gorsel/simge-192.png">
+<link rel="stylesheet" href="/s/bakim.css">
+<link rel="stylesheet" href="/s/teshis.css">
+<script type="module" src="/s/surus-tema.js"></script>
+</head>
+<body>
+<header class="ust">
+  <a class="geri" href="/bakim#sina" aria-label="Bakım ekranına dön"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4L7 12L15 20"/></svg></a>
+  <h1>Araç sağlığı</h1>
+  <span id="sim" class="soluk" hidden>Benzetim</span>
+</header>
+<nav class="sekme" role="tablist" aria-label="Araç sağlığı bölümleri">
+  <button role="tab" id="s-park" aria-controls="p-park" aria-selected="true" type="button">Sensörler</button>
+  <button role="tab" id="s-yuv" aria-controls="p-yuv" aria-selected="false" tabindex="-1" type="button">Yuvarlanma</button>
+  <button role="tab" id="s-kayit" aria-controls="p-kayit" aria-selected="false" tabindex="-1" type="button">Hafıza</button>
+  <button role="tab" id="s-gunluk" aria-controls="p-gunluk" aria-selected="false" tabindex="-1" type="button">Olaylar</button>
+  <button role="tab" id="s-kurulum" aria-controls="p-kurulum" aria-selected="false" tabindex="-1" type="button">Kurulum</button>
+</nav>
+<main>
+  <div id="kopuk" class="bildirim" role="alert" hidden></div>
+  <div id="bekle" class="iskelet" role="status" aria-label="Araç sağlığı yükleniyor"><i></i><i></i><i></i><i></i></div>
+  <section id="p-park" role="tabpanel" aria-labelledby="s-park" hidden></section>
+  <section id="p-yuv" role="tabpanel" aria-labelledby="s-yuv" hidden></section>
+  <section id="p-kayit" role="tabpanel" aria-labelledby="s-kayit" hidden></section>
+  <section id="p-gunluk" role="tabpanel" aria-labelledby="s-gunluk" hidden></section>
+  <section id="p-kurulum" role="tabpanel" aria-labelledby="s-kurulum" hidden></section>
+  <noscript>Bu sayfa için tarayıcıda JavaScript açık olmalı.</noscript>
+</main>
+<div id="haber" class="haber" role="status" aria-live="polite"></div>
+<dialog id="onay" aria-labelledby="onayBas">
+  <h2 id="onayBas"></h2>
+  <p id="onayYazi"></p>
+  <div class="sira"><button id="onayYok" class="ikincil" type="button">Vazgeç</button><button id="onayVar" class="ana" type="button"></button></div>
+</dialog>
+<script type="module" src="/s/teshis.js"></script>
+</body>
+</html>

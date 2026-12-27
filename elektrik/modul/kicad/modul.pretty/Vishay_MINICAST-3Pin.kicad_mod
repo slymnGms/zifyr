@@ -1,0 +1,258 @@
+(footprint "Vishay_MINICAST-3Pin"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "IR Receiver Vishay TSOP-xxxx, MINICAST package, see https://www.vishay.com/docs/82669/tsop32s40f.pdf")
+	(tags "IR Receiver Vishay TSOP-xxxx MINICAST")
+	(property "Reference" "REF**"
+		(at 2.5 -2.4 180)
+		(layer "F.SilkS")
+		(uuid "d909fdc4-fce5-4701-a3ef-2883e3d25931")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Vishay_MINICAST-3Pin"
+		(at 2.55 4.6 180)
+		(layer "F.Fab")
+		(uuid "e1742ed0-66d9-4f3b-aacc-0fe28e21441c")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b6bad084-1e0f-4f6a-a53a-b13804198b54")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2bd2bc12-eb52-4879-bc21-540bee379846")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start 5.14 -1.51)
+		(end 2.54 -1.51)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "62f68d3a-054b-43c7-8f7e-70a4f6a31f2f")
+	)
+	(fp_line
+		(start 5.14 -1.16)
+		(end 5.14 -1.51)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "8f171abe-da74-4e9c-8e9b-8368da71cccc")
+	)
+	(fp_line
+		(start 5.14 1.16)
+		(end 5.14 1.5)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "13ec07c2-5f17-478e-8897-856cb9e17b50")
+	)
+	(fp_line
+		(start 5.14 1.5)
+		(end 0.05 1.5)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "38b87262-4b80-49c9-abd4-286925adcc48")
+	)
+	(fp_arc
+		(start 4.64 1.5)
+		(mid 2.540869 3.502379)
+		(end 0.440083 1.501736)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "87cd17e4-09a7-4a45-b382-856312969da5")
+	)
+	(fp_line
+		(start -1.15 -1.65)
+		(end -1.15 3.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "c67cd49a-0565-47e0-8baf-cd081df20ccd")
+	)
+	(fp_line
+		(start -1.15 -1.65)
+		(end 6.23 -1.65)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "4d3126f6-a8b4-40d6-9345-1ad9ea709896")
+	)
+	(fp_line
+		(start 6.23 3.7)
+		(end -1.15 3.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "7dfbeb44-c6b6-49e7-abbd-72966cb2cf9b")
+	)
+	(fp_line
+		(start 6.23 3.7)
+		(end 6.23 -1.65)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "12e3be17-8671-49fd-8a28-db0bdde73afd")
+	)
+	(fp_line
+		(start 0.04 1.4)
+		(end 0.04 -0.65)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "06780e3a-321b-43cc-876d-8e65c98b8d05")
+	)
+	(fp_line
+		(start 0.79 -1.4)
+		(end 0.04 -0.65)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "0baf7115-5799-4dd5-b7f7-5e6fb908f3d1")
+	)
+	(fp_line
+		(start 0.79 -1.4)
+		(end 5.04 -1.4)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "11880076-bcbd-4cde-889e-f02753837c5b")
+	)
+	(fp_line
+		(start 5.04 -1.4)
+		(end 5.04 1.4)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "907ce27e-6b94-4959-b3de-6408353dfd42")
+	)
+	(fp_line
+		(start 5.04 1.4)
+		(end 0.04 1.4)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "94a9898e-6957-44bf-8d87-0d487859c7fb")
+	)
+	(fp_arc
+		(start 4.54 1.4)
+		(mid 2.54 3.4)
+		(end 0.54 1.4)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "0e748eab-86e5-4652-994b-a81011e6ed60")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 2.54 0 0)
+		(layer "F.Fab")
+		(uuid "ba138220-1705-4bfc-99c0-0018e6815f61")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole roundrect
+		(at 0 0)
+		(size 1.8 1.8)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(roundrect_rratio 0.139)
+		(uuid "75cd7ff7-6c56-44d6-8209-05e655085eec")
+	)
+	(pad "2" thru_hole circle
+		(at 2.54 0)
+		(size 1.8 1.8)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "60520ab3-785f-4bfd-bc07-1721df92f6d6")
+	)
+	(pad "3" thru_hole circle
+		(at 5.08 0)
+		(size 1.8 1.8)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "1ed83306-6760-4851-ade7-0cac2456e858")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/OptoDevice.3dshapes/Vishay_MINICAST-3Pin.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

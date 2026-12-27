@@ -121,7 +121,7 @@ Kaldırılan / adı değişen nesneler (oyun bunlara adla bakıyorsa güncelleme
 | `ubec_led_a`, `ubec_led_b`, `bec_servo_6v` | yok (bölge kartlarındaki yerel dönüştürücüler) |
 | `xt60_switch` | `power_switch` (MOSFET yumuşak anahtar; düğme burun panelinde) |
 | `kb_kat_U4`, `kb_kat_P8…P12` | `kb_kat_C0` (CAN), yok |
-| — | yeni katman `iskelet`: `frame_tubes`, `frame_nodes`, `frame_hoops`, `frame_hinges`, `frame_nose_cradle`, `frame_zone_tray`, `nose_panel`, `nose_panel_port`, `zone_ports`, `hinge_tongue_*` |
+| — | yeni katman `iskelet`: `frame_tubes(_on/_arka)`, `frame_nodes(_T0/_T2/_T3/_K)`, `frame_hoops`, `frame_hinges(_T1)`, `frame_dayama`, `frame_nose_cradle`, `frame_zone_tray`, `nose_panel`, `nose_panel_port`, `zone_ports`, `hinge_tongue_*` |
 
 Gövde 21 parça: `body_bumper_F/FL/FR`, `body_hood_nose`, `body_nose_L/R`, `body_hood`, `body_deck`, `body_airbrake`, `body_side_L/R`, `body_haunch_L/R`, `body_tail_C/L/R`, `body_charge_flap`, `body_service_R`, `body_bumper_R/RL/RR`.
 
