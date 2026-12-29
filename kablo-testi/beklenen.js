@@ -204,28 +204,28 @@ window.TABLO = {
      "hat": "V5_X3L",
      "awg": 22,
      "a": 1.11,
-     "mv": 35.0
+     "mv": 35.3
     },
     {
      "no": 2,
      "hat": "GND",
      "awg": 22,
      "a": 1.11,
-     "mv": 35.0
+     "mv": 35.3
     },
     {
      "no": 5,
      "hat": "V5_X3L",
      "awg": 22,
      "a": 1.11,
-     "mv": 35.0
+     "mv": 35.3
     },
     {
      "no": 6,
      "hat": "GND",
      "awg": 22,
      "a": 1.11,
-     "mv": 35.0
+     "mv": 35.3
     }
    ],
    "baslik": "Nano-Fit 2×4",
@@ -279,28 +279,28 @@ window.TABLO = {
      "hat": "V5_X3R",
      "awg": 22,
      "a": 1.11,
-     "mv": 38.2
+     "mv": 38.4
     },
     {
      "no": 2,
      "hat": "GND",
      "awg": 22,
      "a": 1.11,
-     "mv": 38.2
+     "mv": 38.4
     },
     {
      "no": 5,
      "hat": "V5_X3R",
      "awg": 22,
      "a": 1.11,
-     "mv": 38.2
+     "mv": 38.4
     },
     {
      "no": 6,
      "hat": "GND",
      "awg": 22,
      "a": 1.11,
-     "mv": 38.2
+     "mv": 38.4
     }
    ],
    "baslik": "Nano-Fit 2×4",
@@ -478,42 +478,42 @@ window.TABLO = {
      "hat": "CHG_P",
      "awg": 20,
      "a": 3,
-     "mv": 27.8
+     "mv": 28.2
     },
     {
      "no": 2,
      "hat": "BAL_BP",
      "awg": 24,
      "a": 0.5,
-     "mv": 39.8
+     "mv": 40.7
     },
     {
      "no": 3,
      "hat": "BAL_B2",
      "awg": 24,
      "a": 0.5,
-     "mv": 39.8
+     "mv": 40.7
     },
     {
      "no": 4,
      "hat": "BAL_B1",
      "awg": 24,
      "a": 0.5,
-     "mv": 39.8
+     "mv": 40.7
     },
     {
      "no": 5,
      "hat": "BAL_BN",
      "awg": 24,
      "a": 0.5,
-     "mv": 39.8
+     "mv": 40.7
     },
     {
      "no": 6,
      "hat": "CHG_N",
      "awg": 20,
      "a": 3,
-     "mv": 27.8
+     "mv": 28.2
     }
    ],
    "baslik": "Nano-Fit 1×8",
@@ -1143,28 +1143,28 @@ window.TABLO = {
      "hat": "CELL_BN",
      "awg": 22,
      "a": 0.5,
-     "mv": 44.2
+     "mv": 43.7
     },
     {
      "no": 2,
      "hat": "CELL_B1",
      "awg": 22,
      "a": 0.5,
-     "mv": 44.2
+     "mv": 43.7
     },
     {
      "no": 3,
      "hat": "CELL_B2",
      "awg": 22,
      "a": 0.5,
-     "mv": 44.2
+     "mv": 43.7
     },
     {
      "no": 4,
      "hat": "CELL_BP",
      "awg": 22,
      "a": 0.5,
-     "mv": 44.2
+     "mv": 43.7
     }
    ],
    "baslik": "",
@@ -1277,14 +1277,14 @@ window.TABLO = {
      "hat": "GND",
      "awg": 22,
      "a": 2.35,
-     "mv": 45.6
+     "mv": 46.7
     },
     {
      "no": 2,
      "hat": "V6_SRV",
      "awg": 22,
      "a": 2.35,
-     "mv": 45.6
+     "mv": 46.7
     }
    ],
    "baslik": "",
@@ -1577,14 +1577,14 @@ window.TABLO = {
      "hat": "GND",
      "awg": 24,
      "a": 0.5,
-     "mv": 40.2
+     "mv": 40.5
     },
     {
      "no": 4,
      "hat": "V5_SOL",
      "awg": 24,
      "a": 0.5,
-     "mv": 40.2
+     "mv": 40.5
     }
    ],
    "baslik": "tek pimli tel",
@@ -1628,14 +1628,14 @@ window.TABLO = {
      "hat": "GND",
      "awg": 24,
      "a": 0.5,
-     "mv": 36.7
+     "mv": 37.1
     },
     {
      "no": 4,
      "hat": "V5_SAG",
      "awg": 24,
      "a": 0.5,
-     "mv": 36.7
+     "mv": 37.1
     }
    ],
    "baslik": "tek pimli tel",
@@ -1841,14 +1841,14 @@ window.TABLO = {
      "hat": "VBAT_PI",
      "awg": 20,
      "a": 1.7,
-     "mv": 23.5
+     "mv": 23.6
     },
     {
      "no": 2,
      "hat": "GND",
      "awg": 20,
      "a": 1.7,
-     "mv": 23.5
+     "mv": 23.6
     }
    ],
    "baslik": "tek pimli tel",

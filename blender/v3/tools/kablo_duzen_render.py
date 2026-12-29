@@ -5,6 +5,7 @@ kablo_duzen_render.py - eski ve yeni kablo duzeni, ayni kamera: ustten ve sagdan
     Blender -b <bir>/montaj.blend -P tools/kablo_duzen_render.py -- <klasor> once|sonra
     python3 tools/kablo_duzen_render.py --birlestir <klasor> <previews>    -> 50_kablo_duzen_ust.jpg, 51_kablo_duzen_sag.jpg
     KANAL=1 ile ayni iki komut 3.4 -> 3.6 kanal turunu cizer: on modul ile sag ust boru yakindan -> 52_kablo_kanal_on.jpg, 53_kablo_kanal_sag.jpg
+    DUZ=1 ile guc hattinin eksene oturmasini cizer: kat levhasi ve kartlar gizli, ustten ve capraz -> 54_guc_hatti_ust.jpg, 55_guc_hatti_capraz.jpg
 
 Renkler yalniz bu gorselde: degisen kablo turuncu, yeni ya da degisen kart / kanal / fis camgobegi, dokunulmayan kablo acik gri.
 """
@@ -13,8 +14,8 @@ import re
 import sys
 
 V3 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KANAL = os.environ.get("KANAL") == "1"
-BASLIK = {"on": "52_kablo_kanal_on.jpg", "sag": "53_kablo_kanal_sag.jpg"} if KANAL else {"ust": "50_kablo_duzen_ust.jpg", "sag": "51_kablo_duzen_sag.jpg"}
+KANAL, DUZ = os.environ.get("KANAL") == "1", os.environ.get("DUZ") == "1"
+BASLIK = {"ust": "54_guc_hatti_ust.jpg", "capraz": "55_guc_hatti_capraz.jpg"} if DUZ else {"on": "52_kablo_kanal_on.jpg", "sag": "53_kablo_kanal_sag.jpg"} if KANAL else {"ust": "50_kablo_duzen_ust.jpg", "sag": "51_kablo_duzen_sag.jpg"}
 
 if "--birlestir" in sys.argv:
     from PIL import Image, ImageDraw, ImageFont
@@ -29,7 +30,7 @@ if "--birlestir" in sys.argv:
             d.text((20, y + 12), t, font=F(32), fill=(240, 244, 250))
             im.paste(g, (0, y + 60))
         x = 20
-        for renk, t in (((255, 110, 20), "değişen kablo"), ((0, 190, 215), "kanal ve tutucu" if KANAL else "yeni ya da değişen kart, kanal, yol"), ((190, 195, 200), "dokunulmayan kablo")):
+        for renk, t in (((255, 110, 20), "değişen kablo"), ((0, 190, 215), "kanal ve tutucu" if KANAL else "tutucu ve kablo yolu" if DUZ else "yeni ya da değişen kart, kanal, yol"), *(() if DUZ else (((190, 195, 200), "dokunulmayan kablo"),))):
             d.rectangle((x, 2 * H + 134, x + 22, 2 * H + 156), fill=renk)
             d.text((x + 32, 2 * H + 131), t, font=F(24), fill=(200, 208, 220))
             x += 70 + int(d.textlength(t, font=F(24)))
@@ -51,6 +52,11 @@ if KANAL:
     YENI = re.compile(r"^(kanal_(on|sag_ust)|klips_(on|iskelet)_\d+)$")
 GIZLE = ('body_', 'led_', 'cob_', 'LED_chain', 'liner_', 'hinge_tongue', 'carrier_', 'cam_glass', 'win_', 'fin_L', 'fin_R', 'finbase', 'fincore',
          'finaxle', 'finpin', 'alt_', 'hava_', 'park_', 'pad_', 'sonar_shroud', 'grille', 'diffuser', 'splitter', 'rail_light', 'wheel', 'tire', 'rim')
+if DUZ:
+    DEGISEN = re.compile(r"^(kb|spiral)_[a-zA-Z]+(_[LR])?_(J_BAT|J_BAL|J_ESC|M_[ABC]|K_BEYIN|K_PI|X5|K_MOTOR|J_ESCS|J_STEER|J_ISIM|J_HALL|FAZ)(_\d+)?$")
+    YENI = re.compile(r"^(sasi_kablo_yolu|klips_(sasi|pil)_\d+)$")
+    KAPSAM_FIS = re.compile(r"^fis_[a-zA-Z]+(_[LR])?_(J_BAT|J_BAL|J_ESC|M_[ABC]|K_BEYIN|K_PI|X5|K_MOTOR|J_ESCS|J_STEER|J_ISIM|J_HALL|FAZ)_[AB]")
+    GIZLE += ('deck_plate', 'guc_karti', 'ana_kart', 'LED', 'frame_', 'kanal_', 'hoparlor', 'speaker', 'ses_', 'gnss', 'pi5', 'pi_', 'kamera_', 'vida_', 'klips_kat', 'klips_isk', 'estop', 'sokum', 'etiket', 'fan_', 'filtre', 'yan_', 'zone_', 'port_', 'camera', 'shock', 'spring', 'burun')
 sc = bpy.context.scene
 
 
@@ -86,13 +92,15 @@ def main():
             gov |= set(c.all_objects)
     for ob in sc.objects:
         ad = ob.name.split('.')[0]
-        if ob in gov or ob.name.startswith(GIZLE):
+        if ob in gov or ob.name.startswith(GIZLE) or DUZ and ad.startswith('fis_') and not KAPSAM_FIS.match(ad):
             ob.hide_render = True
         if ob.type != 'MESH':
             continue
         i = 0 if DEGISEN.match(ad) else 1 if YENI.match(ad) else 2 if ad.startswith(('kb_', 'spiral_')) else None
         if i is not None:
             say[i] += 1
+            if DUZ and i == 2:
+                ob.hide_render = True
             for s in ob.material_slots:
                 s.link = 'OBJECT'
                 s.material = M[i]
@@ -104,13 +112,13 @@ def main():
         o_.location = konum
         o_.rotation_euler = (Vector((0, 0, 6)) - Vector(konum)).to_track_quat('-Z', 'Y').to_euler()
         sc.collection.objects.link(o_)
-    for ad, konum, yuk, olcek, boyut in ((("on", (0, -90, 5), (0, 0, 1), 27, (1700, 700)), ("sag", (-90, 0, 9.5), (0, 0, 1), 27, (1700, 600))) if KANAL else
+    for ad, konum, yuk, olcek, boyut in ((("ust", (0, -1.5, 90), (-1, 0, 0), 38, (1700, 1000)), ("capraz", (52, 40, 62), None, 34, (1700, 1000))) if DUZ else (("on", (0, -90, 5), (0, 0, 1), 27, (1700, 700)), ("sag", (-90, 0, 9.5), (0, 0, 1), 27, (1700, 600))) if KANAL else
                                          (("ust", (0, 0, 90), (-1, 0, 0), 60, (1700, 760)), ("sag", (-90, 0, 6.5), (0, 0, 1), 60, (1700, 560)))):
         cd = bpy.data.cameras.new(ad)
         cd.type, cd.ortho_scale, cd.clip_end = 'ORTHO', olcek, 500
         cam = bpy.data.objects.new(ad, cd)
-        z_ = (Vector(konum) - Vector((0, 0, konum[2] if ad != "ust" else 0))).normalized()
-        y_ = Vector(yuk)
+        z_ = (Vector(konum) - (Vector((0, 0, konum[2] if ad != "ust" else 0)) if yuk and not DUZ else Vector((0, -1.5, 4 if ad != "ust" else 0)))).normalized()
+        y_ = Vector(yuk) if yuk else (Vector((0, 0, 1)) - z_ * z_.z).normalized()
         x_ = y_.cross(z_)
         from mathutils import Matrix
         cam.matrix_world = Matrix.Translation(konum) @ Matrix((x_, y_, z_)).transposed().to_4x4()

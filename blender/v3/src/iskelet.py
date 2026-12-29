@@ -24,7 +24,7 @@ import ortak as o
 import tutucu as tt
 from demet import Engel, soket
 from fiziki_olcu import ESTOP_VIDA
-from iskelet_olcu import XL, TABLA_Z, TR, LON, S_T0, S_T1, S_T2, S_T3, HOOPS, SILL_S, SILL_Z, ZF, KUY, KUY_V, ZB0, lon_z
+from iskelet_olcu import XL, TABLA_Z, TR, LON, S_T0, S_T1, S_T2, S_T3, HOOPS, SILL_S, SILL_Z, ZF, KUY, KUY_V, ZB0, SIRA, lon_z
 from ortak import G, Q
 
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
@@ -196,6 +196,8 @@ def build(coll):
                 if i_ < 2:                                       # tavan kolu iceri dogru 8,5 mm derin: ters donmede en zorlanan yer (tools/dayanim.py)
                     g.bar(Q(a.x, hs, a.z - .37), Q(b.x, hs, b.z - .37), .7, .35, F)
             sill[(sg, hs)] = pts[-1].x
+            g.bar(Q(sg * SIRA['x'], hs, SIRA['z'] - .1), Q(sg * SIRA['x'], hs, 10.75), .8, .5, F)                             # ek yan borunun kovani: tavan kolundan iner
+            g.box(Q(sg * SIRA['x'], hs + (.1 if hs < 21 else 0), SIRA['z']), (1.0, .64 if hs < 21 else .9, 1.0), F)
             eyer(g, sg, hs, 1.1 if hs > 21 else .86, dis=.5 if hs > 21 else .38, ic=.5, ust=.42 if hs > 21 else .40)         # cemberin boruya ustten oturan eyeri
         xs0 = sg * min(abs(sill[(sg, HOOPS[0])]), abs(sill[(sg, HOOPS[1])]),
                        *[abs(wall(s_, SILL_Z, sg)) - 1.72 for s_ in (SILL_S[0], 25.0, 29.5, 34.0, SILL_S[1])])
@@ -206,6 +208,24 @@ def build(coll):
         for s_ in SILL_M:                                   # alt taban icin M3 gomme somun
             g.cyl(Q(xs0, s_, SILL_Z - .2), .23, .12, 'brass', seg=10)
     ANA_G.append(g.done())
+
+    # ---------------- ek yan sira: ana borunun dis altinda ikinci boru + orgu (kafes kiris). Boru arkadan surulur ----------------
+    g = G("frame_tubes_sira", coll)
+    for sg in (1, -1):
+        g.rod(Q(sg * SIRA['x'], SIRA['s'][0], SIRA['z']), Q(sg * SIRA['x'], SIRA['s'][1], SIRA['z']), TR, 'carbon', seg=14)
+    g.done()
+    g = G("frame_sira", coll)
+    for sg in (1, -1):
+        ust_ = lambda s: Q(sg * (XL + .3), s, lon_z(s) - .1)
+        alt_ = lambda s: Q(sg * SIRA['x'], s, SIRA['z'])
+        for s_ in SIRA['bag']:
+            eyer(g, sg, s_, .8, **eyer_olcu(s_))
+            g.bar(ust_(s_), alt_(s_), .8, .5, F)
+        for s_ in sorted(set(SIRA['bag']) | {b for _a, b in SIRA['capraz']}):
+            g.box(alt_(s_), (.86, .7, .86), F)
+        for a_, b_ in SIRA['capraz']:
+            g.bar(ust_(a_), alt_(b_), .5, .5, F)
+    g.done()
 
     # ---------------- mentese yanaklari (iskelette) + yay diller (kapakta) ----------------
     g = G("frame_hinges", coll)
@@ -277,7 +297,7 @@ def build(coll):
     KANALLAR = []
     KANAL_CENTIK = ((21.95, 22.85), (32.2, 34.95))                                   # ANA KART direkleri (x 7.3), v_ana_6'nin alttan inen basi (x 7.1, s 32.6) ve ANA_X2: gercek govdesi 16,15 mm, sol yani x 7,36 (kart alttan gelir), fisi s 34,75'e kadar
     ASKI_BOS = ((8.9, 10.4), (15.65, 18.3), (32.35, 35.2), (43.1, 45.5), (19.5, 20.4), (35.35, 36.45), (30.0, 31.2), (28.55, 29.85), (31.4, 32.35),
-                (18.5, 19.3), (20.3, 20.9), (36.65, 37.35), (38.1, 38.9), (40.3, 41.7), (41.75, 42.45), (42.5, 43.1))      # kovan / eyer / kulak kollarinin s araliklari
+                *((s_ - .45, s_ + .45) for s_ in SIRA['bag']), (18.5, 19.3), (20.3, 20.9), (36.65, 37.35), (38.1, 38.9), (40.3, 41.7), (41.75, 42.45), (42.5, 43.1))      # kovan / eyer / kulak kollarinin s araliklari
     for ad, kd in tt.KANAL.items():
         (x0, x1), (z0, z1), (s0, s1) = kd['x'], kd['z'], kd['s']
         xm, zm, sm, L, W, H = (x0 + x1) / 2, (z0 + z1) / 2, (s0 + s1) / 2, s1 - s0, x1 - x0, z1 - z0
@@ -344,6 +364,7 @@ def build(coll):
             g.bar(Vector((xd - sgx * .35, p.y, zd)) + on, Vector((p.x + sgx * .35, p.y, zd)) + on, .9, .8, F)
             g.bar(Vector((p.x, p.y, zd + .4)) + on, p + e * L + on, .7, .9, F)
             eyer(g, sgx, o.s_of(p), 1.2, dis=.5, ic=.5, ust=.42, alt=.9)
+            g.box(Vector((sgx * SIRA['x'], p.y, SIRA['z'])), (.86, .9, .86), F)      # ek yan boru diregin icinden gecer
             tt.kulak(g, p, e, None, olcu=cap, L=L, mat=F)
             return 'frame_tubes', kok
         if t['tur'] == 'pim' and abs(e.x) > .9:                                  # yatay pim gobegi borunun ustunden gecmesin
@@ -412,6 +433,10 @@ def build(coll):
                                 ('T3', 'frame_nodes_T3', 'frame_tubes_arka', 44.3, ters(EKSEN['arka'])), ('K', 'frame_nodes_K', 'frame_tubes_arka', 46.8, ters(EKSEN['arka'])),
                                 ('T0', 'frame_nodes_T0', 'frame_tubes_on', 9.6, EKSEN['on'])):
         moduller.tutucu('b_boru_' + id_, 'gecme', a_, b_, (XL + TR, s_, lon_z(s_)), e_, 'kovan: boru eksenel girer + epoksi', 'tezgah')
+    # ek yan sira: orgu ana boruya ustten oturur; cember ve kulaklar takildiktan sonra boru arkadan hepsinin icinden surulur
+    moduller.tutucu('b_sira', 'gecme', 'frame_sira', 'frame_tubes', (XL, SIRA['bag'][1], lon_z(SIRA['bag'][1]) + TR), (0, 0, -1), 'eyer: boruya ustten oturur + epoksi', 'tezgah')
+    moduller.tutucu('b_boru_sira', 'gecme', 'frame_tubes_sira', 'frame_sira', (SIRA['x'] + TR, SIRA['bag'][1], SIRA['z']), (0, -1, 0), 'kovan: boru arkadan surulur + epoksi', 'tezgah')
+    moduller.tutucu('b_boru_sira_c', 'gecme', 'frame_tubes_sira', 'frame_hoops', (SIRA['x'] + TR, HOOPS[1], SIRA['z']), (0, -1, 0), 'kovan: boru arkadan surulur + epoksi', 'tezgah')
     for a_, b_, n_ in (('frame_hoops', 'frame_tubes', (XL, HOOPS[0], lon_z(HOOPS[0]) + TR)), ('frame_dayama', 'frame_tubes', (XL, 29.5, lon_z(29.5) + TR))):
         moduller.tutucu('b_boru_' + a_[6:], 'gecme', a_, b_, n_, (0, 0, -1), 'eyer: boruya ustten oturur + epoksi', 'tezgah')
     for a_, b_, n_ in (('frame_hinges', 'frame_nodes_T2', (5.7, S_T2, lon_z(S_T2) + .28)), ('frame_hinges_T1', 'frame_nodes', (5.6, 16.5, 10.58)), ('frame_nose_cradle', 'frame_nodes_T0', (5.0, S_T0, ZB0))):

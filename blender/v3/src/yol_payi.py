@@ -92,7 +92,8 @@ PENCERE = [('^%s$' % q['panel'], algilayici.pencere(ad), 'tek') for ad, q in alg
 LED_ARTIK = .010                                     # cm3: difuzorden kopan bundan kucuk uc atilir (solungacin en kisasinda 5 mm3), tutucu tasimaz
 # (kesilen, boru, yon, boy): boru yataklari
 BORU = [(r'^frame_nodes(_|$)', r'^frame_tubes', None, 0),
-        (r'^frame_(hoops|hinges|dayama|kulak_)', r'^frame_tubes', (0, 0, 1), .6)]
+        (r'^frame_(hoops|hinges|dayama|sira|kulak_)', r'^frame_tubes(_on|_arka)?$', (0, 0, 1), .6),
+        (r'^frame_(hoops|sira|kulak_kat_B)$', r'^frame_tubes_sira$', None, 0)]          # ek yan boru: kapali kovan, eksenel girer
 
 
 def _yukle():

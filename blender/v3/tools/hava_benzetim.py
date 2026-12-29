@@ -26,6 +26,7 @@ KLASOR = os.path.dirname(os.path.abspath(__file__))
 H, HL = float(os.environ.get('BAT_IZGARA', .3)), 28.8                    # izgara (cm)
 X, Y, Z = np.arange(-13.8, 13.81, H), np.arange(-15.6, 19.6, H), np.arange(1.5, 13.3, H)
 HARIC = ('kb_', 'fis_', 'klips', 'spiral', 'vida', 'etk', 'ground', 'LED_', 'park_klips')            # akis icin cok ince / cizim yardimcisi
+OLUK = {q['parca'] for q in json.load(open(os.path.join(KLASOR, '..', 'moduller.json')))['tutucular'] if 'kendi kablo olugu' in q['olcu']}      # tasiyiciyla tek baski oluklar klips_ adini tasir ama akisi keser: hesaba girer
 KABUK = ('body', 'liner', 'frame', 'carrier', 'alt_', 'fin', 'kanal', 'deck', 'on_perde', 'on_bolme', 'kopru', 'fan_govdesi', 'win', 'led_', 'cob_')
 DIS = ('body', 'liner', 'win', 'led_', 'cob_', 'fin', 'carrier', 'alt_', 'chassis')                    # hacmi disaridan ayiranlar
 
@@ -38,7 +39,7 @@ def dok(yol):
     oy = 28.8 - HL + bpy.data.objects['chassis_plate'].matrix_world.translation.y                       # rig araci dingil ortasina kaydirir
     occ, adlar, kutu = np.zeros((len(X), len(Y), len(Z)), np.int16), [''], []
     for ob in bpy.data.objects:
-        if ob.type != 'MESH' or ob.hide_render or ob.name.startswith(HARIC):
+        if ob.type != 'MESH' or ob.hide_render or ob.name.startswith(HARIC) and ob.name not in OLUK:
             continue
         ev = ob.evaluated_get(dg)
         me = ev.to_mesh()
@@ -49,7 +50,7 @@ def dok(yol):
         t = BVHTree.FromPolygons(P, [tuple(p.vertices) for p in me.polygons])
         adlar.append(ob.name)
         kutu.append(lo + hi)
-        k, ince = len(adlar) - 1, ob.name.startswith(KABUK)
+        k, ince = len(adlar) - 1, ob.name.startswith(KABUK) or ob.name in OLUK
         I = [np.where((A >= lo[i] - H / 2) & (A <= hi[i] + H / 2))[0] for i, A in enumerate((X, Y, Z))]
         for a in I[0]:
             for b in I[1]:

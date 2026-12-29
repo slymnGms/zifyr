@@ -126,35 +126,35 @@ X1 / X2 Micro-Fit 2×4 (aynı pin düzeni; ANA KART’taki Nano-Fit’lere fizik
 | **X0** | GUC → ANA | minifit_bmi 2x12 | 59.4 × 15 × 15.5 | 100 | – | – | – | 4.50 A / 6 A (%75) |
 | **X1** | ANA → ZONE_F | microfit_2x4 2x4 | 14 × 10.5 × 17 | 35 | 4.1 | 20.5 | 18 | 1.65 A / 5 A (%33) |
 | **X2** | ANA → ZONE_R | microfit_2x4 2x4 | 14 × 10.5 × 17 | 35 | 4.6 | 23.0 | 19.2 | 3.40 A / 5 A (%68) |
-| **X3L** | ANA → YAN_L | nanofit_2 2x4 A | 11.5 × 8.6 × 15 | 30 | 3.5 | 17.5 | 28.3 | 1.11 A / 5 A (%22) |
-| **X3R** | ANA → YAN_R | nanofit_2 2x4 B | 11.5 × 8.6 × 15 | 30 | 3.5 | 17.5 | 34.4 | 1.11 A / 5 A (%22) |
+| **X3L** | ANA → YAN_L | nanofit_2 2x4 A | 11.5 × 8.6 × 15 | 30 | 3.5 | 17.5 | 28.9 | 1.11 A / 5 A (%22) |
+| **X3R** | ANA → YAN_R | nanofit_2 2x4 B | 11.5 × 8.6 × 15 | 30 | 3.5 | 17.5 | 34.7 | 1.11 A / 5 A (%22) |
 | **X4L** | ZONE_R → YUZGEC_L | nanofit_2 2x3 A | 9 × 8.6 × 15 | 30 | 3.3 | 16.5 | 11.4 | 1.20 A / 5 A (%24) |
 | **X4R** | ZONE_R → YUZGEC_R | nanofit_2 2x3 B | 9 × 8.6 × 15 | 30 | 3.3 | 16.5 | 9.5 | 1.20 A / 5 A (%24) |
-| **X5** | ANA → PORT | nanofit_1 1x8 | 21.5 × 6.2 × 15 | 30 | 3.7 | 18.5 | 23.5 | 3.00 A / 5 A (%60) |
+| **X5** | ANA → PORT | nanofit_1 1x8 | 21.5 × 6.2 × 15 | 30 | 3.7 | 18.5 | 24.6 | 3.00 A / 5 A (%60) |
 | **X6** | ANA → FAN | nanofit_1 1x7 | 19 × 6.2 × 15 | 30 | 2.0 | 10.0 | 13.5 | 0.25 A / 5 A (%5) |
 | **X7** | ANA → LED_KAPUT | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 4.4 | 44.0 | 23.3 | 1.68 A / 5 A (%34) |
 | **X8L** (ops. `su`) | ANA → SU_L | nanofit_1 1x2 A | 6.5 × 6.2 × 15 | 30 | 1.6 | 8.0 | 22 (T) | 0.00 A / 5 A (%0) |
 | **X8R** (ops. `su`) | ANA → SU_R | nanofit_1 1x2 A | 6.5 × 6.2 × 15 | 30 | 1.6 | 8.0 | 22 (T) | 0.00 A / 5 A (%0) |
 | **X9** | ZONE_F → BURUN | baslik 2x6 | 15.8 × 5.2 × 11.05 | 20 | – | – | – | 0.06 A / 3 A (%2) |
 | **K_ON** | KAM_YUVA → KAM_ON | nanofit_1 1x4 | 11.5 × 6.2 × 15 | 30 | 3.0 | 15.0 | 26 | 0.50 A / 5 A (%10) |
-| **K_SOL** | KAM_YUVA → KAM_SOL | nanofit_1 1x4 | 11.5 × 6.2 × 15 | 30 | 3.0 | 15.0 | 24 | 0.50 A / 5 A (%10) |
-| **K_SAG** | KAM_FIS → KAM_SAG | nanofit_1 1x4 | 11.5 × 6.2 × 15 | 30 | 3.0 | 15.0 | 19.8 | 0.50 A / 5 A (%10) |
+| **K_SOL** | KAM_YUVA → KAM_SOL | nanofit_1 1x4 | 11.5 × 6.2 × 15 | 30 | 3.0 | 15.0 | 24.4 | 0.50 A / 5 A (%10) |
+| **K_SAG** | KAM_FIS → KAM_SAG | nanofit_1 1x4 | 11.5 × 6.2 × 15 | 30 | 3.0 | 15.0 | 20.3 | 0.50 A / 5 A (%10) |
 | **K_ARKA** | KAM_FIS → KAM_ARKA | nanofit_1 1x4 | 11.5 × 6.2 × 15 | 30 | 3.0 | 15.0 | 25 | 0.50 A / 5 A (%10) |
-| **J_ISIE** (ops. `isi`) | MOTOR_KART → NTC_ESC | lehim 1x2 | 5 × 3 × 2 | 0 | 1.9 | 9.5 | 10.6 | 0.00 A / 5 A (%0) |
-| **J_BAT** | PIL → GUC | xt60 1x2 | 18.2 × 16 × 8.4 | 60 | 7.3 | 22.5 | 7.1 | 29.00 A / 45 A (%64) |
-| **J_BAL** | PIL → GUC | xh 1x4 | 12.4 × 5.8 × 9.8 | 20 | 2.9 | 14.5 | 7.9 | 0.50 A / 3 A (%17) |
+| **J_ISIE** (ops. `isi`) | MOTOR_KART → NTC_ESC | lehim 1x2 | 5 × 3 × 2 | 0 | 1.9 | 9.5 | 4.4 | 0.00 A / 5 A (%0) |
+| **J_BAT** | PIL → GUC | xt60 1x2 | 18.2 × 16 × 8.4 | 60 | 7.3 | 22.5 | 7.2 | 29.00 A / 45 A (%64) |
+| **J_BAL** | PIL → GUC | xh 1x4 | 12.4 × 5.8 × 9.8 | 20 | 2.9 | 14.5 | 7 | 0.50 A / 3 A (%17) |
 | **J_ESC** | GUC → ESC | xt60 1x2 | 18.2 × 16 × 8.4 | 60 | 7.3 | 22.5 | 13.4 | 20.00 A / 45 A (%44) |
 | **X10** | ANA → ESTOP | ph 1x5 | 11.9 × 4.5 × 6 | 10 | 2.0 | 10.0 | 11.2 | 0.01 A / 2 A (%0) |
-| **J_STEER** | GUC → SRV_DIREKSIYON | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 10.5 | 2.35 A / 3 A (%78) |
-| **J_ESCS** | MOTOR_KART → ESC | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 2.6 | 13.0 | 13.2 | 0.01 A / 5 A (%0) |
-| **K_MOTOR** | GUC → MOTOR_KART | gh 1x8 | 14.1 × 6 × 4.3 | 15 | 3.6 | 18.0 | 12.6 | 0.01 A / 1 A (%2) |
+| **J_STEER** | GUC → SRV_DIREKSIYON | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 12.6 | 2.35 A / 3 A (%78) |
+| **J_ESCS** | MOTOR_KART → ESC | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 2.6 | 13.0 | 12.8 | 0.01 A / 5 A (%0) |
+| **K_MOTOR** | GUC → MOTOR_KART | gh 1x8 | 14.1 × 6 × 4.3 | 15 | 3.6 | 18.0 | 13.3 | 0.01 A / 1 A (%2) |
 | **J_NTC** | GUC → PIL_NTC | gh 1x2 | 6.5 × 6 × 4.3 | 15 | 1.9 | 9.5 | 7.4 | 0.00 A / 1 A (%0) |
 | **PORT_FIS** | PORT → SARJ_CIHAZI | manyetik 1x8 | 36 × 8 × 8 | 5 | – | – | – | 3.00 A / 5 A (%60) |
-| **J_HALL** | MOTOR_KART → HALL_SENS | nanofit_1 1x4 | 11.5 × 6.2 × 15 | 30 | 2.6 | 13.0 | 15.6 | 0.01 A / 5 A (%0) |
-| **J_ISIM** (ops. `isi`) | MOTOR_KART → NTC_MOTOR | lehim 1x2 | 6.5 × 6.2 × 15 | 0 | 1.9 | 9.5 | 9.7 | 0.00 A / 5 A (%0) |
+| **J_HALL** | MOTOR_KART → HALL_SENS | nanofit_1 1x4 | 11.5 × 6.2 × 15 | 30 | 2.6 | 13.0 | 14.6 | 0.01 A / 5 A (%0) |
+| **J_ISIM** (ops. `isi`) | MOTOR_KART → NTC_MOTOR | lehim 1x2 | 6.5 × 6.2 × 15 | 0 | 1.9 | 9.5 | 9.4 | 0.00 A / 5 A (%0) |
 | **M_A** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.7 | 20.00 A / 70 A (%29) |
-| **M_B** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.7 | 20.00 A / 70 A (%29) |
-| **M_C** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 16 | 20.00 A / 70 A (%29) |
+| **M_B** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.4 | 20.00 A / 70 A (%29) |
+| **M_C** | ESC → MOTOR | mermi4 1x1 | 6 × 6 × 20 | 30 | 4.5 | 22.5 | 15.4 | 20.00 A / 70 A (%29) |
 | **F_L1** | ZONE_F → LED_ON | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 3.2 | 16.0 | 7.6 | 2.10 A / 5 A (%42) |
 | **R_L4** | ZONE_R → LED_ARKA | nanofit_1 1x5 | 14 × 6.2 × 15 | 30 | 3.2 | 16.0 | 11 | 1.74 A / 5 A (%35) |
 | **F_E1** (ops. `kalkan`) | ZONE_F → SRV_KALKAN | servo 1x3 | 7.6 × 2.6 × 14 | 8 | 2.5 | 12.5 | 8 (T) | 0.80 A / 3 A (%27) |
@@ -172,11 +172,11 @@ X1 / X2 Micro-Fit 2×4 (aynı pin düzeni; ANA KART’taki Nano-Fit’lere fizik
 | **K_GPS** | ANA → GPS | gh 1x4 | 9 × 6 × 4.3 | 15 | 2.3 | 11.5 | 3.9 | 0.06 A / 1 A (%6) |
 | **K_SES** (ops. `ses`) | PI → SES | microfit_ara 1x6 | 20.5 × 6.5 × 12 | 20 | 2.9 | 14.5 | 6.3 | 0.80 A / 5 A (%16) |
 | **K_SPK** (ops. `ses`) | SES → HOPARLOR | microfit_ara 1x2 | 8.5 × 6.5 × 12 | 20 | 1.8 | 9.0 | 5.9 | 0.90 A / 5 A (%18) |
-| **K_BEYIN** | ANA → PI_SERIT | nanofit_2 2x3 A | 9 × 8.6 × 15 | 30 | 4.0 | 12.0 | 9.4 | 2.35 A / 5 A (%47) |
+| **K_BEYIN** | ANA → PI_SERIT | nanofit_2 2x3 A | 9 × 8.6 × 15 | 30 | 4.0 | 12.0 | 9.2 | 2.35 A / 5 A (%47) |
 | **J_PI** | PI_SERIT → PI | gpio40 2x20 | 51 × 5.1 × 8.5 | 40 | – | – | – | 2.00 A / 3 A (%67) |
 | **K_KAM** | KAM_FIS → KAM_YUVA | nanofit_2 2x4 B | 11.5 × 8.6 × 15 | 30 | 5.0 | 25.0 | 13.4 | 0.50 A / 5 A (%10) |
 | **K_ETH** | KAM_MODUL → PI | rj45 1x8 | 11.7 × 8.2 × 21 | 15 | 3.0 | 15.0 | 20.1 | 0.01 A / 0.5 A (%2) |
-| **K_PI** | ANA → KAM_FIS | vh 1x2 | 11.8 × 9.4 × 17 | 25 | 3.2 | 12.0 | 10.6 | 1.70 A / 7 A (%24) |
+| **K_PI** | ANA → KAM_FIS | vh 1x2 | 11.8 × 9.4 × 17 | 25 | 3.2 | 12.0 | 10.8 | 1.70 A / 7 A (%24) |
 | **F_EK** | ZONE_F → TOF_ON | nanofit_2 2x4 A | 11.5 × 8.6 × 15 | 30 | 3.5 | 17.5 | 14.2 | 0.15 A / 5 A (%3) |
 | **F_PL** | ZONE_F → PARK_FL | nanofit_1 1x3 | 9 × 6.2 × 15 | 30 | 2.2 | 11.0 | 5.9 | 0.05 A / 5 A (%1) |
 | **F_PR** | ZONE_F → PARK_FR | nanofit_1 1x3 | 9 × 6.2 × 15 | 30 | 2.2 | 11.0 | 7.2 | 0.05 A / 5 A (%1) |

@@ -164,7 +164,7 @@ Her satırda iki seçenek ölçüyle tartıldı; seçilen modelde duruyor. Sayı
 | X7 kaput kablosu | Menteşe ekseninden düz geçiş | Pi üstünde yatay U ilmek, menteşe ekseninde (s 33,8) bölünür | B. 62° açıkken ≈ 1,9 cm bolluk. Eksi: kapak açıkken görünen 1 kablo; açık pozda ANA KART'a 0,3 mm değiyor. |
 | Pil ve ESC güç uçları | Çift damarlı tek kablo | İki ayrı 12 AWG tel, kat levhasında açık ön yarık | B. 5 × çap yarıçap tek telde sağlanır; yarık açık olduğu için kat inerken tel sıkışmaz. |
 | Kanal | İki kısa kanal | Tek hat, 11 mm genişlik, 3 parça (ön / orta / arka) | B. X1, X2, X5, U1 kanalda. U2 kanala sığmadı (USB fişi 12 mm), kule arkasından ayrı gider. |
-| Saha kablosunun sahibi | Ayrı "kablo" modülü | Kat ucundaki modül (X4 → arka) | B. Düğüm `kb_<modül>_<ad>`; uçlar iskeletteki 24 park klipsinde bekler. |
+| Saha kablosunun sahibi | Ayrı "kablo" modülü | Kat ucundaki modül (X4 → arka) | B. Düğüm `kb_<modül>_<ad>`; uçlar iskeletteki 18 park klipsinde bekler. |
 | Vida kaydı `nokta` | İki parçanın arayüzü | Baş oturma yüzü (`arayuz` ayrıca yazılır) | B. Alet erişimi baştan ölçülür; arayüzden ölçünce vida kendi parçasına takılıyordu. |
 | Kayıtsız parçaların zinciri | En yakın parçaya bağla | Tabandan başlayıp en yakın TAKILI parçaya bağla, aralığı yaz | B. Zincir tabana ulaşır; aralık > 0,3 mm olanlar gizlenmez, `aralik_mm` ile raporlanır. |
 | Yüzgeç takımı | Taşıyıcıdan 11 cm konsol kol + teker üstünde göbek | Tekerin önünde iki göbek, iskelet kulağından 5 cm kol; arkada dil | B. Teker tam sıkışmada panele 1–3 mm kalıyor: teker üstündeki göbek ve vida tekere 0,5–6,3 mm giriyordu. Eksi: iki vida başı kaide üstünde görünür (mat siyah havşa). |

@@ -9,6 +9,9 @@ SILL_S = (20.0, 36.4)
 SILL_Z = 2.88
 ZF = dict(z=7.85, s=(5.1, 9.6), hw=3.5)     # ZONE_F (70 x 45 mm) ust yuzu: perdenin ustunde, kablo fisleri altta, burun paneli ustte (elektrik/burun-istif.md)
 TABLA_Z = 2.80                              # on tasiyici tablasinin ust yuzu
+# Ek yan sira: ana borunun dis altinda ikinci boru; iki cemberin ve orta kat askisinin icinden gecer, orgu parcasiyla (frame_sira) ana boruya baglanir.
+# x, z: eksen; s: borunun iki ucu; bag: orgunun ana boruya oturdugu yerler; capraz: orgunun egik cubuklari (ana boruda s, ek boruda s)
+SIRA = dict(x=9.4, z=9.9, s=(19.8, 38.3), bag=(23.1, 25.5, 27.9), capraz=((23.1, 24.3), (25.5, 24.3), (25.5, 26.7), (27.9, 26.7)))
 KUY = (8.6, 48.97, 2.5)                     # kuyruk ayagi: x, alt somun s, somun alt z
 KUY_V = 49.23                               # kuyruk alt paneli vidasi: panelin on kenarindan (s 48.75) 4.8 mm iceride, D6.6 tornavida kulesi tam sigar
 

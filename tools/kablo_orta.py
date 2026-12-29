@@ -4,6 +4,7 @@ web_model.py kendi akışında çağırır. Yalnız bu bölümü yenilemek için
     blender -b blender/v3/out/montaj.blend --python-exit-code 1 -P tools/kablo_orta.py
 
 Tanı, laptop paneli ve iPhone uygulaması akımı ve CAN hattını bu yolla çizer; elle nokta verilmez.
+Yol, modeli üreten betiğin yazdığı kesin çizgidir (anchors.json → kablo_orta); modeldeki kablonun yüzeyi bu çizgiden dış yarıçaptan 0,5 mm fazla taşarsa hata verir.
 Kayıt: kod → {a, b: uçlardaki parça, p: a'dan b'ye noktalar}. Koordinat GLB'ninki: x sol, y yukarı, z burun, cm."""
 import heapq
 import json
@@ -13,7 +14,7 @@ import sys
 import numpy as np
 
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-ARA, SAPMA = 0.6, 0.06            # cm: örnek aralığı, düz sayılan yerdeki en büyük sapma
+ARA, SAPMA, KESIN = 0.6, 0.06, 0.001            # cm: ağdan okurken örnek aralığı, düz sayılan yerdeki en büyük sapma, kesin çizgide sapma
 
 
 def uzaklik(kom, bas):
@@ -76,7 +77,7 @@ def orta(v, kenar):
     return np.mean(toplam, 0)
 
 
-def seyrelt(p):
+def seyrelt(p, sapma=SAPMA):
     """Douglas-Peucker"""
     if len(p) < 3:
         return p
@@ -84,11 +85,19 @@ def seyrelt(p):
     t = np.clip(((p - a) @ (b - a)) / max(1e-9, (b - a) @ (b - a)), 0, 1)
     s = np.linalg.norm(p - a - t[:, None] * (b - a), axis=1)
     i = int(s.argmax())
-    return np.array([a, b]) if s[i] < SAPMA else np.concatenate([seyrelt(p[:i + 1])[:-1], seyrelt(p[i:])])
+    return np.array([a, b]) if s[i] < sapma else np.concatenate([seyrelt(p[:i + 1], sapma)[:-1], seyrelt(p[i:], sapma)])
+
+
+def ayrik(x, q):
+    """Noktanın kırık çizgiye uzaklığı (doğru parçasına dik; örneklemeyle ölçmek uzun düz parçada yanıltır)."""
+    a, u = q[:-1], np.diff(q, axis=0)
+    t = np.clip(((x - a) * u).sum(1) / np.maximum((u * u).sum(1), 1e-12), 0, 1)
+    return float(np.linalg.norm(a + u * t[:, None] - x, axis=1).min())
 
 
 def topla():
     import bpy
+    from mathutils import Vector
     dg = bpy.context.evaluated_depsgraph_get()
 
     def ag(o):
@@ -99,7 +108,8 @@ def topla():
         e.to_mesh_clear()
         return v, k
     with open(os.path.join(KOK, 'blender', 'v3', 'out', 'anchors.json'), encoding='utf-8') as f:
-        L = json.load(f)['baglanti']['kablolar']
+        A = json.load(f)
+    L, kesin = A['baglanti']['kablolar'], A.get('kablo_orta', {})
     cik = {}
     for k in L:
         kalip = [re.compile(d) for d in k['dugum'] if '^kb_' in d]
@@ -124,8 +134,15 @@ def topla():
             print('WEB kablo %-8s ATLANDI: %.1f cm bulundu, modelde %.1f' % (k['ad'], boy, k['boy_cm']))
             continue
         s = seyrelt(p)
+        if k['ad'] in kesin:
+            q = np.array([obs[0].matrix_world @ Vector(c) for c in kesin[k['ad']]])      # montajda model köke göre kayık durur: dönüşüm nesneden okunur
+            q = q[::-1] if np.linalg.norm(q[0] - p[-1]) + np.linalg.norm(q[-1] - p[0]) < np.linalg.norm(q[0] - p[0]) + np.linalg.norm(q[-1] - p[-1]) else q
+            V_ = np.concatenate(V)
+            fark = max(ayrik(x, q) for x in V_[::max(1, len(V_) // 600)]) - k['cap_mm'] / 20
+            assert fark < .05, f"{k['ad']}: modeldeki kablo kesin çizgiden {fark * 10:.1f} mm taşıyor (anchors.json eski mi?)"
+            s = seyrelt(q, KESIN)
         print('WEB kablo %-8s %5.1f cm (modelde %5.1f) %2d nokta' % (k['ad'], boy, k['boy_cm'], len(s)))
-        cik[k['ad']] = {'a': k['a'], 'b': k['b'], 'p': [[round(float(x), 2), round(float(z), 2), round(float(-y), 2)] for x, y, z in s]}
+        cik[k['ad']] = {'a': k['a'], 'b': k['b'], 'p': [[round(float(x), 3), round(float(z), 3), round(float(-y), 3)] for x, y, z in s]}
     return cik
 
 

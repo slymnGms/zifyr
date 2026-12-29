@@ -253,6 +253,25 @@ def uzunluk(pts):
     return sum((b - a).length for a, b in zip(pts[:-1], pts[1:]))
 
 
+def capraz(pts, esik=15.0):
+    """Ustten bakista (x-s) arac eksenlerinden `esik` dereceden cok sapan boy: (toplam, en uzun kesintisiz, 3 derece ile esik arasi)."""
+    top = uzun = seri = egik = 0.0
+    for a, b in zip(pts[:-1], pts[1:]):
+        dx, dy = abs(b[0] - a[0]), abs(b[1] - a[1])
+        L = math.hypot(dx, dy)
+        if L < 1e-6:
+            continue                                       # dik inis: ustten bakista boyu yok, seriyi de bolmez
+        ac = math.degrees(math.atan2(min(dx, dy), max(dx, dy)))
+        if ac > esik:
+            top += L
+            seri += L
+            uzun = max(uzun, seri)
+        else:
+            seri = 0.0
+            egik += L if ac > 3.0 else 0.0
+    return top, uzun, egik
+
+
 def kaydir(pts, yan=0.0, dz=0.0):
     """Yatay duzlemde paralel yol: her nokta gidis yonunun soluna 'yan' kadar (acili birlesim), dz kadar yukari.
     Demet icindeki komsu kablolar icin (es merkezli koseler)."""
@@ -583,10 +602,22 @@ class Demet:
                 yan = paralel(dense[::-1], n0)[::-1]
             else:
                 yan = paralel(dense, n0)
+            # iki yayin birlestigi yerde ust uste dusen noktalar: yana kaydirilan ic tel orada geri adim atar, boru burusur
+            kal = [0]
+            for j in range(1, len(dense)):
+                if all((dense[j] - dense[kal[-1]] + (yan[j] - yan[kal[-1]]) * (sg * cift)).dot(dense[j] - dense[kal[-1]]) > 0 for sg in (1, -1)) and (dense[j] - dense[kal[-1]]).length > .04:
+                    kal.append(j)
+            if kal[-1] != len(dense) - 1:
+                kal[-1 if len(kal) > 1 else len(kal):] = [len(dense) - 1]
+            assert not bol, 'cift telli kablo bolunmez: ' + kod
+            dense, yan = [dense[j] for j in kal], [yan[j] for j in kal]
+            kes = [0, len(dense) - 1]
             for sg in (1, -1):                           # her telin kendi bukulme yaricapi (ic taraftaki tel daha dar doner)
                 q = [p_ + n_ * (sg * cift) for p_, n_ in zip(dense, yan)]
                 for j in range(4, len(q) - 4):
                     rmin = min(rmin, cevrel(q[j - 4], q[j], q[j + 4]))
+                kir = [j for j in range(1, len(q) - 1) if (q[j] - q[j - 1]).normalized().dot((q[j + 1] - q[j]).normalized()) < .8]
+                assert not kir, '%s: tel %d noktada kirik ya da geri donuyor' % (kod, len(kir))
         for i in range(len(kes) - 1):
             seg = dense[kes[i]:kes[i + 1] + 1]
             if len(seg) < 2:
@@ -710,6 +741,48 @@ class Demet:
         bm.free()
         me.materials.append(o.mat('w_black'))
         self.coll.objects.link(bpy.data.objects.new(me.name, me))
+
+    def oluk(self, pts, yonler, dipler, r, kokler=(), mat='plastic2'):
+        """Tasiyiciyla tek baski, kablonun kivrimini izleyen ustu acik U oluk. yonler: tabana dogru birim vektorler (agiz ters yonde); dipler: her noktada
+        govdenin (sol, orta, sag) alt siniri; kokler: (ornek no, yuzeye giden vektor, yuzeyin egiklik payi). Dudaklar 2 cm'de bir, klips() ile ayni oran."""
+        self.nk += 1
+        g = G("klips_%s_%d" % (self.grup, self.nk), self.coll)
+        n, w, d_ = len(pts), 2 * r + .02, .10
+        ys = [(Vector(pts[min(i + 1, n - 1)]) - Vector(pts[max(i - 1, 0)])).normalized() for i in range(n)]
+        sd = [y.cross(a).normalized() for y, a in zip(ys, yonler)]
+
+        def supur(kesit):
+            hal = [[g.bm.verts.new(q) for q in kesit(i)] for i in range(n)]
+            m = len(hal[0])
+            f = [g.bm.faces.new((a[k], a[(k + 1) % m], b[(k + 1) % m], b[k])) for a, b in zip(hal, hal[1:]) for k in range(m)]
+            f += [g.bm.faces.new(hal[0][::-1]), g.bm.faces.new(hal[-1])]
+            for q in f:
+                q.material_index = g.mi(mat)
+            bmesh.ops.recalc_face_normals(g.bm, faces=f)
+
+        def u_(i):
+            p, a, s = Vector(pts[i]), yonler[i], sd[i]
+            L, _o, R = dipler[i]
+            dis = w / 2 + d_
+            return [p - s * dis + a * L, p - s * dis - a * r, p - s * (w / 2) - a * r, p - s * (w / 2) + a * (r + .01), p + s * (w / 2) + a * (r + .01), p + s * (w / 2) - a * r, p + s * dis - a * r, p + s * dis + a * R]
+        supur(u_)
+        for i, v, fark in kokler:                         # kok: tabandan yuzeye 3 x 3 mm; yuzey yakinsa govdenin icinde kalir
+            v = Vector(v)
+            b_ = v.normalized()
+            y_ = (ys[i] - b_ * ys[i].dot(b_)).normalized()
+            a0, a1 = r + .03, v.length + fark + .08              # yuzeye 0,8 mm gomulur: tek baski
+            if a1 > a0:
+                g.box(Vector(pts[i]) + b_ * ((a0 + a1) / 2), (.3, .3, a1 - a0), mat, rot=Matrix((y_.cross(b_), y_, b_)).transposed())
+        L = [0.0]
+        for a, b in zip(pts, pts[1:]):
+            L.append(L[-1] + (Vector(b) - Vector(a)).length)
+        k = max(2, int(L[-1] / 2.0) + 1)
+        for j in range(k):
+            i = min(range(n), key=lambda i: abs(L[i] - (.2 + (L[-1] - .4) * j / (k - 1))))
+            for sg in (-1, 1):
+                g.box(Vector(pts[i]) + sd[i] * sg * (w / 2 - w * .09 + d_ / 2) - yonler[i] * (r + .02), (w * .18 + d_, .32, .06), mat, rot=Matrix((sd[i], ys[i], -yonler[i])).transposed())
+        g.done()
+        return g.name
 
     def bitir(self):
         for g in self.gler.values():

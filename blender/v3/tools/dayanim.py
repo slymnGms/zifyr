@@ -123,11 +123,15 @@ def gijon(M):
     return _n * M * 1.195 / BOYUN['Iy']
 
 
+SIRASIZ = os.environ.get('SIRA') == '0'                          # karsilastirma: ek yan sira olmadan
+
+
 def kur():
     C = Cerceve()
     TUP, P5 = boru(6, 4), 'petg'
     XL = io.XL
-    ss = [9.65, 16.4, 19.95, 28.95, 30.6, 33.8, 35.9, 38.5, 44.3, 47.0]
+    Y_ = io.SIRA
+    ss = sorted({9.65, 16.4, 19.95, 28.95, 30.6, 33.8, 35.9, 38.5, 44.3, 47.0} | (set() if SIRASIZ else set(Y_['bag'])))
     H = {}
     for sg in (1, -1):
         for a, b in zip(ss, ss[1:]):
@@ -139,6 +143,18 @@ def kur():
                 C.el(a, b, dikd(7, 8.7 if j < 2 else 5), P5, 'çember')
             H[(sg, i)] = pts
         C.el(H[(sg, 0)][-1], H[(sg, 1)][-1], dikd(7, 5), P5, 'eşik')
+    if not SIRASIZ:
+        X_, Z_ = Y_['x'], Y_['z']
+        ys = sorted({19.95, 30.6, 35.9} | set(Y_['bag']) | {b for _a, b in Y_['capraz']})
+        for sg in (1, -1):
+            for a, b in zip(ys, ys[1:]):
+                C.el((sg * X_, a, Z_), (sg * X_, b, Z_), TUP, 'karbon', 'ek yan boru')
+            for s in Y_['bag']:
+                C.el((sg * XL, s, lon_z(s)), (sg * X_, s, Z_), dikd(8, 5), P5, 'ek sıra örgüsü')
+            for a, b in Y_['capraz']:
+                C.el((sg * XL, a, lon_z(a)), (sg * X_, b, Z_), dikd(5, 5), P5, 'ek sıra örgüsü')
+            for i, hs in enumerate(io.HOOPS):                      # cemberin tavan kolundan boruya inen kisa bag
+                C.el(H[(sg, i)][0], (sg * X_, hs, Z_), dikd(8, 8), P5, 'ek sıra çember bağı')
     for ad, s, hw, z, k in (('T0', 9.65, XL, lon_z(9.65), dikd(5, 5)), ('T1', 16.4, XL, lon_z(16.4), dikd(8.8, 13.6)), ('T2', 33.8, XL, lon_z(33.8), dikd(10, 6)), ('T3', 44.3, XL, lon_z(44.3), dikd(8.7, 13))):
         xs = sorted({-hw, -3.4, -2.9, 0, 2.9, 3.4, hw} | ({3.5, -6.7} if ad == 'T1' else set()))
         for a, b in zip(xs, xs[1:]):
@@ -179,7 +195,12 @@ def kur():
             C.el((sg * XL, s, lon_z(s)), (sg * XL, s, z), boru(10), 'rijit', '-')
             xd, zd = sg * tt.KAT_ASKI_DIREK, 9.05
             C.el((sg * XL, s, z), (xd, s, z), dikd(8, 8), P5, 'kat orta askısı 8 × 8')
-            C.el((xd, s, z), (xd, s, zd), dikd(7, 9), P5, 'kat orta askısı, düşey')
+            if SIRASIZ:
+                C.el((xd, s, z), (xd, s, zd), dikd(7, 9), P5, 'kat orta askısı, düşey')
+            else:                                                  # diregin ortasindan ek boru gecer
+                C.el((xd, s, z), (xd, s, io.SIRA['z']), dikd(7, 9), P5, 'kat orta askısı, düşey')
+                C.el((xd, s, io.SIRA['z']), (sg * io.SIRA['x'], s, io.SIRA['z']), boru(10), 'rijit', '-')
+                C.el((xd, s, io.SIRA['z']), (xd, s, zd), dikd(7, 9), P5, 'kat orta askısı, düşey')
             C.el((xd, s, zd), (x, s, zd), dikd(9, 8), P5, 'kat orta askısı, dirsek')
             C.el((x, s, zd), (x, s, 7.4), dikd(7, 9), P5, 'kat orta askısı, düşey')
     for x, s in getattr(tt, 'KAT_ASKI_ON', []):                 # yarımadanın ön askıları: T1 kirişinden

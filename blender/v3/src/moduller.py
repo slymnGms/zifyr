@@ -33,13 +33,13 @@ MODULLER = [
         r"^motor_4074$", r"^steering$", r"^bumper_front$", r"^body_post_[0-3]$", r"^battery_tray$", r"^esc$", r"^esc_uclar$",
         r"^hall_sensor$", r"^wheel_[FR][LR]$", r"^(arm|dogbone|knuckle|upright|shockb|shockr|spring|tierod|ulink)_[FR][LR]$",
         r"^ntc_(motor|esc)$", r"^burun_dayama$", r"^vida_dayama_\d+$", r"^kizak_somun_(on|arka)$", r"^guc_karti$", r"^kapak_f0$", r"^dif_logo$", r"^motor_bant$", r"^guc_braket$", r"^motor_karti$", r"^x0_sasi$", r"^sasi_kanal$", r"^sasi_kablo_yolu$", r"^spiral_sasi_", r"^vida_(guc|gucb|motork|sasikanal)_\d+$",
-        r"^kb_sasi_", r"^fis_sasi_", r"^klips_sasi_\d+$"]),
+        r"^kb_sasi_", r"^fis_sasi_", r"^klips_sasi_\d+$", r"^kanal_guc(_dis)?$"]),
     ("PIL", "Pil (3S LiPo, kendi uçlarıyla)", "battery_lipo", "M-SASI", [r"^battery_lipo$", r"^kb_pil_", r"^fis_pil_", r"^pil_(kayis|besik|mandal|kilif)$", r"^klips_pil_\d+$"]),
     ("M-ISKELET", "İskelet", "frame_tubes", "M-SASI", [
-        r"^frame_(tubes|nodes|hoops|hinges|sills|nose_cradle)$", r"^frame_tubes_(on|arka)$", r"^frame_nodes_(T0|T2|T3|K)$", r"^frame_(hinges_T1|dayama)$", r"^frame_kulak_[A-Za-z0-9_]+$", r"^kanal_(govde|kapak|sag_ust)$",
+        r"^frame_(tubes|nodes|hoops|hinges|sills|sira|nose_cradle)$", r"^frame_tubes_(on|arka|sira)$", r"^frame_nodes_(T0|T2|T3|K)$", r"^frame_(hinges_T1|dayama)$", r"^frame_kulak_[A-Za-z0-9_]+$", r"^kanal_(govde|kapak|sag_ust|sira)$",
         r"^insert_iskelet$", r"^park_klips_", r"^vida_iskelet_\d+$", r"^vida_kanal_\d+$", r"^estop_(braket|dugme)$", r"^vida_estop_\d+$", r"^kb_iskelet_", r"^fis_iskelet_", r"^klips_(iskelet_\d+|ek_[1-3])$"]),
     ("M-KAT", "Elektronik katı", "deck_plate", "M-ISKELET", [
-        r"^deck_plate$", r"^on_bolme(_yan_[LR])?$", r"^pi5$", r"^ana_kart$", r"^x0_kat$", r"^speaker_5w$", r"^gnss_modul$", r"^pi_5v$", r"^ses_modul$", r"^ek_modul$", r"^kamera_(karti|modulu|fis_karti|yuva_karti)$", r"^kanal_sag_kapak$", r"^pi_ayak$",
+        r"^deck_plate$", r"^on_bolme(_yan_[LR])?$", r"^pi5$", r"^ana_kart$", r"^x0_kat$", r"^speaker_5w$", r"^gnss_modul$", r"^pi_5v$", r"^ses_modul$", r"^ek_modul$", r"^kamera_(karti|modulu|fis_karti|yuva_karti)$", r"^kanal_(sag_kapak|kat)$", r"^pi_ayak$",
         r"^vida_(kat|katon|ana|sokum|pi|hoparlor|gps|pi5v|ses|kamk|ek)_\d+$", r"^sokum_(yatak|itici|mil)_[LR]$", r"^sokum_kolu$", r"^(kb|spiral)_kat_", r"^fis_kat_", r"^klips_(kat_\d+|ek_4)$"] + ([r"^pi_serit$", r"^vida_serit_\d+$"] if SERIT else [])),
     ("M-ON", "Ön modül", "carrier_front", "M-ISKELET", [
         r"^carrier_front$", r"^cob_front$", r"^led_(v|intake)$", r"^camera_front$", r"^kam_braket_on$", r"^ir_gun$", r"^zemin_on$", r"^ir_alici_on$",

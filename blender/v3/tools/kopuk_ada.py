@@ -26,9 +26,9 @@ METAL = re.compile(r'(brass|steel|chip|magnet|alu|silver|gold|pcb|hv_sensor|jst|
 # takım, kalıp, malzeme, not
 TAKIM = [
     ('0-deneme', r'^$', 'PETG'),                                   # yalniz baski.py EK: olcu cubugu
-    ('9-isiya-yakin', r'^(guc_braket|klips_sasi_\d+)$', 'ASA'),      # motora ya da ESC'ye 5 mm'den yakin: PETG 75 C'de yumusar (tools/dayanik_test.py denetler)
-    ('1-ilk-surus', r'^(burun_dayama|battery_tray|sasi_kanal|klips_pil_\d+|deck_plate|sokum_(yatak_[LR]|itici_[LR]|kolu)|pi_ayak|body_post_\d|frame_nodes|frame_nodes_T[23]|frame_hoops|frame_kulak_kat.*)$', 'PETG'),
-    ('2-iskelet', r'^(frame_(nodes_T0|nodes_K|dayama)|frame_kulak_(?!kat).*|kanal_govde|kanal_kapak|kanal_sag_ust|park_klips_.*|klips_iskelet_\d+)$', 'PETG'),
+    ('9-isiya-yakin', r'^(guc_braket|klips_(sasi|pil)_\d+)$', 'ASA'),      # motora ya da ESC'ye 5 mm'den yakin: PETG 75 C'de yumusar (tools/dayanik_test.py denetler)
+    ('1-ilk-surus', r'^(burun_dayama|battery_tray|sasi_kanal|deck_plate|sokum_(yatak_[LR]|itici_[LR]|kolu)|pi_ayak|body_post_\d|frame_nodes|frame_nodes_T[23]|frame_hoops|frame_kulak_kat.*)$', 'PETG'),
+    ('2-iskelet', r'^(frame_(nodes_T0|nodes_K|dayama|sira)|frame_kulak_(?!kat).*|kanal_govde|kanal_kapak|kanal_sag_ust|park_klips_.*|klips_iskelet_\d+)$', 'PETG'),
     ('3-moduller', r'^(carrier_.*|side_rail_.*|kam_braket_.*|kopru_kanali|fan_govdesi|on_perde|on_bolme(_yan_[LR])?|filtre_kaseti|fincore_.*|finbase_.*|ir_gun|charge_flap_arm|sarj_halka)$', 'PETG'),
     ('4-govde', r'^(body_(?!post).*|liner_.*|fin_[LR])$', 'PETG'),
     ('5-alt-taban', r'^(alt_panel_.*|giris_labirenti_.*|cikis_panjuru)$', 'PETG'),
@@ -83,7 +83,7 @@ def kati(ob):
 
 
 # tek nesne ama bilerek birden cok baski: (kalip, ada sayisi, neden). Listede olmayan her parca TEK ada olmali; olmazsa cikis kodu 1.
-ADA = [(r'^deck_plate$', 2, 'ESC kablosunun ciktigi yarik (x 5,7-7) yarimadayi ayirir; onu T1 askilari tutar'), (r'^frame_hoops$', 2, 'sol + sag'), (r'^frame_nodes_K$', 2, 'sol + sag'),
+ADA = [(r'^deck_plate$', 2, 'ESC kablosunun ciktigi yarik (x 5,7-7) yarimadayi ayirir; onu T1 askilari tutar'), (r'^frame_hoops$', 2, 'sol + sag'), (r'^frame_nodes_K$', 2, 'sol + sag'), (r'^frame_sira$', 2, 'sol + sag'),
        (r'^frame_kulak_kat_B$', 2, 'sol + sag'), (r'^frame_dayama$', 8, 'sekiz miknatis dayamasi'), (r'^frame_kulak_haunch_[LR]_B$', 2, 'boruya oturan iki eyer'), (r'^kanal_(govde|kapak)$', 3, 'on, orta, arka'),
        (r'^carrier_hood$', 5, 'bes LED yuvasi'), (r'^on_perde$', 2, 'sol + sag'), (r'^body_tail_C$', 2, 'sarj kapaginin iki yani'), (r'^liner_F[LR]$', 2, 'davlumbaz + ic kanat'), (r'^cikis_panjuru$', 6, 'alti lamel'),
        (r'^alt_drenaj$', 24, '12 tapa + 12 valf'), (r'^led_gill_[LR]$', 6, 'alti mercek'), (r'^led_hood$', 5, 'bes mercek'), (r'^led_intake$', 3, 'uc mercek'), (r'^led_sill_[LR]$', 2, 'iki mercek')]

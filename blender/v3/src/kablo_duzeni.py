@@ -47,6 +47,7 @@ KABLO = {
 }
 KOL = {'F_PL': 2.2, 'F_PR': 2.2, 'R_PL': 2.2, 'R_PR': 2.2, 'YL_P2': 2.2, 'YR_P2': 2.2, 'J_ISIM': 1.9}      # kol: cap mm
 CIKAN = ('K_USB1', 'K_USB2')
+BOLLUK = {'K_SAG': 2.0, 'K_SOL': 2.0}     # cm, modeldeki boya eklenir: fis yan modul 1 cm disaridayken takilir (olculdu), fis yolu 1 cm
 
 
 def netlist(NL):
@@ -170,8 +171,19 @@ PAY_K, DUVAR = .10, .12                                           # yuva = kablo
 KANALLAR = {
     'kanal_on': dict(ev='carrier_front', hucre=[((3.4, 6.35, 5.1), (8.4, 6.35, 5.1), .26, (0, -1, 0))],
                      kablo={'F_P1': (0, -.9, 4.7)}, kok=[(0, 1.2)]),
-    'kanal_sag_ust': dict(ev='frame_tubes', ayri=True, hucre=[((-7.87, 25.2, 9.7), (-7.87, 32.4, 9.7), .30, (1, 0, 0)), ((-8.55, 25.2, 9.7), (-8.55, 32.4, 9.7), .35, (-1, 0, 0))],
+    'kanal_sag_ust': dict(ev='frame_tubes', ayri=True, hucre=[((-7.87, 25.2, 9.55), (-7.87, 32.4, 9.55), .30, (1, 0, 0)), ((-8.55, 25.2, 9.55), (-8.55, 32.4, 9.55), .35, (-1, 0, 0))],
                           kablo={'K_SAG': (0, 6.8, .3), 'X3R': (1, .6, 6.8)}, kok=[(0, .6), (0, 3.6), (0, 6.6)], kok_yer=(-.40, 0, .34)),
+    # sol ek boru sirasinin altinda, disa acik
+    'kanal_sira': dict(ev='frame_sira', hucre=[((9.15, 22.8, 8.95), (9.15, 28.4, 8.95), .35, (1, 0, 0))], kablo={'X3L': (0, .2, 6.1)}, kok=[(0, .4), (0, 2.6), (0, 5.0)], kok_yer=(0, 0, .3)),
+    # ESC'nin ustunden gecen direksiyon koprusu: tabani kabloyu donen orta milden ayirir. ESC sinyali burada DEGIL: ikinci yuva ESC'yi 0,8 C, motoru 0,9 C isitiyordu (tools/hava_benzetim.py)
+    # Donusten sonraki kisa yuva kabloyu gerilse de mile degdirmez; milin yanindan inen ayak sasi plakasinin 0,3 mm ustunde biter: braket kalkarken takilmaz, kopru bastirilinca plakaya oturur
+    'kanal_guc': dict(ev='guc_braket', hucre=[((-.35, 23.2, 6.6), (1.55, 23.2, 6.6), .25, (0, 0, 1)), ((-1.68, 22.15, 6.06), (-1.68, 21.7, 5.83), .25, (-1, 0, 0))], kablo={'J_STEER': (0, 1.9, 0)}, kok=[], bag=(2.9, 26.4, 6.15),
+                      ek=[((-1.0, 23.2, 6.2), (3.1, 23.2, 6.2), .45, .3), ((2.9, 23.0, 6.15), (2.9, 26.45, 6.15), .45, .3), ((-1.05, 23.35, 6.12), (-1.25, 21.7, 5.85), .45, .3), ((-1.25, 22.4, 6.05), (-1.25, 22.4, 1.53), .5, .5)]),
+    # braketin dis yuzunde: motor karti kablosu
+    'kanal_guc_dis': dict(ev='guc_braket', hucre=[((8.77, 25.7, 6.3), (8.77, 27.5, 6.3), .36, (1, 0, 0))],
+                          kablo={'K_MOTOR': (0, 0, 1.8, 'yol')}, kok=[(0, .3), (0, 1.5)]),
+    # kat levhasinda, ANA KART ile Pi arasinda
+    'kanal_kat': dict(ev='deck_plate', hucre=[((-2.1, 37.55, 8.85), (-3.9, 37.55, 8.85), .24, (0, 0, 1))], kablo={'K_PI': (0, -.4, 1.8)}, kok=[(0, .4), (0, 1.4)]),
 }
 KSER = {}                                                         # kod -> (kanal adi, duz seridin iki ucu; serit kanaldan once baslayabilir)
 YUVADA = {}                                                       # kod -> seridin gercekten yuvanin icinde kalan bolumu (tutma yalniz burada sayilir)
@@ -204,6 +216,8 @@ def kanallar(coll, eng):
                     q = a + y * (.2 + (L - .4) * i / (n - 1))
                     g.box(q + yan * sg * (w / 2 + DUVAR / 2 - w * .09) + ac * (w / 2 + .03), (w * .18 + DUVAR, .4, .06), 'plastic2', rot=R)
             eksen.append((a, y, ac, w))
+        for p_, q_, en_, h_ in kn.get('ek', ()):                  # yuvalari birbirine baglayan taban serit
+            g.bar(Q(*p_), Q(*q_), en_, h_, 'plastic2')
         ev_t = BVHTree.FromPolygons(eng._vs, [f for f, n in zip(eng._fs, eng.adlar) if n.startswith(kn['ev'])])
         ilk = None
         for h, t in kn['kok']:
@@ -223,7 +237,7 @@ def kanallar(coll, eng):
                 print("  KANAL %s: %.1f cm'de koke yol yok" % (ad, t))
                 continue
             _d, p, loc = en
-            g.bar(p, loc + (loc - p).normalized() * (.0 if kn.get('ayri') else .06), .4, .3, 'plastic2')
+            g.bar(p, loc + (loc - p).normalized() * (.0 if kn.get('ayri') else .025), .4, .3, 'plastic2')
             ilk = ilk or loc
             print("  KANAL %s kok: %.1f mm, (%.2f, %.2f, %.2f)" % (ad, 10 * (loc - p).length, loc.x, o.s_of(loc), loc.z))
         ob = g.done()
@@ -232,7 +246,7 @@ def kanallar(coll, eng):
         print("KANAL %s: %d yuva, %.1f cm; degdigi: %s" % (ad, len(kn['hucre']), sum((Q(*b) - Q(*a)).length for a, b, _c, _d in kn['hucre']), sorted({eng.adlar[j] for _i, j in T.overlap(eng.bvh)})))
         if ilk is None:                                           # kolsuz: tabani tasiyicinin yuzune oturur
             a, y, ac, w = eksen[0]
-            ilk = ev_t.find_nearest(a + y * 2.0 - ac * (w / 2 + kn['taban']))[0]
+            ilk = ev_t.find_nearest(Q(*kn['bag']) if 'bag' in kn else a + y * 2.0 - ac * (w / 2 + kn['taban']))[0]
         nk = [round(c, 3) for c in (ilk.x, o.s_of(ilk), ilk.z)]
         moduller.tutucu('k_' + ad, 'yapistirma', ad, kn['ev'], nk, [round(-c, 3) for c in eksen[0][2]] if not kn.get('ayri') else [0, 0, 1],
                         'ayri baski: kollari karbon boruya epoksiyle yapisir' if kn.get('ayri') else 'tek baski: %s parcasinin kendi kablo kanali' % kn['ev'], 'tezgah',
@@ -241,9 +255,10 @@ def kanallar(coll, eng):
         eng._vs += vs
         eng._fs += [[n0 + i for i in f] for f in fs]
         eng.adlar += [ad] * len(fs)
-        for kod, (h, t0, t1) in kn['kablo'].items():
+        for kod, (h, t0, t1, *yol) in kn['kablo'].items():
             a, y, _ac, _w = eksen[h]
-            KSER[kod] = (ad, [a + y * t0, a + y * t1])
+            if not yol:                                           # 'yol': yuva kablonun zaten duz giden bolumunu sarar, yol tarifi degismez
+                KSER[kod] = (ad, [a + y * t0, a + y * t1])
             L = (Q(*kn['hucre'][h][1]) - a).length
             YUVADA[kod] = [a + y * max(0.0, min(L, t)) for t in (t0, t1)]
     eng.bvh = BVHTree.FromPolygons(eng._vs, eng._fs)
