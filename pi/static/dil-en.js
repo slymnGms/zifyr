@@ -6423,6 +6423,10 @@ ZDIL.ekle("Nesne tanıma", {
 ZDIL.ekle("Zifyr Tanı", {
   // Zifyr Tanı (tani.js, tani.py)
   "Listede": "In list",
+  "{}: canlı görüntü": "{}: live picture",
+  "Görüntü gelmiyor": "No picture",
+  "Kayıtta kamera görüntüsü yok. Görüntü, araca bağlıyken Canlı’da çıkar.": "Recordings have no camera picture. The picture shows in Live, while connected to the car.",
+  "Aracı yormamak için saniyede bir kare gelir. Birine dokununca yalnız o kamera, iki kat sık.": "One frame a second, to keep the load on the car low. Tap one to see only that camera, twice as often.",
   "{} dev/dk": "{} rpm",
   "{} ölçüm daha listede": "{} more readings in the list",
   "Sağ yan sensörler": "Right side sensors",

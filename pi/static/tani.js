@@ -96,10 +96,32 @@ function satir(p, m) {
   const c = e('canvas', { 'aria-hidden': 'true' }), ad = p.olcum.length > 1 && anaOlcum(p, p.katman[0]) !== m && m.b !== '°C' ? m.ad : null, s = e('button', { type: 'button', class: 'sat', 'data-p': p.id, onclick: () => { D.olcum[p.id] = m.k; sec(p.id); }, onfocus: () => ustunde(p.id), onblur: () => ustunde(null), onpointerenter: (x) => x.pointerType === 'mouse' && ustunde(p.id), onpointerleave: () => ustunde(null) }, e('span', {}, p.ad, ad && e('small', {}, ad)), e('b'), c);
   ekle((o, yavas) => { const y = yaz(m, o, D.selam), b = s.children[1]; b.className = y.yok ? 'yok' : ''; yazi(b, y.yok || birim(y)); s.dataset.d = durum(m, o); c.hidden = !!y.yok || m.yazi === true; if (yavas && !c.hidden) grafik(c, m, seri(m.k)); }); return s;
 }
+/* Kamera görüntüleri: akış değil, seyrek tek kare (/tani/kamera/<yan>.jpg). Aynı anda en çok iki istek gider, STOP’a her zaman boş bağlantı kalır */
+let KAM = []; const kamSon = {}, kamYolda = {}, KAM_ARA = 1000, KAM_TEK = 500, KAM_ESKI = 4000, KAM_YAZI = { 404: 'Takılı değil', 423: 'Gizlilik açık, kameralar kapalı', 503: 'Görüntü gelmiyor' };
+const kamVar = (p) => !DEMO && p.id.startsWith('kamera.'), kamCanli = () => canli && D.hal === 'acik' && !kaynakKayit() && D.kip !== 'kayit';
+function kamResim(p) {
+  const im = e('img', { alt: `${p.ad}: canlı görüntü`, draggable: 'false' }), y = e('span'), n = e('span', { class: 'goruntu' }, im, y), k = { id: p.id.slice(7), im, y }; KAM.push(k); kamGoster(k); return n;
+}
+function kamGoster(k) {
+  const s = kamSon[k.id], var_ = !!s?.url && performance.now() - s.t < KAM_ESKI; if (var_ && k.im.getAttribute('src') !== s.url) k.im.src = s.url;
+  k.im.hidden = !var_; yazi(k.y, var_ ? '' : s?.durum && (s.durum !== 503 || s.bos > 3) ? KAM_YAZI[s.durum] || KAM_YAZI[503] : 'Görüntü bekleniyor');
+}
+async function kamAl(id) {
+  const s = kamSon[id] ||= {}, eski = s.url;
+  try { const r = await fetch(`/tani/kamera/${id}.jpg`, { cache: 'no-store', signal: AbortSignal.timeout(4000) }); if (r.ok) { s.url = URL.createObjectURL(await r.blob()); s.t = performance.now(); s.durum = s.bos = 0; } else { s.durum = r.status; if (r.status !== 503) s.t = -1e9; } } catch { s.durum = 503; }
+  if (s.durum === 503) s.bos = (s.bos || 0) + 1;      // yan kamera ilk bakışta açılır: birkaç boş yanıt arıza değildir
+  for (const k of KAM) if (k.id === id) kamGoster(k); if (eski && s.url !== eski) URL.revokeObjectURL(eski);
+}
+setInterval(() => {
+  KAM.forEach(kamGoster); if (!KAM.length || document.hidden || !kamCanli()) return; const t = performance.now(), ara = KAM.length === 1 ? KAM_TEK : KAM_ARA;
+  for (const { id } of [...KAM].sort((a, b) => (kamSon[a.id]?.ist || 0) - (kamSon[b.id]?.ist || 0))) { const h = id === 'sol' || id === 'sag' ? 'yan' : 'orta', s = kamSon[id] ||= {}; if (kamYolda[h] || t - (s.ist ?? -1e9) < ara) continue; s.ist = t; kamYolda[h] = true; kamAl(id).finally(() => { kamYolda[h] = false; }); }
+}, 100);
+const kamKutu = (p) => e('button', { type: 'button', class: 'sat', 'data-kam': true, 'data-p': p.id, onclick: () => sec(p.id), onfocus: () => ustunde(p.id), onblur: () => ustunde(null), onpointerenter: (x) => x.pointerType === 'mouse' && ustunde(p.id), onpointerleave: () => ustunde(null) }, kamResim(p), e('span', {}, p.ad));
 const arizaCiz = (d) => { const c = D.kodlar?.kodlar?.[d.code]; return e('div', { class: 'kod' }, e('p', {}, e('code', {}, d.code), d.text || D.selam?.kodlar?.[d.code]?.[0] || ''), c && e('ol', {}, c.adim.map((a) => e('li', {}, a)))); };
 const bakimda = (yol, ad) => (DEMO || kok.classList.contains('uygulama') ? null : e('a', { class: 'metin', href: yol }, ad));
 
 const BOLUM = {
+  kamera: () => { const L = P('kamera'); return kamCanli() ? [e('div', { class: 'kameralar' }, L.filter(kamVar).map(kamKutu)), e('p', { class: 'soluk kucuk' }, 'Aracı yormamak için saniyede bir kare gelir. Birine dokununca yalnız o kamera, iki kat sık.'), L.filter((p) => !kamVar(p)).map((p) => satir(p, anaOlcum(p, 'kamera')))] : [e('p', { class: 'soluk kucuk' }, 'Kayıtta kamera görüntüsü yok. Görüntü, araca bağlıyken Canlı’da çıkar.'), L.map((p) => satir(p, anaOlcum(p, 'kamera')))]; },
   park: () => { const k = e('div'); import('./surus-ufuk.js').then(({ ufukKur }) => ufukKur(k, () => ['F1', 'F2', 'F3', 'F4', 'SFL', 'SRL', 'SRR', 'SFR', 'R1', 'R2', 'R3', 'R4'].map((id) => ({ ad: PARCA['park.' + id].ad, st: kare().o['park_st.' + id], uz: kare().o['park.' + id] })))); return [k, P('park').map((p) => satir(p, p.olcum[0]))]; },
   can: () => canBolumu(),
   ariza: () => { const k = e('div'); let im = null; ekle(() => { const L = kare().dtc || [], y = L.map((d) => d.code).join() + !!D.kodlar; if (y === im) return; im = y; k.replaceChildren(...(L.length ? L.map(arizaCiz) : [e('p', { class: 'soluk kucuk' }, 'Kayıtlı arıza yok. Bir sensör susar ya da bir değer sınırı aşarsa kodu ve ne yapacağın burada çıkar.')])); }); return [k, bakimda('/teshis', 'Araç sağlığını aç')]; },
@@ -141,9 +163,10 @@ function parcaBolumu(p) {
     if (karsi()) { const B = kare().b?.[m.k], f = fark(m.k, deger(m, o), B, (o.hiz || 0) / 3.6); yazi(bdd, typeof B === 'number' ? birim({ v: sayiYaz(B * (m.carp || 1), m.n, m.isaret), b: m.b }) : bek ? 'hesaplanmıyor' : 'modelde yok'); yazi(fdd, f ? birim({ v: sayiYaz(f.f * (m.carp || 1), m.n, true), b: m.b }) + (f.buyuk ? ', olağandan büyük' : ', olağan') : 'yok'); fdd.className = f?.buyuk ? 'uy' : ''; }
     const L = (kare().dtc || []).filter((x) => p.kod.includes(x.code)), ki = L.map((x) => x.code).join() + !!D.kodlar; if (ki !== kIm) { kIm = ki; kt.replaceChildren(e('h3', {}, 'Arıza'), ...(L.length ? L.map(arizaCiz) : [e('p', { class: 'soluk kucuk' }, 'Bu parçada arıza kodu yok.')])); }
   });
+  const resim = kamVar(p) && kamCanli();
   return [e('div', { class: 'bas' }, e('div', {}, e('h2', {}, p.ad), e('p', { class: 'yer' }, e('span', {}, p.kart), e('span', {}, /^[A-Z0-9]/.test(p.soket) ? e('code', {}, p.soket) : p.soket))), e('button', { type: 'button', 'aria-label': 'Ayrıntıyı kapat', onclick: () => sec(null) }, simge('M6 6L18 18M18 6L6 18'))),
     M.length > 1 && e('div', { class: 'sec-olcum', role: 'group', 'aria-label': 'Ölçüm' }, M.map((x) => e('button', { type: 'button', 'aria-pressed': String(x === m), onclick: () => { D.olcum[p.id] = x.k; yanKur(); ciz(true); } }, x.ad))),
-    e('div', { class: 'buyuk' }, b, bi), hl, gr, dl, kt, bakimda('/bakim', 'Bakım kaydını aç')];
+    e('div', { class: 'buyuk', hidden: resim }, b, bi), resim ? kamResim(p) : hl, gr, dl, kt, bakimda('/bakim', 'Bakım kaydını aç')];
 }
 
 /* Karşılaştır: ölçülen ile beklenen yan yana */
@@ -164,7 +187,7 @@ function kayitBolumu() {
     e('button', { type: 'button', class: 'metin', onclick: async () => { await ornek(); yenile(); } }, 'Örnek kaydı aç'));
 }
 function yanKur() {
-  CIZ = []; const y = $('yan'), p = D.secili && PARCA[D.secili]; let ic;
+  CIZ = []; KAM = []; const y = $('yan'), p = D.secili && PARCA[D.secili]; let ic;
   if (D.kip === 'kayit' && !D.kayit) ic = kayitBolumu(); else if (p) ic = parcaBolumu(p);
   else ic = [karsi() && kiyasBolumu(), D.sira.filter((k) => D.acik.has(k)).map(bolum), !D.acik.size && !karsi() && e('section', {}, e('h2', {}, 'Bir katman aç'), e('p', { class: 'soluk' }, 'Listeden seçtiğin ölçümler aracın üstünde, ölçüldükleri yerde belirir. Bir parçaya dokununca ayrıntısı burada açılır.'))];
   y.replaceChildren(...[ic].flat(3).filter(Boolean));
@@ -216,10 +239,22 @@ function cizGercek() {
   if (sahne) { sahne.durgun = !!kaynakKayit() && !D.oynuyor; sahne.guncel(o, { selam: (kaynakKayit() && D.kayitSelam) || D.selam, beklenen: karsi() ? k.b : null, led: D.acik.has('isik') || k.led ? k.led : null }); if (yavas) sahne.etiketle(etiketler(o)); }
   isaret(); $('zaman').ciz?.(); bosYaz();
 }
-let bosIm = null, sahneHata = false;
+let bosIm = null, sahneHata = false, yukOran = 0, yukCiz = null;
+/* Model inerken oran: boyutu sunucu söylemezse (site) tani_site.py'nin yazdığı kullanılır; ikisi de yoksa yalnız yazı kalır. Açma işi sona kaldığı için inişte en çok %99 */
+function yukleniyor() {
+  const y = e('b', { 'aria-hidden': 'true' }), c = e('i'), n = e('div', { class: 'yuk', role: 'progressbar', 'aria-label': 'Araç modeli yükleniyor', 'aria-valuemin': 0, 'aria-valuemax': 100 }, e('p', {}, e('span', {}, 'Araç modeli yükleniyor'), y), e('div', {}, c));
+  yukCiz = () => { const k = Math.min(99, Math.floor(yukOran * 100)); if (!k) return; yazi(y, '%' + k); c.style.transform = `scaleX(${k / 100})`; n.setAttribute('aria-valuenow', k); }; yukCiz(); return n;
+}
+async function sahneAc() {
+  sahneHata = false; yukOran = 0; $('arac-dugme').hidden = false; ciz();
+  try {
+    if (!sahne) { const { Sahne } = await import('./tani-sahne.js'); sahne = new Sahne($('sahne'), { sec, ustunde, listeye }); sahne.donduruldu = () => { if (bakis) { bakis = null; bakYaz(); } }; aracDugme(); }
+    await sahne.yukle((o) => { const t = o.total || +kok.dataset.model; if (t) { yukOran = o.loaded / t; yukCiz?.(); } }); sahne.katmanYaz(new Set(D.acik)); ciz(true);
+  } catch (h) { console.error(h); sahneHata = true; $('arac-dugme').hidden = true; ciz(); }
+}
 function bosYaz() {
   const y = sahneHata ? 'hata' : !sahne?.hazir ? 'yukle' : D.kare ? '' : D.kip === 'kayit' ? 'sec' : D.hal; if (y === bosIm) return; bosIm = y; const b = $('bos');
-  b.replaceChildren(...(y === '' || y === 'acik' ? [] : y === 'yukle' ? [e('div', { class: 'iskelet', role: 'img', 'aria-label': 'Araç modeli yükleniyor' })] : y === 'hata' ? [e('p', {}, '3B görünüm açılamadı. Ölçümler yandaki listede çalışmaya devam ediyor.')] : y === 'sec' ? [] :
+  b.replaceChildren(...(y === '' || y === 'acik' ? [] : y === 'yukle' ? [yukleniyor()] : y === 'hata' ? [e('p', {}, '3B görünüm açılamadı. Ölçümler yandaki listede çalışmaya devam ediyor.'), e('button', { type: 'button', class: 'dugme ana', onclick: () => (sahne ? sahneAc() : location.reload()) }, 'Yeniden dene')] : y === 'sec' ? [] :
     y === 'baglaniyor' ? [] : [e('p', {}, y === 'yetki' ? 'Bu ekran yalnız araç sahibine açık. Aracın ana ekranından sahip olarak eşleş.' : DEMO ? 'Bu sürümde canlı araç yok. Örnek kaydı izleyebilirsin.' : 'Araca ulaşılamıyor. Aynı Wi-Fi’da olduğundan ve aracın açık olduğundan emin ol.'), y === 'yetki' && !DEMO ? e('a', { class: 'dugme ana', href: '/' }, 'Ana ekrana git') : e('button', { type: 'button', class: 'dugme ana', onclick: () => kipSec('kayit').then(() => !D.kayit && ornek().then(yenile)) }, 'Örnek kaydı aç')]));
 }
 function yenile() { KIPLER.forEach(([k]) => { const b = $('kip-' + k), s = k === D.kip; b.setAttribute('aria-selected', String(s)); b.tabIndex = s ? 0 : -1; }); zamanKur(); yanKur(); ciz(true); }
@@ -230,7 +265,7 @@ let onceki = 0; setInterval(() => { const t = performance.now(), dt = Math.min(0
 /* ---------- Açılış ---------- */
 if (DEMO) { $('geri').hidden = $('geri').getAttribute('href').startsWith('/bakim'); }      // sitedeki kopyada bağlantı Zifyr sayfasına gider
 import('./surus-cozum.js').then((m) => m.tabloOku()).then((t) => { D.kodlar = t; ciz(true); }).catch(() => { /* adımlar olmadan da kod ve metni görünür */ });
-import('./tani-sahne.js').then(async ({ Sahne }) => { sahne = new Sahne($('sahne'), { sec, ustunde, listeye }); sahne.donduruldu = () => { if (bakis) { bakis = null; bakYaz(); } }; aracDugme(); await sahne.yukle(); sahne.katmanYaz(new Set(D.acik)); ciz(true); }).catch((h) => { console.error(h); sahneHata = true; $('arac-dugme').hidden = true; ciz(); });
-if (!DEMO) canli = new Canli({ selam: (d) => { D.selam = d; D.hal = 'acik'; canIste(); ciz(); }, kare: (k) => { tampon.ekle(k); if (!kaynakKayit() && D.kip !== 'kayit') D.kare = k; if (!kaynakKayit()) ciz(); }, hal: (h) => { D.hal = h; if (!kaynakKayit() && D.kip !== 'kayit') D.kare = null; ciz(true); } });
+sahneAc();
+if (!DEMO) canli = new Canli({ selam: (d) => { D.selam = d; D.hal = 'acik'; canIste(); if (D.acik.has('kamera') || D.secili) yanKur(); ciz(); }, kare: (k) => { tampon.ekle(k); if (!kaynakKayit() && D.kip !== 'kayit') D.kare = k; if (!kaynakKayit()) ciz(); }, hal: (h) => { D.hal = h; if (!kaynakKayit() && D.kip !== 'kayit') D.kare = null; ciz(true); } });
 yenile(); if (DEMO) kipSec('kayit');
 if (soru.has('katman')) { D.sira = soru.get('katman').split(',').filter((k) => KATMAN[k]); D.acik = new Set(D.sira); yanKur(); ciz(true); }

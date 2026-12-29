@@ -24,6 +24,7 @@ On iki katman tek tek açılır: park sensörleri, zemin sensörleri, kameralar,
 
 - **Ölçüm yoksa sayı yoktur.** “Veri yok”, “takılı değil”, “ölçülmüyor” ayrı ayrı yazar.
 - Ölçülmeyenler: 5 V hatlarının gerilimi, direksiyonun gerçek açısı (gösterilen, servoya verilen komuttur), CAN kaybı yalnız CAN katmanı açıkken sayılır.
+- **Kameralar** katmanında ön, park ve iki yan kameranın görüntüsü yan yana durur. Akış açılmaz: her kameradan saniyede bir kare istenir, bir kameraya dokununca yalnız o, saniyede iki (`/tani/kamera/<on|arka|sol|sag>.jpg`). Birkaç ekran aynı anda bakarsa aynı kareyi paylaşır. Yan kamera yalnız bakılırken çalışır; benzetimde dünya onu yalnız kare istendiğinde çizer. Görüntü aynadaki gibi çevrilmez. Kayıtta ve araçsız sürümde görüntü yoktur; laptoptaki Tanı sekmesi araçsız sürümdür. Gizlilik açıkken kare verilmez.
 - Işık katmanı araca o an gönderilen gerçek renkleri çizer.
 - Açık katmanın kabloları parlar, ötekiler koyu kalır. Akım ve CAN çizgisi modeldeki kablonun gerçek yolunu izler (`tools/kablo_orta.py` → `zifyr_v3.json`, `kablo`); kartın içinde çizgi yoktur, yalnız akan noktalar geçer. Hangi katmanda hangi kablo olduğu `tani-parca.js`, `KABLO` tablosundadır.
 
@@ -48,8 +49,9 @@ Derleme: `cd tani/uygulama/ios && xcodegen generate`, sonra Xcode.
 
 | Dosya | İş |
 |---|---|
-| `pi/tani.py` | `/tani`, `/ws/tani`, CAN çözümü |
+| `pi/tani.py` | `/tani`, `/ws/tani`, `/tani/kamera/…`, CAN çözümü |
 | `pi/static/tani.js`, `tani-veri.js` | Ekran; canlı akış, kara kutu ve örnek kaydı aynı kareye çevirir |
+| `pi/static/uc/model/tani.glb` | Hafif araç modeli: `tools/tani_model.sh` asıl modelden üretir (dokusuz, gövde ve şasi birer ağ). `tools/ariza_model.sh` de çağırır |
 | `pi/static/tani-sahne.js` | 3B araç, koniler, akım ve CAN akışı, etiketler (üst üste binmez; telefonda park sensörleri ön, sağ, arka, sol diye toplanır, dokununca açılır) |
 | `pi/tools/tani_site.py` | Araçsız sürüm |
 | `pi/tests/test_tani_etiket.py` (etiket yerleşimi, gerçek Chrome’da), `pi/tests/test_tani_urun.py`, `tani/uygulama/test_tani_ios.py`, `simulasyon/tests/test_tani_urun.py` | Testler |

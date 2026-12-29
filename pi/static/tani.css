@@ -56,7 +56,7 @@ main{flex:1;min-height:0;display:grid;grid-template:"k s y" minmax(0,1fr) "z z z
 #isaret{position:absolute;left:16px;right:16px;bottom:calc(60px + var(--ab));display:flex;justify-content:center;pointer-events:none;font-size:.875rem;color:var(--soluk);text-align:center;text-wrap:balance;text-shadow:0 0 6px #060708}
 #isaret .olcek{display:inline-grid;grid-template-columns:auto 150px auto;gap:8px;align-items:center}#isaret .olcek i{height:8px;transform:skewX(-12deg);background:linear-gradient(90deg,#39424d,#7a3f3a 28%,#e0352a 57%,#ffd9d2)}
 #bos{position:absolute;inset:0 0 60px;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;pointer-events:none}#bos>*{pointer-events:auto;max-width:34ch;text-wrap:balance}#bos:empty{display:none}
-#bos .iskelet{width:min(46vw,340px);height:120px;background:var(--yuzey);clip-path:polygon(12% 0,88% 0,100% 45%,92% 100%,8% 100%,0 45%);animation:nefes 1.4s ease-in-out infinite}@keyframes nefes{50%{opacity:.45}}
+#bos .yuk{width:min(64vw,280px);max-width:none}#bos .yuk p{display:flex;justify-content:space-between;gap:16px;margin:0 0 10px;color:var(--yazi3)}#bos .yuk b{color:var(--yazi);font-variant-numeric:tabular-nums}#bos .yuk div{height:3px;background:var(--cizgi3);overflow:hidden}#bos .yuk i{display:block;height:100%;background:var(--yazi);transform:scaleX(0);transform-origin:0 50%;transition:transform .2s ease-out}
 
 .dugme{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;background:var(--yuzey2);font-weight:600;text-decoration:none;color:var(--yazi);clip-path:var(--pah)}.dugme:focus-visible{outline-offset:-4px}
 .dugme.ana{background:var(--yazi);color:var(--zemin)}
@@ -124,3 +124,11 @@ main{grid-template:"s" minmax(0,42dvh) "k" auto "y" minmax(0,1fr) "z" auto/minma
 #katman small.uy::before{content:'▲ ';font-size:.8em}
 #kip button{min-width:44px}
 #zaman .metin+.metin{margin-left:20px}
+
+/* Kamera görüntüleri: ikişerli, kutusuz; görüntü gelmeden de aynı yeri tutar */
+.kameralar{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-bottom:8px}
+.sat[data-kam]{display:block;min-height:0;padding:0;border:0}.sat[data-kam]>span:last-child{display:block;padding-top:6px}
+.goruntu{position:relative;display:grid;place-items:center;aspect-ratio:16/9;background:var(--yuzey);overflow:hidden}
+.goruntu img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.goruntu span{padding:0 8px;font-size:.875rem;line-height:1.2;text-align:center;text-wrap:balance;color:var(--soluk)}
+#yan>.goruntu{margin-top:10px}.sat[data-kam].ust .goruntu{outline:2px solid var(--orta3)}

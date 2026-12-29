@@ -2,12 +2,15 @@
 """Zifyr Tanı (../../tani.md): CAN sözlüğü, yetki, salt okunurluk, dinleyicinin izsizliği, parça haritası, örnek kayıt, araçsız sürüm. Uygulamanın sınaması: ../../tani/uygulama/test_tani_ios.py
 Çalıştır:  python3 -m unittest tests.test_tani_urun"""
 import asyncio
+import hashlib
 import json
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -122,6 +125,38 @@ class Sunucu(kd.Canli):
                 break
         self.assertIn("satir", k["can"])
 
+    async def test_kamera_tek_kare(self):
+        class Kam:
+            frame, kare_t, gizli, istek = None, None, False, 0
+
+            def tek(self, timeout=1.0):
+                self.istek += 1
+                self.frame, self.kare_t = b"\xff\xd8" + bytes([self.istek]), time.monotonic()
+                return self.frame
+
+        async def al(o, yan):
+            async with o.get(f"{self.kok}/tani/kamera/{yan}.jpg") as r:
+                return r.status, await r.read()
+        k, self.app["yan"] = Kam(), {}
+        self.app["yan"]["sol"] = k
+        s = await self.sahip()
+        self.assertIn((await al(self.telefon(), "sol"))[0], (401, 403))
+        self.assertEqual(k.istek, 0)
+        self.assertEqual(await al(s, "sol"), (200, b"\xff\xd8\x01"))
+        self.assertEqual((await al(s, "sol"), k.istek), ((200, b"\xff\xd8\x01"), 1))      # ikinci ekran kameraya yeni iş çıkarmaz
+        self.assertEqual((await al(s, "sag"))[0], 404)
+        self.assertEqual((await al(s, "ust"))[0], 404)
+        k.gizli = True
+        self.assertEqual(await al(s, "sol"), (423, b""))
+
+    def test_donmus_kare_canli_sayilmaz(self):
+        class Donuk:
+            frame, kare_t = b"x", time.monotonic() - 9
+
+            def wait(self, timeout=1.0):
+                return self.frame
+        self.assertIsNone(tani.tek_kare(Donuk()))
+
     async def test_stoptan_baska_komut_dinlemez(self):
         s = await self.sahip()
         w = await self.bag(s)
@@ -166,7 +201,6 @@ class Harita(unittest.TestCase):
             self.assertTrue([p for p in self.P["p"] if k in p["katman"]], k)
 
     def test_yerler_modelde_var(self):
-        import struct
         b = (STATIK / "uc/model/zifyr_v3.glb").read_bytes()
         g = json.loads(b[20:20 + struct.unpack("<I", b[12:16])[0]])
         ad = {n.get("name") for n in g["nodes"]}
@@ -190,6 +224,23 @@ class Harita(unittest.TestCase):
         uc = lambda k: (yol[k.strip("-")]["a"], yol[k.strip("-")]["b"])[::-1 if k[0] == "-" else 1]      # noqa: E731
         self.assertEqual([uc(k) for k in h["akim"]], [("battery_lipo", "guc_karti"), ("guc_karti", "esc"), ("esc", "motor_4074")])
         self.assertEqual((uc(h["canF"][0]), uc(h["canR"][0])), (("ana_kart", "zone_F"), ("ana_kart", "zone_R")))
+
+    def test_hafif_model_guncel(self):
+        """tani.glb asıl modelden üretilir: model değişince tools/tani_model.sh çalışmalı. Parçalar, kablolar ve tekerler adıyla durur."""
+        def ac(yol):
+            b = yol.read_bytes()
+            n = struct.unpack("<I", b[12:16])[0]
+            return json.loads(b[20:20 + n]), b[20 + n:]
+        asil = next((STATIK / "uc/model").glob("*_v3.glb"))
+        h, _ = ac(STATIK / "uc/model/tani.glb")
+        self.assertEqual(h["asset"]["extras"]["kaynak"], hashlib.sha256(ac(asil)[1]).hexdigest()[:16], "tools/tani_model.sh çalıştır")
+        ad = {x["name"] for x in h["nodes"]}
+        eski = {x["name"] for x in ac(asil)[0]["nodes"]}
+        for p in self.P["p"]:
+            self.assertLessEqual({d for d in p["dugum"] if d in eski}, ad, p["id"])
+        self.assertLessEqual({"4_govde", "1_sasi", "wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"}, ad)
+        self.assertFalse(h.get("images") or h.get("materials"))
+        self.assertLess((STATIK / "uc/model/tani.glb").stat().st_size, 1_500_000)
 
     def test_sagin_soldan_eksigi_yok(self):
         """Yanı olan her parçanın karşı yandaki eşi listededir, aynı bilgiyi verir ve modeldeki eş düğümü gösterir."""
@@ -286,7 +337,10 @@ class AracsizSurum(unittest.TestCase):
                     self.assertTrue((f.parent / y).is_file(), f"{f.name}: {y}")
             for f in ("tani.js", "tani-sahne.js", "tani-veri.js", "tani.css"):
                 self.assertNotRegex((k / "s" / f).read_text(encoding="utf-8").replace("http://www.w3.org/2000/svg", ""), r"https?://\w", f)
+            for d in tani_site.ESKI:                         # eski sürümün dosyası güncellemeyi durdurmaz
+                (k / "s" / d).write_text("x")
             tani_site.yaz(k)                                 # yeniden yazılabilir
+            self.assertFalse([d for d in tani_site.ESKI if (k / "s" / d).exists()])
             (k / "baska.txt").write_text("x")
             with self.assertRaises(SystemExit):
                 tani_site.yaz(k)

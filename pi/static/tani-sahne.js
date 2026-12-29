@@ -1,4 +1,4 @@
-/* Zifyr Tanı: döndürülebilen 3B araç ve üstündeki ölçümler (../../tani.md). Model uc/model/zifyr_v3.glb olduğu gibi okunur, hiçbir parçası değiştirilmez.
+/* Zifyr Tanı: döndürülebilen 3B araç ve üstündeki ölçümler (../../tani.md). Model uc/model/tani.glb: araç modelinin hafif kopyası (../../tools/tani_model.py).
    Çerçeve modelinkidir: x sol, y yukarı, z burun; model santim, sahne metre. Ölçülmeyen şey çizilmez ya da kesik çizgidir. Yalnız bir şey değişince çizer. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -65,8 +65,8 @@ export class Sahne {
   }
 
   /* ---------- Model ---------- */
-  async yukle() {
-    const draco = new DRACOLoader().setDecoderPath(UC + 'draco/'); const [g, j] = await Promise.all([new GLTFLoader().setDRACOLoader(draco).loadAsync(UC + 'model/zifyr_v3.glb'), fetch(UC + 'model/zifyr_v3.json').then((r) => r.json())]); draco.dispose();
+  async yukle(ilerleme) {
+    const draco = new DRACOLoader().setDecoderPath(UC + 'draco/').preload(); const [g, j] = await Promise.all([new GLTFLoader().setDRACOLoader(draco).loadAsync(UC + 'model/tani.glb', ilerleme), fetch(UC + 'model/zifyr_v3.json').then((r) => r.json())]); draco.dispose();
     this.nokta = j.points; this.kabloYol = j.kablo || {}; this.arac.add(g.scene); this.arac.updateMatrixWorld(true);
     const parcaAdi = new Map(); PARCALAR.forEach((p) => p.dugum.forEach((d) => parcaAdi.has(d) || parcaAdi.set(d, p.id)));
     const L = { govde: [], sasi: [], kablo: [], metal: [] }, sil = [];

@@ -19,6 +19,7 @@ import yan_kamera
 log = logging.getLogger("zifyr")
 HERE = Path(__file__).resolve().parent
 HZ, EN_COK, HAM_EN_COK, KAYIP_S = 10, 4, 24, 10.0            # kare/sn; aynı anda ekran; bir iletideki ham kare; kaybın penceresi
+KAMERA_TAZE_S, KAMERA_ESKI_S = 0.4, 2.0                     # bundan yeni kare ikinci ekrana da verilir; bundan eskisi canlı sayılmaz
 
 # Taban kimlik → (ad, anlamı, grup). can_protokol.md § 2 ile aynı (tests/test_tani_urun.py karşılaştırır).
 KARE = {
@@ -237,7 +238,7 @@ class Tani:
         return o
 
     def yan_ayna(self, yan, now):
-        """Yan aynanın hâli. Kamerayı açmaz: yan kamera yalnız sürüş ekranı bakarken çalışır, o yüzden boş durması arıza değildir."""
+        """Yan aynanın hâli. Kamerayı açmaz: yan kamera yalnız bir ekran bakarken çalışır, o yüzden boş durması arıza değildir."""
         if yan not in yan_kamera.yanlar(self.cfg):
             return "takılı değil"
         k = self.app["yan"].get(yan) if self.app else None
@@ -323,6 +324,19 @@ class Tani:
         self._can_bak()
 
 
+def tek_kare(cam):
+    """Kameranın bir karesi, yoksa None. Akış açmaz: kaç ekran bakarsa baksın kamera başına saniyede en çok 1/KAMERA_TAZE_S kare istenir."""
+    def taze(en_cok):
+        f, t = cam.frame, getattr(cam, "kare_t", None)
+        return f if f is not None and t is not None and time.monotonic() - t < en_cok else None
+    f = taze(KAMERA_TAZE_S)
+    if f is None:
+        f = (cam.tek if hasattr(cam, "tek") else cam.wait)(1.0)
+        if getattr(cam, "kare_t", None) is not None:         # donmuş kare yeni diye gösterilmez
+            f = taze(KAMERA_ESKI_S)
+    return None if getattr(cam, "gizli", False) else f
+
+
 def kur(app, pilot, cfg, sim):
     from aiohttp import WSMsgType, web
 
@@ -389,6 +403,20 @@ def kur(app, pilot, cfg, sim):
             k.cikar(ws)
             kapi.ayrildi(bag)
         return ws
+
+    async def kamera(request):
+        """GET /tani/kamera/<on|arka|sol|sag>.jpg: tek kare. 404 takılı değil, 423 gizlilik açık, 503 kare gelmedi."""
+        if not sahip_mi(request):
+            raise Hata("yetki", "Bu sayfa yalnız araç sahibine açık.", 403)
+        yan = request.match_info["yan"]
+        cam = app["yan"].get(yan) if yan in yan_kamera.YANLAR else app["camera" if yan == "on" else "rear"]
+        if cam is None:
+            return web.Response(status=404)
+        f = None if getattr(cam, "gizli", False) else await asyncio.get_running_loop().run_in_executor(yan_kamera.IS, tek_kare, cam)
+        if f is None:
+            return web.Response(status=423 if getattr(cam, "gizli", False) else 503)
+        return web.Response(body=f, content_type="image/jpeg", headers={"Cache-Control": "no-store"})
     app.router.add_get("/tani", sayfa)
+    app.router.add_get("/tani/kamera/{yan:on|arka|sol|sag}.jpg", kamera)
     app.router.add_get("/ws/tani", ws_tani)
     return k

@@ -10,6 +10,10 @@
 <link rel="icon" href="s/gorsel/simge-192.png">
 <link rel="stylesheet" href="s/tani.css">
 <script type="importmap">{ "imports": { "three": "./s/uc/three.module.min.js", "three/addons/": "./s/uc/addons/" } }</script>
+<!-- Betikler birbirini sırayla çağırır, baştan istenir. 3B dosyaları burada yok: yavaş bağlantıda ölçümlerin önüne geçerler. importmap’ten sonra durmalı -->
+<link rel="modulepreload" href="s/tani-parca.js">
+<link rel="modulepreload" href="s/tani-model.js">
+<link rel="modulepreload" href="s/tani-veri.js">
 </head>
 <body>
 <header>
