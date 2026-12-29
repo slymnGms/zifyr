@@ -154,7 +154,7 @@ class Sunucu(kd.Canli):
 class Harita(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.P = node("import('./tani-parca.js').then((m) => console.log(JSON.stringify({ p: m.PARCALAR, k: m.KATMAN, g: m.GRUPLAR })))".replace("import('./", f"import('{STATIK.as_uri()}/"))
+        cls.P = node("import('./tani-parca.js').then((m) => console.log(JSON.stringify({ p: m.PARCALAR, k: m.KATMAN, g: m.GRUPLAR, kb: m.KABLO, h: m.HAT })))".replace("import('./", f"import('{STATIK.as_uri()}/"))
 
     def olcum(self, k):
         return next(m for p in self.P["p"] for m in p["olcum"] if m["k"] == k)
@@ -173,6 +173,23 @@ class Harita(unittest.TestCase):
         for p in self.P["p"]:
             self.assertTrue(p.get("nokta") in MODEL["points"] or p.get("yer") or p["dugum"], p["id"])
             self.assertEqual([d for d in p["dugum"] if d not in ad], [], p["id"])
+
+    def test_kablolar_gercek_yolunda(self):
+        """Akım ve CAN çizgisi modeldeki kablonun kendisini izler: yol modelle aynı derlemeden gelir, uçları doğru parçadadır."""
+        import struct
+        b = (STATIK / "uc/model/zifyr_v3.glb").read_bytes()
+        dugum = [n.get("name", "") for n in json.loads(b[20:20 + struct.unpack("<I", b[12:16])[0]])["nodes"]]
+        var = {m[1] for d in dugum if (m := re.match(r"kb_(?:yan_[LR]|[a-z]+)_(.+?)(?:_\d+)?(?:__\w+)?$", d))}
+        yol = MODEL["kablo"]
+        self.assertEqual(var - set(yol), {"X7"})                     # kaput kablosu modelde iki parça
+        self.assertEqual(set(yol) - var, set())
+        self.assertEqual(sorted(self.P["kb"]), sorted(self.P["k"]))
+        self.assertEqual({k for L in self.P["kb"].values() for k in L} - var, set())
+        h = self.P["h"]
+        self.assertEqual({k.strip("-") for L in (h["akim"], h["sarj"], *h["olcusuz"], h["canF"], h["canR"]) for k in L} - set(yol), set())
+        uc = lambda k: (yol[k.strip("-")]["a"], yol[k.strip("-")]["b"])[::-1 if k[0] == "-" else 1]      # noqa: E731
+        self.assertEqual([uc(k) for k in h["akim"]], [("battery_lipo", "guc_karti"), ("guc_karti", "esc"), ("esc", "motor_4074")])
+        self.assertEqual((uc(h["canF"][0]), uc(h["canR"][0])), (("ana_kart", "zone_F"), ("ana_kart", "zone_R")))
 
     def test_sagin_soldan_eksigi_yok(self):
         """Yanı olan her parçanın karşı yandaki eşi listededir, aynı bilgiyi verir ve modeldeki eş düğümü gösterir."""

@@ -7,7 +7,7 @@ Yazar:
                                   (blender/v3/src/gercek/hafif.py). En çok 3 MB
   assets/model/zifyr_v3_etiket.glb   parça ve kablo etiketleri; 3D sayfa yalnız istenince indirir
   assets/model/zifyr_v3.json  rig pivotları ve eksenleri, adlandırılmış noktalar, 288 LED pikselinin yeri,
-                                  yönü, boyu ve zincir sırası (zone / side / idx / n / pos)
+                                  yönü, boyu ve zincir sırası (zone / side / idx / n / pos), kabloların gerçek yolu (kablo_orta.py)
 
 Koordinatlar glTF çerçevesinde: Blender (x, y, z) → (x, z, −y). x sol, y yukarı, z burun yönü, birim cm.
 """
@@ -20,7 +20,9 @@ OUT = os.path.abspath(argv[0] if argv else os.path.join(os.path.dirname(__file__
 os.makedirs(OUT, exist_ok=True)
 SINIR = 3_000_000                                        # ana modelin en büyük boyu, bayt: telefonda ilk açılış
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'blender', 'v3', 'src'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gercek import hafif  # noqa: E402
+import kablo_orta  # noqa: E402
 
 C = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))          # Blender → glTF
 
@@ -69,6 +71,7 @@ def ortakla(on_ek):
     return n
 
 
+KABLO = kablo_orta.topla()                               # gerçek kablo yolları; ağlar birleşmeden önce okunur
 print('WEB ortak ağ: park %d, vida %d, fiş %d' % (ortakla('park_'), ortakla('vida_'), ortakla('fis_')))
 
 # ---- GLB: sahne.py ile aynı seçim, Draco ----
@@ -202,6 +205,7 @@ data = {
     'rig': rig,
     'opsiyon': json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'blender', 'v3', 'moduller.json'), encoding='utf-8')).get('opsiyon', {}),
     'points': pts,
+    'kablo': KABLO,
     'led': {'chains': chains, 'cols': ['chain', 'zone', 'side', 'idx', 'n', 'pos', 'x', 'y', 'z', 'qx', 'qy', 'qz', 'qw', 'sx', 'sy', 'sz', 'fin'], 'px': rows},
 }
 with open(os.path.join(OUT, 'zifyr_v3.json'), 'w') as f:

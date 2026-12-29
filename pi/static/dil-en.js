@@ -6386,6 +6386,7 @@ ZDIL.ekle("Dikiz aynası", {
   "Kablosunun iki ucuna ve kilidine bak": "Check both ends of the cable and its latch",
   "Motor kartı": "Motor board",
   "Kamera kartı": "Camera board",
+  "Kamera modülü": "Camera module",
   "Güç ve motor kartı": "Power and motor boards",
   "CSI girişi FPV kaputunda: ön kamera USB olmalı": "The CSI port is used by the FPV hood: the front camera must be USB",
   "yan kamera": "side camera",

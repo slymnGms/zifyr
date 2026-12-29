@@ -94,7 +94,7 @@ export class Sahne {
     /* Yansıma: aynı ağlar, y ters. Zemin üstünü örttüğü için koyu görünür */
     if (!this.zayif) for (const q of [this.G.govde, this.G.sasi]) this.ayna.add(new THREE.Mesh(q.geometry, q.material)); else this.ayna.add(new THREE.Mesh(this.G.govde.geometry, M.govde));
     this.aynaTeker = this.teker.map((t) => { const q = t.st.clone(); this.ayna.add(q); return q; });
-    this.isiklar(j.led); this.parkKur(j.points); this.hatKur(); this.hazir = true;
+    this.isiklar(j.led); this.parkKur(j.points); this.hatKur(j.kablo); this.hazir = true;
   }
   isiklar(led) {
     const k = Object.fromEntries(led.cols.map((c, i) => [c, i])), n = led.px.length, d = new THREE.Object3D(), siyah = new THREE.Color(0x15171a); this.ledYer = led.px.map((p) => p[k.zone]);
@@ -118,10 +118,10 @@ export class Sahne {
     k.q.visible = typeof d === 'number'; if (!k.q.visible) { k.d = null; return; } k.d = k.d === null ? d : k.d + (d - k.d) * .45; const cm = k.d * 100, yakin = Math.max(0, Math.min(1, (60 - cm) / 45)), c = new THREE.Color(0x93a8c2).lerp(KIRMIZI, yakin), P = k.q.geometry.attributes.position, C = k.q.geometry.attributes.color, w = (id) => id * RAD;
     for (let i = 0; i <= k.N; i++) { const u = i / k.N * 2 - 1, a = k.yon + w(13) * u, son = 1 - Math.pow(Math.abs(u), 3), R = [3, cm - .5, cm - .5, cm + 1.1 + yakin]; R.forEach((r, n) => { P.setXYZ(i * 4 + n, k.p[0] + Math.sin(a) * r, 1, k.p[2] + Math.cos(a) * r); C.setXYZW(i * 4 + n, c.r, c.g, c.b, son * (n < 1 ? .02 : n < 2 ? .10 + .2 * yakin : .85)); }); } P.needsUpdate = C.needsUpdate = true;
   }
-  /* Kartlar arası hat: ana karttan öne ve arkaya. Taneler yalnız canlı veri varken akar */
-  hatKur() {
-    const y = (ad) => this.kart[ad]?.orta.clone(), m = y('ana_kart'); this.hat = []; if (!m) return; const ust = (a, b) => { const o = a.clone().lerp(b, .5); o.y = Math.max(a.y, b.y) + 7; return new THREE.CatmullRomCurve3([a, o, b]); };
-    for (const [ad, k] of [['F', 'zone_F'], ['R', 'zone_R'], ['P', 'pi5']]) { const h = y(k); if (!h) continue; const c = ust(m, h), t = new THREE.Mesh(new THREE.TubeGeometry(c, 40, .16, 6), new THREE.MeshBasicMaterial({ color: 0xaab6c6, transparent: true, opacity: 0, depthTest: false, depthWrite: false })), n = new THREE.InstancedMesh(new THREE.SphereGeometry(.42, 8, 6), new THREE.MeshBasicMaterial({ color: ad === 'P' ? 0xffffff : 0xff5b4c, toneMapped: false, transparent: true, depthTest: false }), 7); t.renderOrder = 8; n.renderOrder = 9; n.frustumCulled = false; this.arac.add(t, n); this.hat.push({ c, t, n }); }
+  /* Kartlar arası hat: ana karttan öne, arkaya ve Pi'ye, kabloların modeldeki gerçek yolunda. Taneler yalnız canlı veri varken akar */
+  hatKur(yol) {
+    this.hat = [];
+    for (const [ad, kod] of [['F', 'X1'], ['R', 'X2'], ['P', 'K_BEYIN']]) { const N = yol?.[kod]?.p; if (!N) continue; const c = new THREE.CatmullRomCurve3(N.map((p) => new THREE.Vector3(...p)), false, 'centripetal'), t = new THREE.Mesh(new THREE.TubeGeometry(c, 120, .16, 6), new THREE.MeshBasicMaterial({ color: 0xaab6c6, transparent: true, opacity: 0, depthTest: false, depthWrite: false })), n = new THREE.InstancedMesh(new THREE.SphereGeometry(.42, 8, 6), new THREE.MeshBasicMaterial({ color: ad === 'P' ? 0xffffff : 0xff5b4c, toneMapped: false, transparent: true, depthTest: false }), 7); t.renderOrder = 8; n.renderOrder = 9; n.frustumCulled = false; this.arac.add(t, n); this.hat.push({ c, t, n }); }
   }
 
   /* ---------- Dışarıdan ---------- */

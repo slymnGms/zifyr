@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { PARCALAR, PARCA, enKotu } from './tani-parca.js';
+import { PARCALAR, PARCA, KABLO, HAT, enKotu } from './tani-parca.js';
 
 const RAD = Math.PI / 180, V = (a, k = 0.01) => new THREE.Vector3(...a).multiplyScalar(k), KIRMIZI = 0xff3b2f, ACIK = 0xc9ced6, SOLUK = 0x7d8590, UYARI = 0xff8a80;
 export const BAKIS = { capraz: ['Çapraz', 40, 30], on: ['Ön', 0, 12], yan: ['Yan', 90, 8], arka: ['Arka', 180, 14], ust: ['Üst', 0, 88] };
@@ -30,7 +30,7 @@ function birlestir(L, kok) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setIndex(new THREE.BufferAttribute(ix, 1)); return g;
 }
 const cizgiGeo = (n) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); return g; };
-const boru = (N, r, mat) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(N, false, 'centripetal'), 40, r, 8), mat);
+const boru = (N, r, mat) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(N, false, 'centripetal'), Math.max(40, N.length * 5), r, 8), mat);
 
 /* Etiketler: B yan sütunda satır aralığı · GRUP küçük ekranda park sensörlerinin toplandığı dört yan */
 const B = 46, GRUP = [['on', 'Ön', 'Ön park sensörleri', ['F1', 'F2', 'F3', 'F4']], ['sag', 'Sağ', 'Sağ yan sensörler', ['SFR', 'SRR']], ['arka', 'Arka', 'Arka park sensörleri', ['R4', 'R3', 'R2', 'R1']], ['sol', 'Sol', 'Sol yan sensörler', ['SRL', 'SFL']]].map(([id, kisa, ad, u]) => ({ id: 'grup.' + id, kisa, ad, uye: u.map((x) => 'park.' + x) }));
@@ -67,7 +67,7 @@ export class Sahne {
   /* ---------- Model ---------- */
   async yukle() {
     const draco = new DRACOLoader().setDecoderPath(UC + 'draco/'); const [g, j] = await Promise.all([new GLTFLoader().setDRACOLoader(draco).loadAsync(UC + 'model/zifyr_v3.glb'), fetch(UC + 'model/zifyr_v3.json').then((r) => r.json())]); draco.dispose();
-    this.nokta = j.points; this.arac.add(g.scene); this.arac.updateMatrixWorld(true);
+    this.nokta = j.points; this.kabloYol = j.kablo || {}; this.arac.add(g.scene); this.arac.updateMatrixWorld(true);
     const parcaAdi = new Map(); PARCALAR.forEach((p) => p.dugum.forEach((d) => parcaAdi.has(d) || parcaAdi.set(d, p.id)));
     const L = { govde: [], sasi: [], kablo: [], metal: [] }, sil = [];
     g.scene.traverse((q) => {
@@ -80,12 +80,24 @@ export class Sahne {
     /* Işık şeritlerinin kendi ağı koyu kalır, üstüne gerçek pikseller gelir */
     this.govdeX = GOVDE_X(); this.govdeD = this.mat('govde', 0x15181c, 0.42, 0.55);
     this.G.govde = new THREE.Mesh(birlestir(L.govde, this.arac), this.govdeX); this.G.govde.renderOrder = 4;
-    this.G.sasi = new THREE.Mesh(birlestir(L.sasi, this.arac), this.mat('sasi', 0x14171b, 0.7, 0.3)); this.G.kablo = new THREE.Mesh(birlestir(L.kablo, this.arac), this.mat('kablo', 0x1a1e23, 0.85, 0)); this.arac.add(this.G.sasi, this.G.kablo, this.G.govde);
+    this.G.sasi = new THREE.Mesh(birlestir(L.sasi, this.arac), this.mat('sasi', 0x14171b, 0.7, 0.3)); this.G.kablo = this.kabloKur(L.kablo); this.arac.add(this.G.sasi, this.G.kablo, this.G.govde);
     sil.forEach((q) => { q.removeFromParent(); q.geometry.dispose(); });
     this.teker = ['FL', 'FR', 'RL', 'RR'].map((a) => { const w = g.scene.getObjectByName('wheel_' + a), sp = new THREE.Group(), st = new THREE.Group(), p = j.rig['spin_' + a].p; st.position.set(...p); st.add(sp); this.arac.add(st); this.arac.updateMatrixWorld(true); if (w) sp.attach(w); return { sp, st, on: a[0] === 'F' }; });
     const kutu = new THREE.Box3(); for (const p of PARCALAR) { if (p.nokta && j.points[p.nokta]) { p.xyz = V(j.points[p.nokta].p); p.d = new THREE.Vector3(...j.points[p.nokta].d); } else if (p.yer) p.xyz = V(p.yer); else { kutu.makeEmpty(); (this.parca[p.id] || []).forEach((q) => kutu.expandByObject(q)); p.xyz = kutu.isEmpty() ? new THREE.Vector3() : kutu.getCenter(new THREE.Vector3()); } }
     this.isiklar(j.led); this.kur(); this.hazir = true; this.boyut(); this.guncel(this.o, this.ekBilgi || {});
   }
+  /* Bütün kablolar tek ağ: her kodun köşe aralığı saklanır, açık katmanın kabloları parlar, ötekiler geri çekilir */
+  kabloKur(L) {
+    const kod = (q) => { for (let a = q; a; a = a.parent) { const m = /^(?:kb|fis)_(?:arka|hava|iskelet|kaput|kat|on|pil|sasi|yan_[LR])_(.+?)(?:__\w+)?$/.exec(a.name); if (m) { const k = a.name.startsWith('fis_') ? m[1].replace(/_[AB]$/, '') : m[1].replace(/_\d+$/, ''); return k; } } return ''; };
+    let a = 0; this.kabloAra = L.map((q) => { const n = q.geometry.attributes.position.count, r = { kod: kod(q), a, n }; a += n; return r; });
+    const g = birlestir(L, this.arac); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(a * 3), 3)); this.kabloAcik = null; const m = this.mat('kablo', 0xffffff, 0.7, 0); m.vertexColors = true; return new THREE.Mesh(g, m);
+  }
+  kabloBoya() {
+    const acik = new Set([...this.katmanlar].flatMap((k) => KABLO[k] || [])), im = [...acik].join(); if (im === this.kabloAcik) return; this.kabloAcik = im;
+    const R = this.G.kablo.geometry.attributes.color, s = new THREE.Color(0x15181c), p = new THREE.Color(0xb4bcc7); for (const { kod, a, n } of this.kabloAra) { const c = acik.has(kod) ? p : s; for (let i = a; i < a + n; i++) R.setXYZ(i, c.r, c.g, c.b); } R.needsUpdate = true;
+  }
+  /* Kabloların modeldeki gerçek yolu, ardışık kablolar uç uca. Elle nokta verilmez */
+  hat(L) { return L.flatMap((k) => { const P = (this.kabloYol[k.replace('-', '')]?.p || []).map((p) => V(p)); return k[0] === '-' ? P.reverse() : P; }); }
   mat(ad, renk, r, m) { return ((this.M ||= {})[ad] ||= new THREE.MeshStandardMaterial({ color: renk, roughness: r, metalness: m })); }
   isiklar(led) {
     const n = led.px.length, k = Object.fromEntries(led.cols.map((c, i) => [c, i])), m = this.G.led = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide }), n), d = new THREE.Object3D(), c = new THREE.Color(0x1b1e22);
@@ -113,13 +125,13 @@ export class Sahne {
     this.donYay = new THREE.Mesh(new THREE.BufferGeometry(), saydam(ACIK, 0.95)); gc.add(halka, this.gok, this.gbek, this.donYay); ekle('ivme', gc);
     /* Direksiyonun gösterdiği yol: iki iz */
     ekle('teker'); this.iz = [0.13, -0.13].map((x) => { const l = new THREE.Line(cizgiGeo(24), kesik(ACIK, 0.8)); l.userData.x = x; l.frustumCulled = false; G.teker.add(l); return l; });
-    /* Akım yolu: pil → güç kartı → motor sürücüsü → motor; 5 V kolu ölçülmediği için kesik */
-    const P = (id) => PARCA[id].xyz.clone(), yol = (...L) => L.map((a) => (Array.isArray(a) ? V(a) : a)), gucYol = yol(P('pil'), [-1, 5.4, 0], P('guc'), [4.6, 5.4, 2], P('esc'), [3.6, 3.8, -1], P('motor'));
-    ekle('guc'); const by = () => { const m = saydam(ACIK, 0.75); m.depthTest = false; return m; }; this.akimYol = new THREE.CatmullRomCurve3(gucYol, false, 'centripetal'); const b1 = boru(gucYol, 0.0026, by()); b1.renderOrder = 7; G.guc.add(b1); this.akis = this.taneler(14, G.guc, 0.0052);
-    for (const L of [yol(P('guc'), [2, 8.8, -8], P('hat5v'), P('pi')), yol(P('guc'), [4, 8.6, -1], [3, 8.9, 0.6])]) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(L).getPoints(40)), kesik(ACIK, 0.75)); l.computeLineDistances(); l.material.depthTest = false; l.renderOrder = 7; G.guc.add(l); }
-    this.sarjYol = new THREE.CatmullRomCurve3(yol([0, 10.2, -23.1], [2, 9, -14], P('guc'), [-1, 5.4, 0], P('pil')), false, 'centripetal');
+    /* Akım yolu gerçek kabloları izler: pil → güç kartı → motor sürücüsü → motor. Kartın içinde çizgi yok, yalnız taneler geçer. Pi'nin ve kamera modülünün kolu ölçülmediği için kesik */
+    const P = (id) => PARCA[id].xyz.clone(), egri = (L) => new THREE.CatmullRomCurve3(L, false, 'centripetal'), gucYol = this.hat(HAT.akim);
+    ekle('guc'); const by = () => { const m = saydam(ACIK, 0.8); m.depthTest = false; return m; }; this.akimYol = egri(gucYol); for (const k of HAT.akim) { const b = boru(this.hat([k]), 0.0016, by()); b.renderOrder = 7; G.guc.add(b); } this.akis = this.taneler(14, G.guc, 0.0038);
+    for (const L of HAT.olcusuz.map((k) => this.hat(k))) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(egri(L).getPoints(60)), kesik(ACIK, 0.75)); l.computeLineDistances(); l.material.depthTest = false; l.renderOrder = 7; G.guc.add(l); }
+    this.sarjYol = egri(this.hat(HAT.sarj));
     /* CAN: ana kart ↔ ön ve arka kart; taneler gerçek mesaj sıklığıyla gider */
-    ekle('can'); this.can = [['F', [3, 7.4, 8], [1.6, 6.8, 15]], ['R', [3.4, 8, -8], [2, 7, -15]]].map(([z, ...ara]) => { const L = yol(P('kart.M'), ...ara, P('kart.' + z)), b = boru(L, 0.002, by()); b.renderOrder = 7; G.can.add(b); return { z, b, c: new THREE.CatmullRomCurve3(L, false, 'centripetal'), t: this.taneler(8, G.can, 0.0045) }; });
+    ekle('can'); this.can = ['F', 'R'].map((z) => { const L = this.hat(HAT['can' + z]), b = boru(L, 0.0014, by()); b.renderOrder = 7; G.can.add(b); return { z, b, c: egri(L), t: this.taneler(8, G.can, 0.0034) }; });
     /* Radyo: antenin çevresinde yayılan halkalar */
     ekle('ag'); this.dalga = [0, 1, 2].map(() => { const h = new THREE.Mesh(new THREE.RingGeometry(0.97, 1, 48), saydam(ACIK, 0.6)); h.rotation.x = -Math.PI / 2; h.position.copy(P('wifi')).add(new THREE.Vector3(0, 0.05, 0)); h.material.depthTest = false; G.ag.add(h); return h; });
     /* Seçili ve üstünde durulan parça: gövdenin arkasında kalsa da görünür */
@@ -132,6 +144,7 @@ export class Sahne {
   guncel(o, ek) {
     this.o = o; this.ekBilgi = ek; if (!this.hazir) return; const K = this.katmanlar, G = this.G, b = ek.beklenen, menzil = ek.selam?.menzil || 1.5, aci = (ek.selam?.koni || 35) * RAD;
     for (const a of ['park', 'zemin', 'kamera', 'teker', 'ivme', 'guc', 'can', 'ag']) G[a].visible = K.has(a);
+    this.kabloBoya();
     if (K.has('park')) for (const id in this.koni) this.koniYaz(this.koni[id], o[id], o['park_st.' + id.slice(5)], menzil, aci * 0.42, b ? b[id] : undefined, id);
     if (K.has('zemin')) for (const z of this.zemin) { const st = o[z.id.replace('zemin.', 'zemin_st.')], var_ = st === 'zemin' || st === 'bosluk'; z.h.visible = var_; const c = st === 'bosluk' ? KIRMIZI : var_ ? 0xffffff : SOLUK; z.l.material.color.setHex(c); z.h.material.color.setHex(c); z.l.material.gapSize = var_ ? 0 : 0.009; }
     if (K.has('kamera')) for (const k of this.kam) { const p = PARCA[k.id], fov = o['fov.' + p.kamera]; k.l.visible = typeof fov === 'number'; if (k.l.visible) { this.gorus(k.l, p, fov); const v = o[k.id] === 'var'; k.l.material.gapSize = v ? 0 : 0.009; k.l.material.color.setHex(v ? 0xffffff : SOLUK); } }

@@ -25,6 +25,7 @@ On iki katman tek tek açılır: park sensörleri, zemin sensörleri, kameralar,
 - **Ölçüm yoksa sayı yoktur.** “Veri yok”, “takılı değil”, “ölçülmüyor” ayrı ayrı yazar.
 - Ölçülmeyenler: 5 V hatlarının gerilimi, direksiyonun gerçek açısı (gösterilen, servoya verilen komuttur), CAN kaybı yalnız CAN katmanı açıkken sayılır.
 - Işık katmanı araca o an gönderilen gerçek renkleri çizer.
+- Açık katmanın kabloları parlar, ötekiler koyu kalır. Akım ve CAN çizgisi modeldeki kablonun gerçek yolunu izler (`tools/kablo_orta.py` → `zifyr_v3.json`, `kablo`); kartın içinde çizgi yoktur, yalnız akan noktalar geçer. Hangi katmanda hangi kablo olduğu `tani-parca.js`, `KABLO` tablosundadır.
 
 ## Salt okunur
 

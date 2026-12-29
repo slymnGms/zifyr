@@ -1,7 +1,7 @@
 /* Zifyr Tanı: ölçülen parçalar (../../tani.md). Her parçanın adı, kartı, soketi, 3B yeri, ölçümleri, normal aralığı ve arıza kodları burada, tek yerdedir.
    Ölçüm anahtarı pi/tani.py'nin yolladığıdır. nor: normal aralık · kr: bunun dışı kritik (null: o yönde sınır yok). Sınırlar koruma.py ve DTC_TABLE ile aynıdır,
    tests/test_tani_urun.py karşılaştırır. Ekrana ya da 3B'ye dokunmaz; node ile de çalışır. */
-const S = { F: 'Ön kart', M: 'Ana kart', R: 'Arka kart', YL: 'Sol yan kart', YR: 'Sağ yan kart', G: 'Güç kartı', PI: 'Raspberry Pi 5', K: 'Kamera kartı', B: 'Motor kartı' };
+const S = { F: 'Ön kart', M: 'Ana kart', R: 'Arka kart', YL: 'Sol yan kart', YR: 'Sağ yan kart', G: 'Güç kartı', PI: 'Raspberry Pi 5', K: 'Kamera modülü', B: 'Motor kartı' };
 export const YANKI = { clear: 'engel yok', near: 'çok yakın', skip: 'ölçülmedi', fault: 'yanıt vermiyor', absent: 'takılı değil', lost: 'veri yok', kit: 'kitin paneli önünde' };
 const ZEMIN = { zemin: 'zemin var', bosluk: 'boşluk', yok: 'ölçmüyor', takili_degil: 'takılı değil' };
 
@@ -19,14 +19,22 @@ const kart = (z, id, ad, soket, dugum, kodlar, coz) => ({ id, ad, katman: ['can'
   o(`kart.${z}.yas`, 'Son ses', 'ms', 0, { nor: [null, 400], kr: [null, 1000] }), o(`kart.${z}.hata`, 'Hat hatası', '', 0, { nor: [null, 0], acik: 'CAN dinlenirken ölçülür' }),
   o(`kart.${z}.durum`, 'Kartın hâli', '', 0, { yazi: true }), o(`kart.${z}.surum`, 'Yazılım', '', 0, { yazi: true, kimlik: true })] });
 
+/* Katman açılınca parlayan kablolar: kod netlist.json'daki fişin adıdır, yolu modelin kendisindedir (zifyr_v3.json → kablo). Bir kablo iki katmanda olabilir */
+export const KABLO = {
+  park: ['F_EK', 'F_P1', 'F_P4', 'F_PL', 'F_PR', 'R_EK', 'R_P1', 'R_P4', 'R_PL', 'R_PR', 'X3L', 'X3R', 'YL_P1', 'YL_P2', 'YR_P1', 'YR_P2'], zemin: ['F_EK', 'R_EK'], kamera: ['K_ON', 'K_ARKA', 'K_SOL', 'K_SAG', 'K_KAM', 'K_ETH', 'K_PI'],
+  teker: ['J_HALL', 'J_STEER', 'K_MOTOR', 'J_ESCS'], ivme: [], guc: ['J_BAT', 'J_BAL', 'J_ESC', 'M_A', 'M_B', 'M_C', 'K_BEYIN', 'K_PI', 'X5'], isi: ['J_NTC', 'J_ISIE', 'J_ISIM'], can: ['X1', 'X2'], ag: ['K_GPS'], islemci: ['K_BEYIN', 'K_ETH', 'X6'],
+  isik: ['F_L1', 'X7', 'X3L', 'X3R', 'YL_LED', 'YR_LED', 'X4L', 'X4R', 'R_L4', 'R_HALKA'], ariza: [] };
+/* Akımın ve verinin izlediği kablolar, sırayla. '-': kablo ters yönde okunur */
+export const HAT = { akim: ['J_BAT', '-J_ESC', 'M_B'], sarj: ['-X5', '-J_BAT'], olcusuz: [['K_BEYIN'], ['K_PI']], canF: ['X1'], canR: ['X2'] };
+
 /* ---------- Parçalar ---------- */
 export const PARCALAR = [
-  park('F1', 'Ön park sensörü F1', 'F', 'F_PL', 'C-061', 'sF1'), park('F2', 'Ön park sensörü F2', 'F', 'F_PL', 'C-062', 'sF2'),
-  park('F3', 'Ön park sensörü F3', 'F', 'F_PR', 'C-063', 'sF3'), park('F4', 'Ön park sensörü F4', 'F', 'F_PR', 'C-064', 'sF4'),
-  park('SFR', 'Sağ ön yan sensör', 'YR', 'YR_P2', 'C-068', 'sSFR'), park('SRR', 'Sağ arka yan sensör', 'YR', 'YR_P1', 'C-067', 'sSRR'),
-  park('R4', 'Arka park sensörü R4', 'R', 'R_PR', 'C-072', 'sR4'), park('R3', 'Arka park sensörü R3', 'R', 'R_PR', 'C-071', 'sR3'),
-  park('R2', 'Arka park sensörü R2', 'R', 'R_PL', 'C-070', 'sR2'), park('R1', 'Arka park sensörü R1', 'R', 'R_PL', 'C-069', 'sR1'),
-  park('SRL', 'Sol arka yan sensör', 'YL', 'YL_P2', 'C-066', 'sSRL'), park('SFL', 'Sol ön yan sensör', 'YL', 'YL_P1', 'C-065', 'sSFL'),
+  park('F1', 'Ön park sensörü F1', 'F', 'F_EK', 'C-061', 'sF1'), park('F2', 'Ön park sensörü F2', 'F', 'F_EK', 'C-062', 'sF2'),
+  park('F3', 'Ön park sensörü F3', 'F', 'F_EK', 'C-063', 'sF3'), park('F4', 'Ön park sensörü F4', 'F', 'F_EK', 'C-064', 'sF4'),
+  park('SFR', 'Sağ ön yan sensör', 'YR', 'YR_P1', 'C-068', 'sSFR'), park('SRR', 'Sağ arka yan sensör', 'YR', 'YR_P1', 'C-067', 'sSRR'),
+  park('R4', 'Arka park sensörü R4', 'R', 'R_EK', 'C-072', 'sR4'), park('R3', 'Arka park sensörü R3', 'R', 'R_EK', 'C-071', 'sR3'),
+  park('R2', 'Arka park sensörü R2', 'R', 'R_EK', 'C-070', 'sR2'), park('R1', 'Arka park sensörü R1', 'R', 'R_EK', 'C-069', 'sR1'),
+  park('SRL', 'Sol arka yan sensör', 'YL', 'YL_P1', 'C-066', 'sSRL'), park('SFL', 'Sol ön yan sensör', 'YL', 'YL_P1', 'C-065', 'sSFL'),
   ...[['on', 'Ön zemin sensörü', S.F, 'F_EK', 'C-081', 'dusme_on'], ['arka', 'Arka zemin sensörü', S.R, 'R_EK', 'C-082', 'dusme_arka']].map(([k, ad, kt, sk, kod, coz]) => (
     { id: 'zemin.' + k, ad, katman: ['zemin'], kart: kt, soket: sk, dugum: ['zemin_' + k], coz, kod: [kod], olcum: [o('zemin.' + k, 'Zemine uzaklık', 'cm', 1, { carp: 100, st: 'zemin_st.' + k, soz: ZEMIN, aralik: 'Zemin görülüyor' })] })),
   { id: 'kamera.on', ad: 'Ön kamera', katman: ['kamera'], kart: S.K, soket: 'K_ON', nokta: 'cam_front', dugum: ['camera_front'], coz: 'kamera_on', kod: ['C-051', 'C-055'], kamera: 'on',
@@ -51,7 +59,7 @@ export const PARCALAR = [
   { id: 'hat5v', ad: '5 V hatları', katman: ['guc'], kart: S.PI, soket: 'J_PI', dugum: ['pi_serit'], coz: 'pi_guc', kod: ['P-040', 'P-050', 'P-051'],
     olcum: [o('hat5v.v', '5 V gerilimi', 'V', 2, { olcumsuz: 'Bu hatta gerilim ölçen devre yok' }), o('isik.hatA', 'Işık hattı A', 'A', 1, { nor: [null, 8], hesap: true }), o('isik.hatB', 'Işık hattı B', 'A', 1, { nor: [null, 12], hesap: true })] },
   { id: 'esc', ad: 'Motor sürücüsü', katman: ['guc', 'isi'], kart: 'Güç ve motor kartı', soket: 'J_ESC, J_ESCS', dugum: ['esc', 'ntc_esc'], coz: 'esc', kod: ['P-030'], olcum: [C('isi.esc', 'Sıcaklık', 70, 85), o('esc', 'Hâli', '', 0, { yazi: true })] },
-  { id: 'motor', ad: 'Motor', katman: ['guc', 'isi'], kart: 'Motor sürücüsü', soket: 'M_A, M_B, M_C, J_ISIM', dugum: ['motor_4074', 'ntc_motor'], coz: 'motor', kod: ['P-031'],
+  { id: 'motor', ad: 'Motor', katman: ['guc', 'isi'], kart: 'Motor sürücüsü', soket: 'M_A, M_B, M_C, J_HALL', dugum: ['motor_4074', 'ntc_motor'], coz: 'motor', kod: ['P-031'],
     olcum: [C('isi.motor', 'Sıcaklık', 80, 95), o('gaz', 'Uygulanan gaz', '%', 0), o('gaz_istek', 'Sürücünün isteği', '%', 0)] },
   kart('F', 'kart.F', 'Ön kart', 'X1', 'zone_F', ['U-031', 'P-061', 'P-064', 'P-080'], 'on_kart'),
   kart('M', 'kart.M', 'Ana kart', 'X0, X1, X2', 'ana_kart', ['U-032', 'U-037', 'P-062', 'P-065', 'P-081'], 'ana_kart'),

@@ -44,7 +44,9 @@ for n in sorted(set(PARCA) | set(GOVDE)):
     nesne[n] = [len(koseler) // 4, len(k), len(ucgen), len(u)]
     for v in k: koseler.extend([round(v.x * 100), round(v.y * 100), round(v.z * 100), 0])
     ucgen.extend(u)
-bas = json.dumps({"govde": GOVDE, "nesne": nesne, "kose": len(koseler) // 4, "ucgen": len(ucgen)}, separators=(",", ":")).encode()
+# Uygulama akımı bu yolla çizer (IcGorunum.swift): kabloların gerçek yolu, tools/kablo_orta.py
+ek = {"kablo": {k: v["p"] for k, v in json.loads((KOK / "assets/model/zifyr_v3.json").read_text(encoding="utf-8"))["kablo"].items() if k in ("J_BAT", "J_ESC", "M_A", "M_B", "M_C")}} if HEPSI else {}
+bas = json.dumps({"govde": GOVDE, "nesne": nesne, "kose": len(koseler) // 4, "ucgen": len(ucgen), **ek}, separators=(",", ":")).encode()
 bas += b" " * (-len(bas) % 4)
 cikti = KOK / ("simulasyon/uygulama/ios/Zifyr/parca-model.bin" if HEPSI else "pi/static/ariza-model.bin")
 cikti.write_bytes(b"ZFA1" + struct.pack("<I", len(bas)) + bas + koseler.tobytes() + ucgen.tobytes())
