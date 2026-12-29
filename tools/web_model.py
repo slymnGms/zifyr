@@ -69,7 +69,7 @@ def ortakla(on_ek):
     return n
 
 
-print('WEB ortak ağ: park %d, vida %d' % (ortakla('park_'), ortakla('vida_')))
+print('WEB ortak ağ: park %d, vida %d, fiş %d' % (ortakla('park_'), ortakla('vida_'), ortakla('fis_')))
 
 # ---- GLB: sahne.py ile aynı seçim, Draco ----
 hafif.uygula()

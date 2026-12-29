@@ -315,6 +315,19 @@ class Oyunlar(Taban):
             d.sur(1.3, (0.5, 0.0))
         self.assertEqual((self.s.ozet()["kapi"]["turlar"], self.s.ozet()["kapi"]["belirsiz"]), ([], 2))
 
+    def test_atis_numarasi_cakisinca_kimligi_buyuk_olan_degisir(self):
+        d = self.kur()                                       # kimliğimiz 1000 → numara 1
+        for kim, benim in ((2000, 1), (50, 3)):              # büyük kimlikli yerimizi almaz; küçük kimlikli için biz çekiliriz (2 de dolu)
+            self.olay(radyo.RT_ARAC, 60, [0, 0, 0, 0, 2])
+            self.olay(radyo.RT_ARAC, kim, [0, saha.RA_DUELLO, 0, 4, 1])
+            d.sur(0.1)
+            self.assertEqual(self.s.kod, benim)
+        self.s.mesaj({"is": "duello", "on": True})
+        self.olay("ir", "F", 1)
+        d.sur(0.1)
+        self.assertEqual(self.s.duello.can, saha.CAN - 1)    # eskiden "kendi yansıması" sanılıyordu
+        self.assertEqual({x[5] for x in self.giden() if x[0] == radyo.RT_ARAC} - {1}, {3})
+
     def test_duello(self):
         d = self.kur()
         benim, rakip = self.s.kod, self.s.kod % 250 + 1

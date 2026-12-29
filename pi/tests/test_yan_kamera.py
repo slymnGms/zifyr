@@ -1,13 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Yan aynaların kameraları (yan_kamera.py) ve arka gözün yan yanı. Kamera ve picamera2 gerekmez."""
+"""Yan aynaların kameraları (yan_kamera.py) ve arka gözün yan yanı. Kamera gerekmez."""
 import copy
 import json
 import re
 import sys
+import tempfile
+import threading
 import time
 import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PI = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PI))
@@ -17,8 +20,7 @@ import gizlilik  # noqa: E402
 import ozellik  # noqa: E402
 import yan_kamera as Y  # noqa: E402
 
-SOL = {"Num": 0, "Model": "imx708_wide", "Id": "/base/axi/pcie@120000/rp1/i2c@88000/imx708@1a"}
-SAG = {"Num": 1, "Model": "imx708_wide", "Id": "/base/axi/pcie@120000/rp1/i2c@80000/imx708@1a"}
+PORT = {"/dev/video0": None, "/dev/video2": 3, "/dev/video4": 1, "/dev/video6": 2}      # ön doğrudan, arka, sağ, sol
 
 
 def ayar(acik=True, **k):
@@ -29,24 +31,47 @@ def ayar(acik=True, **k):
 
 
 class Secim(unittest.TestCase):
-    def test_yan_sirasindan_degil_girisinden_bulunur(self):
+    def test_yan_sirasindan_degil_portundan_bulunur(self):
         a = Y.ayar(ayar())
-        self.assertEqual(Y.esle(a, [SOL, SAG]), {"sol": 0, "sag": 1})
-        self.assertEqual(Y.esle(a, [{**SAG, "Num": 0}]), {"sag": 0})             # sol sökülünce sağ, sola geçmez
-        self.assertEqual(Y.esle(a, []), {})
+        self.assertEqual(Y.esle(a, PORT), {"sol": "/dev/video6", "sag": "/dev/video4"})
+        self.assertEqual(Y.esle(a, {"/dev/video0": 1}), {"sag": "/dev/video0"})             # sol sökülünce sağ, sola geçmez
+        self.assertEqual(Y.esle(a, {}), {})
 
-    def test_on_kamera_yan_kamerayi_almaz(self):
-        self.assertEqual(Y.on_icin(ayar(), [SOL, SAG]), [])
-        self.assertEqual(Y.on_icin(ayar(), [{**SAG, "Num": 0}, {"Num": 1, "Id": "baska"}]), [1])
-        self.assertEqual(Y.on_icin(ayar(False), [SOL, SAG]), [0, 1])              # yan ayna yoksa eski davranış
+    def test_port_by_path_adindan_okunur(self):
+        with tempfile.TemporaryDirectory() as d:
+            for ad, hedef in (("platform-xhci-hcd.0-usb-0:1:1.0-video-index0", "video0"), ("platform-xhci-hcd.0-usb-0:1:1.0-video-index1", "video1"),
+                              ("platform-xhci-hcd.1-usb-0:2.3:1.0-video-index0", "video2"), ("platform-xhci-hcd.1-usbv2-0:2.1:1.0-video-index0", "video4"),
+                              ("platform-1000880000.pisp_be-video-index0", "video20")):
+                (Path(d) / hedef).touch()
+                (Path(d) / ad).symlink_to(hedef)
+            o = {Path(k).name: v for k, v in Y.usb_portlari(Path(d)).items()}
+        self.assertEqual(o, {"video0": None, "video2": 3, "video4": 1})
+
+    def test_on_ve_arka_kamera(self):
+        uvc = sorted(PORT)
+        self.assertEqual(Y.on_arka(ayar(), uvc, PORT), ("/dev/video0", "/dev/video2"))
+        for acik in (True, False):                                               # ön kamera kopunca başka kamera ön görüntü diye açılmaz
+            self.assertEqual(Y.on_arka(ayar(acik), ["/dev/video2"], {"/dev/video2": 3}), (None, "/dev/video2"))
+        self.assertEqual(Y.on_arka(ayar(), uvc[1:], {k: PORT[k] for k in uvc[1:]}), (None, "/dev/video2"))
+        self.assertEqual(Y.on_arka(ayar(), ["/dev/video0"], {"/dev/video0": None}), ("/dev/video0", None))
+        self.assertEqual(Y.on_arka(ayar(), uvc, {}), ("/dev/video0", "/dev/video2"))      # kart yok, yol okunamıyor: eski sıra
+        self.assertEqual(Y.on_arka(ayar(rear_camera=""), uvc, PORT), ("/dev/video0", None))
+        self.assertEqual(Y.on_arka(ayar(usb_device="/dev/video4", yan_kamera={}), uvc, PORT)[0], "/dev/video4")
+
+    def test_portlar_kamera_kartiyla_ayni(self):
+        d = PI.parent / "elektrik" / "kamera" / "kamera_devre.py"
+        if not d.is_file():
+            self.skipTest("elektrik bu kopyada yok")
+        m = dict(re.findall(r"'(SAG|SOL|ARKA)': \('\w+', (\d)", d.read_text(encoding="utf-8")))
+        self.assertEqual({k: int(v) for k, v in m.items()}, {"SOL": Y.VARSAYILAN["sol"], "SAG": Y.VARSAYILAN["sag"], "ARKA": Y.ARKA_PORT})
 
     def test_takili_degilse_acilmaz(self):
-        self.assertEqual(Y.ac(ayar(False)), {})
+        self.assertEqual(Y.ac(ayar(False), None), {})
         self.assertEqual(Y.yerler(ayar(False)), {})
         self.assertEqual(set(Y.yerler(ayar())), {"yan_sol", "yan_sag"})
 
     def test_yanlis_ayar_reddedilir(self):
-        for k in ({"sol": "i2c@80000"}, {"fps": 90}, {"en": True}, {"yer": {"yon": 200}}, {"bilinmeyen": 1}):
+        for k in ({"sol": 1}, {"sol": 3}, {"sag": "i2c@80000"}, {"sol": True}, {"fps": 90}, {"en": True}, {"yer": {"yon": 200}}, {"bilinmeyen": 1}):
             with self.assertRaises(ValueError, msg=k):
                 Y.ayar(ayar(yan_kamera=k))
 
@@ -119,10 +144,34 @@ class Acilis(unittest.TestCase):
         self.assertEqual(len(n), 2)
         k.close()
 
+    def test_usb_kamera_kopunca_kapanir(self):
+        """Fişi çıkan USB kamera açık sayılmaz: kapatılır, bakan varsa yeniden denenir."""
+        class Usb:
+            kare_t, kapandi = 1.0, False
+
+            def wait(self, t=1.0):
+                time.sleep(0.01)
+                return b"kare"
+
+            def close(self):
+                self.kapandi = True
+        gelen, u = [], Usb()
+        with mock.patch.object(Y, "KESIK_S", 0.1):
+            k = Y.UsbYan(u, gelen.append)
+            self.assertTrue(self.bekle(lambda: k.bitti))
+            self.assertEqual(gelen, [b"kare"])                # aynı kare iki kez verilmez
+            k.close()
+            self.assertTrue(u.kapandi)
+            y = Y.YanKamera("sag", lambda ver: Y.UsbYan(Usb(), ver))
+            with self.assertLogs("zifyr", "WARNING"):
+                y.wait(0.3)
+                self.assertTrue(self.bekle(lambda: y.is_ is None))
+            self.assertIsNone(y.frame)
+            y.close()
+
     def test_gizlilik_yan_kamerayi_da_kapatir(self):
         yan = {"sol": types.SimpleNamespace(frame=b"k", wait=lambda t=1.0: b"k")}
         p = types.SimpleNamespace()
-        import tempfile
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(gizlilik.kur(p, None, None, d, yan), (None, None))
             self.assertEqual(yan["sol"].wait(0.01), b"k")
@@ -204,6 +253,70 @@ class YanGoz(unittest.TestCase):
     def test_ozet_json(self):
         g, _, s = self.kur()
         json.dumps({"n": self.yaklas(g, s, "sag")})
+
+
+class DarHat(unittest.TestCase):
+    """USB hattı tek yan kameraya yetiyor: ikincisi açılır ama kare vermez."""
+
+    def kur(self, bozuk=()):
+        self.acik, self.saat, self.cok = [], 0.0, 0
+        hat_kilidi = threading.Lock()                        # yer alma ve ilk kare tek adımdır: araya giren öbür kamera ilk kareyi görmeden bozuk sayılmasın
+
+        class K:
+            def __init__(s, y, ver):
+                s.y, s.bitti, s.hic, s.ver = y, False, False, ver
+                with hat_kilidi:
+                    if self.acik or y in bozuk:
+                        s.bitti = s.hic = True
+                    else:
+                        self.acik.append(s)
+                        self.cok = max(self.cok, len(self.acik))
+                        ver(b"x")
+
+            def close(s):
+                if s in self.acik:
+                    self.acik.remove(s)
+        h = Y.Hat()
+        return h, {y: Y.YanKamera(y, lambda ver, y=y: K(y, ver), saat=lambda: self.saat, hat=h) for y in Y.YANLAR}
+
+    def yurut(self, k, saniye):
+        """Sahte saatle iki aynaya birden bakılır; hangi yanın açık olduğu saniye saniye döner."""
+        o = []
+        for _ in range(saniye * 2):
+            self.saat += 0.5
+            for q in k.values():
+                q.wait(0.0)
+            time.sleep(0.12)
+            o.append(self.acik[0].y if self.acik else None)
+        return o
+
+    def test_sirayla_acilir(self):
+        h, k = self.kur()
+        with self.assertLogs("zifyr", "WARNING"):
+            o = self.yurut(k, 30)
+        [q.close() for q in k.values()]
+        self.assertTrue(h.dar)
+        self.assertEqual(self.cok, 1)
+        self.assertGreater(o.count("sol"), 15)
+        self.assertGreater(o.count("sag"), 15)
+
+    def test_bozuk_kamera_saglam_aynayi_surekli_kesmez(self):
+        h, k = self.kur(bozuk=("sag",))
+        with self.assertLogs("zifyr", "WARNING"):
+            o = self.yurut(k, 40)
+        [q.close() for q in k.values()]
+        self.assertFalse(h.dar)
+        self.assertTrue(k["sag"].bozuk)
+        self.assertEqual(set(o[-30:]), {"sol"})
+
+    def test_hat_yetiyorsa_ikisi_de_acik(self):
+        h = Y.Hat()
+        k = {y: Y.YanKamera(y, lambda ver: (ver(b"x"), types.SimpleNamespace(close=lambda: None))[1], hat=h) for y in Y.YANLAR}
+        [q.wait(0.3) for q in k.values()]
+        time.sleep(0.2)
+        self.assertTrue(all(q.is_ is not None for q in k.values()))
+        self.assertFalse(h.dar)
+        [q.close() for q in k.values()]
 
 
 class Model(unittest.TestCase):

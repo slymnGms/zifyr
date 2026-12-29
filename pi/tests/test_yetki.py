@@ -122,6 +122,8 @@ class Eslesme(Temel):
             def __init__(s): s.ev = [{"input": "master", "value": 2}]; s.satir = None
             def pop_events(s): e, s.ev = s.ev, []; return e
             def drive_lock(s): return []
+            def direksiyon_bak(s): return False
+            def acil_bak(s): return False
             def drive_enabled(s): return True
             def set_state(s, **k): pass
             def feed_power(s, *a): pass

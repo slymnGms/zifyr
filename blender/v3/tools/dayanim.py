@@ -112,6 +112,17 @@ class Cerceve:
         return u.reshape(-1, 6), R
 
 
+BOYUN_AD = 'direk boynu (Ø6,4 + gijon)'
+BOYUN = boru(6.4, 3.3)                                         # direğin alt 2 cm'si: rot ve diferansiyel yüzünden dar. İçindeki M3 gijon (diş dibi Ø2,39) PETG'ye çevrilmiş kesitle sayılır, sıkılı olması şartıyla
+_n, _I = MAL['celik'][0] / MAL['petg'][0], np.pi * 2.39 ** 4 / 64
+BOYUN = dict(BOYUN, A=BOYUN['A'] + _n * np.pi * 2.39 ** 2 / 4, Iy=BOYUN['Iy'] + _n * _I, Iz=BOYUN['Iz'] + _n * _I, J=BOYUN['J'] + 2 * _n * _I)
+
+
+def gijon(M):
+    """Boyundaki M (N·mm) altında gijonun gerilimi (MPa); 8.8 çelikte akma 640"""
+    return _n * M * 1.195 / BOYUN['Iy']
+
+
 def kur():
     C = Cerceve()
     TUP, P5 = boru(6, 4), 'petg'
@@ -136,7 +147,8 @@ def kur():
     for sg in (1, -1):
         C.el((sg * 3.4, 16.4, lon_z(16.4)), (sg * 3.4, 13.9, 10.25), dikd(13, 11), P5, 'T1 kulağı')
         for x, s, z1 in ((3.4, 13.9, 10.25), (2.9, 44.3, lon_z(44.3))):
-            C.el((sg * x, s, z1), (sg * x, s, 5.87), boru(10), P5, 'gövde direği (Ø10)')
+            C.el((sg * x, s, z1), (sg * x, s, 7.9), boru(10), P5, 'gövde direği (Ø10)')
+            C.el((sg * x, s, 7.9), (sg * x, s, 5.87), BOYUN, P5, BOYUN_AD)
             post.append((sg * x, s, 5.87))
     # kat levhası: gerçek örgüden 1 cm ızgara
     ob = bpy.data.objects['deck_plate']
@@ -211,6 +223,9 @@ def kur():
 C, POST, H, X0P, KAT = kur()
 esik = [H[(sg, i)][-1] for sg in (1, -1) for i in (0, 1)]
 ust = [H[(sg, i)][1] for sg in (1, -1) for i in (0, 1)]
+t0 = [(sg * io.XL, 9.65, lon_z(9.65)) for sg in (1, -1)]
+kuyruk = (io.XL, 47.0, lon_z(47.0))
+M_TOP, M_UST = 5.7, 1.9                                                 # kg: araç, gövde + elektronik (T)
 n = len(X0P)
 S_ = tt.SOKUM
 KOL = (S_['pivot'][0] - sum(S_['tutamak']) / 2) / S_['a']               # kol orani: tutamak / itici
@@ -234,6 +249,11 @@ DURUM = [
     ('Yanal 10 g (gövde + elektronik 1,9 kg, 186 N)', [(p, (186 / 4, 0, 0)) for p in ust], POST),
     ('Önden 20 g (1,9 kg, 373 N)', [(p, (0, 373 / 4, 0)) for p in ust], POST),
     ('Ters dönme 10 g (5,7 kg, 559 N) dört çember üstünde', [(p, (0, 0, -559 / 4)) for p in ust], POST),
+    *[('Duvara %d m/sn, yük burundan (%s N), %s' % (v_, '{:,.0f}'.format(F_).replace(',', '.'), ad_), yuk_, POST) for v_, F_ in ((1, 320.), (2, 1270.)) for ad_, yuk_ in (
+        ('dayama YOK: şasinin ataleti direklerden geçer', [(p, (0, F_ / 2, 0)) for p in t0] + [(p, (0, -F_ * M_UST / M_TOP / 4, 0)) for p in ust]),
+        ('dayama VAR: direklerde yalnız üst kütlenin ataleti', [(p, (0, -F_ * M_UST / M_TOP / 4, 0)) for p in ust]))],
+    ('Gövdeden kaldırma: iki yandan çemberlerden, 2 g (şasi 3,8 kg direklerde asılı)', [(p, (0, 0, (M_TOP - M_UST) * 9.81 * 2 / 4)) for p in ust], POST),
+    ('Gövdeden kaldırma: tek elle arka köşeden (yüzgeç dibi), 1,5 g', [(kuyruk, (0, 0, (M_TOP - M_UST) * 9.81 * 1.5))], POST),
     ('Boş modül yeri: 100 g modül, 20 g düşey darbe (20 N, sağ şeritteki sekiz deliğe)', [((*min(KAT, key=lambda q: (q[0] - x) ** 2 + (q[1] - s) ** 2), 7.25), (0, 0, -20 / 8)) for x in YEDEK_X for s in YEDEK_S], POST),
 ]
 print('\n===== DAYANIM (kaba, T) =====  %d düğüm, %d eleman' % (len(C.n), len(C.e)))
@@ -247,6 +267,8 @@ for ad, yuk, mes in DURUM:
     for k, (sg, kul, M, N) in sorted(R.items(), key=lambda q: -q[1][1])[:7]:
         if k != '-':
             print('   %-28s σ %6.1f MPa  sınırın %%%3.0f’i  (M %.0f N·mm)%s' % (k, sg, kul * 100, M, '   AŞIYOR' if kul > 1 else ''))
+    if 'X0' not in ad and 'Boş' not in ad:
+        print('   %-28s σ %6.0f MPa  (8.8 çelikte akma 640)%s' % ('boyundaki M3 gijon', gijon(R[BOYUN_AD][2]), '   AKAR' if gijon(R[BOYUN_AD][2]) > 640 else ''))
     if 'X0' in ad:
         Mb = R['boyuna boru'][2]
         for kv, L in (('T1', 18), ('T2', 14.5), ('T3', 24)):
@@ -279,6 +301,18 @@ def kol_hesabi(pay=.6):
             print('   %-4s %-34s σ %6.1f MPa  sınırın %%%3.0f’i%s' % (yan, ad_, sg_, 100 * sg_ / sn, '   AŞIYOR' if sg_ > sn else ''))
 
 
+def dayama_hesabi():
+    """Burun dayamasi: iki kol, boydan basi + burkulma (Euler, iki ucu mafsalli; ayaktan one serbest boy). Yuk esit bolunur; egri carpmada tek kol hepsini alir."""
+    from fiziki_olcu import DAYAMA as D
+    b, h, L = (D['x'][1] - D['x'][0]) * 10, (D['z'][1] - D['z'][0]) * 10, (D['ayak']['s'][0] - D['s'][0]) * 10
+    Pk = np.pi ** 2 * MAL['petg'][0] * b * h ** 3 / 12 / L ** 2
+    print('\nBurun dayaması: kol %.1f × %.1f mm, serbest boy %.0f mm, burkulma yükü %.0f N/kol' % (b, h, L, Pk))
+    for v, F in ((1, 320.), (2, 1270.)):
+        for ad, k in (('iki kolda', 2), ('tek kolda', 1)):
+            s = F / k / (b * h)
+            print('   %d m/sn, %s: basınç %.1f MPa (sınırın %%%.0f’i), burkulma payı %.1f%s' % (v, ad, s, 100 * s / 20, Pk / (F / k), '   AŞIYOR' if s > 20 or F / k > Pk else ''))
+
+
 def guc_karti_hesabi():
     """GUC KARTI: X0 yukari 100 N, iticiler iki yandan asagi 50 + 50 N (braket duvarlari hizasinda)."""
     K_ = Cerceve()
@@ -302,5 +336,6 @@ def guc_karti_hesabi():
 
 
 kol_hesabi()
+dayama_hesabi()
 guc_karti_hesabi()
 sys.stdout.flush()

@@ -60,7 +60,7 @@ flowchart LR
 | Direksiyon 5,4 V | **GÜÇ KARTI’nda.** ANA KART’ta olsaydı 2,35 A gövdeye çıkıp inecekti (+ 2 X0 pimi). Eksisi: şasi kartı ısınır (≈ 1,5 W tepe) |
 | Kapalı kart hatları düşürür | `PWR_BTN` ve `CHG_PRESENT_N` okuyan ESP32 pinlerinde seri Schottky (anot GPIO’da) |
 | **Pi 5 beslemesi** | USB-C’den, hazır 5,2 V modülüyle: Pi’nin kendi giriş koruması devrede kalır. Modül PD konuşmaz: `usb_max_current_enable=1` install.sh’ta; yine de açılışta düşük güç uyarısı çıkarsa EEPROM’da `PSU_MAX_CURRENT=5000`. Modül çıkışını takmadan önce **5,2 V’a ayarla ve ölç** |
-| **Pi kaçarsa / çökerse** | ESP32: 300 ms’de nötr, 600 ms’de `DRIVE_EN` kapalı; ESP32 takılırsa 500 ms bekçi sıfırlar, hat dirençle kapanır. Yeniden açılmak için 2 sn aralıksız nötr ister |
+| **Pi kaçarsa / çökerse** | ESP32: 300 ms’de nötr, 600 ms’de `DRIVE_EN` kapalı; ESP32 takılırsa 500 ms bekçi sıfırlar, hat dirençle kapanır. Yeniden açılmak için 3 sn aralıksız nötr ister; darbe kesilince GÜÇ KARTI ESC’nin pilini de keser (en geç 0,3 sn) |
 
 ## Şarj
 

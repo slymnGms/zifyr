@@ -18,6 +18,7 @@ import time
 from urllib.parse import urlsplit
 
 import yaris_guc
+from garaj_hat import yerel
 from yaris import bag, carpisma
 from yaris.ajan import Ajan
 from yaris.bul import bul
@@ -48,6 +49,7 @@ class Yaris:
                       "Yarışa katılmak için teker hızı ve hareket sensörü gerekir: araç pistteki yerini onlarla bulur." if not (d["teker_hizi"] and d["imu"]) else None)
         self.sinir, self.secici, self.konumcu = Sinir(), carpisma.Secici(), Konumcu()
         self._t, self._donus = None, 0.0
+        self.garajdan, self._asil_ad = False, None           # etkinliğe garaj mı soktu
         c = pilot.cfg
         azami = c["geometry"]["v_full_mps"] * max(m["limit"] for m in c["modes"])
         ad = cfg["kimlik"]["ad"]
@@ -58,7 +60,7 @@ class Yaris:
         self.izin, self.cikan, self._cikar_t = None, None, 0.0      # izin: {kim, ad, ozet, t, goruldu, oturum}; cikan: izni biten sürücü (sunucuya bildirilir)
         bag.tak(pilot, self.sinir)
         carpisma.tak(pilot.pa, self.secici, saat)
-        pilot.yaris_ajan, pilot.yaris_secici = self.ajan, self.secici
+        pilot.yaris_ajan, pilot.yaris_secici, pilot.yaris_garaj = self.ajan, self.secici, self.garaj
         asil = pilot.apply
 
         def apply():
@@ -159,6 +161,37 @@ class Yaris:
         kapi._cerez(request, yanit, anahtar, 12 * 3600)      # çerez uzun, oturum kısa: süreyi araç sayar
         return yanit
 
+    # ---- garajdan katılma (garaj-sozlesme.md § 9) ----
+    def garaj(self, d):
+        """Eşleşmiş garajın imzalı iletisi: kodu ve sunucuyu sahibin yerine garaj yazar. Sürüş izni vermez: yalnız sahibin kendi telefonunun ya da
+        araca zaten girmiş sürücünün turları o adla sayılır. Sahibin elle girdiği etkinliğe dokunmaz."""
+        a, is_ = self.ajan, d.get("is")
+        if is_ == "katil":
+            kod, u = d.get("kod"), urlsplit("//" + str(d.get("sunucu") or ""))
+            try:
+                kapi = u.port
+            except ValueError:
+                return
+            if self.eksik or not (isinstance(kod, str) and re.fullmatch(r"[0-9]{4}", kod)) or not kapi or not yerel(u.hostname):
+                return
+            url = f"ws://{u.hostname}:{kapi}/ws"
+            if a.kod and (not self.garajdan or (a.kod, a.sabit) == (kod, url)):
+                return
+            if not self.garajdan:
+                self._asil_ad = a.ad
+            a.katil(kod)
+            a.sabit = a.sunucu = url
+            a.ad, self.garajdan, self.pilot.assist = str(d.get("ad") or a.ad)[:24], True, True
+            self.katilim.istekler, self.katilim.benim = {}, {}
+            log.info("Yarış: garajın etkinliğine katılıyor")
+        elif is_ == "surucu" and self.garajdan:
+            self.katilim.yanitla(d.get("kim"), True, benim=True)
+        elif is_ == "ayril" and self.garajdan:
+            a.sabit = None
+            a.ayril()
+            a.ad, self.garajdan = self._asil_ad, False
+            self.katilim.istekler, self.katilim.benim = {}, {}
+
     # ---- konum ----
     def adim(self):
         """Sürüş çevriminde, çıkış yazılmadan önce. Burada çıkan hata sürüşü durdurmaz; konum bayatlar ve sunucu sarı bayrak açar."""
@@ -183,6 +216,19 @@ class Yaris:
     def konum(self):
         k = self.konumcu.konum(self.pilot.battery.pct)
         return k if k and self.saat() - k[0] < 0.5 else None
+
+    async def benzetim_koy(self, request):
+        """Yalnız benzetim: aracı elle kalkış yerine koymanın karşılığı (yarış uygulamasındaki düğme)."""
+        from aiohttp import web
+        try:
+            d = await request.json()
+        except (ValueError, json.JSONDecodeError):
+            d = None
+        if not self.konumcu.duruyor:
+            return web.json_response({"metin": "Önce araç dursun."}, status=409)
+        if not (isinstance(d, dict) and self.konumcu.koy(self.ajan.pist, d)):
+            return web.json_response({"metin": "Yer okunamadı."}, status=400)
+        return web.json_response({"tamam": True})
 
     # ---- sunucu ----
     async def ajani_calistir(self):
@@ -233,6 +279,8 @@ def kur(app, pilot, cfg, args):
     app.router.add_get("/api/yaris", y.http)
     for uc in ("katil", "ayril", "onay", "izin"):
         app.router.add_post("/api/yaris/" + uc, y.http)
+    if args.sim:                                             # gerçek araçta bu uç yoktur
+        app.router.add_post("/benzetim/koy", y.benzetim_koy)
     app.router.add_post("/api/yaris/giris", y.giris)         # herkese açık uç: sırrı bilmeyen giremez (yetki.py → HERKES_UC)
 
     async def yasam(app):

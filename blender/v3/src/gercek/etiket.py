@@ -23,19 +23,17 @@ KAPAK = ['M-KAPUT', 'K-hood_nose', 'K-deck', 'K-airbrake', 'K-service_R', 'K-cha
 DUZEY = ['kapaklar açık', 'gövde panelleri sökük', 'modül çıkarılmış']
 # modulun ana parcasi etikete dar ya da yuvarlaksa bakilacak oteki parcalari
 EK = {'M-ISKELET': ['frame_nodes', 'frame_hoops', 'kanal_govde', 'frame_nose_cradle'], 'PIL': ['pil_kilif', 'battery_tray'], 'M-SASI': ['side_guards', 'guc_braket'], 'M-HAVA': ['kopru_kanali', 'filtre_kaseti', 'on_perde'],
-      'M-KANAT_L': ['fin_L', 'fincore_L'], 'M-KANAT_R': ['fin_R', 'fincore_R'], 'M-KAPUT': ['carrier_hood'], 'ALT-TABAN': ['alt_panel_orta_R', 'alt_panel_burun', 'alt_panel_kuyruk']}
+      'M-KANAT_L': ['fin_L', 'fincore_L', 'carrier_fin_L'], 'M-KANAT_R': ['fin_R', 'fincore_R'], 'M-KAPUT': ['carrier_hood'], 'ALT-TABAN': ['alt_panel_orta_R', 'alt_panel_burun', 'alt_panel_kuyruk']}
 # kartin kendisine sigmayan etiket en yakin tasiyiciya
 KOMSU = {'GUC': ['guc_braket', 'deck_plate'], 'ANA': ['deck_plate'], 'PI': ['deck_plate'], 'PI_SERIT': ['deck_plate'], 'PI_5V': ['deck_plate'], 'GPS': ['deck_plate', 'kopru_kanali'], 'ESC': ['guc_braket', 'side_guards', 'chassis_plate'],
          'ZONE_F': ['carrier_front', 'frame_nose_cradle'], 'KAM_ON': ['kam_braket_on', 'carrier_front'], 'BURUN': ['nose_panel', 'frame_nose_cradle', 'carrier_front'], 'ZONE_R': ['carrier_rear'], 'KAM_ARKA': ['kam_braket_arka', 'carrier_rear'],
-         'PORT': ['carrier_rear', 'frame_kulak_arka'], 'YAN_L': ['carrier_side_L', 'deck_plate'], 'YAN_R': ['carrier_side_R', 'deck_plate']}
+         'PORT': ['carrier_rear', 'frame_kulak_arka'], 'YAN_L': ['carrier_side_L', 'deck_plate'], 'YAN_R': ['carrier_side_R', 'deck_plate'], 'MOTOR_KART': ['guc_braket'], 'KAM_MODUL': ['deck_plate'], 'KAM_FIS': ['deck_plate'], 'KAM_YUVA': ['deck_plate']}
 RAPOR = os.path.join(KOK, 'out', 'etiket_yer.json')
 BASKILI = {'pil_kilif': 'mat_label_kap_kirmizi'}  # yuzeyi yazili parca: bu malzemenin s araligina etiket konmaz (yazi kapanmasin)
 SICAK = re.compile(r'^(pi5|esc|motor_\w+)$')    # sogutucusu olan: etiket ustune sarkmasin
-YER_AZ = ['F_E5', 'K_USB', 'X4L', 'R_P2', 'R_P1', 'M_A', 'M_C', 'M_B']    # duz yeri az olan kablo once, bu sirayla: K_USB sogutucunun disinda; X4L, R_P2, R_P1 dolu arka sol kosede; uc motor teli yan yana
-ACI_B = {'M_A': 305, 'M_B': 295, 'M_C': 10}   # b ucunda yapragin acisi: uc tel yan yana, tek tek secilince biri otekini kapatir; ucunun birden okundugu duzen birlikte tarandi
+YER_AZ = ['F_E5', 'X4L', 'R_PL', 'M_A', 'M_C', 'M_B']    # duz yeri az olan kablo once, bu sirayla: X4L, R_PL dolu arka kosede; uc motor teli yan yana
 ORTUK = ['E19']
 KARANLIK = ['J_ESC', 'J_HALL', 'J_BAL']               # en ucuz yeri derinde, cizimde okunmadi: gorus payi dusuk yer burada ek bedel oder
-KOD_B = ['R_P1', 'M_A', 'M_B', 'M_C']                              # duz yeri b ucunda (kablolar.py duz_b): iki uctan ucuz olan secilir
 FISLER = re.compile(r'^fis_')
 EGIM = {0: 0, 15: 6, 30: 20, 45: 60}          # telefonun egik tutulmasinin bedeli
 HAT = {}                                     # kod -> kablo hatti; kablo.kablo doldurur: {'F': [...], 'r':, 'cift': iki telse [(orta, yarim aralik)], 'bot': (a, b), 'ob': (a, b)}
@@ -322,7 +320,7 @@ class Yerlesim:
             q = self.harita[T.name, ic_][yi][4][x[8]:x[8] + x[10], x[9]:x[9] + x[11]]
             if _deler(self.hepsi, c, sag, yuk, W * .05, B * .05, (.05 + float(np.nanmax(q)) - c.dot(n),)):
                 continue                      # izgara arasinda kalan ince ayak
-            k = 1.32 / 2                      # kare kodun kendisi 33 x .4 mm
+            k = 1.32 / 2 if e['url'] else min(W, B) * .045      # kare kodun kendisi 33 x .4 mm; yazili etikette yazinin boyu
             m0 = c + sag * _kayma(e) * .1
             ps = _kare(m0, sag, yuk, k * 1.05, 11)      # 1,4 mm aralik: ustunden gecen ince cita da yakalanir
             g = self.gorunum(ps, n, sag, yuk, self.modul.get(T.name))
@@ -422,15 +420,9 @@ class Yerlesim:
         return self.agac[ad].ray_cast(p, Vector((0, 0, -1)), 3.0)[0] is not None
 
     def bayrak(self, e, H):
-        """Kare kodlu etiket a ucuna gider; orada gorunmuyor ya da sigmiyorsa b ucuna. Oteki etiket kalan uca."""
-        w = 0 if e['uc'] == 'a' else 1 - H.get('kod_ucu', 0)
-        en = self.yer_ara(e, H, w)
-        if e['uc'] == 'a' and en[0] > 100 and H['F'][-1][4] >= 6.0:
-            b = self.yer_ara(e, H, 1)
-            if b[0] + (0 if e['ad'] in KOD_B else 50) < en[0]:
-                en, w = b, 1
-            H['kod_ucu'] = w
-        self.yapistir(e, H, w, en)
+        """Her uca bir etiket. ters: model kabloyu netlist'in ters yonunde ciziyor, a etiketi modelin b ucuna gider."""
+        w = int((e['uc'] == 'b') != bool(e.get('ters')))
+        self.yapistir(e, H, w, self.yer_ara(e, H, w))
 
     def yer_ara(self, e, H, w):
         from .kablo import _ara_nokta
@@ -442,8 +434,8 @@ class Yerlesim:
         self.engel(ob)
         M, R = ob.matrix_world, ob.matrix_world.to_3x3()
         boy = e['h'] * .1                     # kablo boyunca
-        kare = e['uc'] == 'a'
-        kol = ((e['w'] - e['sarma'] - 22) * .1, 2.2) if kare else (1.7, 1.7)
+        kare = False                          # kabloda kare kod yok: iki yuzde de kisa kod yazar
+        kol = (1.7, 1.7)
         bot = H['bot'][w]
         sar = e['sarma'] * .1
         rs = r + .012
@@ -475,7 +467,7 @@ class Yerlesim:
                 q = _ara_nokta(F, s + boy * (i / 6 - .5))
                 hal.append([M @ q[0] + _zarf(rs + .02, h, (R @ (q[2] * math.cos(t * math.pi / 8) + q[3] * math.sin(t * math.pi / 8))).normalized()) for t in range(16)])
             sarili = any(self.hepsi.ray_cast(x, (y - x).normalized(), (y - x).length)[0] is not None for a_, b_ in zip(hal, hal[1:]) for x, y in zip(a_, b_))
-            for g in ([ACI_B[e['ad']] / 15] if w and kare and e['ad'] in ACI_B else range(24)):
+            for g in range(24):
                 a = 2 * math.pi * g / 24
                 d = n0 * math.cos(a) + b0 * math.sin(a)
                 r0 = _ilk(rs, h, d)           # yapragin basladigi yer
@@ -535,12 +527,12 @@ class Yerlesim:
             if en is not None and mal >= en[0]:
                 continue
             gor = None
-            if kare:
-                for yz in (1, -1):           # kare kodun baktigi yan
+            if True:                          # iki yuzde de ayni kod: hangisi az sokumle okunuyorsa
+                for yz in (1, -1):
                     nn, sg = yan * yz, d
                     c = C + d * (r0 + kol[0] / 2) + nn * .012
                     yk = nn.cross(sg)
-                    ps = _kare(c, sg, yk, .68, 9)      # 1,7 mm aralik: 2 mm'lik kablo iki nokta arasindan gecemez
+                    ps = _kare(c, sg, yk, .34, 5)      # 1,7 mm aralik: 2 mm'lik kablo iki nokta arasindan gecemez
                     gg = self.gorunum(ps, nn, sg, yk, mod, acik=True)
                     if gg and (gor is None or gg[0] < gor[0][0]):
                         gor = (gg, yz, c, nn, yk, ps)
@@ -567,7 +559,7 @@ class Yerlesim:
         cev = (2 * math.pi * r + 4 * h.length) * 10
         self.rapor.append({'kod': e['kod'], 'ad': e['ad'], 'uc': e['uc'], 'parca': ob.name, 'fise_mm': round((s - bot) * 10), 'kablo_boy_mm': round(L * 10), 'bosluk_mm': round(bosluk * 10, 1), 'egri_mm': round(egri * 10, 1), 'cevre_mm': round(cev, 1),
                            'sarma_mm': e['sarma'], 'maliyet': round(_m), 'uc_yeri': 'ab'[w], 'modul': mod, 'nesne': o.name,
-                           **({'gorunum': DUZEY[gor[0][1]], 'duzey': gor[0][1], 'egim': gor[0][2], 'acik': round(gor[0][4], 2), 'goz': [round(q, 3) for q in gor[0][3]], 'merkez': [round(q, 3) for q in gor[2]], 'yukari': [round(q, 3) for q in yuk], 'normal': [round(q, 3) for q in nn]} if gor else {})})
+                           **({'gorunum': DUZEY[gor[0][1]], 'duzey': gor[0][1], 'egim': gor[0][2], 'acik': round(gor[0][4], 2), 'goz': [round(q, 3) for q in gor[0][3]], 'merkez': [round(q, 3) for q in gor[2]], 'yukari': [round(q, 3) for q in yuk], 'normal': [round(q, 3) for q in gor[3]]} if gor else {})})
 
     @staticmethod
     def sar(e, M, F, s, C, Tn, d, nn, rs, h, kol, sar, boy, kare):
@@ -779,27 +771,15 @@ def hepsi(yaz=print, yalniz=None):
             hed = [ad] + KOMSU.get(e['ad'], [])
         return [h for h in hed if bpy.data.objects.get(h)]
     TOL = (.03, .12, .3)
-    # once tam boy, sonra yalniz kare kod: kucuk olan arta kalan yere sigar
-    for e in sorted((e for e in E if e['tur'] != 'kablo'), key=lambda e: (e['boy'] == 'kucuk', ONCE.index(e['ad']) if e['ad'] in ONCE else 9, e['tur'] != 'kart')):
+    # once tam boy, sonra yalniz kare kod, en son yalniz kisa kod: kucuk olan arta kalan yere sigar
+    for e in sorted((e for e in E if e['tur'] != 'kablo'), key=lambda e: (('tam', 'kucuk', 'kisa').index(e['boy']), ONCE.index(e['ad']) if e['ad'] in ONCE else 9, e['tur'] != 'kart')):
         if yalniz and not re.match(yalniz, e['kod']):
             continue
         hed = hedefler(e)
         if not hed:
             yok.append((e['kod'], e['ad'], 'parça modelde yok'))
         elif not any(y.duz(e, hed, orta(hed[0]), tol=t) for t in TOL):
-            yok.append((e['kod'], e['ad'], '%s × 17 mm düz ve boş yer yok (%s): etiket/uret.py içinde KUCUK / YERSIZ listesine bak' % (('%.1f' % e['w']).replace('.', ','), ', '.join(hed[:3]))))
-    # etiketi basilmayanlar: hala yer yok mu
-    for e in J['yersiz']:
-        hed = hedefler(e)
-        if yalniz and not re.match(yalniz, e['kod']) or not hed:
-            continue
-        for w, boy in ((e['w'], '41,4 × 17 mm'), (J['kucuk_mm'], 'yalnız kare kod')):
-            en = next((q for q in (y.ara(dict(e, w=w), hed, orta(hed[0]), tol=t) for t in TOL) if q), None)
-            if en:
-                yok.append((e['kod'], e['ad'], 'listede YERSIZ ama %s sığıyor: %s' % (boy, en[1][1].name)))
-                break
-        else:
-            yok.append((e['kod'], e['ad'], 'etiketsiz: 17 × 17 mm’ye de yer yok (%s)' % ', '.join(hed[:3])))
+            yok.append((e['kod'], e['ad'], '%s × %.0f mm düz ve boş yer yok (%s): etiket/uret.py içinde KUCUK / KISA listesine bak' % (('%.1f' % e['w']).replace('.', ','), e['h'], ', '.join(hed[:3]))))
     for e in sorted((e for e in E if e['tur'] == 'kablo'), key=lambda e: (e['uc'], YER_AZ.index(e['ad']) if e['ad'] in YER_AZ else 9)):
         if yalniz and not re.match(yalniz, e['kod']):
             continue

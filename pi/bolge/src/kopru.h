@@ -10,17 +10,21 @@ constexpr uint8_t KP_PROTO = 1;
 constexpr uint32_t KP_YENI_MS = 1000;          // beyin kartı: açılıştan sonra DURUM'un "yeni açıldım" dediği süre (5 paket)
 enum KopruTip : uint8_t {
   KP_CAN = 0x01,      // Pi → kart: art arda [u16 kimlik | uzunluk << 12][veri]
-  KP_SURUS = 0x02,    // [sıra][bayrak: 1 izin, 2 ESC'yi aç, 4 yeniden dene][u16 direksiyon µs][u16 gaz µs][u16 nötr µs]   ≈ 50 Hz
-  KP_KAPAT = 0x03,    // [B7][4D][gecikme sn]: PWR_KILL_N bu süre sonunda çekilir (Pi kapanırken)
+  KP_SURUS = 0x02,    // [sıra][bayrak: 1 izin, 2 ESC'yi aç, 4 yeniden dene, 8 bu gaz frendir][u16 direksiyon µs][u16 gaz µs][u16 nötr µs]   ≈ 50 Hz
+  KP_KAPAT = 0x03,    // [B7][4D][gecikme sn]: PWR_KILL_N bu süre sonunda çekilir (Pi kapanırken). Sürüş çıkışı açıkken ya da teker dönerken reddedilir
   KP_KIM = 0x04,      // boş: DURUM iste
   KP_SAVRULMA = 0x05, // [bayrak][güç %][u16 darbe başına yol 0,01 mm][u16 dingil mm][en büyük açı °][u16 direksiyon orta µs][u16 tam sapma µs]   10 Hz (savrulma.h)
+  KP_KORUMA = 0x06,   // [bayrak: 1 servo akımını izle, 2 direksiyon arızasını sil, 4 motor kaçağında gücü kes][i16 sıkışma][u16 ms][i16 yanıt][u16 ms][u16 adım µs]
+                      // [i16 kaçak][i16 kaçak + hızlanma]   akımlar ham şönt, 2,5 µV; 1 Hz ve değişince (direksiyon.h, kacak.h)
   KP_CAN_UP = 0x81,   // kart → Pi: KP_CAN ile aynı biçim
   KP_NAV = 0x82,      // [bayrak][6 × i16 ax ay az gx gy gz ham][u32 hall sayacı][u32 son aralık µs][u32 son darbeden beri µs]
   KP_NMEA = 0x83,     // GGA / RMC satırı (metin)
-  KP_GUC = 0x84,      // [bayrak][i16 şönt ham][u16 hat ham][4 × i16 ADS1115 ham]   bayrak 16 varsa + [i16 motor ham][i16 ESC ham] (isi.h; 0x7FFF: ölçüm yok), ölçülüyorsa + [i16 servo akımı ham]
+  KP_GUC = 0x84,      // [bayrak][i16 şönt ham][u16 hat ham][4 × i16 ADS1115 ham]   bayrak 16 varsa + [i16 motor ham][i16 ESC ham] (isi.h; 0x7FFF: ölçüm yok), ölçülüyorsa + [i16 servo şöntü ham, 2,5 µV]
   KP_SAV_DURUM = 0x86, // [SavDurum][i8 düzeltme %][düzeltme sayısı]   yalnız SAVRULMA paketi gelirken, 10 Hz
   KP_DURUM = 0x85     // [köprü sürümü][yazılım × 3][sürüş durumu][son sıra][açılış nedeni][u16 düşen CAN][u16 bozuk paket][köprü bayrakları]
-                      // [ESC durumu | basış sayısı << 4][TCA9534 girişleri | 0x80 okunuyor]   [en uzun döngü turu ms]   (son üç bayt yazılım 0.3.0'dan beri)
+                      // [ESC durumu | basış sayısı << 4][TCA9534 girişleri | 0x80 okunuyor]   [en uzun döngü turu ms]   (üçü yazılım 0.3.0'dan beri)
+                      // [DirDurum][u16 I2C hata sayısı]   (0.5.0'dan beri)   köprü bayrakları: 1 kapanış bekliyor, 2 yeni açıldım, 4 kapanış isteği reddedildi, 8 motor kaçağı: güç kesiliyor
+                      // (0.6.0'dan beri, acil.h) 16 acil durdurma düğmesi basılı, 32 yeniden açma komutu bekleniyor, 64 darbe yokken ESC gücü kesilmiyor
 };
 enum NavBayrak : uint8_t { NB_IMU = 1, NB_HALL = 2 };
 enum GucBayrak : uint8_t { GB_INA = 1, GB_ADS = 2, GB_SARJ_FIS = 4, GB_SARJ_KES = 8, GB_ISI = 16 };

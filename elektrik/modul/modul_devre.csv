@@ -1,4 +1,5 @@
 kart,kart_adedi,deger,uretici_no,kilif,takilan,opsiyon_yeri,birim_usd,kaynak,yerler
+PARK,12,0 0402,kalın film 0,0402,0,1,0.02,genel; fiyat (T),R6
 PARK,12,10,kalın film 10,0603,1,0,0.02,genel; fiyat (T),R1
 PARK,12,100 0402,kalın film 100,0402,1,0,0.02,genel; fiyat (T),R5
 PARK,12,100n 0402,X7R 100n,0402,3,0,0.05,genel; fiyat (T),C6 C8 C10
@@ -21,14 +22,14 @@ YAN_L,1,100n,X7R / C0G 100n,0603,1,0,0.05,genel; fiyat (T),C1
 YAN_L,1,10u 50V,GRM32ER71H106KA12L,1210,1,0,[?],,C2
 YAN_L,1,220u 16V,EEE-FK1E221P,D8 SMD,1,0,0.85,"Panasonic FK 25 V, Ø 8 × 10,2, 0,16 Ω, 600 mA; DigiKey 765969 (arama alıntısı). 16 V’luk EEE-FK1C221P Ø 8 × 6,2’dir, kartın pedine uymaz",CE1
 YAN_L,1,330,kalın film 330,0603,1,0,0.02,genel; fiyat (T),R1
-YAN_L,1,B3B-XH-A,B3B-XH-A,XH-3,2,0,[?],JST,YL_P1 YL_P2
+YAN_L,1,NF 1x4,105309-1204,NF 1x4,1,0,[?],"dik; numara ailesinden (1202, 1203, 1205 doğrulandı), stok bakılmadı [?]",YL_P1
 YAN_L,1,NF 2x4 L yatık,105314-1208,NF 2x4Y,1,0,[?],"yatık (90°), siyah; DigiKey 6131620, 0,38 µm altın",X3L
 YAN_L,1,lehim pedi x3,(ped),ped-mini,1,0,0,,YL_LED
 YAN_R,1,100n,X7R / C0G 100n,0603,1,0,0.05,genel; fiyat (T),C1
 YAN_R,1,10u 50V,GRM32ER71H106KA12L,1210,1,0,[?],,C2
 YAN_R,1,220u 16V,EEE-FK1E221P,D8 SMD,1,0,0.85,"Panasonic FK 25 V, Ø 8 × 10,2, 0,16 Ω, 600 mA; DigiKey 765969 (arama alıntısı). 16 V’luk EEE-FK1C221P Ø 8 × 6,2’dir, kartın pedine uymaz",CE1
 YAN_R,1,330,kalın film 330,0603,1,0,0.02,genel; fiyat (T),R1
-YAN_R,1,B3B-XH-A,B3B-XH-A,XH-3,2,0,[?],JST,YR_P1 YR_P2
+YAN_R,1,NF 1x4,105309-1204,NF 1x4,1,0,[?],"dik; numara ailesinden (1202, 1203, 1205 doğrulandı), stok bakılmadı [?]",YR_P1
 YAN_R,1,NF 2x4 R yatık,105314-2208,NF 2x4Y,1,0,[?],"yatık, doğal; numara L’nin (105314-1208) eşi [?]",X3R
 YAN_R,1,lehim pedi x3,(ped),ped-mini,1,0,0,,YR_LED
 BURUN,1,100n,X7R / C0G 100n,0603,2,0,0.05,genel; fiyat (T),C1 C2
@@ -45,6 +46,17 @@ PORT,1,NF 1x8 yatık,105313-1208,NF 1x8Y,1,0,[?],yatık; KiCad kılıfı 105313-
 PORT,1,"PTC 0,5 A 1206",MF-NSMF050-2,1206,1,0,[?],"Bourns, LCSC C75464; 0,5 A tutma, 1 A atma, 13,2 V; 60 °C’de ≈ 0,35 A tutar",PTC1
 PORT,1,WS2812B-2020,WS2812B-2020,2020,8,0,[?],bacak sırası: Worldsemi V6 V1.2,LD1 LD2 LD3 LD4 LD5 LD6 LD7 LD8
 PORT,1,lehim pedi x3,(ped),ped-mini,1,0,0,,R_HALKA
+MOTOR,1,100k,kalın film 100k,0603,1,0,0.02,genel; fiyat (T),R5
+MOTOR,1,100n,X7R / C0G 100n,0603,5,0,0.05,genel; fiyat (T),C1 C2 C3 C5 C6
+MOTOR,1,10k,kalın film 10k,0603,1,0,0.02,genel; fiyat (T),R7
+MOTOR,1,"10k 0,1%","10k 0,1 % 25 ppm",0603,2,0,0.1,genel; fiyat (T),R1 R3
+MOTOR,1,10u 16V,X7R / C0G 10u 16V,0805,1,0,0.15,genel; fiyat (T),C4
+MOTOR,1,1k,kalın film 1k,0603,2,0,0.02,genel; fiyat (T),R2 R4
+MOTOR,1,75k,kalın film 75k,0603,1,0,0.02,genel; fiyat (T),R6
+MOTOR,1,ADS1115,ADS1115IDGSR,VSSOP-10,1,0,[?],TI; GÜÇ KARTI’ndakiyle aynı yonga,U1
+MOTOR,1,NF 1x4 yatık,105313-1204,NF 1x4Y,1,0,[?],DigiKey 6131616: 28 Aralık 2026’da 11.804 adet,J_HALL
+MOTOR,1,NF 1x5 yatık,105313-1205,NF 1x5Y,1,0,[?],"yatık; DigiKey 6164227, 0,38 µm altın",J_ESCS
+MOTOR,1,SM08B-GHS-TB,SM08B-GHS-TB,GH-8Y,1,0,[?],"JST, yatık, kilitli",K_MOTOR
 MODUL,1,100,kalın film 100,0603,0,1,0.02,genel; fiyat (T),R2
 MODUL,1,100n,X7R / C0G 100n,0603,2,0,0.05,genel; fiyat (T),C4 C5
 MODUL,1,10k,kalın film 10k,0603,1,0,0.02,genel; fiyat (T),R1
@@ -52,9 +64,9 @@ MODUL,1,10u 16V,X7R / C0G 10u 16V,0805,2,0,0.15,genel; fiyat (T),C1 C3
 MODUL,1,1u,X7R / C0G 1u,0603,0,1,0.05,genel; fiyat (T),C6
 MODUL,1,1u 25V,X7R / C0G 1u 25V,0603,1,0,0.05,genel; fiyat (T),C2
 MODUL,1,AP2112K-3.3,AP2112K-3.3TRG1,SOT-23-5,1,0,[?],"Diodes; bacak sırası bilinen: 1 VIN, 2 GND, 3 EN, 4 NC, 5 VOUT; veri sayfasından bakılacak [?]",U1
-MODUL,1,B6B-PH-K-S,B6B-PH-K-S,PH-6,1,0,[?],JST,J_EK
 MODUL,1,BAT54,"BAT54 (SOT-23, tekli)",SOT-23,0,1,[?],,D3
 MODUL,1,M24C02,M24C02-WMN6TP,SOIC-8,1,0,[?],"ST; adresi E0–E2 ile seçilir. 24LC02B seçilmesin: E uçlarına bakmaz, 0x50–0x57’nin hepsini tutar",U2
+MODUL,1,NF 2x4 L,105310-1208,NF 2x4,1,0,[?],netlist.json,J_EK
 MODUL,1,TSOP38238,TSOP38238,Minicast,0,1,[?],"Vishay; 1 OUT, 2 GND, 3 VS; veri sayfasından bakılacak [?]",IR1
 MODUL,1,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,2,0,0.36,DigiKey 1040559,D1 D2
 MODUL,1,modül deliği 1x7,"(delik) 2,54 mm",Pin 1x7,1,0,0,hazır algılayıcı modülü ya da tel,J_MOD
@@ -68,3 +80,33 @@ IR_TABANCA,1,AO3400A,AO3400A,SOT-23,2,0,[?],"1 G, 2 S, 3 D; kapı 2,5 V’ta aç
 IR_TABANCA,1,LED 5 mm kırmızı,"5 mm kırmızı, Vf ≈ 2 V (T)",LED 5 mm,1,0,0.1,genel,D2
 IR_TABANCA,1,TSAL6200,TSAL6200,LED 5 mm,1,0,[?],"Vishay 940 nm, 5 mm, sürekli en çok 100 mA; veri sayfasından bakılacak [?]",D1
 IR_TABANCA,1,tel pedi x4,(ped),ped x4,1,0,0,F_E5 kablosunun ucu,F_E5
+KAM_FIS,1,100n 50V,X7R / C0G 100n 50V,0603,2,0,0.05,genel; fiyat (T),C3 C4
+KAM_FIS,1,10u 50V,GRM32ER71H106KA12L,1210,2,0,[?],,C1 C2
+KAM_FIS,1,118k 1% 0402,kalın film 118k 1 %,0402,1,0,0.03,genel; fiyat (T),R1
+KAM_FIS,1,15k 1% 0402,kalın film 15k 1 %,0402,1,0,0.03,genel; fiyat (T),R3
+KAM_FIS,1,1u 0402,X5R 1 µF 10 V,0402,2,0,0.03,genel; fiyat (T),C10 C12
+KAM_FIS,1,200k 1% 0402,kalın film 200k 1 %,0402,1,0,0.03,genel; fiyat (T),R4
+KAM_FIS,1,21k5 1% 0402,kalın film 21k5 1 %,0402,1,0,0.03,genel; fiyat (T),R2
+KAM_FIS,1,22u 10V,X7R / C0G 22u 10V,0805,5,0,0.15,genel; fiyat (T),C5 C6 C7 C11 C13
+KAM_FIS,1,2k2 0402,kalın film 2k2,0402,1,0,0.03,genel; fiyat (T),R5
+KAM_FIS,1,3n3 0402,"X7R 3,3 nF 50 V",0402,1,0,0.03,genel; fiyat (T),C8
+KAM_FIS,1,43650-0200,43650-0200,MF 1x2Y,1,0,[?],"Molex Micro-Fit 3.0, yatık, kilitli; netlistteki dik 43650-0215’in yatığı, modeldeki ağız öne bakar. Karşısı 43645-0200; stok bakılmadı [?]",K_PI
+KAM_FIS,1,47p 0402,C0G 47 pF 50 V,0402,1,0,0.03,genel; fiyat (T),C9
+KAM_FIS,1,5.6uH,SRP6060FA-5R6M,SRP6060FA,1,0,1.67,"Bourns; en çok 15,8 mΩ, doyma 10 A, 6,6 × 6,4 × 6,0 mm; DigiKey, stok 2.860",L1
+KAM_FIS,1,AP2171W,AP2171WG-7,SOT-23-5,2,0,0.41,"Diodes, DigiKey, stok 45.946; 1 A akım sınırlı anahtar, EN yüksekte açar. Eşi TPS2051CDBVR (28 Aralık’ta stok 0)",Q1 Q2
+KAM_FIS,1,AP64350,AP64350SP-13,SO-8EP,1,0,1.79,"Diodes DS41976; 3,8–40 V → 3,5 A, alttan lehimli, JEDEC 45 °C/W; DigiKey, stok 41.463. TI LMR33630 bacak bacağa eş DEĞİLDİR",U1
+KAM_FIS,1,LED yeşil,APTD1608LCGCK,0603,1,0,[?],"Kingbright, LCSC C5342733; 570 nm, 1,9 V, 8 mcd / 2 mA",LD1
+KAM_FIS,1,NF 1x4 yatık,105313-1204,NF 1x4Y,2,0,[?],DigiKey 6131616: 28 Aralık 2026’da 11.804 adet,K_SAG K_ARKA
+KAM_FIS,1,NF 2x4 R yatık,105314-2208,NF 2x4Y,1,0,[?],"yatık, doğal; numara L’nin (105314-1208) eşi [?]",K_KAM
+KAM_FIS,1,SMBJ18A,SMBJ18A,SMB,1,0,[?],"18 V çalışma, 29,2 V kesme; çift yönlüsü https://www.digikey.ca/en/products/detail/littelfuse-inc/SMBJ18CA/285987",D1
+KAM_FIS,1,SMBJ5.0A,SMBJ5.0A,SMB,1,0,[?],"5,0 V çalışma, en az 6,4 V’ta iletir, 9,2 V kesme; tek yönlü",D2
+KAM_FIS,1,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,2,0,0.36,DigiKey 1040559,D3 D4
+KAM_FIS,1,tel sırası 1x11,"(delik) 2,54 mm",tel 1x11,1,0,0,modüle giden kısa teller lehimlenir,J_KAMB
+KAM_YUVA,1,1u 0402,X5R 1 µF 10 V,0402,2,0,0.03,genel; fiyat (T),C1 C3
+KAM_YUVA,1,22u 10V,X7R / C0G 22u 10V,0805,2,0,0.15,genel; fiyat (T),C2 C4
+KAM_YUVA,1,AP2171W,AP2171WG-7,SOT-23-5,2,0,0.41,"Diodes, DigiKey, stok 45.946; 1 A akım sınırlı anahtar, EN yüksekte açar. Eşi TPS2051CDBVR (28 Aralık’ta stok 0)",Q1 Q2
+KAM_YUVA,1,NF 2x4 R yatık,105314-2208,NF 2x4Y,1,0,[?],"yatık, doğal; numara L’nin (105314-1208) eşi [?]",K_KAM
+KAM_YUVA,1,tel 2x4,"(delik) 2,0 mm",tel 2x4,1,0,0,taban ile üst kart arası 15 mm tel,J_UST
+KAM_UST,1,NF 1x4,105309-1204,NF 1x4,2,0,[?],"dik; numara ailesinden (1202, 1203, 1205 doğrulandı), stok bakılmadı [?]",K_ON K_SOL
+KAM_UST,1,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,2,0,0.36,DigiKey 1040559,D1 D2
+KAM_UST,1,tel 2x4 üst,"(ped) 2,0 mm",tel 2x4 üst,1,0,0,üst kartın alt yüzü,J_ALT

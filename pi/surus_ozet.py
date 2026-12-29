@@ -28,12 +28,18 @@ class SurusOzet:
         self._mah = self._pct0 = self._pct = None
         self.mah, self.akim_var, self.sarj = 0.0, False, False
         self.olaylar, self.olay_n = [], 0
+        self.donusler = [0, 0]                               # gerçek sürüş kipi: [sinyal verilen, hepsi]
 
     def olay(self, t, e):
         """Kara kutunun her olayı (KaraKutu.dinle)."""
         self.olay_n += 1
         self.olaylar = (self.olaylar + [{"t": round(t, 2), "sn": round(max(0.0, t - (self.t0 if self.t0 is not None else t))), "ad": e["ad"],
                                          "metin": e.get("metin"), "kod": e.get("kod")}])[-EN_COK_OLAY:]
+
+    def donus(self, sinyalli):
+        """Gerçek sürüş kipinde her dönüşte bir kez (konfor.Konfor._sinyal)."""
+        self.donusler[0] += bool(sinyalli)
+        self.donusler[1] += 1
 
     def yoldan(self, o):
         """Kara kutu kapalıyken olay yolu (olaylar.py)."""
@@ -82,7 +88,8 @@ class SurusOzet:
             yuzde = None
         return {"no": f"{self.kok}-{self.n}", "km": k.d["yolculuk"]["m"] / 1000 if k and y["yolKm"] is not None else None, "sn": y.get("yolSn"),
                 "hiz": round(self.hiz, 2), "tahmin": self.tahmin, "yuzde": None if yuzde is None else round(yuzde, 1),
-                "mah": round(self.mah) if self.akim_var else None, "olay": self.olaylar, "olaySayi": self.olay_n}
+                "mah": round(self.mah) if self.akim_var else None, "olay": self.olaylar, "olaySayi": self.olay_n,
+                "donus": self.donusler if self.donusler[1] else None}
 
 
 def kur(pilot, olaylar):

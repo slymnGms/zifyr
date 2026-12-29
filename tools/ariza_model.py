@@ -2,21 +2,27 @@
 
     tools/ariza_model.sh      # modeli yalnız okur; Blender dosyasına ve GLB'ye yazmaz
 
+"-- parca" ile iPhone uygulamasının parça ve montaj modeli yazılır: parca-kod.json'daki bütün parçalar, daha az üçgenle (Zifyr/parca-model.bin).
+
 Araçta internet yok ve telefonun çizmesi gerekiyor: gövde sadeleştirilmiş siluet olarak, ariza-cozum.json'daki parçalar ayrı ayrı yazılır.
 Biçim: "ZFA1", u32 başlık boyu, JSON başlık (4 bayta doldurulur), bütün köşeler int16 x,y,z,0 (0,01 cm), sonra bütün üçgenler uint16 (nesne içi sıra).
 Eksenler Blender'daki gibi: x sol, −y burun, z yukarı."""
 import bpy, json, struct, sys, array
 from pathlib import Path
 KOK = Path(__file__).resolve().parents[1]
-T = json.loads((KOK / "pi/static/ariza-cozum.json").read_text())
-PARCA = sorted({d for p in T["parcalar"].values() for d in p["dugum"]})
+HEPSI = "parca" in sys.argv
+T = json.loads((KOK / ("pi/static/parca-kod.json" if HEPSI else "pi/static/ariza-cozum.json")).read_text(encoding="utf-8"))
+PARCA = sorted({d for p in T["parcalar"].values() for d in p.get("dugum", []) + p.get("komsu", [])} | ({d for a in T["adimlar"] for d in a["dugum"]} if HEPSI else set()))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(KOK / "assets/model/zifyr_v3.glb"))
 bpy.context.view_layer.update()
 ob = {o.name: o for o in bpy.data.objects if o.type == "MESH"}
 GOVDE = sorted(n for n in ob if n.startswith(("body_", "fin_L", "fin_R", "finbase_", "wheel_")) and not n.startswith("body_post"))
 if eksik := [n for n in PARCA if n not in ob]:
-    sys.exit(f"HATA modelde olmayan parça: {eksik}")
+    if not HEPSI or len(eksik) > 12:                    # küçük bağlantı parçaları web modelinde birleşik olabilir
+        sys.exit(f"HATA modelde olmayan parça: {eksik}")
+    print(f"ARIZA modelde ayrı durmayan: {eksik}")
+    PARCA = [n for n in PARCA if n in ob]
 
 def sade(o, hedef):
     bpy.ops.object.select_all(action="DESELECT")
@@ -34,12 +40,12 @@ def sade(o, hedef):
 
 koseler, ucgen, nesne = array.array("h"), array.array("H"), {}
 for n in sorted(set(PARCA) | set(GOVDE)):
-    k, u = sade(ob[n], 420 if n.startswith("wheel") else 520 if n in GOVDE else 260)
+    k, u = sade(ob[n], 420 if n.startswith("wheel") else 520 if n in GOVDE else 110 if HEPSI else 260)
     nesne[n] = [len(koseler) // 4, len(k), len(ucgen), len(u)]
     for v in k: koseler.extend([round(v.x * 100), round(v.y * 100), round(v.z * 100), 0])
     ucgen.extend(u)
 bas = json.dumps({"govde": GOVDE, "nesne": nesne, "kose": len(koseler) // 4, "ucgen": len(ucgen)}, separators=(",", ":")).encode()
 bas += b" " * (-len(bas) % 4)
-cikti = KOK / "pi/static/ariza-model.bin"
+cikti = KOK / ("simulasyon/uygulama/ios/Zifyr/parca-model.bin" if HEPSI else "pi/static/ariza-model.bin")
 cikti.write_bytes(b"ZFA1" + struct.pack("<I", len(bas)) + bas + koseler.tobytes() + ucgen.tobytes())
 print(f"ARIZA {len(nesne)} nesne, {len(ucgen) // 3} üçgen, {cikti.stat().st_size / 1000:.0f} kB")

@@ -16,12 +16,12 @@ def nokta(C, isr, x, y, z, w, h):
 
 
 class YapayKamera:
-    def __init__(self, pilot, size=(1296, 972), fps=15, arka=False):
+    def __init__(self, pilot, size=(1296, 972), fps=15, arka=False, yer=None):
         from PIL import Image, ImageDraw
-        self.pilot, self.size, self.fps, self.frame = pilot, size, fps, None
+        self.pilot, self.size, self.fps, self.frame, self.kare_t = pilot, size, fps, None, None
         self.cond, self.acik, self.t0 = threading.Condition(), True, time.monotonic()
         w, h = size
-        C, isr = pilot.konfor.c["cizgi"]["arka" if arka else "on"], -1 if arka else 1
+        C, isr = yer or pilot.konfor.c["cizgi"]["arka" if arka else "on"], -1 if arka else 1
         g = pilot.cfg["geometry"]
         self.geometri = {"y": C["y"], "egim": C["egim"], "fov": C["fov"], "burun": round(g["front_m"] - g["wheelbase_m"] / 2 - C["z"], 3)}      # çizilen kamera (altı bakış ölçeği)
         self.isr, self.yol, self._t = isr, 0.0, time.monotonic()
@@ -60,7 +60,7 @@ class YapayKamera:
             b = io.BytesIO()
             self.imler[int(self.yol / .025) % 10].point(lambda x: min(255, int(x * isik))).convert("RGB").save(b, "JPEG", quality=80)
             with self.cond:
-                self.frame = b.getvalue()
+                self.frame, self.kare_t = b.getvalue(), time.monotonic()      # donan görüntü koruması karenin yaşına bakar
                 self.cond.notify_all()
             time.sleep(1 / self.fps)
 

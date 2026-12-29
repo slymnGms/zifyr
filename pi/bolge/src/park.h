@@ -1,6 +1,6 @@
-// Park sensörleri: kart başına 4 tek hatlı ultrasonik dönüştürücü (park-sensorleri.md, kablo-demeti.md "2. tur").
-// Çekirdek donanıma dokunmaz: bolge.ino dilim başında tick()'in verdiği kanalları ateşler, yankı zamanlarını
-// (µs) onEcho() ile geri verir; çekirdek mesafeye çevirir, süzer, arızayı izler ve PARK_DIST / PARK_STAT yükünü kurar.
+// Park sensörleri: kart başına 4 ultrasonik dönüştürücü (park-sensorleri.md, kablo-demeti.md "2. tur"); ön ve arkada ikisi bir telde.
+// Çekirdek donanıma dokunmaz: bolge.ino dilim başında tick()'in verdiği kanalları çağırır, sensörün yolladığı yankı süresini
+// (µs) onEcho() ile, gelmeyen ya da bozuk yanıtı onYok() ile geri verir; çekirdek mesafeye çevirir, süzer, arızayı izler ve PARK_DIST / PARK_STAT yükünü kurar.
 //
 // Ateşleme: 3 dilim × 12,5 ms = 37,5 ms çevrim. Dilim numarası Pi saatinden (kalp atışındaki ms) hesaplanır:
 // üç kart aynı dilimi aynı anda görür, komşu karttaki sensörle aynı anda ateşlenmez.
@@ -23,6 +23,8 @@ constexpr uint16_t PARK_NEAR_WATCH = 300;      // 60 cm: bir kanalda bundan yak�
 
 // PARK_DIST özel değerleri (10 bit; 0…1000 = 2 mm adımla 0…200 cm)
 constexpr uint16_t PD_MAX = 1000, PD_ABSENT = 1019, PD_SKIP = 1020, PD_NEAR = 1021, PD_NONE = 1022, PD_FAULT = 1023;
+constexpr uint32_t PARK_ATLA_EN_COK = 3;        // çevrim (≈ 110 ms): kart bundan uzun sustuysa çağrılmayan kanalın eski değeri hiç tutulmaz (T)
+constexpr uint16_t PD_YOK = 1018;                // yalnız geçmişte: o çevrimde yanıt yoktu. Dışarı PD_SKIP ("bilinmiyor") olarak çıkar, CAN'e yazılmaz
 enum ParkMode : uint8_t { PM_OFF = 0, PM_ON = 1, PM_NEAR = 2 };
 constexpr uint8_t PKF_ALTERNATE = 1, PKF_JITTER = 2;      // PARK_CMD bayrağı: kısa darbe araya girer (shortPulse), dilim kaydırma
 
@@ -125,19 +127,100 @@ inline uint16_t parkFilter(const uint16_t h[3], uint8_t g1 = 1, uint8_t g2 = 1, 
   return n == 3 ? s[0] : n == 2 ? PD_SKIP : PD_NONE;
 }
 
-// Tek hattın kenar yakalaması. Sensör, kart hattı bıraktıktan en çok 20 µs sonra kendisi tutar ve çınlama bitene kadar
-// (en az 100 µs) bırakmaz: ilk PARK_TUT_US içindeki yükselme çınlamanın sonu değildir (elektrik/bolge-kartlari-sema.md § 4).
-constexpr uint32_t PARK_TUT_US = 80;
-struct ParkYaka {
-  volatile uint32_t t0, ring, echo;
-  volatile uint8_t st;                                                 // 0 boş, 1 çınlıyor, 2 yankı bekliyor, 3 bitti
-  __attribute__((always_inline)) inline void kenar(uint32_t t, bool yuksek) {   // kesmede çağrılır
-    if (st == 1 && yuksek) { if (t - t0 >= PARK_TUT_US) { ring = t - t0; st = 2; } }
-    else if (st == 2 && !yuksek) { echo = t - t0; st = 3; }
+// ---- Ortak veri teli (blender/v3/kablo-duzeni.md; pinler.h PARK_ORTAK) ----------------------------------------------------------------
+// Ön ve arka kartta iki sensör aynı teldedir (açık kolektör, 4,7 kΩ yukarı). Kart teli düşüğe çekerek TEK sensörü çağırır: darbenin eni hem
+// adresi (sensör kartındaki ped: boş = 0: F1 F3 R1 R3 ve dört yan sensör; dizili = 1: F2 F4 R2 R4) hem darbe türünü söyler. Çağrılan sensör ölçer, dinleme boyunca teli boş bırakır,
+// süre dolunca ölçümünü sayı olarak yollar; öbürü susar. Aynı teldeki iki kanal zaten ayrı dilimdedir (PARKS), yani iki sensör sırayla yanıtlar.
+// Yanıt: 28 bit, 29 düşen kenar; iki kenarın arası 20 µs = 0, 34 µs = 1. Yüksek bit önce:
+//   adres 1 · kısa darbe 1 · ölçüm sayacı 2 · çınlama 7 (20 µs) · yankı 10 (10 µs, 0 = yok) · CRC-7
+// Gelmeyen, bozuk, çakışan, yanlış sensörden gelen ya da sayacı ilerlemeyen yanıt ÖLÇÜM DEĞİLDİR: kanal o çevrimde "bilinmiyor" olur.
+// Sensör kartının yazılımı yazılmadı; süreler TAHMİN, tezgâhta denenmedi.
+constexpr uint16_t PARK_CAGRI_US[2][2] = {{200, 300}, {50, 100}};      // [kısa][adres]
+constexpr uint16_t PARK_YANIT_UZUN = 9500, PARK_YANIT_KISA = 3800;     // tel bırakıldıktan yanıtın ilk kenarına
+constexpr uint8_t PARK_BIT = 28, PARK_KENAR = PARK_BIT + 1;
+constexpr uint8_t PARK_BIT0_US = 20, PARK_BIT1_US = 34;
+constexpr uint8_t PARK_BIT_EN_AZ = 13, PARK_BIT_ORTA = 27, PARK_BIT_EN_COK = 45;
+constexpr uint16_t PARK_ISIK_US = 5000;                                // FastLED.show() ≈ 4 ms + pay
+
+inline uint16_t parkYanitUs(bool kisa) { return kisa ? PARK_YANIT_KISA : PARK_YANIT_UZUN; }
+inline uint16_t parkPayUs(bool kisa) { return (uint16_t)(parkYanitUs(kisa) / 32u); }      // ≈ %3: sensörün iç saati
+// Yanıtın en geç biteceği an (tel bırakıldıktan sonra)
+inline uint32_t parkSonUs(bool kisa) { return (uint32_t)parkYanitUs(kisa) + parkPayUs(kisa) + (uint32_t)PARK_BIT * PARK_BIT1_US * 33u / 32u + PARK_BIT_EN_COK; }
+
+struct ParkYanit { uint8_t adres; bool kisa; uint8_t sayac; uint32_t cinlama_us, yanki_us; };
+inline uint8_t parkCrc7(uint32_t v21) {                                // x^7 + x^3 + 1, başlangıç 0x7F: hep 0 ve hep 1 geçersizdir
+  uint8_t c = 0x7F;
+  for (int i = 20; i >= 0; i--) {
+    const uint8_t b = (uint8_t)(((v21 >> i) & 1u) ^ ((c >> 6) & 1u));
+    c = (uint8_t)((c << 1) & 0x7F);
+    if (b) c ^= 0x09;
   }
-  // Dinleme bitti: çınlama süresi. 0 = sensör hattı hiç tutmadı (yok / bozuk); hat hâlâ düşükse çok uzun çınlama (çok yakın / ıslak)
-  uint32_t cinlama(bool yuksek, uint32_t dinleme_us) const { return st == 1 ? (yuksek ? 0 : dinleme_us) : ring; }
+  return c;
+}
+// Sensör tarafı: 28 bitlik söz. Çınlama 0 = zar çınlamadı (dönüştürücü kopuk)
+inline uint32_t parkYanitKur(const ParkYanit& y) {
+  uint32_t r = (y.cinlama_us + 10) / 20, e = (y.yanki_us + 5) / 10;
+  if (y.cinlama_us && !r) r = 1;
+  if (y.yanki_us && !e) e = 1;
+  const uint32_t v = (uint32_t)(y.adres & 1) << 20 | (uint32_t)(y.kisa ? 1 : 0) << 19 | (uint32_t)(y.sayac & 3) << 17 |
+                     (r > 127 ? 127 : r) << 10 | (e > 1023 ? 1023 : e);
+  return v << 7 | parkCrc7(v);
+}
+
+enum ParkSonuc : uint8_t { PS_TAMAM = 0, PS_YOK, PS_BOZUK };           // yanıt geldi · hiç kenar yok · geldi ama güvenilmez
+// Bir telin düşen kenarları. kenar() kesmede çağrılır; dinleme sırasındaki kenarlar yanıt sayılmaz
+struct ParkHat {
+  volatile uint32_t t0 = 0, bas = 0;
+  volatile uint8_t n = 0;
+  volatile bool acik = false;
+  bool kisa = false;
+  volatile uint32_t t[PARK_KENAR] = {};
+  void cagrildi(uint32_t simdi, bool kisa_) {
+    kisa = kisa_; n = 0; t0 = simdi;
+    bas = (uint32_t)parkYanitUs(kisa_) - parkPayUs(kisa_);
+    acik = true;
+  }
+  __attribute__((always_inline)) inline void kenar(uint32_t simdi) {
+    if (!acik || simdi - t0 < bas) return;
+    const uint8_t i = n;
+    if (i < PARK_KENAR) t[i] = simdi;
+    if (i < 255) n = (uint8_t)(i + 1);                                 // fazla kenar sayılır: iki sensör birden konuşuyor
+  }
+  // Son kenardan sonra tel bir bit boyu sustu: beklemeye gerek yok. Fazla kenar varsa süre dolana kadar beklenir
+  bool tamam(uint32_t simdi) const { return n == PARK_KENAR && simdi - t[PARK_KENAR - 1] > PARK_BIT_EN_COK; }
+  // adres: çağrılan sensör. sayac: o kanalın son sayacı (ilk ölçümden önce 0xFF); her çözülen yanıtta yenilenir. yuksek: tel şimdi boşta mı
+  ParkSonuc coz(bool yuksek, uint8_t adres, uint8_t& sayac, ParkYanit& y) {
+    acik = false;
+    if (!n) return yuksek ? PS_YOK : PS_BOZUK;
+    if (!yuksek || n != PARK_KENAR) return PS_BOZUK;
+    const uint32_t ilk = t[0] - t0;
+    if (ilk > (uint32_t)parkYanitUs(kisa) + parkPayUs(kisa)) return PS_BOZUK;
+    uint32_t v = 0;
+    for (uint8_t i = 0; i < PARK_BIT; i++) {
+      const uint32_t a = t[i + 1] - t[i];
+      if (a < PARK_BIT_EN_AZ || a > PARK_BIT_EN_COK) return PS_BOZUK;
+      v = v << 1 | (a >= PARK_BIT_ORTA ? 1u : 0u);
+    }
+    if (parkCrc7(v >> 7) != (v & 0x7F)) return PS_BOZUK;
+    v >>= 7;
+    y.adres = (uint8_t)((v >> 20) & 1); y.kisa = (v >> 19) & 1; y.sayac = (uint8_t)((v >> 17) & 3);
+    if (y.adres != adres || y.kisa != kisa) return PS_BOZUK;
+    const bool eski = y.sayac == sayac;                                // ölçüm yinelenmiş: sensör takılmış
+    sayac = y.sayac;
+    if (eski) return PS_BOZUK;
+    y.cinlama_us = ((v >> 10) & 0x7F) * 20u;
+    // Sensörün iç saati kayar (≈ %2); yanıtın başlama anı bilinen süre olduğundan yankı onunla düzeltilir
+    y.yanki_us = (uint32_t)((uint64_t)(v & 0x3FF) * 10u * ilk / parkYanitUs(kisa));
+    if ((v & 0x3FF) && !y.yanki_us) y.yanki_us = 1;
+    return PS_TAMAM;
+  }
 };
+// LED yazmak (≈ 4 ms) kenar zamanını kaydırır. Ölçümü artık sensör yaptığından dinleme sırasında yazılabilir; yanıt gelirken ve sonraki
+// çağrıya az kala yazılmaz. gecen: son çağrıdan beri µs
+inline bool parkIsikUygun(bool mesgul, uint32_t gecen, bool kisa) {
+  if (mesgul) return gecen + PARK_ISIK_US <= (uint32_t)parkYanitUs(kisa) - parkPayUs(kisa);
+  return gecen <= 6000 || (gecen >= 13500 && gecen <= 18000) || gecen >= 30000;      // kısa darbeden sonra · boş dilim (orta kart) · ölçüm durmuş
+}
 
 class ParkDriver {
  public:
@@ -147,13 +230,13 @@ class ParkDriver {
   void begin(uint8_t zone) {
     zone_ = zone;
     for (uint8_t s = 0; s < PARK_SLICES; s++) slice_mask_[s] = parkSliceMask(zone, s);
-    for (int c = 0; c < PARK_CH; c++) { hist_[c][0] = hist_[c][1] = hist_[c][2] = PD_SKIP; at_[c][0] = at_[c][1] = at_[c][2] = 0; out_[c] = PD_SKIP; }
+    for (int c = 0; c < PARK_CH; c++) { unut(c); at_[c][0] = at_[c][1] = at_[c][2] = 0; out_[c] = PD_SKIP; }
   }
   // PARK_CMD: [kip, kanal maskesi, menzil cm, dilim 0,1 ms (0 = 125), bayrak]
   void command(uint8_t mode, uint8_t mask, uint8_t range_cm, uint8_t slice_01ms, uint8_t flags) {
-    mode_ = mode > PM_NEAR ? PM_ON : mode;
+    mode_ = mode > PM_NEAR ? uint8_t(PM_ON) : mode;
     mask_ = (uint8_t)(mask & ((1u << PARK_CH) - 1));
-    range_cm_ = range_cm ? range_cm : PARK_RANGE_DEFAULT;
+    range_cm_ = range_cm && range_cm < PARK_RANGE_DEFAULT ? range_cm : PARK_RANGE_DEFAULT;      // sensörün dinleme süresi sabit: üstü görülmez
     slice_ = slice_01ms ? slice_01ms : PARK_SLICE_DEFAULT;
     flags_ = flags;
   }
@@ -166,12 +249,17 @@ class ParkDriver {
   // Her adımda çağrılır. Yeni dilim başladıysa önceki dilimi kapatır; bu dilimde ateşlenecek kanal maskesini döndürür
   // (aynı dilim içinde ikinci çağrıda 0). live = false: ölçüm durur.
   uint8_t tick(uint32_t pi_ms, bool live) {
-    if (!live || mode_ == PM_OFF) { started_ = false; fired_ = 0; return 0; }
+    if (!live || mode_ == PM_OFF) {
+      if (started_) for (int c = 0; c < PARK_CH; c++) { unut(c); out_[c] = PD_SKIP; }      // yeniden başlayınca durmadan önceki yankı sayılmaz
+      started_ = false; fired_ = fresh_ = 0;
+      return 0;
+    }
+    if (mesgul_) return 0;                           // telde yanıt bekleniyor: yeni çağrı onunla çakışmasın
     uint32_t n = parkSliceNo(pi_ms, slice_);
     if (started_ && n == slice_no_) return 0;
     if (started_) {
       closeSlice();
-      if (n / PARK_SLICES != slice_no_ / PARK_SLICES) closeCycle();
+      if (n / PARK_SLICES != slice_no_ / PARK_SLICES) closeCycle(n / PARK_SLICES - slice_no_ / PARK_SLICES);
     }
     started_ = true;
     slice_no_ = n;
@@ -188,10 +276,17 @@ class ParkDriver {
   }
   // Dilim başına rastgele kaydırma (0…1000 µs): sahte yankı çevrimden çevrime yer değiştirir, gerçek hedef değiştirmez
   uint16_t jitterUs() const { return (flags_ & PKF_JITTER) ? (uint16_t)(lfsr_ % 1001u) : 0; }
-  uint16_t listenUs() const { return (uint16_t)((uint32_t)rangeCm() * 2u * 10000u / 343u + 750u); }   // gidiş-dönüş + darbe + zarf
+  void setMesgul(bool m) { mesgul_ = m; }
   uint16_t rangeCm() const { return shortPulse() && range_cm_ > PARK_NEAR_RANGE ? PARK_NEAR_RANGE : range_cm_; }
 
-  // Donanım: ateşlenen kanalın sonucu. ring_us: çınlama süresi (0 = dönüştürücü hiç yanıt vermedi),
+  // Çağrılan sensörden geçerli yanıt gelmedi. bozuk: bir şey geldi ama güvenilmez (çakışma, CRC); PARK_STAT'ta "atılan" sayılır
+  void onYok(uint8_t ch, bool bozuk) {
+    if (ch >= PARK_CH || !(fired_ & (1u << ch)) || (got_ & (1u << ch))) return;
+    got_ |= (uint8_t)(1u << ch);
+    if (bozuk) rejected_++;
+    miss(ch);
+  }
+  // Çağrılan kanalın ölçümü. ring_us: çınlama süresi (0 = zar çınlamadı, dönüştürücü kopuk),
   // echo_us: ateşlemeden ilk yankıya süre (0 = dinleme penceresinde yankı yok).
   void onEcho(uint8_t ch, uint32_t echo_us, uint32_t ring_us) {
     if (ch >= PARK_CH || !(fired_ & (1u << ch)) || (got_ & (1u << ch))) return;
@@ -252,6 +347,7 @@ class ParkDriver {
 
  private:
   static constexpr int16_t TEMP_NONE_ = 0x7FFF;
+  void unut(int ch) { hist_[ch][0] = hist_[ch][1] = hist_[ch][2] = PD_YOK; }
   void put(uint8_t ch, uint16_t raw) {
     for (int i = 2; i > 0; i--) { hist_[ch][i] = hist_[ch][i - 1]; at_[ch][i] = at_[ch][i - 1]; }
     hist_[ch][0] = raw;
@@ -282,28 +378,40 @@ class ParkDriver {
     for (int i = 0; i < 3; i++) if (hist_[ch][i] <= PD_MAX) return hist_[ch][i];
     return PD_NONE;
   }
+  bool eksik(uint8_t ch) const {                                    // geçmişte hem engel izi hem kayıp yanıt var
+    bool iz = false, yok = false;
+    for (int i = 0; i < 3; i++) { iz |= hist_[ch][i] <= PD_MAX || hist_[ch][i] == PD_NEAR; yok |= hist_[ch][i] == PD_YOK; }
+    return iz && yok;
+  }
   uint8_t gap(uint8_t ch, int i) const {                             // iki ölçümün arası (çevrim); çok eskiyse pay büyümez
     const uint32_t g = at_[ch][i] - at_[ch][i + 1];
     return (uint8_t)(g < 1 ? 1 : g > 3 ? 3 : g);
   }
-  void miss(uint8_t ch) { if (miss_[ch] < 255) miss_[ch]++; long_[ch] = 0; put(ch, PD_NONE); }
+  void miss(uint8_t ch) { if (miss_[ch] < 255) miss_[ch]++; long_[ch] = 0; put(ch, PD_YOK); }
   void closeSlice() {
     for (uint8_t c = 0; c < PARK_CH; c++)
       if ((fired_ & (1u << c)) && !(got_ & (1u << c))) miss(c);    // donanım sonuç vermedi: yanıt yok say
     fired_ = 0;
   }
-  void closeCycle() {
+  void closeCycle(uint32_t ara) {                                    // ara: kaç çevrim ilerlendi (kart geciktiyse ya da Pi saati atladıysa > 1)
     cycles_++;
     watch_ = false;
     for (uint8_t c = 0; c < PARK_CH; c++) {
       const uint8_t bit = (uint8_t)(1u << c);
-      if (!(present_ & bit)) { out_[c] = PD_ABSENT; miss_[c] = 0; long_[c] = 0; continue; }
-      if (!(mask_ & bit) || (skip_ & bit)) { out_[c] = PD_SKIP; continue; }
+      if (!(present_ & bit)) { out_[c] = PD_ABSENT; miss_[c] = 0; long_[c] = 0; unut(c); continue; }
+      if (!(mask_ & bit) || (skip_ & bit)) { out_[c] = PD_SKIP; unut(c); continue; }
       if (miss_[c] >= FAULT_AFTER) { out_[c] = PD_FAULT; continue; }
       if (hist_[c][0] == PD_NEAR || lastEcho(c) <= PARK_NEAR_WATCH) watch_ = true;
-      if (!(fresh_ & bit)) continue;                               // bu çevrimde ölçülmedi: eski değer kalır
+      // Kart geciktiği için bu kanal HİÇ ÇAĞRILMADI: sensör yanıtsız kalmış değildir. Değeri yalnız bir çevrim kalır, sonra "bilinmiyor" olur.
+      // Hemen silinseydi 12,5 ms'lik gecikme bütün yönleri birden kör gösterir, Pi "park sensörleri ölçmüyor" diye gazı kilitlerdi.
+      if (!(fresh_ & bit)) {
+        if (!atla_[c] && ara <= PARK_ATLA_EN_COK) { atla_[c] = 1; continue; }
+        put(c, PD_YOK);
+      } else atla_[c] = 0;
+      if (hist_[c][0] == PD_YOK) { out_[c] = PD_SKIP; continue; }  // bu çevrimin yanıtı yok: eski ölçüm yaşatılmaz
       uint16_t f = parkFilter(hist_[c], gap(c, 0), gap(c, 1), parkApproachUnits(slice_));
       if ((f == PD_NONE || f == PD_SKIP) && hist_[c][0] <= PD_MAX) { rejected_++; noise_++; }   // tek başına kalan yankı: gürültü sayılır
+      if (f == PD_NONE && eksik(c)) f = PD_SKIP;                   // tek yankı var, ötekiler kayıp: "yol açık" denmez
       out_[c] = f;
     }
     fresh_ = 0;
@@ -315,12 +423,12 @@ class ParkDriver {
   int16_t temp_ = 200;
   uint8_t slice_mask_[PARK_SLICES] = {};
   uint32_t slice_no_ = 0, cycles_ = 0, ring_sum_ = 0, ring_n_ = 0;
-  bool started_ = false, ready_ = false, watch_ = false;
+  bool started_ = false, ready_ = false, watch_ = false, mesgul_ = false;
   uint8_t fired_ = 0, got_ = 0, fresh_ = 0, seq_ = 0;
   uint16_t asagi_ = PD_SKIP;
   uint16_t hist_[PARK_CH][3], out_[PARK_CH];
   uint32_t at_[PARK_CH][3];                          // hist_ ölçümlerinin çevrim numarası
-  uint8_t miss_[PARK_CH] = {};
+  uint8_t miss_[PARK_CH] = {}, atla_[PARK_CH] = {};   // atla_: önceki çevrimde de çağrılmadı
   uint16_t long_[PARK_CH] = {};
   uint16_t noise_ = 0, rejected_ = 0;
 };

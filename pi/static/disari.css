@@ -1,4 +1,6 @@
 /* Zifyr ev ayarları ve dışarıdan izleme sayfası: yetki.css'in üstüne (renkler oradaki değişkenlerden) */
+/* Dışarıdan izleme ayrı adresten gelir, araçtaki tema seçimini göremez: telefonun ayarına uyar. Değerler yetki.css ile aynı */
+@media (prefers-color-scheme: light) { .dis:root { --zemin: #f1f3f5; --yuzey: #fbfcfd; --yuzey2: #d9dde2; --cizgi: #b4bbc4; --yazi: #0e1114; --yazi2: #363d46; --kirmizi: #c4231a; --uyari: #9c160d; --kenar: #5f6873; --dugme: #414852; color-scheme: light; } }
 .bolum { margin: 0; } #icerik { border-bottom: 1px solid var(--cizgi); }
 .bolum > summary { min-height: 68px; font-weight: 600; } .bolum small { display: block; font-size: .9rem; font-weight: 400; color: var(--yazi2); }
 .bolum > .govde { padding: 4px 0 28px; }
@@ -8,7 +10,7 @@
 .onay { min-height: 44px; display: flex; align-items: center; gap: 12px; cursor: pointer; } .onay input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--dolu); }
 .tek { color: var(--yazi); font-family: ui-monospace, Menlo, monospace; font-weight: 400; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; } output.tek { display: block; margin-top: 8px; } .buyuk { font-size: 1.25rem; }
 dialog { width: min(calc(100% - 32px), 400px); padding: 24px; border: 0; background: var(--yuzey2); color: var(--yazi); } dialog::backdrop { background: rgb(6 7 8 / .72); }
-dialog p { margin: 8px 0 20px; } dialog .ikinci { background: var(--cizgi); } dialog .sil { color: var(--uyari); }
+dialog p { margin: 8px 0 20px; } dialog .ikinci { background: var(--yuzey); } dialog .sil { color: var(--uyari); }
 .sayi { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; } .sayi b { font-size: 2.6rem; line-height: 1; font-weight: 400; }
 .olaylar { margin: 0; padding: 0; list-style: none; display: grid; gap: 28px; } .olaylar small { color: var(--yazi2); font-size: .95rem; }
 .olaylar h2 { display: flex; justify-content: space-between; gap: 12px; } .olaylar h2 small { font-weight: 400; white-space: nowrap; }

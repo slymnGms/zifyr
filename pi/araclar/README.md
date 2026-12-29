@@ -9,6 +9,7 @@ Her araç bir dosyadır: `araclar/<ad>.json`. Yazılım aynıdır, aracı ayıra
 | `ornek-beyin.json` | `ornek-kamera` ile aynı araç, ESP32 [beyin kartında](../bolge/beyin-bagi.md): USB kablosu yok (`"can": {"hat": "uart"}`) |
 | `ornek-serit.json` | Zifyr’in aynısı, ANA KART [Pi şeridinde](../bolge/beyin-bagi.md): USB kablosu yok. Kalıcı kullanımda `zifyr.json`’a tek satır eklenir |
 | `ornek-goz.json` | Örnek: yalnız kamera, motora hiç komut gitmez |
+| `mn-78.json` | MN-78, 1:12, yalnız kamera ([Göz denemesi](../../goz-denemesi.md)). Ölçüler satıcıdan ya da tahmin, araç alınmadı |
 
 Örnekler benzetimde açıldı, gerçek araçta denenmedi. İçlerindeki ölçüler örnektir.
 

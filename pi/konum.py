@@ -263,6 +263,8 @@ class Gecmis:
         gecici = self.kl / f".{ad}.tmp"
         with os.fdopen(os.open(gecici, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
             json.dump({**d, "kimlik": ad}, f, ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())                             # yoksa güç kesilince ad değişmiş, içerik boş kalabilir
         gecici.replace(self.kl / f"{ad}.json")           # yarım dosya kalmasın
         for eski in self._dosyalar()[self.a["tut"]:]:
             eski.unlink(missing_ok=True)

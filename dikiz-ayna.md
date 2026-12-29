@@ -35,6 +35,8 @@ Aynı kural üç yerdedir, `simulasyon/tests/test_ayna_kurali.py` eş oldukları
 
 - **Düz giderken ikisinin de yarısı görünür:** camın iç yarısı ekranda, dış yarısı kenarın dışındadır.
 - **Direksiyonu kırdıkça dönülen yandaki kayıp açılır ve büyür,** düzeldikçe geri çekilir. Açılma %8 direksiyonda başlar, %70’te biter; arada sıçrama yoktur. Telefonda en çok 1,25, tablette ve geniş pencerede (yüksekliği 460 birim ve üstü) 1,6 kat olur. Öteki yan yarım kalır.
+- **Gerçek sürüş kipinde** sinyal verilen yanın aynası dönmeden önce tam açılır ([`gercek-surus.md`](gercek-surus.md)).
+- **Geri viteste kapanırlar**, arka görüntü büyükken ve park ekranında da (web paneli ve iPhone). Açık kalmaları denendi, kullanıcı geride aynaya gerek görmedi (28 Aralık 2026).
 - **Ortadaki hiç büyümez:** göz tek yere bakar. O yanın kamerası yoksa ya da bozuksa ortadaki eskisi gibi büyür.
 - Yatayda ve dikeyde STOP, gaz, direksiyon, sürüş modu ve görünüm düğmesi açıkta kalır (`pi/tests/test_ayna.py` dört kumanda düzeninde ölçer).
 - **Yandan yaklaşan** düz giderken de o aynayı tam açar, kendi aynasında çerçevelenir; bildirimi o aynanın altında çıkar. Aynı şey hem ortada hem yanda görünüyorsa bir kez söylenir.
@@ -45,42 +47,34 @@ Aynı kural üç yerdedir, `simulasyon/tests/test_ayna_kurali.py` eş oldukları
 
 | | Seçim | Neden |
 |---|---|---|
-| Kamera | 2 × Raspberry Pi Camera Module 3 Wide, 102° × 67°, 25 × 24 × 12,4 mm ([belge](https://www.raspberrypi.com/documentation/accessories/camera.html)) | Pi 5’in sürücüsü hazır, küçük, düz görüntü |
-| Bağlantı | Pi’nin iki kamera girişi: sol CAM/DISP 0, sağ CAM/DISP 1 | Boş USB yuvası en çok bir tane, iki kamera sığmaz; USB’nin toplam sınırı 1,6 A |
+| Kamera | 2 × küçük USB kamera, yatayda ≈ 100°, MJPEG çıkışlı. Seçilen: InnoMaker [U20CAM-1080P](https://www.inno-maker.com/product/u20cam-1080p/), 32 × 32 mm (18,69 USD, alınmadı) | Dört kamera da aynı soketi ve aynı kabloyu kullanır |
+| Bağlantı | [Kamera modülü](kamera-modulu.md): sol `K_SOL`, sağ `K_SAG`, kilitli 4 uçlu fiş | Modülün besleme kartı 5 V’u kendi üretir; Pi’nin 1,6 A USB sınırına takılmaz |
 | Akış | 480 × 270, saniyede 15 kare, yalnız bakan varken | İkisi birden saniyede 3,9 milyon piksel; tek 640 × 480 × 30 kameranın %42’si |
 | Wi-Fi | ikisi açıkken ≈ 3 Mbit/sn (kare 13 KB, ölçüldü) | Aynalar sürüş boyunca ekranda olduğu için ikisi de sürekli yayındadır |
 | İşlemci | kare başına kodlama 0,16 ms, çözme 0,13 ms: **bu Mac’te ölçüldü** | Pi 5’te donanım JPEG kodlayıcısı yok; Pi’deki yük ölçülmedi, %8 tahmin |
-| Güç | ≈ 1,7 W ikisi (T) | Pi’nin 4 A hattından; üretici akım yazmıyor |
+| Güç | ≈ 1,7 W ikisi (T) | Modülün besleme kartından; kamera başına 0,5 A’e göre hesaplandı |
 
 Kameralar yayına ilk bakan gelince açılır, son bakandan 10 sn sonra kapanır. İleri sürüş ekranında ikisi de yayındadır; geri viteste ya da başka ekrana geçince 3 sn sonra kapanır. Wi-Fi ve işlemci yükü bu yüzden eskisinden yüksektir, gerçek Pi’de ölçülecek. Kare kara kutuya yazılmaz; gizlilik açıksa hiç okunmaz.
 
 ### Kablo
 
-Modeldeki geniş beyaz bant bir çizim hatası değil, kablonun kendisidir: 16 mm eninde, 0,3 mm kalınlığında yassı şerit. Yana bükülmez, yalnız katlanır; yol yön değiştirince katlanır. 27 Aralık 2026’da yol yeniden çizildi: iki şerit de kendi yanından gider, ortadan geçmez. Yol solda 32,5, sağda 34,4 cm; kablo 50 cm, artan kısım Pi’nin yanındaki tepside akordeon gibi katlı durur. Her yanda dört düz katlama, boruda bir klips, Pi yanında bir tepsi var. Şeridin temas yüzünün katlamalardan sonra doğru yana baktığı tahmindir, gerçek kabloyla bakılmalı.
+28 Aralık 2026’da şerit kablolar kalktı. Her yan kamera tek, yuvarlak, 3 mm’lik USB kablosuyla kamera modülünün kartlarına gider: solda 24, sağda 19,5 cm (modelden). Kablo her yöne bükülür, iki ucunda kilitli fiş vardır, yolda klipslerle tutulur.
 
-| Seçenek | Yandan geçen kablo | Karar |
-|---|---|---|
-| **Kısa yollu iki yassı şerit** | yan başına 1, yassı | **Seçilen.** Ek kart yok, sürücüsü hazır |
-| [Kamera–HDMI uzatıcı](https://core-electronics.com.au/arducam-csi-to-hdmi-cable-extension-module.html) | yan başına 1, yuvarlak, her yöne bükülür | **Yedek:** şerit kopar ya da parazit yaparsa. İki uçta 27,6 × 25 mm kart ister, yuvaya sığdığı denenmedi |
-| USB kamera ve çoklayıcı | yan başına 1, ince | Pi’nin 1,6 A USB sınırını paylaşır; 102° gören küçük model bulunamadı |
-| Kamera çoklayıcı kart | yine 2 şerit | [Aynı anda tek kamera](https://docs.arducam.com/Raspberry-Pi-Camera/Multi-Camera-CamArray/Multi-Camera-CamArray/) akar; iki ayna birden görünmez |
-| Yanda ayrı küçük kart, Wi-Fi | güç kablosu yine gerekir | Yanda ısı ve ikinci yazılım |
+Dört kameranın modülde ayrı USB hattı olması beklenir; görüntüler Pi’ye tek ağ kablosundan gelir. Hatların gerçekten ayrı olduğu ve dördünün birlikte açıldığı **denenmedi**: kart ısmarlanmadan önce masada bakılacak ([deneme](kamera-modulu.md#masada-denenecekler)). Yedek [kamera kartına](elektrik/kamera-karti-sema.md) dönülürse arka, sağ ve sol aynı USB hattını paylaşır; hat yetmezse araç iki aynayı 6 saniye arayla sırayla açar.
 
-**Merkezi görüntü kartı kabloyu azaltmaz.** Compute Module 5, AI HAT+, OAK, Jetson ya da RK3588: görüntü yine yandan ortaya kabloyla gelir. Bu kartlar yalnız tanıma gücü ekler. Pi 5 nesne tanımada yetişemezse ilk aday AI HAT+’tır ([≈ 4.100 TL](https://www.robotistan.com/raspberry-pi-ai-kiti)); kamera girişlerini kullanmaz ama 40 pinli başlığa oturur, orada bizim kart şeridimiz var.
-
-**Yerleşim kuralı:** iki şerit de kendi yanındaki borunun yanından, yatık gider; ortadan çapraz geçmez. Yön, 45° düz katla değiştirilir, burulmaz. İki uçta fişe yakın birer tutucu. Söküm kamera ucundan; Pi ucu takılı kalır. GPS anteninden ve motor fazlarından uzak.
-
-**İlk deneme:** tek kamera, tek kablo. Kablo araçtaki gibi katlanır, servo ve motor çalışırken (tekerler havada) 30 dakika yayın alınır; kopan kare, `dmesg` ve GPS sinyali kabloluyken ve kablosuzken karşılaştırılır.
+**İlk deneme:** servo ve motor çalışırken (tekerler havada) 30 dakika yayın alınır; kopan kare, `dmesg` ve GPS sinyali kameralar açıkken ve kapalıyken karşılaştırılır.
 
 ### Yer ve görüş
 
-Mercek solungacın üstünde: aracın ortasından 14,0 cm yana, yerden 9,8 cm yukarıda, aksların ortasından 6,6 cm öne; düz arkadan 55° dışa, 12° aşağı bakar (`pi/yan_kamera.py` → `yer`). Yuva M-YAN taşıyıcısına vidalanır, gövdenin en dış çizgisini (16,2 cm) aşmaz. Gövde panelinde elektrik yoktur, yalnız pencere açılır. Kart kapağıyla birlikte iki M2 ile sıkılır. Birim tezgâhta kurulur; yan panel takıldıktan sonra dıştan raya vidalanır, pencerede kalan açıklığı ayrı basılan tıpa kapatır. Birimi sökmek için paneli sökmek gerekmez. Şerit kablonun yolu solda ≈ 30, sağda ≈ 25 cm; 50 cm’lik kablo alınır, fazlası katlanır. Modeli `blender/v3/src/yan_kamera.py` çizer.
+Kamera 28 Aralık 2026’da gövdenin içine alındı. Mercek solungacın üstünde: aracın ortasından 13,5 cm yana, yerden 8,9 cm yukarıda, aksların ortasından 4,8 cm öne; düz arkadan 64° dışa, 8° aşağı bakar (`pi/yan_kamera.py` → `yer`). Mercek panelden yaklaşık 4,5 mm öndedir; eskiden 23 mm dışarıdaydı. Çevresindeki alçak kaplama en çok 7 mm yüksektir ve öne doğru panele sıfırlanır.
+
+Yuva M-YAN taşıyıcısıyla tek baskıdır ve üst rayın ön parçasının yerini tutar. Kamera ile kapağı tezgâhta içeriden iki M2 ile takılır, yan panel sonra üstüne gelir. Panelde ve kaplamada elektrik yoktur. **Bedeli:** kamerayı değiştirmek için önce yan paneli, sonra yan taşıyıcıyı sökmek gerekir. Yan modül kartı yuvaya yer açmak için 12 mm arkaya kaydı. Modeli `blender/v3/src/yan_kamera.py` çizer.
 
 | | Hesap |
 |---|---|
-| Görünen | aracın tam yanından arka-yana, yatayda 102° |
-| Yerde görünen en yakın yer | mercekten 9–10 cm dışarısı |
-| Ortadaki aynayla arada kalan kör yer | kuyruk köşesinin arkasında ≈ 27 cm uzunluğunda, en geniş yeri ≈ 15 cm olan üçgen |
+| Görünen | aracın yanından arka-yana, yatayda 102°; düz arkaya göre 13°’den başlar (eskiden 4°) |
+| Yerde görünen en yakın yer | mercekten ≈ 10 cm dışarısı |
+| Ortadaki aynayla arada kalan kör yer | kuyruk köşesinin arkasında ≈ 40 cm uzunluğunda, en geniş yeri ≈ 19 cm olan üçgen (tahmin). Mercek içeri alınınca yaklaşık yarı yarıya büyüdü: arka çamurluk 11–12°’ye kadar görüşü zaten kesiyor |
 | Görünmeyen | tekerler, ön tekerin hizasının önü ve tekerin dibi |
 
 **Aynada bir şey görünmemesi yanın boş olduğu anlamına gelmez.** Kör üçgende arka köşe park sensörleri ölçmeye devam eder.
@@ -101,7 +95,11 @@ NanoDet’in başarısı yan kamera için kabaca ölçüldü: ön kameranın 166
 
 ### Açmak
 
-Kameralar takılınca `pi/araclar/zifyr.json` ya da yerel ayarda `"opsiyon": {"yan_kamera": true}`. Yer, çözünürlük ve giriş `"yan_kamera": {…}` ile değişir. `python3 zifyr.py --check` iki kamerayı da yazar. Ön kamera da CSI’ya taşınamaz, girişler dolar. Fiyatlar: [eksik-donanim.md](eksik-donanim.md#yan-aynaların-kameraları). Bütün kameraların ortak bütçesi ve önde çift kamera kararı: [on-cift-kamera.md](on-cift-kamera.md).
+Kameralar takılınca `pi/araclar/zifyr.json` ya da yerel ayarda `"opsiyon": {"yan_kamera": true}`. İki kamera [kamera modülüne](kamera-modulu.md) `K_SOL` ve `K_SAG` ile takılır, Pi’de `"camera": "ag"` yazılır. Hangisinin hangisi olduğu takıldığı yuvadan bulunur. Yer, çözünürlük ve yuva `"yan_kamera": {…}` ile değişir. `python3 zifyr.py --check` iki kamerayı da yazar. Fiyatlar: [eksik-donanim.md](eksik-donanim.md#yan-aynaların-kameraları). Bütün kameraların ortak bütçesi ve önde çift kamera kararı: [on-cift-kamera.md](on-cift-kamera.md).
+
+### FPV kaputu takılıysa
+
+`"opsiyon": {"fpv_kaput": true}` yapılınca CAM/DISP 1’deki kamera FPV kaputunun koltuk kamerasıdır (`pi/fpv_kamera.py`, [fpv.md](fpv.md)). Yan aynalar USB olduğu için ikisi de çalışmayı sürdürür. Araç bu kamerayı ekranlara ancak görüntü 2 saniye aksamadan akınca ve araç dururken tanıtır. Görüntü 1,5 saniye kesilirse tanıtımı geri alır, koltuk ön kameraya döner. Donan görüntüde gaz bundan önce kesilir. Yer ve çözünürlük `"fpv_kamera": {…}` ile değişir. Yapay görüntüyle denemek için `zifyr.py --sim --sim-kamera`; Unity dünyasında bu kamera yoktur.
 
 ## Arkadan geleni kim görür
 
@@ -130,4 +128,4 @@ Unity’de arka kamera öbür araçların kutusunu köprüden yollar (`simulasyo
 
 ## Denenmeyen
 
-Hiçbiri gerçek araçta denenmedi. Yan kameralar için iki CSI kameranın aynı anda açılması, 50 cm kablo ve gövdenin görüntüye girmesi de denenmedi. Pi 5’teki işlemci yükü, gerçek kamerada hareket eşiği ve sensörün araca dönen yankısı tahmindir.
+Hiçbiri gerçek araçta denenmedi. Arka, sol ve sağ kameranın aynı USB hattını paylaşması ve gövdenin görüntüye girmesi de denenmedi. Pi 5’teki işlemci yükü, gerçek kamerada hareket eşiği ve sensörün araca dönen yankısı tahmindir.

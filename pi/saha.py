@@ -232,6 +232,7 @@ class Duello:
 class Saha:
     def __init__(self, pilot, cfg, dizin=None, saat=None, baglanti=None, seri=None):
         self.p, self.cfg, self.saat = pilot, cfg, saat or time.monotonic
+        self._kod = None                                     # başka araçla çakışınca seçilen atış numarası
         self.b, self.seri, self._hata, self.esle = baglanti, seri, set(), {"durum": "yok"}
         self.var = {a: pilot.oz[a]["acik"] for a in ("kablosuz_stop", "arac_haberi", "trafik_isigi", "atis_talimi", "bitis_kapisi", "duello", "pist_gucleri", "yakalamaca")}
         self.kayit = kalici.Kalici(Path(dizin or yerler.yol("~/.config/zifyr")), "saha", denetle)
@@ -269,7 +270,19 @@ class Saha:
     @property
     def kod(self):
         """Kızılötesi atışın numarası: 1…250. Radyosu olmayan araç eskisi gibi 1 atar."""
-        return 1 + self.b.a.v["kimlik"] % 250 if self.b else 1
+        return (self._kod or 1 + self.b.a.v["kimlik"] % 250) if self.b else 1
+
+    def _kod_ayir(self, kim):
+        """Yakındaki araç aynı numarayı kullanıyorsa kimliği büyük olan sıradaki boş numaraya geçer; öbürü yerinde kalır. Telsiz her
+        araçta aynı haberi taşıdığı için iki taraf da konuşmadan aynı sonuca varır."""
+        q, ben = self.haber.komsu.get(kim), self.b.a.v["kimlik"]
+        if q is None or q["kod"] != self.kod or kim >= ben:
+            return
+        dolu, k = {x["kod"] for x in self.haber.komsu.values()}, self.kod
+        while k in dolu and len(dolu) < 250:
+            k = k % 250 + 1
+        log.info("Saha: atış numarası %d başka araçta, yeni numara %d", self.kod, k)
+        self._kod = k
 
     def _de(self, metin, tur="bilgi"):
         self._olay_no += 1
@@ -345,6 +358,7 @@ class Saha:
                 self._de("Vuruldun" if self.duello.can else "Vuruldun, canın bitti", "vuruldu")
         elif tip == radyo.RT_ARAC:
             self.haber.al(now, kim, y)
+            self._kod_ayir(kim)
         elif tip == radyo.RT_ISIK:
             self.isik.al(now, kim, y)
         elif tip == radyo.RT_HEDEF:

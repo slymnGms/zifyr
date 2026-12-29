@@ -1,5 +1,5 @@
 /* Zifyr teması: koyu (varsayılan), açık (güneşte okunan) ya da sistemin ayarı. Renk tablosu pi/panel/renk.py'dedir, sayfaya uret.py koyar.
-   Seçim bu telefonda saklanır; sayfa açılırken <head> içindeki kısa betik aynı kuralı uygular ki ekran bir an koyu yanıp sönmesin. */
+   Seçim bu telefonda saklanır; <html data-sistem> yazan sayfa seçim yoksa telefonun ayarına uyar (/ev, /murettebat, /izle: başka telefonda da açılırlar); sayfa açılırken <head> içindeki kısa betik aynı kuralı uygular ki ekran bir an koyu yanıp sönmesin. */
 const TABLO = window.ZIFYR?.renk || {}, AD = 'zifyr-tema', SISTEM = matchMedia('(prefers-color-scheme: light)');
 /* Betiklerin ürettiği #rrggbb renkleri şablondakiler gibi değişkene çevirir */
 export const renkle = (s) => (typeof s === 'string' && s.includes('#') ? s.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi, (h) => { const a = TABLO[h.toLowerCase()]; return a ? `var(--${a})` : h; }) : s);
@@ -7,7 +7,8 @@ export const renkle = (s) => (typeof s === 'string' && s.includes('#') ? s.repla
 export const renkDeger = (el, hex) => { const a = TABLO[hex]; return (a && getComputedStyle(el).getPropertyValue(`--${a}`).trim()) || hex; };
 
 export const TEMALAR = [['koyu', 'Koyu'], ['acik', 'Açık'], ['sistem', 'Sisteme uy']];
-const oku = () => { try { const v = localStorage.getItem(AD); return TEMALAR.some(([k]) => k === v) ? v : 'koyu'; } catch { return 'koyu'; } };
+const YOKSA = 'sistem' in document.documentElement.dataset ? 'sistem' : 'koyu';
+const oku = () => { try { const v = localStorage.getItem(AD); return TEMALAR.some(([k]) => k === v) ? v : YOKSA; } catch { return YOKSA; } };
 let secim = oku();
 const dinleyen = new Set();
 let koyuZorla = false;

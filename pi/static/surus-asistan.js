@@ -45,8 +45,9 @@ Object.assign(SAYFA, {
     htm(ic, `<ul>${S.map(([a, b, , d]) => `<li><button data-git="${a}"><span>${b}</span>${d ? `<small>${d}</small>` : ''}${IK.git}</button></li>`).join('')}</ul>`); return {};
   } },
   gezinti: { baslik: 'Gezinti', ...kip('gezinti', 'gezintiBas'), ciz({ as: A }) {
-    const K = A.gezinti, [d, y] = surus(this, K, 'Basılı tut, gezsin', `Geziyor, ${tr(K.yol ?? 0)} m`);
-    htm(ic, `${satir('', '', false, ' data-d')}<p>Araç yavaşça dolaşır ve en açık gördüğü yöne döner. Sıkışınca durur, geri çıkmayı sen yaparsın.</p><p>İnce sandalye ayağını, kumaşı ve yerdeki kabloyu göremeyebilir. Yanında kal.</p>`);
+    const K = A.gezinti, [d, y] = surus(this, K, 'Basılı tut, gezsin', K.geri ? 'Geri çıkıyor' : K.tur ? `Geziyor, ${tr(K.yol ?? 0)} m, ${K.tur}. tur bitti` : `Geziyor, ${tr(K.yol ?? 0)} m`);
+const b = K.bicimler?.find((q) => q[0] === K.bicim);
+    htm(ic, `${b ? `${secim('bicim', 'Nasıl gezsin', K.bicimler, K.bicim)}<p data-ne aria-live="polite">${b[2]}</p>` : '<div class="is-kemik"></div>'}${satir('', '', false, ' data-d')}<p>${K.geriNeden ? `Sıkışınca durur, geri çıkmayı sen yaparsın: ${K.geriNeden}.` : 'Sıkışınca durur, arkası boşsa kısa bir geri çıkar ve başka yöne döner.'}</p><p>İnce sandalye ayağını, kumaşı ve yerdeki kabloyu göremeyebilir. Yanında kal.</p>`);
     durumYaz(d); return y;
   } },
   rota: { baslik: 'Rota tekrarı', ...kip('rota', 'rotaBas'), kam: true, get buyuk() { const A = veri()?.as; return !!(A?.rota?.var || A?.rota?.ogreniyor); }, ciz(D) {
@@ -155,7 +156,7 @@ const yakin = (P, a, b) => Math.min(...P.map((q, i) => { const p = P[(i + 1) % P
 ic.addEventListener('click', (e) => {
   const c = e.target.closest('canvas[data-dokun]'); if (c?.yer) { const k = c.getBoundingClientRect(); SAYFA.yasak.dokun(c, (e.clientX - k.left) * (c.clientWidth / k.width), (e.clientY - k.top) * (c.clientHeight / k.height)); return; }
   const b = e.target.closest('button'), d = b?.dataset; if (!b) return;
-  if (d.is && SAYFA.yerPark.var(veri() || {})) { SAYFA.yerPark.is = d.is; SAYFA.yerPark.sonuc = null; } else if (d.cizim) { SAYFA.yasak.tur_ = d.cizim; SAYFA.yasak.ilk = null; } else if (d.plan) SAYFA.pist.pl = +d.plan; else if ('engelgec' in d) SAYFA.engelGec.cevir(); else if ('mesafe' in d) gonder('mesafe', { acik: b.getAttribute('aria-checked') !== 'true' });
+  if (d.is && SAYFA.yerPark.var(veri() || {})) { SAYFA.yerPark.is = d.is; SAYFA.yerPark.sonuc = null; } else if (d.bicim) gonder('gezintiBicim', { bicim: d.bicim }); else if (d.cizim) { SAYFA.yasak.tur_ = d.cizim; SAYFA.yasak.ilk = null; } else if (d.plan) SAYFA.pist.pl = +d.plan; else if ('engelgec' in d) SAYFA.engelGec.cevir(); else if ('mesafe' in d) gonder('mesafe', { acik: b.getAttribute('aria-checked') !== 'true' });
   else if ('rol' in d) gonder('konvoy', { rol: d.rol || null });
   else if ('kodyaz' in d) { const v = $('input', ic).value.trim(); if (v) gonder('konvoyKod', { kod: v }); else uyar('Öteki aracın kodunu yaz'); } else return;
   ciz();

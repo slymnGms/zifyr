@@ -15,7 +15,7 @@ H, PAY = .25, .05                                                            # �
 KL = json.load(open(os.path.join(BU, 'kilif.json')))
 # Gövde yüksekliği, mm (katalog ya da T)
 YUK = {'R0603': .55, 'C0603': .95, 'LED0603': 1.1, 'C0805': 1.45, 'R1206': .65, '1210': 2.8, '1812': 1.3, '2410': 2.7, 'SMB': 2.6, 'SOT-23': 1.2, 'SOIC-8': 1.8, 'TSSOP-14': 1.2, 'WSON-8 2x2': .8, 'VQFN-HR-16': 1.1, 'XAL7070': 7.2, '4x4 bobin': 2.1, 'D6,3 SMD': 8.0, 'D8 SMD': 10.5, 'D10 SMD': 10.5,
-       'ESP32-S3-MINI-1': 2.55, 'delik 1x6': .1, 'ped-mini': .1, '43045-0812': 10.5, '43045-0800': 10.5, 'NF 1x5': 8.6, 'NF 2x4 L': 8.6, 'NF 1x5 yatık': 6.2, 'NF 2x3 L yatık': 8.6, 'NF 2x3 R yatık': 8.6, 'B3B-XH-A': 7.0, 'B4B-XH-A': 7.0, 'S3B-XH-A': 6.1, 'S4B-XH-A': 6.1, 'SSW 2x6': 8.51, 'B2B-PH-K-S': 6.0, 'B3B-PH-K-S': 6.0, 'B4B-PH-K-S': 6.0, 'B6B-PH-K-S': 6.0, 'servo 1x3': 8.5}
+       'ESP32-S3-MINI-1': 2.55, 'delik 1x6': .1, 'ped-mini': .1, '43045-0812': 10.5, '43045-0800': 10.5, 'NF 1x5': 8.6, 'NF 1x2': 8.6, 'NF 1x3': 8.6, 'NF 2x2 L': 8.6, 'NF 2x4 L yatık': 8.6, 'NF 2x4 L': 8.6, 'NF 1x5 yatık': 6.2, 'NF 2x3 L yatık': 8.6, 'NF 2x3 R yatık': 8.6, 'B3B-XH-A': 7.0, 'B4B-XH-A': 7.0, 'S3B-XH-A': 6.1, 'S4B-XH-A': 6.1, 'SSW 2x6': 8.51, 'B2B-PH-K-S': 6.0, 'B3B-PH-K-S': 6.0, 'B4B-PH-K-S': 6.0, 'B6B-PH-K-S': 6.0, 'servo 1x3': 8.5}
 PARMAK_MM = 3.0                                                              # dik fişin 3 mm çevresinde en çok parça yüksekliği (T)
 KUYRUK = 1.0                                                                 # delikli bacağın öbür yüzde bırakılan boyu; ZONE_R'nin orta şeridinde perdeye 1,4 mm var → yan keskiyle kesilir (T)
 # İçerideki yatık fişler: (fiş eni, ağızdan taşan boy, takma yolu, eksenin karttan yüksekliği, fişin altı, kablo demeti çapı). Kaynak: blender/v3/src/demet.py FIS (T) ve netlist.json demet_cap_mm; test ikisini karşılaştırır.
@@ -132,14 +132,14 @@ def ortak_gruplar(s, V5, V3, VB, U5):
 
 
 def zone_f(s):
-    B = s.BOY; s.AKIM = {'VBAT_F': 3.5, 'V5_F': 5.95, 'V5_EKF': .5, 'V3_F': .41, 'VPARK_F': .08, 'U_5F_SW': 6.8, 'U_3_SW': .6}
+    B = s.BOY; s.AKIM = {'VBAT_F': 3.5, 'V5_F': 5.95, 'V5_EKF': .5, 'V5_NIS': .15, 'V3_F': .41, 'VPARK_F': .08, 'U_5F_SW': 6.8, 'U_3_SW': .6}
     # Kablo fişleri alt yüzde, ağızları kart kenarında: (u, v, yön, yüz). Yön ±1: ±u (aracın solu / sağı), −2: −v (aracın önü). Gerekçe: ../../burun-istif.md
-    s.MODEL = {'X1': (70.0, 24.45, 1, 1), 'F_P1': (70.0, 10.85, 1, 1), 'F_L1': (0.0, 23.4, -1, 1), 'F_P4': (0.0, 10.95, -1, 1), 'F_P2': (50.5, 0.0, -2, 1), 'F_E5': (35.0, 0.0, -2, 1), 'F_P3': (19.5, 0.0, -2, 1), 'X9': (36.3, 31.3)}
+    s.MODEL = {'X1': (70.0, 25.6, 1, 1), 'F_L1': (0.0, 24.4, -1, 1), 'F_E5': (19.5, 0.0, -2, 1), 'X9': (36.3, 31.3)}
     s.SAPMA = {}
     for r, m in s.MODEL.items():
         if len(m) == 4: s.fis_yatik(r, *m); s.YATIK[r] = m
     s.fis_dik('X9', *s.MODEL['X9'], 90)                                       # burun panelinin soketi: tek üst yüz fişi
-    s.fis_dik('F_EK', 37.2, 42.2, 0, 1); s.fis_dik('F_E1', 34.6, 36.9, 90, 1); s.fis_dik('F_LID', 42.6, 36.6, 0, 1)      # alt yüzde dik, aşağı bakar: genişleme ve dizilmeyen seçenekler
+    s.fis_dik('F_EK', 37.2, 40.0, 90, 1); s.fis_dik('F_E1', 36.0, 4.3, 0, 1); s.fis_dik('F_LID', 48.5, 4.0, 90, 1)      # alt yüzde dik, aşağı bakar: sensör demeti ve dizilmeyen seçenekler
     s.VIDA += [(8.5, 11.5), (54.0, 13.5), (55.8, 29.8)]                         # burun panelinin 11 mm dikmeleri: üçgen, 180° dönünce tutmaz
     s.koy('U1', 20.2, 10.25, 0); s.ANTEN = (11.5, 0, 28.9, 5.05)               # modülün anteni arka kenarda, panelin dışında; x0, y0, x1, y1: hiçbir katta bakır, parça yok
     s.blok('U_5F', 'VBAT_F', 'V5_F', 45.3, 24.8, 90); s.koy('CE_U_5F', 51.2, 4.9, 180)      # 10,5 mm'lik kondansatör panelin gölgesinde değil
@@ -155,24 +155,23 @@ def zone_f(s):
 def zone_r(s):
     B = s.BOY; s.AKIM = {'VBAT_R': 6.9, 'V5_R': 6.7, 'V5_EKR': .5, 'V6_R': 4.3, 'V3_R': .36, 'VPARK_R': .08, 'V5_X4L': 1.2, 'V5_X4R': 1.2, 'U_5R_SW': 7.9, 'U_6R_SW': 5.1, 'U_3_SW': .6}
     # ağız ortası (u, v), yön (±u), yüz (0 ön, 1 arka). 25 Aralık yerleşimi: araçta takılan fişler (X2, X4L, X4R) arka servis ağzına bakan yüzde;
-    # ön yüzde yalnız tezgâhta takılan iki sol kenar fişi (R_L4, R_P1). Aynı ailenin fişleri birbirinin üstünden kablo geçirmez: bolge-kartlari-sema.md 9
-    s.MODEL = {'X2': (58.5, 35.5, 1, 1), 'R_L4': (80.0, 33.0, 1, 0), 'X4L': (61.35, 22.4, 1, 1), 'R_P1': (80.0, 11.0, 1, 0), 'R_P2': (59.0, 12.5, 1, 1), 'X4R': (-.5, 36.5, -1, 1), 'R_P3': (.8, 23.2, -1, 1), 'R_P4': (.8, 12.5, -1, 1)}
+    # ön yüzde yalnız tezgâhta takılan sol kenar fişi (R_L4). Aynı ailenin fişleri birbirinin üstünden kablo geçirmez: bolge-kartlari-sema.md 9
+    s.MODEL = {'X2': (58.5, 35.5, 1, 1), 'R_L4': (80.0, 33.0, 1, 0), 'X4L': (61.35, 22.4, 1, 1), 'X4R': (-.5, 36.5, -1, 1), 'R_EK': (-.6, 24.7, -1, 1)}
     s.SAPMA = {}
     for r, (u, v, yon, alt) in s.MODEL.items():
         d = s.SAPMA.get(r, (0, 0)); s.fis_yatik(r, u + d[0], v + d[1], yon, alt); s.YATIK[r] = (u + d[0], v + d[1], yon, alt)
-    s.koy('R_E2', 77.8, 23.25, 0); s.koy('R_E8', 74.3, 23.25, 0)            # sol kenarda, R_L4 ile R_P1 arasında; isteğe bağlı servo başlıkları
-    s.koy('CE_X4L', 64.1, 24.65, 0); s.koy('F_X4L', 54.4, 22.4, 270); s.koy('CE_V6', 57.2, 33.75, 180); s.koy('CE_U_5R', 42.25, 31.33, 0); s.koy('U2', 60.6, 11.0, 180)      # CE_V6: R_P2'nin bacaklarının sağında; U2 (CAN) X2'nin CAN bacaklarının dibinde
-    s.koy('R_LID0', 11.4, 42.45, 270); s.koy('R_LID1', 68.9, 43.7, 0); s.koy('R_KIT', 35.045, 45.745, 0); s.koy('R_TC', 15.45, 23.45, 0)     # dizilmeyen seçenekler; bacakları arka fişlerin gövdesine denk gelmez
-    s.fis_dik('R_EK', 65.5, 45.45, 0)                                         # genişleme: üst kenar, gövdesi kenardan 0,7 mm taşar; sol üst köşe vidasından uzak (T)
+    s.koy('R_E2', 77.8, 22.9, 0); s.koy('R_E8', 74.3, 22.9, 0)            # sol kenarda; isteğe bağlı servo başlıkları
+    s.koy('CE_X4L', 64.1, 24.65, 0); s.koy('F_X4L', 54.4, 22.4, 270); s.koy('CE_V6', 57.2, 33.75, 180); s.koy('CE_U_5R', 42.25, 31.33, 0); s.koy('U2', 60.6, 11.0, 180)      # U2 (CAN) X2'nin CAN bacaklarının dibinde
+    s.fis_dik('R_LID', 63.0, 43.4, 90); s.koy('R_KIT', 35.045, 45.745, 0); s.fis_dik('R_TC', 20.0, 22.4, 0)     # dizilmeyen seçenekler; bacakları arka fişlerin gövdesine denk gelmez
     s.koy('U1', 21.5, 10.25, 0); s.ANTEN = (12.8, 0, 30.2, 5.05)
     s.blok('U_5R', 'VBAT_R', 'V5_R', 36.8, 9.9, 180); s.blok('U_6R', 'VBAT_R', 'V6_R', 31.0, 38.4, 90)
-    ortak_gruplar(s, 'V5_R', 'V3_R', 'VBAT_R', 'U_5R'); s.DIK = ['R_E2', 'R_E8', 'R_LID0', 'R_LID1', 'R_TC', 'R_EK']
+    ortak_gruplar(s, 'V5_R', 'V3_R', 'VBAT_R', 'U_5R'); s.DIK = ['R_E2', 'R_E8', 'R_LID', 'R_TC']
     s.SINIR = [(52, 41.5, 66, 47, 4.0)]                                         # USB kablosu (U2) kartın alt kenarında 5 mm önden geçer
     s.grup('R_KIT', *s.bul('KIT0_G', 'KIT_A'), *s.bul('KIT1_G', 'KIT_B'))            # kit tanıma pedleri ve seri dirençleri
     for x in 'LR': s.grup('F_X4' + x, 'CE_X4' + x); s.grup('X4' + x, 'F_X4' + x)
     for i in range(4): s.grup('U1', *[r for r, q in s.P.items() if r[0] == 'R' and set(q['bacak'].values()) == {'SRV%d_G' % i, 'GND'}])
     s.grup('D2', *s.bul('VBAT_R', 'GND', deger='100n 50V')); s.grup('X2', 'D2'); s.grup('U2', 'D1', 'RT1')
-    for r, h in (('R_LID0', 'LID_SERVIS'), ('R_LID1', 'LID_SARJ')): i = r[-1]; s.grup(r, *s.bul('V3_R', h), *s.bul(h, 'LID%s_G' % i), *s.bul('LID%s_G' % i, 'GND'))
+    for i, h in (('0', 'LID_SERVIS'), ('1', 'LID_SARJ')): s.grup('R_LID', *s.bul('V3_R', h), *s.bul(h, 'LID%s_G' % i), *s.bul('LID%s_G' % i, 'GND'))
     s.grup('R_TC', *s.bul('V3_R', 'R_SDA'), *s.bul('V3_R', 'R_SCL'))
 
 

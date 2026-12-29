@@ -21,14 +21,21 @@ AYAR = {
     "baglanti": {"gecikme_ms": [[150, 100], [250, 180], [400, 300]], "kayip": [[0.05, 0.02], [0.15, 0.08], [0.30, 0.18]],
                  "sinyal_dbm": [-75, -70], "tavan": [None, None, 0.30, 0.15], "kotu_sn": 0.4, "iyi_sn": 3.0,
                  "inis": 0.6, "cikis": 0.1},                 # tavanın değişme hızı (güç payı / sn)
+    # Kamerayla sürerken son kare donuk_sn'den eskiyse gaz kesilir; görüntü don_sn boyunca akınca açılır (T).
+    "goruntu": {"acik": True, "donuk_sn": 0.5, "don_sn": 0.5},
     "unutma": {"acik": True, "uyar_dk": 10, "kapat_sn": 120, "ertele_dk": 30},
     # Güç kartı (elektrik/kartlar.md) takılı mı? false: Pi kapanır ama pil bağlı kalır, ekranda pil fişini çekmen istenir.
     "guc_karti": False,
     # takili: sensör gerçekten bağlanınca true yap. kis: güç azalmaya başlar, dur: güç sıfır, ac: durduktan sonra yeniden açılır (°C).
     # motor: Hobbywing 4274SL G2 kılavuzu kılıf < 100 °C ister; dur 95, 5 °C pay. esc: üretici sayı vermiyor (T).
     "isi": {"motor": {"takili": False, "kis": 80, "dur": 95, "ac": 75}, "esc": {"takili": False, "kis": 70, "dur": 85, "ac": 65}},
-    # Direksiyon servosunun akımı (saglik-gecmisi.md § 3): şönt + yükseltici, ikinci ADS1115'in A2 ucu. Yalnız izlenir, hiçbir şeyi kısmaz.
-    "servo_akimi": {"takili": False, "sont_ohm": 0.02, "kazanc": 20},
+    # Direksiyon servosunun akımı: GÜÇ KARTI U11 (INA226, 0x40). takili: kart gelip ölçüm masada görülünce true. O zaman servo yanıt vermezse ya da
+    # sıkışırsa araç durur (koruma.md § 5; kararı kart verir, bolge/src/direksiyon.h). Bütün eşikler TAHMİN, masada ölçülecek:
+    # sikisma: sürerken bu akım bu süre kesilmezse. DS3225'in kilitli akımı hattın 5,3-5,6 V'unda hesapla ≈ 2,0-2,35 A.
+    # yanit: darbe adim_us kadar değişince bu sürede bu akım bir kez bile görülmezse (duran sağlam servo ≈ 4 mA çeker, yonganın sıfır hatası ± 2 mA).
+    "servo_akimi": {"takili": False, "sont_ohm": 0.01, "sikisma_a": 1.7, "sikisma_sn": 1.0, "yanit_a": 0.04, "yanit_sn": 0.3, "adim_us": 120},
+    # Sürüş kapalıyken pilden motor akımı (kacak.h): son çare PWR_KILL_N. TAHMİN; elektroniğin en kötü çekişi 18,8 A. Masada denenmeden açma.
+    "kacak": {"acik": False, "esik_a": 25, "esik_hiz_a": 20},
     "guncelleme": {"adres": "", "pil_en_az": 40},
     **koruma_pil.AYAR,
 }
@@ -54,14 +61,31 @@ def ayar(cfg):
     for ad, c in a["isi"].items():
         if not c["ac"] < c["kis"] < c["dur"] <= 100:
             raise ValueError(f"config.json → koruma.isi.{ad}: ac < kis < dur ≤ 100 olmalı")
+    q = a["goruntu"]
+    if not (isinstance(q["acik"], bool) and 0.2 <= q["donuk_sn"] <= 1.0 and 0.2 <= q["don_sn"] <= 5.0):
+        raise ValueError("config.json → koruma.goruntu: acik true/false, donuk_sn 0,2…1, don_sn 0,2…5 olmalı")
     s = a["servo_akimi"]
-    if not (isinstance(s["takili"], bool) and 0 < s["sont_ohm"] <= 1 and 1 <= s["kazanc"] <= 500):
-        raise ValueError("config.json → koruma.servo_akimi: takili true/false, sont_ohm 0…1, kazanc 1…500 olmalı")
+    if not (isinstance(s["takili"], bool) and 0 < s["sont_ohm"] <= 1):
+        raise ValueError("config.json → koruma.servo_akimi: takili true/false, sont_ohm 0…1 olmalı")
+    if not (0.01 <= s["yanit_a"] < s["sikisma_a"] and s["sikisma_a"] * s["sont_ohm"] < 0.08 and 0.3 <= s["sikisma_sn"] <= 5 and 0.2 <= s["yanit_sn"] <= 2 and 40 <= s["adim_us"] <= 800):
+        raise ValueError("config.json → koruma.servo_akimi: yanit_a 0,01…sikisma_a, sikisma_a × sont_ohm < 0,08 V, sikisma_sn 0,3…5, yanit_sn 0,2…2, adim_us 40…800 olmalı")
+    k = a["kacak"]
+    if not (isinstance(k["acik"], bool) and 19 <= k["esik_hiz_a"] <= k["esik_a"] <= 60):
+        raise ValueError("config.json → koruma.kacak: acik true/false, 19 ≤ esik_hiz_a ≤ esik_a ≤ 60 olmalı")
     koruma_pil.denetle(a)
     u = a["unutma"]
     if not (u["uyar_dk"] >= 1 and u["kapat_sn"] >= 30 and 1 <= u["ertele_dk"] <= 240):
         raise ValueError("config.json → koruma.unutma: uyar_dk ≥ 1, kapat_sn ≥ 30, ertele_dk 1…240 olmalı")
     return a
+
+
+def kart_paketi(a, pil_sont_ohm):
+    """KP_KORUMA yükü (bolge/src/kopru.h): eşikler INA226'nın ham adımıyla (2,5 µV). GÜÇ KARTI yoksa kaçak bakılmaz."""
+    s, k = a["servo_akimi"], a["kacak"]
+    ham = lambda amper, ohm: min(32767, max(0, round(amper * ohm / 2.5e-6)))      # noqa: E731
+    u = (ham(s["sikisma_a"], s["sont_ohm"]), round(1000 * s["sikisma_sn"]), ham(s["yanit_a"], s["sont_ohm"]), round(1000 * s["yanit_sn"]), round(s["adim_us"]),
+         ham(k["esik_a"], pil_sont_ohm), ham(k["esik_hiz_a"], pil_sont_ohm))
+    return bytes([(1 if s["takili"] else 0) | (4 if k["acik"] and a["guc_karti"] else 0)]) + b"".join(x.to_bytes(2, "little") for x in u)
 
 
 def wifi_dbm(yol="/proc/net/wireless"):
@@ -200,6 +224,50 @@ class Baglanti:
                 "sinyal": self.dbm, "kol": kol, "olculdu": olculdu, "sinirli": self.tavan is not None and not kol}
 
 
+class Goruntu:
+    """Kamerayla sürerken görüntü donarsa gaz kesilir (../fpv.md). Telefon, kamera ekranındayken sürüş komutuna hangi kameraya baktığını
+    yazar ("goz"); yazmayan ekranda kural çalışmaz. Karenin yaşı araçta ölçülür (gecikme.py): kamera, Wi-Fi ya da yayın, hangisi takılırsa
+    takılsın yaş büyür. Fren ve direksiyon serbesttir. Görüntü dönünce gaz bir kez bırakılmadan araç yürümez. Gerçek araçta denenmedi."""
+    ACILIS_S, UNUT_S = 1.5, 0.5                              # yeni açılan yayına tanınan süre (T); bu süre "goz" gelmezse ekran değişmiştir
+
+    def __init__(self, c):
+        self.c, self.kim, self.yon, self.bas, self.son = c, None, None, 0.0, None
+        self.donuk, self.taze = False, None
+
+    def bak(self, now, kim, yon):
+        """Süren telefondan komut geldi. yon: "on", "arka", "fpv" (FPV kaputu, fpv_kamera.py) ya da None (kamera ekranında değil)."""
+        if yon not in ("on", "arka", "fpv"):
+            self.yon = None
+        else:
+            if (kim, yon) != (self.kim, self.yon):
+                self.kim, self.yon, self.bas = kim, yon, now
+            self.son = now
+
+    def tik(self, now, son_kare=None, gizli=False):
+        """son_kare(kim, yon) → telefonun aldığı en yeni karenin zamanı | None. Dönüş: görüntü yeni döndü mü."""
+        once = self.donuk
+        if self.yon is not None and now - self.son > self.UNUT_S:
+            self.yon = None
+        if self.yon is None or son_kare is None or gizli or not self.c["acik"]:      # kameralar kapatıldıysa ekranda yer tutucu yazar, donmuş kare yoktur
+            self.donuk, self.taze = False, None
+            return once
+        t = son_kare(self.kim, self.yon)
+        if not self.donuk:                                   # yeni açılan yayının ilk karesi beklenir
+            t = max(self.bas + self.ACILIS_S - self.c["donuk_sn"], self.bas if t is None else t)
+        if t is None or now - t > self.c["donuk_sn"]:
+            self.donuk, self.taze = True, None
+        elif self.donuk:                                     # bir kare yetmez: yayın sürekli akmalı
+            self.taze = now if self.taze is None else self.taze
+            if now - self.taze >= self.c["don_sn"]:
+                self.donuk, self.taze = False, None
+        if self.donuk and not once:
+            log.warning("görüntü dondu: gaz kesildi (%s)", self.yon)
+        return once and not self.donuk
+
+    def ozet(self):
+        return {"yon": self.yon, "donuk": self.donuk}
+
+
 class Isi:
     """Motor ya da ESC sıcaklığı → güç çarpanı 0…1. Sensör yoksa çarpan 1 ve durum "yok": sıcaklık tahmin edilmez."""
     KOPUK_SN, SOGUMA_SN, KOPUK_CARPAN = 2.0, 600.0, 0.3      # kopunca güç %30'a iner; durmuşken koptuysa 10 dk kapalı kalır (T)
@@ -254,7 +322,7 @@ def isi_denetim(cfg, oku):
         if d is not None and not -30 <= d <= 150:            # Isi.tik ile aynı aralık
             d = None
         if c["takili"]:
-            s.append((d is not None, f"{AD[ad]} sıcaklığı " + (f"{d:.0f} °C" if d is not None else "okunmuyor: tel kopuk, kısa devre ya da ölçüm modülü (0x49) susuyor. Güç %30'a iner")))
+            s.append((d is not None, f"{AD[ad]} sıcaklığı " + (f"{d:.0f} °C" if d is not None else "okunmuyor: tel kopuk, kısa devre ya da motor bölge kartı (0x49) susuyor. Güç %30'a iner")))
         elif d is not None:
             s.append((False, f"{AD[ad]} sıcaklığı {d:.0f} °C ölçülüyor ama ayarı kapalı: güç kısılmaz. koruma.isi.{ad}.takili true yap"))
     return s
@@ -347,6 +415,7 @@ class Koruma:
         self.a = ayar(cfg)
         self.guc_karti = bool(self.a["guc_karti"]) and cfg["leds"].get("transport") == "can" and cfg["can"].get("interface") == "kopru"
         self.bag = Baglanti(self.a["baglanti"], (lambda: None) if sim else wifi_dbm)
+        self.goruntu, self.kare_yasi = Goruntu(self.a["goruntu"]), None      # kare_yasi: koruma_web.py verir
         self.isi = {k: Isi(k, c) for k, c in self.a["isi"].items()}
         self.unutma = Unutma(self.a["unutma"], kapat or (sahte_kapat if sim or sys.platform != "linux" else kapat_komutu))
         self.direksiyon = koruma_pil.Direksiyon(self.a["direksiyon"])
@@ -365,6 +434,8 @@ class Koruma:
 
     def sinir(self, limit):
         """Güç sınırı: hiçbir zaman verilenden büyük dönmez. (kilitler ayrı: Pilot.engel_nedeni okur.)"""
+        if self.goruntu.donuk:
+            return 0.0
         for i in self.isi.values():
             limit *= i.carpan
         limit = self.soguk.sinir(limit)
@@ -394,6 +465,8 @@ class Koruma:
         for ad, i in self.isi.items():
             if i.carpan < 1:
                 return f"{AD[ad].lower()} " + ("sıcaklığı ölçülmüyor" if i.c_ is None else "sıcak")
+        if self.goruntu.donuk:
+            return "görüntü dondu"
         if self.soguk.cokme is not None:
             return "pil gerilimi düştü"
         if self.soguk.tavan is not None:
@@ -404,6 +477,15 @@ class Koruma:
         """Pilot.eksikler için: takılı olmayan sıcaklık sensörleri."""
         yok = [AD[k] for k, i in self.isi.items() if i.durum == "yok"]
         return None if not yok else " ve ".join([yok[0]] + [a.lower() for a in yok[1:]]) + " sıcaklığı ölçülmüyor: ısınınca güç kendiliğinden kısılmaz"
+
+    def direksiyon_eksik(self):
+        """Pilot.eksikler için: servo akımı ölçülmüyorsa çıkan fiş ve sıkışma görülmez."""
+        z = self.p.zones
+        if z is None or z.board is None:
+            return None
+        if self.a["servo_akimi"]["takili"] and z.board.direksiyon() not in (None, 0, 1):
+            return None
+        return "Direksiyon akımı ölçülmüyor: servo susarsa ya da sıkışırsa araç kendiliğinden durmaz"
 
     def guc_keser(self):
         """GÜÇ KARTI pili kesebilir mi? Ayar yetmez: kart şu an yanıt da vermeli (EspBridge.guc_giris)."""
@@ -438,6 +520,9 @@ class Koruma:
         if y and y.surucu and y.surucu.oturum.rol == "misafir":
             o = None                                         # sahibin ekranının gecikmesi misafiri kısmasın
         self.bag.tik(now, p.source, o, o.kim if o else None, lim)
+        g = getattr(p, "gizlilik", None)
+        if self.goruntu.tik(now, self.kare_yasi, bool(g and g.acik)) and abs(p.inp["t"]) > 0.05:
+            p.birak = True                                   # görüntü döndü ama gaz basılı: önce bırakılmalı
         for ad, i in self.isi.items():
             durdu = i.durdu
             i.tik(now, self.sicaklik(ad))
@@ -456,5 +541,5 @@ class Koruma:
 
     def ozet(self):
         now = self.saat()
-        return {"soguk": self.soguk.ozet(), "saklama": self.saklama.ozet(), "bag": self.bag.ozet(), "isi": {k: i.ozet() for k, i in self.isi.items()},
+        return {"soguk": self.soguk.ozet(), "saklama": self.saklama.ozet(), "bag": self.bag.ozet(), "goruntu": self.goruntu.ozet(), "isi": {k: i.ozet() for k, i in self.isi.items()},
                 "unutma": {**self.unutma.ozet(now), "pilFisi": not self.guc_keser()}}

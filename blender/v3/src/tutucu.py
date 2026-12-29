@@ -54,6 +54,32 @@ def kulak(g, p, e, kok=None, olcu='M3', L=.6, mat=F, w=.55, h=.4, r=None):
             g.bar(a, Vector(kok), w, h, mat)
 
 
+YUVA_R = {'M3': .20, 'M2.5': .17, 'M2': .14}                  # isi somunu deliginin yaricapi (tools/somun_et.py -> SOMUN ile ayni)
+ET = .16                                                     # somun cevresinde en az et; denetimin esigi 1,2 mm (tools/somun_et.py)
+
+
+def dikme(g, p, e, L, olcu='M3', mat=F, ust=None, koni=.06, kirp=None, seg=12):
+    """Kart dikmesi: ucu p'de (kartin alti), e yonunde L uzar, icinde isi somunu. ust: uctaki yaricap (kartin bakir yasak bolgesi); koni boyunca tam ete genisler.
+    kirp: (dunya yonu, mm uzaklik): o yanda komsu bacak / kart kenari icin duz yuz."""
+    import math
+    p, e = Vector(p), Vector(e).normalized()
+    r, (_r, _rb, _hb, ri, li) = (YUVA_R[olcu] + ET) / math.cos(math.pi / seg), OLCU[olcu]      # cokgenin DUZ yuzunde de tam et kalir
+    u = e.orthogonal().normalized()
+    w = e.cross(u)
+
+    def halka(z, r_):
+        out = []
+        for i in range(seg):
+            d = u * math.cos(2 * math.pi * i / seg) + w * math.sin(2 * math.pi * i / seg)
+            k = d.dot(Vector(kirp[0])) if kirp else 0
+            out.append(p + e * z + d * (min(r_, kirp[1] / 10 / k) if k > .05 else r_))
+        return out
+    if ust:
+        g.loft(halka(0, ust), halka(koni, r), mat, yumusak=True)
+    g.loft(halka(koni - .002 if ust else 0, r), halka(L, r), mat, yumusak=True)
+    g.cyl(p + e * (min(li, L) / 2 + .002), ri, min(li, L), 'brass', d=e, seg=10)
+
+
 def pabuc(g, p, e, kok=None, olcu='M3', t=.25, mat='carrier', w=.55, h=None, r=None, yarik=0.0):
     """Parcadaki pabuc: delikli pul + koke giden kol. yarik: ayar yarigi yonunde uzama (cm)."""
     p, e = Vector(p), Vector(e).normalized()
@@ -140,7 +166,7 @@ PANEL_TABLO = [
     ('tail_C', 'pim', 'carrier_rear', 4.9, 52.1, ('ust', .8), (0, 0, -1), {}),
     ('tail_C', 'pim', 'carrier_rear', -4.9, 52.1, ('ust', .8), (0, 0, -1), {}),
     ('tail_S', 'vida', 'carrier_rear', 6.6, 50.85, _U, (0, 0, -1), {}),
-    ('tail_S', 'vida', 'carrier_rear', 11.6, 51.7, ('ust', .3), (.02, -.42, -.91), dict(havsa=True, neden='kuyruk kosesinin ustunde kapak yok: ikinci vida disaridan, mat siyah havsa basli')),
+    ('tail_S', 'vida', 'carrier_rear', 11.6, 51.95, ('ust', .3), (.02, -.42, -.91), dict(havsa=True, neden='kuyruk kosesinin ustunde kapak yok: ikinci vida disaridan, mat siyah havsa basli')),
     ('tail_S', 'pim', 'carrier_rear', 9.3, 51.8, ('ust', .8), (0, 0, -1), {}),
     ('bumper_R', 'vida', 'carrier_rear', 3.6, 51.9, 4.25, (0, 0, -1), dict(kok=(3.6, 53.3, 4.5))),      # kol yatay: en yakin yuzeye inen kolu tasiyicinin kulagi (ust z 4,25) kesiyor, pul havada kaliyordu
     ('bumper_R', 'vida', 'carrier_rear', -3.6, 51.9, 4.25, (0, 0, -1), dict(kok=(3.6, 53.3, 4.5))),

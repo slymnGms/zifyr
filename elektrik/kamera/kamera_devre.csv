@@ -1,0 +1,35 @@
+ref,deger,uretici_no,kilif,takilan,birim_usd,kaynak
+C10 C11 C12 C13 C14 C15 C16 C17,100n 0402,X7R 100n,C0402,8,0.05,genel; fiyat (T)
+C2 C3,100n 50V,X7R / C0G 100n 50V,C0603,2,0.05,genel; fiyat (T)
+C1,10u 50V,GRM32ER71H106KA12L,1210,1,[?],genel
+C19 C20,15p 0402,C0G 15 pF 50 V,C0402,2,0.03,genel; fiyat (T)
+C8 C18 C26 C27 C28 C29,1u 0402,X5R 1 µF 10 V,C0402,6,0.03,genel; fiyat (T)
+C4 C5 C6 C21 C22 C23 C24,22u 10V,X7R / C0G 22u 10V,C0805,7,0.15,genel; fiyat (T)
+C7,3n3 0402,"X7R 3,3 nF 50 V",C0402,1,0.03,genel; fiyat (T)
+C25,47p 0402,C0G 47 pF 50 V,C0402,1,0.03,genel; fiyat (T)
+C9,4u7 0603,"X5R 4,7 µF 10 V",C0603,1,0.03,genel; fiyat (T)
+D7,BAT54 tek,BAT54-7-F,SOT-23,1,0.04,"Diodes, LCSC C106920; 1 anot, 3 katot"
+D1,SMBJ18A,SMBJ18A,SMB,1,[?],"18 V çalışma, 29,2 V kesme; çift yönlüsü https://www.digikey.ca/en/products/detail/littelfuse-inc/SMBJ18CA/285987"
+D2,SMBJ5.0A,SMBJ5.0A,SMB,1,[?],"5,0 V çalışma, en az 6,4 V’ta iletir, 9,2 V kesme; tek yönlü"
+D3 D4 D5 D6,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,4,0.36,DigiKey 1040559
+J_PI,GH-10 dik,BM10B-GHS-TBT,GH-10 dik,1,0.7,"JST GH 1,25 mm, kilitli, 1 A; fiyat (T), stok bakılmadı. Karşısı GHR-10V-S + SSHL-002T-P0.2"
+J_KAM,GH-15 dik,BM15B-GHS-TBT,GH-15 dik,1,0.95,"JST GH 1,25 mm, kilitli, 1 A; fiyat (T), stok bakılmadı. Karşısı GHR-15V-S + SSHL-002T-P0.2"
+J_ARKA,GH-5 dik,BM05B-GHS-TBT,GH-5 dik,1,0.4,"JST GH 1,25 mm, kilitli, 1 A; DigiKey, stok 47.808. Karşısı GHR-05V-S + SSHL-002T-P0.2 (26–30 AWG)"
+J_GUC,MF 1x2 dik,43650-0215,MF 1x2 dik,1,0.91,"Molex Micro-Fit 3.0, kilitli; karşısı 43645-0200 + 43030. DigiKey, stok 43.726"
+L1,5.6uH,SRP6060FA-5R6M,SRP6060FA,1,1.67,"Bourns; en çok 15,8 mΩ, doyma 10 A, 6,6 × 6,4 × 6,0 mm; DigiKey, stok 2.860"
+LD1,LED yeşil,APTD1608LCGCK,LED0603,1,[?],"Kingbright, LCSC C5342733; 570 nm, 1,9 V, 8 mcd / 2 mA"
+R7 R8 R11 R12 R14 R15 R16 R17,100k 0402,kalın film 100k,R0402,8,0.03,genel; fiyat (T)
+R5 R6 R9 R13,10k 0402,kalın film 10k,R0402,4,0.03,genel; fiyat (T)
+R1,118k 1% 0402,kalın film 118k 1 %,R0402,1,0.03,genel; fiyat (T)
+R4,12k 1% 0402,kalın film 12k 1 %,R0402,1,0.03,genel; fiyat (T)
+R19,15k 1% 0402,kalın film 15k 1 %,R0402,1,0.03,genel; fiyat (T)
+R10,1M 0402,kalın film 1M,R0402,1,0.03,genel; fiyat (T)
+R18,200k 1% 0402,kalın film 200k 1 %,R0402,1,0.03,genel; fiyat (T)
+R2,21k5 1% 0402,kalın film 21k5 1 %,R0402,1,0.03,genel; fiyat (T)
+R3,2k2 0402,kalın film 2k2,R0402,1,0.03,genel; fiyat (T)
+U3,AP2112K-3.3,AP2112K-3.3TRG1,SOT-23-5,1,[?],"Diodes; 1 VIN, 2 GND, 3 EN, 4 NC, 5 VOUT"
+U4 U5 U6,AP2171W,AP2171WG-7,SOT-23-5,3,0.41,"Diodes, DigiKey, stok 45.946; 1 A akım sınırlı anahtar, EN yüksekte açar. Eşi TPS2051CDBVR (28 Aralık’ta stok 0)"
+U2,AP64350,AP64350SP-13,SO-8EP,1,1.79,"Diodes DS41976; 3,8–40 V → 3,5 A, alttan lehimli, JEDEC 45 °C/W; DigiKey, stok 41.463. TI LMR33630 bacak bacağa eş DEĞİLDİR"
+U7,TPS2069D,TPS2069DDBVR,SOT-23-5,1,0.72,"TI; 1,5 A akım sınırlı, EN yüksekte açar, 85 °C’de en çok 106 mΩ. Yalnız ön kamerada (42 cm kablo). DigiKey, stok 2.917; yerine AP2171W aynen oturur ama düşüm 17 mV artar, %3 sınırı aşılır"
+U1,USB2514B,USB2514B-AEZC-TR,QFN-36,1,2.49,"DigiKey, stok 12.167; dört portlu USB 2.0 çoklayıcı. Eşi TUSB2514BRHHR (TI): bacak düzeni aynı, dört değer değişir (kamera-karti-sema.md 3)"
+Y1,24 MHz,"24 MHz, 3,2 × 2,5 mm, CL 12 pF, ± 50 ppm ya da iyisi",XTAL 3225,1,0.4,"dört uçlu; 1 ve 3 kristal, 2 ve 4 toprak; markası siparişte seçilir (T)"

@@ -46,20 +46,18 @@ def main():
     hep = [k for k in uret.hazirla(kod, par) if k['basilir']]
     ks = [k for k in hep if k['bas']]
     kab = [k for k in ks if k['tur'] == 'kablo']
-    # uret.dosyalar ile ayni dizilis: kablo a, kablo b, kart, modul, yalniz kare kod; kesim cizgileri sayfada ayni sirada
-    sira = [(k, 'a') for k in kab] + [(k, 'b') for k in kab] + [(k, '') for t in ('kart', 'modul') for k in ks if k['tur'] == t and k['boy'] == 'tam'] + [(k, '') for k in ks if k['boy'] == 'kucuk']
+    # uret.dosyalar ile ayni dizilis: kart, modul, yalniz kare kod, yalniz kisa kod, kablo a, kablo b; kesim cizgileri sayfada ayni sirada
+    sira = [(k, '') for t in ('kart', 'modul') for k in ks if k['tur'] == t and k['boy'] == 'tam'] + [(k, '') for b in ('kucuk', 'kisa') for k in ks if k['boy'] == b] + [(k, u) for u in 'ab' for k in kab]
     kes = []
     for n in range(1, 1 + len(list(ETIKET.glob('etiketler-*.svg')))):
         s = (ETIKET / f'etiketler-{n}.svg').read_text(encoding='utf-8')
         kes += [(n, *map(float, m)) for m in re.findall(r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="none"', s)]
     assert len(kes) == len(sira), (len(kes), len(sira))
     dugum = lambda k: uret.DUGUM.get(k['ad']) if k['tur'] == 'kart' else None      # noqa: E731
-    # etiketi basilmayan parcalar: yerlestirici her kosuda yeniden bakar, yer acildiysa soyler
-    yersiz = [{'kod': k['kod'], 'tur': k['tur'], 'ad': k['ad'], 'uc': '', 'boy': 'yok', 'dugum': dugum(k), 'w': uret.QR_MM + 25, 'h': uret.YUK} for k in hep if not k['bas']]
     out = []
     for (k, uc), (n, x, y, w, h) in zip(sira, kes):
-        assert abs(w - (k['w2'] if uc == 'b' else k['w'])) < .02, k['kod']
-        out.append({'kod': k['kod'], 'tur': k['tur'], 'ad': k['ad'], 'uc': uc, 'boy': k['boy'], 'dugum': dugum(k), 'url': k['url'] if uc != 'b' else None,
+        assert abs(w - k['w']) < .02, k['kod']
+        out.append({'kod': k['kod'], 'tur': k['tur'], 'ad': k['ad'], 'uc': uc, 'boy': k['boy'], 'dugum': dugum(k), 'url': k['url'], 'ters': bool(k.get('ters')),
                     'sarma': round(uret.sarma(k), 2) if uc else None, 'sayfa': n, 'x': x, 'y': y, 'w': w, 'h': h})
     # web icin tek kucuk doku: 6 piksel/mm (kare kodun bir karesi 2,4 piksel), 4 gri ton
     pk, en, x, y, yuk, yerler = 6, 2048, 0, 0, 0, []
@@ -78,7 +76,7 @@ def main():
         e['web'] = [round(x / en, 5), round(1 - (y + h) / boy, 5), round(w / en, 5), round(h / boy, 5)]
     (V3 / 'doku' / 'hafif').mkdir(exist_ok=True)
     at.quantize(4).save(V3 / 'doku' / 'hafif' / 'etiketler.png', optimize=True)
-    (YER / 'etiketler.json').write_text(json.dumps({'sayfa_mm': [210, 297], 'dpi': DPI, 'kare_mm': uret.QR_MM, 'kucuk_mm': uret.KUCUK_MM, 'etiket': out, 'yersiz': yersiz}, ensure_ascii=False, indent=0) + '\n', encoding='utf-8')
+    (YER / 'etiketler.json').write_text(json.dumps({'sayfa_mm': [210, 297], 'dpi': DPI, 'kare_mm': uret.QR_MM, 'kucuk_mm': uret.KUCUK_MM, 'etiket': out}, ensure_ascii=False, indent=0) + '\n', encoding='utf-8')
     print(len(out), 'etiket', {t: sum(e['tur'] == t for e in out) for t in ('kablo', 'kart', 'modul')}, [(p.name, p.stat().st_size // 1024) for p in sorted(YER.glob('*'))])
     print([e['ad'] for e in out if e['tur'] == 'kart'])
 

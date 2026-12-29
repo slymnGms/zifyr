@@ -38,7 +38,7 @@ KONUK_MESAJ = MISAFIR_MESAJ | {"korna"}                 # misafir kornaya basabi
 PROGRAM_MESAJ = MISAFIR_MESAJ | {"isik"}               # Python kumandası (program.py): yalnız bellekte duran geçici ışık
 HERKES_UC = frozenset({("GET", "/"), ("GET", "/giris"), ("GET", "/api/oturum"), ("POST", "/api/dur"), ("POST", "/api/esles"),
                        ("POST", "/api/davet/kullan"), ("POST", "/api/ortak/kullan"), ("POST", "/api/izle/kullan"), ("POST", "/api/murettebat/kullan"), ("POST", "/api/yaris/giris"), ("POST", "/api/program/esles"), ("POST", "/api/cikis"),
-                       ("GET", "/sinif"), ("POST", "/api/sinif/katil")})
+                       ("GET", "/sinif"), ("POST", "/api/sinif/katil"), ("GET", "/ws/garaj")})      # /ws/garaj: kendi imzası var (garaj_hat.py)
 MISAFIR_UC = frozenset({("GET", "/ws"), ("GET", "/stream.mjpg")})
 YARDIMCI_UC = frozenset({("GET", "/ws/yardim")})
 IZLEYICI_UC = frozenset({("GET", "/ws/izle"), ("GET", "/ws/ikiz")})
@@ -295,6 +295,8 @@ class Yetki:
             return (yontem, yol) in MURETTEBAT_UC
         if o.rol == OGRENCI:
             return (yontem, yol) in OGRENCI_UC
+        if (yontem, yol) == ("POST", "/benzetim/koy") and o.yaris:      # uç yalnız benzetimde vardır (yaris_bag.py)
+            return True
         return o.rol == MISAFIR and (yontem, yol) in MISAFIR_UC and (yol != "/stream.mjpg" or o.kamera)
 
     def mesaj_izinli(self, o, tur):

@@ -41,7 +41,7 @@ def ciz(yer, desen):
             c = sum(q, Vector()) / 8
             kure[o.name] = (c, max((x - c).length for x in q))
     t0 = time.time()
-    for r in sorted((r for r in R if r.get('goz') and re.match(desen, r['kod'])), key=lambda r: (r['duzey'], r['modul'])):
+    for r in sorted((r for r in R if r.get('goz') and re.match(desen, r['kod']) and (not r['uc'] or desen != '.')), key=lambda r: (r['duzey'], r['modul'])):
         for o in list(sc.objects):
             if o not in kalici:
                 bpy.data.objects.remove(o)
@@ -87,7 +87,7 @@ def oku(yer):
     E = os.path.join(KOK, '..', '..', 'etiket')
     kod = json.load(open(os.path.join(E, 'kodlar.json'), encoding='utf-8'))
     url = {e['kod']: e['url'] for e in json.load(open(os.path.join(KOK, 'doku', 'etiket', 'etiketler.json'), encoding='utf-8'))['etiket'] if e['url']}
-    R = [r for r in json.load(open(RAP, encoding='utf-8'))['yer'] if r['uc'] != 'b']
+    R = [r for r in json.load(open(RAP, encoding='utf-8'))['yer'] if r['kod'] in url]                     # yalniz kare kodu olanlar; kisa kodu insan okur
     with tempfile.TemporaryDirectory() as g:
         subprocess.run(['swiftc', '-O', os.path.join(E, 'oku.swift'), '-o', g + '/oku'], check=True)
         res = [os.path.join(yer, r['kod'] + r['uc'] + '.jpg') for r in R]

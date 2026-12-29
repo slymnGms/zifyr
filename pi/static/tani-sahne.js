@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { PARCALAR, PARCA } from './tani-parca.js';
+import { PARCALAR, PARCA, enKotu } from './tani-parca.js';
 
 const RAD = Math.PI / 180, V = (a, k = 0.01) => new THREE.Vector3(...a).multiplyScalar(k), KIRMIZI = 0xff3b2f, ACIK = 0xc9ced6, SOLUK = 0x7d8590, UYARI = 0xff8a80;
 export const BAKIS = { capraz: ['Çapraz', 40, 30], on: ['Ön', 0, 12], yan: ['Yan', 90, 8], arka: ['Arka', 180, 14], ust: ['Üst', 0, 88] };
@@ -32,9 +32,19 @@ function birlestir(L, kok) {
 const cizgiGeo = (n) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); return g; };
 const boru = (N, r, mat) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(N, false, 'centripetal'), 40, r, 8), mat);
 
+/* Etiketler: B yan sütunda satır aralığı · GRUP küçük ekranda park sensörlerinin toplandığı dört yan */
+const B = 46, GRUP = [['on', 'Ön', 'Ön park sensörleri', ['F1', 'F2', 'F3', 'F4']], ['sag', 'Sağ', 'Sağ yan sensörler', ['SFR', 'SRR']], ['arka', 'Arka', 'Arka park sensörleri', ['R4', 'R3', 'R2', 'R1']], ['sol', 'Sol', 'Sol yan sensörler', ['SRL', 'SFL']]].map(([id, kisa, ad, u]) => ({ id: 'grup.' + id, kisa, ad, uye: u.map((x) => 'park.' + x) }));
+/* Etiketin (e: istenen orta x, y; en, boy; uz: önceki uzaklığı) dolu kutulara (D) değmeyen en yakın yeri; önceki yerine yakın olan yeğlenir. Boş yer varsa bulur: en yakın boş nokta hep bir kutunun ya da sınırın kenarındadır */
+function yerBul(e, D, [x0, y0, x1, y1]) {
+  const { en, boy } = e, ix = e.x - en / 2, iy = e.y - boy / 2, kx = (x) => Math.max(x0, Math.min(x1 - en, x)), ky = (y) => Math.max(y0, Math.min(y1 - boy, y)), X = [kx(ix), x0, x1 - en], Y = [ky(iy), y0, y1 - boy]; if (x1 - x0 < en || y1 - y0 < boy) return null;
+  for (const [x, y, w, h] of D) { X.push(x - en - 5, x + w + 5); Y.push(y - boy - 1, y + h + 1); } let iyi = null, puan = Infinity;
+  for (const x of X) if (x >= x0 && x <= x1 - en) for (const y of Y) if (y >= y0 && y <= y1 - boy) { const p = Math.hypot(x - ix, y - iy) + (e.uz ? 0.5 * Math.hypot(x - e.x - e.uz[0], y - e.y - e.uz[1]) : 0); if (p < puan && !D.some((d) => x < d[0] + d[2] + 4 && x + en + 4 > d[0] && y < d[1] + d[3] && y + boy > d[1])) { puan = p; iyi = [x, y]; } }
+  return iyi;
+}
+
 export class Sahne {
-  constructor(yer, { sec, ustunde } = {}) {
-    this.yer = yer; this.sec = sec; this.ustunde = ustunde;
+  constructor(yer, { sec, ustunde, listeye } = {}) {
+    this.yer = yer; this.sec = sec; this.ustunde = ustunde; this.listeye = listeye;
     const r = this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.setPixelRatio(Math.min(2, devicePixelRatio));
     this.tuval = r.domElement; Object.assign(this.tuval, { tabIndex: 0 }); this.tuval.setAttribute('role', 'application'); this.tuval.setAttribute('aria-label', 'Aracın 3B görünümü. Ok tuşlarıyla döndür, artı ve eksiyle yaklaştır');
@@ -44,7 +54,7 @@ export class Sahne {
     this.arac = new THREE.Group(); this.arac.scale.setScalar(0.01); this.ek = new THREE.Group(); this.s.add(this.arac, this.ek); this.G = {}; this.E = new Map(); this.parca = {}; this.katmanlar = new Set(); this.o = {}; this.faz = 0;
     this.ortam(); this.dokun(); new ResizeObserver(() => this.boyut()).observe(yer); document.addEventListener('visibilitychange', () => this.kirlet());
   }
-  boyut() { const w = this.yer.clientWidth, h = this.yer.clientHeight; if (!w || !h) return; this.r.setSize(w, h, false); this.w = w; this.h = h; this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.svg.setAttribute('viewBox', `0 0 ${w} ${h}`); this.kirlet(); }
+  boyut() { const w = this.yer.clientWidth, h = this.yer.clientHeight; if (!w || !h) return; this.r.setSize(w, h, false); this.w = w; this.h = h; this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.svg.setAttribute('viewBox', `0 0 ${w} ${h}`); for (const e of this.E.values()) { e.el.style.minWidth = ''; e.olc = true; e.uz = e.im = null; } if (this.L) this.etiketle(this.L); this.kirlet(); }
   ortam() {
     const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(this.r), kutu = (w, h, d, x, y, z, k) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).multiplyScalar(k) })); q.position.set(x, y, z); s.add(q); };
     s.add(new THREE.Mesh(new THREE.BoxGeometry(20, 8, 20), new THREE.MeshBasicMaterial({ color: 0x191c20, side: THREE.BackSide }))); kutu(1.4, 0.05, 12, 0, 3.7, 0, 9); kutu(0.6, 0.05, 10, -6, 2.4, 0, 6); kutu(0.6, 0.05, 10, 6, 2.4, 0, 4); kutu(10, 0.05, 0.5, 0, 2, -8, 5);
@@ -148,48 +158,76 @@ export class Sahne {
 
   katmanYaz(K) { this.katmanlar = K; this.guncel(this.o, this.ekBilgi || {}); }
   govde(dolu) { this.dolu = dolu; if (this.G.govde) { this.G.govde.material = dolu ? this.govdeD : this.govdeX; this.kirlet(); } }
-  sectir(id) { this.secili = id; this.vurgula(); }
+  sectir(id) { this.secili = id; if (this.L) this.etiketle(this.L); this.vurgula(); }
   uste(id) { if (this.ust !== id) { this.ust = id; this.vurgula(); } }
   vurgula() {
     if (!this.hazir) return; this.vurguG.clear(); for (const [id, m, s] of [[this.ust !== this.secili && this.ust, this.ustM, 10], [this.secili, this.secM, 11]]) for (const q of (id && this.parca[id]) || []) { const y = new THREE.Mesh(q.geometry, m); q.updateWorldMatrix(true, false); y.matrixAutoUpdate = false; y.matrix.copy(this.arac.matrixWorld).invert().multiply(q.matrixWorld); y.renderOrder = s; this.vurguG.add(y); }
     for (const [id, e] of this.E) { e.el.classList.toggle('secili', id === this.secili); e.el.classList.toggle('ust', id === this.ust); } this.guncel(this.o, this.ekBilgi || {});
   }
 
-  /* ---------- Etiketler: park sensörününki koninin üstünde, içerideki parçalarınki iki yanda, kılavuz çizgiyle ---------- */
+  /* ---------- Etiketler: park sensörününki koninin üstünde, içerideki parçalarınki iki yanda, kılavuz çizgiyle.
+     Etiketlerin dokunma alanları hiçbir açıda üst üste gelmez (tests/test_tani_etiket.py). Küçük ekranda on iki park sensörü dört yana toplanır, dokunulan yan açılır; sığmayan etiketin yerine listeye götüren "+N" durur ---------- */
   etiketle(L) {
+    this.L = L; const { alt, ust } = this.sinirlar(), dar = (this.dar = this.w * (alt - ust) < 160000), P = L.filter((x) => x.id.startsWith('park.')), Y = L.filter((x) => !x.id.startsWith('park.')), G = [];
+    for (const g of dar ? GRUP : []) {
+      const U = P.filter((x) => g.uye.includes(x.id)), acik = g.id === this.grup || g.uye.includes(this.secili); if (!U.length) continue; if (acik) { G.push(...U); continue; }
+      const S = U.filter((x) => /^[<\d]/.test(x.deger)).sort((p, q) => parseFloat(p.deger.replace('<', '')) - parseFloat(q.deger.replace('<', '')))[0], var_ = (d) => U.some((x) => x.deger === d);
+      G.push({ id: g.id, kisa: g.kisa, ad: g.ad, deger: [var_('arıza') && 'arıza', S ? S.deger : var_('yok') ? 'yok' : var_('boş') ? 'boş' : null].filter(Boolean).join(' · '), durum: enKotu(U.map((x) => x.durum)), park: true });
+    }
+    /* Yanlara sığan kadarı: önce seçili, sonra sınırın dışındakiler, sonra en son açılan katman. Sayı yalnız ekranın boyuna bağlıdır, araç dönerken değişmez */
+    const cok = 2 * Math.max(1, Math.floor((alt - ust) / B)), puan = (x) => (x.id === this.secili ? -200 : x.durum === 'kritik' ? -100 : x.durum === 'uyari' ? -50 : 0) + (x.oncelik || 0), tasan = Y.length > cok ? new Set([...Y].sort((p, q) => puan(p) - puan(q)).slice(cok - 1).map((x) => x.id)) : new Set();
+    this.tasan = Y.filter((x) => tasan.has(x.id)).map((x) => x.id); this.goster([...(dar ? G : P), ...Y.filter((x) => !tasan.has(x.id)), { id: 'ozet', kisa: 'Listede', ad: 'Listede', deger: '', durum: 'iyi' }]);
+  }
+  goster(L) {
     const var_ = new Set(L.map((x) => x.id)); for (const [id, e] of this.E) if (!var_.has(id)) { e.el.remove(); e.l?.remove(); this.E.delete(id); }
     for (const x of L) {
       let e = this.E.get(x.id);
       if (!e) {
-        const el = document.createElement('button'); el.type = 'button'; el.className = 'etk'; el.style.visibility = 'hidden'; el.append(document.createElement('small'), document.createElement('b')); el.addEventListener('click', () => this.sec?.(x.id)); el.addEventListener('pointerenter', (a) => { if (a.pointerType === 'mouse') this.ustunde?.(x.id); }); el.addEventListener('pointerleave', () => this.ustunde?.(null)); el.addEventListener('focus', () => this.ustunde?.(x.id)); el.addEventListener('blur', () => this.ustunde?.(null));
-        e = { el, park: x.id.startsWith('park.') }; if (!e.park) { e.l = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.l.append(document.createElementNS('http://www.w3.org/2000/svg', 'path'), document.createElementNS('http://www.w3.org/2000/svg', 'circle')); e.l.lastChild.setAttribute('r', 3); e.l.style.visibility = 'hidden'; this.svg.append(e.l); } else el.classList.add('park');
+        const el = document.createElement('button'), grup = x.id.startsWith('grup.'), ozet = x.id === 'ozet', parca = !grup && !ozet; el.type = 'button'; el.className = 'etk'; el.style.visibility = 'hidden'; el.append(document.createElement('small'), document.createElement('b'));
+        el.addEventListener('click', () => (grup ? this.grupAc(x.id, true) : ozet ? this.listeye?.(this.gizli?.[0]) : this.sec?.(x.id))); if (grup) el.setAttribute('aria-expanded', 'false');
+        if (parca) { el.addEventListener('pointerenter', (a) => { if (a.pointerType === 'mouse') this.ustunde?.(x.id); }); el.addEventListener('pointerleave', () => this.ustunde?.(null)); el.addEventListener('focus', () => this.ustunde?.(x.id)); el.addEventListener('blur', () => this.ustunde?.(null)); }
+        e = { el, park: grup || x.id.startsWith('park.'), ozet }; if (e.park) el.classList.add('park'); if (ozet) el.classList.add('sag'); else { e.l = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.l.append(document.createElementNS('http://www.w3.org/2000/svg', 'path'), document.createElementNS('http://www.w3.org/2000/svg', 'circle')); e.l.lastChild.setAttribute('r', e.park ? 2 : 3); e.l.style.visibility = 'hidden'; this.svg.append(e.l); }
         this.E.set(x.id, e); this.etk.append(el);
       }
-      const im = x.kisa + '|' + x.deger + '|' + x.durum; if (e.im !== im) { e.im = im; e.el.firstChild.textContent = x.kisa; e.el.lastChild.textContent = x.deger; e.el.dataset.d = x.durum; if (e.l) e.l.dataset.d = x.durum; e.el.setAttribute('aria-label', `${x.ad}: ${x.deger}${x.durumYazi ? ', ' + x.durumYazi : ''}`); e.en = 0; }
+      const im = x.kisa + '|' + x.deger + '|' + x.durum; if (!e.ozet && e.im !== im) { e.im = im; e.el.firstChild.textContent = x.kisa; e.el.lastChild.textContent = x.deger; e.el.dataset.d = x.durum; if (e.l) e.l.dataset.d = x.durum; e.el.setAttribute('aria-label', `${x.ad}: ${x.deger}${x.durumYazi ? ', ' + x.durumYazi : ''}`); e.olc = true; }
     }
     this.vurguSinif(); this.kirlet();
   }
   vurguSinif() { for (const [id, e] of this.E) { e.el.classList.toggle('secili', id === this.secili); e.l?.classList.toggle('secili', id === this.secili); } }
+  /* Küçük ekranda bir yanın sensörleri: ön, sağ, arka, sol. null: hepsi toplu */
+  grupAc(id, odak) { if (this.grup === id) return; this.grup = id; if (!this.L) return; this.etiketle(this.L); if (odak) this.E.get(GRUP.find((g) => g.id === id)?.uye[0])?.el.focus({ preventScroll: true }); }
+  sinirlar() { return { ust: this.ustPay || 4, alt: (document.getElementById('isaret')?.offsetTop || document.getElementById('arac-dugme')?.offsetTop || this.h - 90) - 4 }; }
   yerlestir() {
-    if (!this.w) return; const v = new THREE.Vector3(), yan = { sol: [], sag: [] }, B = 46, ust = this.ustPay || 8, alt = (document.getElementById('isaret')?.offsetTop || document.getElementById('arac-dugme')?.offsetTop || this.h - 90) - 4, orta = v.set(0, 0.06, 0).project(this.cam).x * 0.5 * this.w + this.w / 2, koy = (e, x, y) => { e.el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; e.el.style.visibility = ''; if (e.l) e.l.style.visibility = ''; };
-    const ek = (p) => { v.copy(p).project(this.cam); return [(v.x * 0.5 + 0.5) * this.w, (0.5 - v.y * 0.5) * this.h]; }, PL = [];
+    if (!this.w) return; const v = new THREE.Vector3(), yan = { sol: [], sag: [] }, { ust, alt } = this.sinirlar(), orta = v.set(0, 0.06, 0).project(this.cam).x * 0.5 * this.w + this.w / 2, ek = (p) => { v.copy(p).project(this.cam); return [(v.x * 0.5 + 0.5) * this.w, (0.5 - v.y * 0.5) * this.h]; }, PL = [], D = [];
+    /* Yeri sıçrayan etiket kaymaz, yeni yerinde belirir: yolda ötekilerin üstünden geçmesin */
+    const koy = (e, x, y) => { const u = [x - e.x, y - e.y]; if (e.uz && Math.hypot(u[0] - e.uz[0], u[1] - e.uz[1]) > 30 && !AZ.matches) for (const n of [e.el, e.l]) n?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }); e.uz = u; e.el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; e.el.style.visibility = ''; D.push([x, y, e.en, e.boy]); }, sakla = (e) => { e.uz = null; e.el.style.visibility = 'hidden'; if (e.l) e.l.style.visibility = 'hidden'; };
+    const hat = (e, d) => { e.l.style.visibility = d ? '' : 'hidden'; if (!d) return; e.l.firstChild.setAttribute('d', d); const [cx, cy] = e.uc || [e.x, e.y]; e.l.lastChild.setAttribute('cx', cx.toFixed(1)); e.l.lastChild.setAttribute('cy', cy.toFixed(1)); };
+    /* Kutu büyür ama küçülmez: rakam değiştikçe yerler oynamasın */
+    for (const e of this.E.values()) if (e.olc && !e.ozet) { e.en = Math.max(44, e.el.offsetWidth); e.boy = Math.max(44, e.el.offsetHeight); e.el.style.minWidth = e.en + 'px'; e.olc = false; }
     for (const [id, e] of this.E) {
-      const p = PARCA[id]; if (!p?.xyz) continue; e.en ||= e.el.offsetWidth; e.boy ||= e.el.offsetHeight || 44;
-      if (e.park) { const [x, y] = ek(p.xyz.clone().add(new THREE.Vector3(p.d.x, 0, p.d.z).normalize().multiplyScalar(0.085))); PL.push({ e, x: Math.max(2 + e.en / 2, Math.min(this.w - 2 - e.en / 2, x)), y }); continue; }
-      const [x, y] = ek(p.xyz); e.x = x; e.y = y; const s = e.yan === 'sol' ? 24 : e.yan === 'sag' ? -24 : 0; e.yan = x < orta + s ? 'sol' : 'sag'; yan[e.yan].push(e);
+      if (e.ozet) continue; const g = GRUP.find((q) => q.id === id), U = g ? g.uye : [id]; if (!PARCA[U[0]]?.xyz) continue;
+      if (e.park) { const o = new THREE.Vector3(), t = new THREE.Vector3(); for (const u of U) { const p = PARCA[u]; t.add(p.xyz); o.add(p.xyz).add(new THREE.Vector3(p.d.x, 0, p.d.z).normalize().multiplyScalar(0.085)); } [e.x, e.y] = ek(o.divideScalar(U.length)); e.uc = ek(t.divideScalar(U.length)); PL.push([id, e]); continue; }
+      [e.x, e.y] = ek(PARCA[id].xyz); const s = e.yan === 'sol' ? 24 : e.yan === 'sag' ? -24 : 0; e.yan = e.x < orta + s ? 'sol' : 'sag'; yan[e.yan].push(e);
     }
-    const SB = [], cok = Math.max(1, Math.floor((alt - ust) / B)); for (const [a, b] of [['sol', 'sag'], ['sag', 'sol']]) { yan[a].sort((p, q) => (a === 'sol' ? q.x - p.x : p.x - q.x)); while (yan[a].length > cok && yan[b].length < cok) yan[b].push(yan[a].shift()); }
+    const cok = Math.max(1, Math.floor((alt - ust) / B)), oz = this.E.get('ozet'), yanCok = { sol: cok, sag: cok - (this.tasan?.length ? 1 : 0) }; for (const [a, b] of [['sol', 'sag'], ['sag', 'sol']]) { yan[a].sort((p, q) => (a === 'sol' ? q.x - p.x : p.x - q.x)); while (yan[a].length > yanCok[a] && yan[b].length < yanCok[b]) yan[b].push(yan[a].shift()); }
     for (const a of ['sol', 'sag']) {
-      const L = yan[a].sort((p, q) => p.y - q.y), n = L.length; let y = ust; const Y = L.map((e, i) => (y = Math.max(y, Math.min(e.y - 22, alt - (n - i) * B)), (y += B), y - B));
-      L.forEach((e, i) => { const x = a === 'sol' ? 12 : this.w - 12 - e.en, u = a === 'sol' ? x + e.en + 6 : x - 6, my = Y[i] + 22, k = a === 'sol' ? 14 : -14; e.el.classList.toggle('sag', a === 'sag'); koy(e, x, Y[i]); SB.push([x + e.en / 2, my, e.en]); e.l.firstChild.setAttribute('d', `M${u.toFixed(1)} ${my.toFixed(1)}h${k}L${e.x.toFixed(1)} ${e.y.toFixed(1)}`); e.l.lastChild.setAttribute('cx', e.x.toFixed(1)); e.l.lastChild.setAttribute('cy', e.y.toFixed(1)); });
+      /* Sıra yukarıdan aşağıya; iki parça neredeyse aynı yükseklikteyken eski sıra korunur */
+      const L = yan[a].sort((p, q) => (p.no ?? 99) - (q.no ?? 99)), n = L.length, dip = alt - (cok - yanCok[a]) * B; for (let i = 1; i < n; i++) for (let j = i; j > 0 && L[j].y < L[j - 1].y - (L[j].no === undefined || L[j - 1].no === undefined ? 0 : 12); j--) [L[j], L[j - 1]] = [L[j - 1], L[j]];
+      let y = ust; L.forEach((e, i) => { e.no = i; const Y = (y = Math.max(y, Math.min(e.y - 22, dip - (n - i) * B))), x = a === 'sol' ? 12 : this.w - 12 - e.en, u = a === 'sol' ? x + e.en + 6 : x - 6; y += B; e.el.classList.toggle('sag', a === 'sag'); koy(e, x, Y); hat(e, `M${u.toFixed(1)} ${(Y + 22).toFixed(1)}h${a === 'sol' ? 14 : -14}L${e.x.toFixed(1)} ${e.y.toFixed(1)}`); });
     }
-    /* Üst üste binen park etiketleri birbirini iter; yandaki etiketlerden de kaçar */
-    for (let n = 0; n < 24; n++) { for (const a of PL) { a.x = Math.max(2 + a.e.en / 2, Math.min(this.w - 2 - a.e.en / 2, a.x)); a.y = Math.max(2 + a.e.boy / 2, Math.min(alt - a.e.boy / 2, a.y)); } for (const a of PL) for (const [bx, by, en] of SB) { const dx = a.x - bx, dy = a.y - by, gx = (a.e.en + en) / 2 + 4 - Math.abs(dx), gy = 42 - Math.abs(dy); if (gx > 0 && gy > 0) { if (gx < gy * 2) a.x += (Math.sign(orta - bx) || 1) * gx; else a.y += (Math.sign(dy) || 1) * gy; } } for (let i = 0; i < PL.length; i++) for (let j = i + 1; j < PL.length; j++) { const a = PL[i], b = PL[j], dx = b.x - a.x, dy = b.y - a.y, gx = (a.e.en + b.e.en) / 2 + 2 - Math.abs(dx), gy = 34 - Math.abs(dy); if (gx > 0 && gy > 0) { if (gx < gy) { const k = (Math.sign(dx) || 1) * gx / 2; a.x -= k; b.x += k; } else { const k = (Math.sign(dy) || 1) * gy / 2; a.y -= k; b.y += k; } } } }
-    for (const { e, x, y } of PL) koy(e, Math.max(2, Math.min(this.w - e.en - 2, x - e.en / 2)), Math.max(2, Math.min(alt - e.boy, y - e.boy / 2)));
+    const gizli = [...(this.tasan || [])], ozetKoy = () => { const n = gizli.length; oz.el.hidden = !n; if (!n) return true; if (oz.im !== n) { oz.im = n; oz.el.firstChild.textContent = 'Listede'; oz.el.lastChild.textContent = '+' + n; oz.el.setAttribute('aria-label', `${n} ölçüm daha listede`); oz.en = Math.max(44, oz.el.offsetWidth); oz.boy = 44; } oz.x = this.w - 12 - oz.en / 2; oz.y = alt - 22; const k = yerBul(oz, D, [12, ust, this.w - 12, alt]); if (k) koy(oz, ...k); return !!k; };
+    if (oz && gizli.length) ozetKoy();
+    /* Yeri kalmayan etiket çıkarsa sıra ondan başlayarak baştan kurulur; yine olmazsa listeye bırakılır */
+    let kondu = [], sira = PL; for (let n = 0; n < 4; n++) { const K = [...D], L = []; let kalan = null; for (const p of sira) { const k = yerBul(p[1], K, [2, ust, this.w - 2, alt]); if (k) { L.push([p, k]); K.push([...k, p[1].en, p[1].boy]); } else kalan ||= p; } if (L.length > kondu.length) kondu = L; if (!kalan) break; sira = [kalan, ...sira.filter((p) => p !== kalan)]; }
+    for (const [id, e] of PL) if (!kondu.some(([p]) => p[1] === e)) { gizli.push(...(GRUP.find((g) => g.id === id)?.uye || [id])); sakla(e); }
+    for (const [[, e], k] of kondu) { koy(e, ...k); const [x, y] = k, [ux, uy] = e.uc, qx = Math.max(x + 4, Math.min(x + e.en - 4, ux)), qy = Math.max(y + 5, Math.min(y + e.boy - 5, uy)), it = Math.hypot(...e.uz.map((q, i) => q + (i ? e.boy : e.en) / 2)); e.hat = it > (e.hat ? 16 : 24);
+      hat(e, e.hat && Math.hypot(qx - ux, qy - uy) > 6 && `M${qx.toFixed(1)} ${qy.toFixed(1)}L${ux.toFixed(1)} ${uy.toFixed(1)}`); }      // yerinden itilen etiket sensörünü çizgiyle gösterir
+    if (oz && gizli.length !== (this.tasan?.length || 0)) while (!ozetKoy() && kondu.length) { const [[id, e]] = kondu.pop(); D.splice(D.findIndex((d) => d[0] === e.x + e.uz[0] && d[1] === e.y + e.uz[1]), 1); sakla(e); gizli.push(...(GRUP.find((g) => g.id === id)?.uye || [id])); }
+    if (oz && !gizli.length) { oz.el.hidden = true; oz.uz = null; } this.gizli = gizli;
   }
 
   /* ---------- Bakış ve dokunma ---------- */
-  bak(ad) { const [, y, e] = BAKIS[ad]; this.kat = ad === 'ust' && this.katmanlar.has('park') ? 1.9 : 1; const f = ((y - this.yon + 540) % 360) - 180; if (AZ.matches) { this.yon += f; this.egim = e; this.kirlet(); return; } this.hedef = [this.yon, this.egim, this.yon + f, e, performance.now()]; this.kirlet(); }
+  bak(ad) { this.grupAc({ on: 'grup.on', yan: 'grup.sol', arka: 'grup.arka' }[ad] || null); const [, y, e] = BAKIS[ad]; this.kat = ad === 'ust' && this.katmanlar.has('park') ? 1.9 : 1; const f = ((y - this.yon + 540) % 360) - 180; if (AZ.matches) { this.yon += f; this.egim = e; this.kirlet(); return; } this.hedef = [this.yon, this.egim, this.yon + f, e, performance.now()]; this.kirlet(); }
   yakinlas(k) { this.kat = Math.max(0.35, Math.min(3.2, this.kat * k)); this.kirlet(); }
   dondur(dx, dy) { this.hedef = null; this.yon -= dx; this.egim = Math.max(-4, Math.min(89, this.egim + dy)); this.kirlet(); this.donduruldu?.(); }
   bul(x, y) { const k = this.tuval.getBoundingClientRect(), r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(((x - k.left) / k.width) * 2 - 1, 1 - ((y - k.top) / k.height) * 2), this.cam); return r.intersectObjects(Object.values(this.parca).flat(), false)[0]?.object.userData.parca || null; }
@@ -201,7 +239,7 @@ export class Sahne {
       const dx = e.clientX - p[0], dy = e.clientY - p[1]; P.set(e.pointerId, [e.clientX, e.clientY]); yol += Math.abs(dx) + Math.abs(dy);
       if (P.size === 1) { if (yol > 6) this.dondur(dx * 0.4, dy * 0.3); } else { const [a, b] = [...P.values()], u = Math.hypot(a[0] - b[0], a[1] - b[1]); if (ara) this.yakinlas(ara / u); ara = u; yol = 99; }
     });
-    const bit = (e) => { const tek = P.size === 1; P.delete(e.pointerId); ara = 0; if (e.type === 'pointerup' && tek && yol <= 6 && this.hazir) this.sec?.(this.bul(e.clientX, e.clientY)); }; t.addEventListener('pointerup', bit); t.addEventListener('pointercancel', bit);
+    const bit = (e) => { const tek = P.size === 1; P.delete(e.pointerId); ara = 0; if (e.type === 'pointerup' && tek && yol <= 6 && this.hazir) { const id = this.bul(e.clientX, e.clientY); if (!id) this.grupAc(null); this.sec?.(id); } }; t.addEventListener('pointerup', bit); t.addEventListener('pointercancel', bit);
     t.addEventListener('wheel', (e) => { e.preventDefault(); this.yakinlas(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
     t.addEventListener('keydown', (e) => { const k = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (k) this.dondur(...k); else if (e.key === '+' || e.key === '=') this.yakinlas(0.88); else if (e.key === '-') this.yakinlas(1.14); else return; e.preventDefault(); });
   }

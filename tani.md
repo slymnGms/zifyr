@@ -6,7 +6,7 @@
 
 - **Araçta ya da benzetimde:** `http://araç-adresi:kapı/tani`. Bakım ekranındaki Kontrol listesinde de “Zifyr Tanı” satırı vardır.
 - **Araçsız, bilgisayarda:** `cd pi && python3 tools/tani_site.py --ac 8400`, sonra `http://localhost:8400`. İçindeki örnek kayıt benzetimde çekildi, ekranda böyle yazar.
-- **iPad:** `tani/uygulama/ios/ZifyrTani.xcodeproj`. Apple hesabında açılmadı, hiçbir yere yüklenmedi.
+- **iPad:** `tani/uygulama/ios/ZifyrTani.xcodeproj`. 0.1 (1) 2026-12-27’de TestFlight’a yüklendi, yalnız iç grupta.
 
 ## Üç görünüm
 
@@ -49,9 +49,9 @@ Derleme: `cd tani/uygulama/ios && xcodegen generate`, sonra Xcode.
 |---|---|
 | `pi/tani.py` | `/tani`, `/ws/tani`, CAN çözümü |
 | `pi/static/tani.js`, `tani-veri.js` | Ekran; canlı akış, kara kutu ve örnek kaydı aynı kareye çevirir |
-| `pi/static/tani-sahne.js` | 3B araç, koniler, akım ve CAN akışı, etiketler |
+| `pi/static/tani-sahne.js` | 3B araç, koniler, akım ve CAN akışı, etiketler (üst üste binmez; telefonda park sensörleri ön, sağ, arka, sol diye toplanır, dokununca açılır) |
 | `pi/tools/tani_site.py` | Araçsız sürüm |
-| `pi/tests/test_tani_urun.py`, `tani/uygulama/test_tani_ios.py`, `simulasyon/tests/test_tani_urun.py` | Testler |
+| `pi/tests/test_tani_etiket.py` (etiket yerleşimi, gerçek Chrome’da), `pi/tests/test_tani_urun.py`, `tani/uygulama/test_tani_ios.py`, `simulasyon/tests/test_tani_urun.py` | Testler |
 
 ## Bekleyenler
 

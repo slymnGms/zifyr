@@ -53,23 +53,17 @@ Kısa devre ve kopuk tel “soğuk” sayılmaz: ikisi de “ölçülmüyor” d
 
 Yazılımın iki ucu da hazır, benzetimde bütün zincir denendi. **Parça alınmadı, hiçbir sıcaklık gerçekten ölçülmedi.**
 
-**Kartta bu iki sensöre ayrılmış uç yok.** ANA KART’ın iki sıcaklık girişi dolu: GPIO 9 kartın kendisi, GPIO 10 (`RT1`) üst katın havası. `RT1` motora ya da ESC’ye uzatılmaz: o girişte 75 °C sürüşü kilitler. Ama **`X6` fan fişinin dört ucu boş** ve gereken hattı taşıyor. Kart çizimi değişmeden bağlanır:
+**İki sensör de [motor bölge kartına](elektrik/motor-karti-sema.md) takılır.** Ölçümü o karttaki ADS1115 yapar (I2C 0x49), GÜÇ KARTI’na tek kablo `K_MOTOR` gider. Eski düzendeki ayrı ölçüm modülü ve `X6` fişinden çekilen teller kalktı.
 
-| Modül (ADS1115) | Nereye |
-|---|---|
-| VDD | `X6`-5 `V3_ANA` (3,3 V). **5 V verme** |
-| GND | `X6`-3 |
-| SDA / SCL | `X6`-6 / `X6`-7 |
-| ADDR | modülün kendi VDD’sine: adres **0x49**. Boş ya da GND’de kalırsa 0x48 olur, pil ölçümüyle çakışır |
-| A0 | motor NTC’si; öbür ucu GND. A0 ile VDD arasına 10 kΩ %1, A0 ile GND arasına 100 nF |
-| A1 | ESC NTC’si, aynı düzen |
+| Kanal | Ne ölçer | Fiş |
+|---|---|---|
+| A0 | motor sıcaklığı | `J_ISIM`, 2 göz |
+| A1 | ESC sıcaklığı | `J_ESCS`, 4. ve 5. göz |
+| A2 | ESC’nin BEC gerilimi: “ESC açık mı” | `J_ESCS`, 2. göz |
 
-- **Parça:** 2 adet halkalı uçlu 10 kΩ NTC (B 3950, en az 125 °C), 1 ADS1115 modülü, 2 × 10 kΩ %1, 2 × 100 nF, 4 Nano-Fit uç.
-- **Yer:** modül üst katta, `X6`’nın yanında. Uzun olan NTC telidir, I2C kısa kalır: şasideki bir tel kısa devre olursa yalnız o sensör düşer. Kat kalkınca ayrılsın diye iki NTC teline ara fiş konur. Modül katın sol şeridinde, iki M2 × 10 mm dikmede; iki NTC fişi modülün arka kenarında (motor 2’li, ESC 3’lü, yer değiştiremez). Yer ve tel yolu 3D modelde: `X6` telleri 8, ESC 15, motor 20 cm.
+- **Parça:** 2 adet halkalı uçlu 10 kΩ NTC (B 3950, en az 125 °C) ve motor bölge kartı.
 - **Uçlar:** biri motorun arka kapak vidasına, biri ESC’nin üstüne; modelde ESC gövdesindeki düz yerdedir, gerçek ESC gelince vidası seçilir. Teller faz kablolarından uzak geçer, çifti burulur.
-- **Modüldeki SDA ve SCL çekme dirençleri (çoğunda 10 kΩ) sökülür:** hattın toplamı 1,5 kΩ’un altına inmesin (`elektrik/kartlar.md`).
-- Giriş nem sensörü (SHT40) ileride istenirse aynı dört ucu paylaşır, adresi başka (0x44).
-- **Daha temizi:** GÜÇ KARTI henüz basılmadı; ikinci ADS1115 o karta çizilirse modül ve `X6` telleri gerekmez. Yazılım aynı kalır. Çizim bu turda değiştirilmedi.
+- **Kart okunmuyorsa** iki sıcaklık da “ölçülmüyor” olur, güç iner. ESC’nin düğmesine de basılmaz: açık olan ESC yanlışlıkla kapanabilirdi.
 
 ### Masada ilk deneme
 
@@ -139,21 +133,39 @@ python3 pi/tools/paket.py --anahtar ~/zifyr-imza.pem --cikti zifyr-0.5.0.zfr --n
 
 ### ESP32 kartları
 
-Bu turda telefondan güncellenmezler. `surum.json` → `kart_en_az` değerinden (0.4.0) eski kart yazılımı var olan uyumsuzluk kilidine (U-035) girer ve sürüş açılmaz.
+Bu turda telefondan güncellenmezler. `surum.json` → `kart_en_az` değerinden (0.6.0) eski kart yazılımı var olan uyumsuzluk kilidine (U-035) girer ve sürüş açılmaz.
 
 Plan: (1) ana kart, USB üstünden ESP32’nin iki OTA bölmesine yazar; (2) ön ve arka kart, ana kart üzerinden CAN ile; (3) imzayı Pi, özeti kart doğrular; (4) her kart kendi sınavını geçmezse önceki bölmeye döner; (5) kartlar tek tek güncellenir, bu sırada DRIVE_EN kapalı kalır.
 
 ## 5. Direksiyon
 
-**Teker sıkışması algılanamaz.** Servonun akımı da konumu da ölçülmüyor: servo fişi üç telli (artı, eksi, darbe), pil akımı ölçümünde ise motor baskın. Tanılama bunu “Algılanmaz” diye yazar.
+**Servo susarsa ya da sıkışırsa araç durur.** Yalnız benzetimde denendi. Ölçen parça GÜÇ KARTI’ndadır (servonun artı hattında 10 mΩ şönt ve INA226, 0x40) ve kart üretilmedi. Ölçüm masada doğrulanıp `koruma.servo_akimi.takili` açılana kadar koruma çalışmaz; Tanılama “Direksiyon akımı ölçülmüyor” der.
+
+| Arıza | Nasıl anlaşılır (bütün eşikler **tahmin**) | Kod |
+|---|---|---|
+| Yanıt vermiyor: fiş çıkık, 6 V hattı kopuk, servo ölü | Darbe 0,1 saniyede 120 µs değişir ama 0,3 saniyede 40 mA bir kez bile görülmez. İki kez olursa ya da adım 240 µs’yi geçerse | `C-010` |
+| Sıkıştı | **Sürerken** akım 1 saniye boyunca 1,7 A’in üstünde | `C-011` |
+
+- **Ne olur:** ana kart gazı o anda nötre alır, Pi STOP’un aynısını yapar: kilitler, ileri gidiyorsa frenler. Arızada karttan yalnız fren geçer. Pi susmuşsa da gaz nötrdedir.
+- **Kendiliğinden kalkmaz.** Araç dururken kilidi açınca ya da kodları silince kalkar. Neden sürüyorsa ilk direksiyon hareketinde yeniden durur. Kart da Pi de ayrı ayrı hatırlar.
+- **Neden “akım sıfır” ölçütü değil:** duran sağlam servo 4–5 mA çeker ([DS3225 kılavuzu](https://manuals.plus/ae/1005005073143851)). Yonganın sıfır hatası 10 µV, yani bu şöntte 1 mA; sıcaklıkla ± 2 mA’i bulabilir ([INA226 belgesi](https://www.ti.com/lit/ds/symlink/ina226.pdf)). 3 mA eşiği düz giden sağlam aracı durdurabilirdi. Dönen servo ise yüzlerce mA çeker, bu yüzden soru komut değişince sorulur.
+- **Neden 1,7 A:** kilitli akım hesapla ≈ 2,0–2,35 A. 2,35 A üst uçtur, eşik orada olsa hiç dolmazdı.
+- **Boşluklar:** direksiyon hiç oynamazken ya da çok yavaş dönerken çıkan fiş, ilk belirgin harekete kadar anlaşılmaz. Dururken sıkışmaya bakılmaz, çünkü duran tekeri çevirmek zaten zordur. Rot kopması gibi mekanik kopma akımdan görülmez.
 
 Ölçüm istemeyen koruma: araç **dururken** direksiyon aynı açıda 3 saniyeden (T) uzun tutulursa servo yarım saniyede ortaya bırakılır. Gaza ya da direksiyona dokununca istenen açı o anda geri gelir. Araç giderken hiç karışmaz, bu yüzden kaçınma manevrası kesilmez. Bedeli: giderken takılan tekeri korumaz. Ortaya dönerken de takılan teker servoyu zorlayabilir.
 
 Elektrik tarafı zaten sınırlı: servo hattı 5,42 V, kilitli akım en çok ≈ 2,35 A, fiş sınırı 2,4 A (`elektrik/guc-karti-sema.md`). Sigorta servoyu değil teli korur.
 
-**Sensör önerisi** (karar senin, elektrik dosyaları değişmedi): servonun artı hattına 20 mΩ şönt ve INA180A1 (20 kat). 2,35 A ≈ 0,94 V verir. Çıkış § 3’te önerilen ikinci ADS1115’in boş A2 kanalına gider. Kural (T): akım 0,3 saniye 1,5 A üstündeyse açı, akım düşene kadar geri çekilir.
+Akım geçmişi de aynı ölçümden tutulur: [`saglik-gecmisi.md`](saglik-gecmisi.md) § 3.
 
-Kartın yazılımı bu kanalı okumaya hazırdır (`koruma.servo_akimi`, kapalı). Takılınca akım geçmişi tutulur: [`saglik-gecmisi.md`](saglik-gecmisi.md) § 3. Yukarıdaki geri çekme kuralı yazılmadı.
+### Sürüş kapalıyken motor akım çekerse
+
+ESC’nin sinyali kesildiği hâlde motoru sürmesi, sinyali kesen hiçbir önlemle durmaz. Son çare ana kartın gücü kesmesidir (`PWR_KILL_N`, `P-054`). `koruma.kacak.acik` ile açılır, **kapalı gelir** ve GÜÇ KARTI ister.
+
+- **Koşul:** sürüş çıkışı en az 1 saniyedir kapalı, şarj fişi yok ve pilden çekilen akım 0,5 saniye ≥ 25 A; ya da 1 saniye ≥ 20 A ve bu sürede teker en az dörtte bir hızlanmış (hepsi tahmin).
+- **Teker dönmesi tek başına kesmez:** araç yokuşta ya da itiliyor olabilir. Akım ölçülemiyorsa, eksiyse ya da ölçü sınırındaysa da karar verilmez.
+- **Neden 20 A:** elektroniğin hesaplanan en kötü çekişi bütün opsiyonlarla 18,8 A’dir. Bedeli: motorun ≈ 10 A’den az çektiği kaçak görülmez; o durumda pili sen ayırırsın.
+- **Kesmek neyi bozar:** direksiyon o anda zaten sinyalsizdir, fren de yoktur. Pi düzgün kapanmadan ölür (§ 12).
 
 ## 6. Soğuk pil
 
@@ -204,6 +216,9 @@ Yalnız benzetimde denendi. Kural gazı hiçbir zaman artırmaz.
 - Susan sensör: teker sensörünün fişi sürerken çekilir; araç boş alanda, önünde yumuşak engelle denenir.
 
 - Direksiyon: ortaya bırakılan servonun akımı gerçekten düşüyor mu, 3 saniye rahatsız ediyor mu.
+- Servo akımı: önce dururken ve dönerken akımı yaz, sonra kolu elle tutup kilitli akımı ölç, `koruma.servo_akimi` eşiklerini bunlara göre düzelt. Sonra tekerler havadayken fişi çek ve direksiyonu çevir; tekeri kısa süre tutarak sıkışmayı dene.
+- Motor kaçağı: bütün ışıklar ve fanlar açıkken, sürüş kapalı, pilden çekilen en yüksek akımı yaz. 20 A’e yaklaşıyorsa `koruma.kacak` açılmaz.
+- Kapanış: teker elle döndürülürken `sudo poweroff`; kart gücü kesmemeli, teker durunca kesmeli.
 - Soğuk pil: `guc-karti-sema.md` bölüm 7, adım 5b ile birlikte. 5 °C’lik pille en düşük gerilimi yaz, güç paylarını ona göre düzelt.
 - Saklama ve şarj haberi: gerçek iPhone ve Android’de takvim kaydı, ses ve bildirim.
 
@@ -216,10 +231,20 @@ Yalnız benzetimde denendi. Kural gazı hiçbir zaman artırmaz.
 
 ## 11. Dosyalar ve sınama
 
-`pi/koruma.py` kurallar · `pi/duyu_kaybi.py` sürerken susan sensör · `pi/koruma_pil.py` direksiyon, soğuk pil, saklama · `pi/koruma_web.py` web uçları ve sağlık sınaması · `pi/baslat.py` başlatıcı · `pi/guncelleme.py` paket ve kurulum · `pi/tools/paket.py` paketleme · `pi/static/surus-koruma.js`, `pi/static/surus-haber.js`, `pi/static/bildirim-sw.js`, `pi/static/guncelleme.*` ekranlar.
+`pi/koruma.py` kurallar · `pi/bolge/src/direksiyon.h`, `kacak.h` kartın kararları · `pi/disk.py` dosya yazma · `pi/duyu_kaybi.py` sürerken susan sensör · `pi/koruma_pil.py` direksiyon, soğuk pil, saklama · `pi/koruma_web.py` web uçları ve sağlık sınaması · `pi/baslat.py` başlatıcı · `pi/guncelleme.py` paket ve kurulum · `pi/tools/paket.py` paketleme · `pi/static/surus-koruma.js`, `pi/static/surus-haber.js`, `pi/static/bildirim-sw.js`, `pi/static/guncelleme.*` ekranlar.
 
 ```bash
-cd pi && python3 -m unittest tests.test_koruma tests.test_koruma_pil tests.test_koruma_web tests.test_guncelleme tests.test_duyu_kaybi
+cd pi && python3 -m unittest tests.test_koruma tests.test_koruma_pil tests.test_koruma_web tests.test_guncelleme tests.test_duyu_kaybi tests.test_kopru tests.test_disk
 ```
 
 Rol sistemi (`misafir.py`) takılı değilken sahibin kim olduğu bilinemez. Bu yüzden güncelleme gerçek araçta **kapalıdır**, yalnız `--sim` ile aynı bilgisayardan açılır.
+
+## 12. Güç aniden kesilirse
+
+Acil durdurma pili ayırmaktır, yani Pi her an düzgün kapanmadan ölebilir.
+
+- **Ayarlar, eşleşmeler ve seçimler:** önce geçici dosyaya yazılır, diske indiği beklenir, sonra yerine konur (`pi/disk.py`, `pi/kalici.py`). Kesinti hangi anda gelirse gelsin eskisi ya da yenisi durur. Son saniyedeki seçim kaybolabilir.
+- **Uzun kayıtlar:** kara kutu, tur ve video, kesildiği yere kadar kalır.
+- **Kapatılamayan risk:** SD kartın kendisi. Yazma sürerken elektriği kesilen ucuz kart başka blokları da bozabilir. Bu yüzden her zaman önce **Kapat**, ışık sönünce pil. Çalışan kartın bir yedeğini bilgisayarda tut.
+
+**Kök dosya sistemi neden salt okunur yapılmıyor?** Raspberry Pi OS’in kendi seçeneği (`raspi-config`, Overlay File System) yazılan her şeyi bellekte tutar ve kapanınca atar. Zifyr’in ayarları, eşleşmeleri, ölçülen fren ve hız değerleri ve ikinci sürüm yuvası aynı bölümdedir: hepsi sessizce eskiye dönerdi. Ayrı bir veri bölümü gerekir; çalışan karttaki bölümleri değiştirmek kurulumu bozabilir, bu yüzden `install.sh` bunu yapmaz. Yeni bir karta ilk kurulumda, ayrı bölümle, masada denenerek yapılmalıdır.

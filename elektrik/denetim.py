@@ -210,6 +210,34 @@ class Denetim:
                     elif p["i_max"] + sum(y["i_max"] for y in self.n["yukler"] if y.get("fis") == ay["fis"] and y["ag"] == p["hat"]) > q["i_max"] + 1e-9:
                         self.h("E02", ay["fis"], f"pim {no} {q['hat']}: {f['ad']} ile birlikte bildirilen {q['i_max']} A yetmiyor")
 
+    def ortak_fis(self):
+        """ortak: birkaç kablo tek kabukta. Gözler çakışmaz, kabuk tam dolar; kart ve aile aynıdır. self.ortak: {(kart, soket): {göz: (kablo, pim)}}"""
+        self.ortak, tanim = {}, {}
+        for f in self.n["fisler"]:
+            for uc in "ab":
+                o = f[uc].get("ortak")
+                if not o:
+                    continue
+                k, t = (f[uc]["kart"], o["soket"]), (f["aile"], o["pim"], f["takma"])
+                if tanim.setdefault(k, (f["ad"], t))[1] != t:
+                    self.h("E01", f["ad"], f"{k[0]} {k[1]}: aile, pim sayısı ya da takma {tanim[k][0]} ile aynı değil")
+                if len(o["goz"]) != len(f[uc]["pimler"]):
+                    self.h("E01", f["ad"], f"{len(f[uc]['pimler'])} tel, {len(o['goz'])} göz")
+                g = self.ortak.setdefault(k, {})
+                for p, no in zip(f[uc]["pimler"], o["goz"]):
+                    if no in g:
+                        self.h("E01", f["ad"], f"{k[1]}-{no} hem {g[no][0]} hem {f['ad']} telinde")
+                    g[no] = (f["ad"], p)
+        for (kart, soket), g in self.ortak.items():
+            ad, (_, pim, _) = tanim[kart, soket]
+            if set(g) != set(range(1, pim + 1)):
+                self.h("E01", ad, f"{kart} {soket}: {pim} gözün tamı dolmuyor ya da olmayan göz var")
+
+    def kabuk(self):
+        """Fiş kabuğu çifti sayısı: ortak fişteki kablolar o uçta tek kabuktur. Dönüş: (kablo, kart ucundaki kabuk)."""
+        kol = sum(1 for f in self.n["fisler"] if f["a"].get("ayrilir") and f["aile"] != "lehim")
+        return len(self.n["fisler"]), len(self.n["fisler"]) - kol - sum(len({q[0] for q in g.values()}) - 1 for g in self.ortak.values())
+
     def akim_kesit(self):
         for f in self.n["fisler"]:
             aile = self.n["aileler"][f["aile"]]
@@ -332,8 +360,15 @@ class Denetim:
     def karisma(self):
         """Aynı kartta aynı aile + pim sayısı + diziliş + anahtar: ya aynı pin düzeni ya hata."""
         g, self.ozdes = defaultdict(list), set()
+        for (kart, soket), q in self.ortak.items():                           # ortak fiş karta tek fiş olarak takılır
+            f = self.fis[next(iter(q.values()))[0]]
+            if f["takma"] != "dis":
+                p = [q[i][1] for i in sorted(q)]
+                g[(kart, f["aile"], f"1x{len(p)}", "")].append(({**f, "ad": soket, "a": {**f["a"], "kart": kart, "pimler": p}}, "a"))
         for f in self.n["fisler"]:
             for uc in "ab":
+                if f[uc].get("ortak") or f[uc].get("ayrilir"):                # kolun kart ucunda fişi yok: karıştırılamaz
+                    continue
                 if f[uc]["kart"] in self.n["kartlar"] and f["takma"] != "dis":
                     g[(f[uc]["kart"], f["aile"], f["dizilis"], f.get("anahtar", ""))].append((f, uc))
         for (kart, aile, diz, _), l in g.items():
@@ -505,7 +540,7 @@ class Denetim:
             for no, l in ters.items():
                 if len(l) > 1:
                     self.h("E09", f"{ad} {no}", "çakışma: " + ", ".join(l))
-                if no in yasak:
+                if no in yasak and (ad, no, l) != ("ESP32 GPIO", 3, ["ESTOP"]):      # GPIO 3: JTAG kaynağını seçen açılış ucu, eFuse yazılmadıkça okunmaz; yalnız düğmenin durumunu ekrana taşır, kesme donanımdadır (fiziki-ekler.md § 1)
                     self.h("E09", f"{ad} {no}", f"{l[0]}: ayrılmış pin")
         if self.pinler_h:
             govde = re.search(r"defined\(ZONE_M\)(.*?)#elif", self.pinler_h, re.S)[1]
@@ -602,7 +637,7 @@ class Denetim:
 
     def calistir(self):
         self.pil_dengesi()
-        for k in (self.es_uclar, self.ayrilan_ve_telsiz, self.akim_kesit, self.gerilim_dusumu, self.karisma, self.pil_sigorta, self.sigorta,
+        for k in (self.es_uclar, self.ayrilan_ve_telsiz, self.ortak_fis, self.akim_kesit, self.gerilim_dusumu, self.karisma, self.pil_sigorta, self.sigorta,
                   self.can, self.toprak, self.pinler, self.denge, self.ozet_saha):
             k()
         return self
@@ -650,6 +685,14 @@ def tablo(d):
         for f in y["fisler"]:
             ps = " · ".join(f"{p['no']} `{p['hat']}`" + (f" ({p['i_max']:g} A)" if p["i_max"] >= .05 else "") for p in f["a"]["pimler"] if p["hat"] != "BOS")
             o.append(f"| **{f['ad']}** | {f['a']['kart']} → {f['b']['kart']} | {f['aile']} {f['dizilis']} {f['anahtar']} | {f['kablo']['boy_cm'] if f['kablo'] else '–'}{' (T)' if f['kablo'] else ''} | {ps} |")
+    if d.ortak:
+        o.append("\n### Ortak fişler\n")
+        o.append("Birkaç kablo kart ucunda tek fişi paylaşır; öbür uçları ayrıdır. Göz: fişin 1. gözünden başlayarak.\n")
+        o.append("| Kart, soket | Göz sayısı | Kablo | Gözler ve hatlar |")
+        o.append("|---|---|---|---|")
+        for (kart, soket), g in d.ortak.items():
+            for ad in dict.fromkeys(g[i][0] for i in sorted(g)):
+                o.append(f"| {kart} `{soket}` | {len(g)} | **{ad}** | " + " · ".join(f"{i} `{g[i][1]['hat']}`" for i in sorted(g) if g[i][0] == ad) + " |")
     o.append("\n### Etiketler (özdeş fişler)\n")
     o.append("Aynı kartta birbirine takılabilen fişler. Metin kablonun **iki ucuna** ve kart başlığının yanına aynen yazılır; yanlış takılırsa bir şey yanmaz, kanal karışır.\n")
     o.append("| Kart | Etiket metni | Gider |")
@@ -698,7 +741,7 @@ def main(arg):
         tablo_yaz(denetle(boylar=boy, ac="hepsi"))
         BOYLAR.write_text(json.dumps(boy, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print("fisler.md tabloları yenilendi")
-    print(f"{len(d.n['fisler'])} fiş, {sum(f['pim'] for f in d.n['fisler'])} pim, {len(d.n['elemanlar'])} güç elemanı; "
+    print(f"{len(d.n['fisler'])} kablo ve geçme, {d.kabuk()[1]} fiş çifti, {sum(f['pim'] for f in d.n['fisler'])} pim, {len(d.n['elemanlar'])} güç elemanı; "
           + (f"{len(boy)} kablonun boyu modelden" if boy else "kablo boyları tahminî (anchors.json → baglanti yok)"))
     print(f"Elektronik hattı (9,9 V): en kötü {d.pil['ev']:.1f} A, olağan {d.pil['ev_tip']:.1f} A · X0 VBAT {d.talep('VBAT') - d.talep('V6S_IN'):.1f} A")
     print(f"Pil: duran araç en kötü {d.pil['duran']:.1f} A, sürerken {d.pil['suren']:.1f} A, kuramsal toplam {d.pil['kuramsal']:.1f} A")

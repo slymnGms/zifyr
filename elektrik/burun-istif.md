@@ -62,7 +62,7 @@ Kart yeri mm: u sağdan sola 0–70, v önden arkaya 0–45. “Kaput” burun k
 |---|---|---|---|---|---|
 | `X1` ana kablo | 39,5; 38 | 70; 24,5 | alt, sola | panelin altında, ulaşılmaz | ulaşılır |
 | `F_L1` ön ışık | 16; 38 | 0; 23,4 | alt, sağa | panelin altında, ulaşılmaz | ulaşılır |
-| `F_P1` ön sol dış | 58,5; 6,5 | 70; 10,9 | alt, sola | ulaşılır, fişler arasında dar | ulaşılır |
+| `F_P1` ön sol dış (28 Aralık’ta `F_P1` + `F_P2` = `F_PL`, `F_P3` + `F_P4` = `F_PR`) | 58,5; 6,5 | 70; 10,9 | alt, sola | ulaşılır, fişler arasında dar | ulaşılır |
 | `F_P2` ön sol iç | 47,7; 6,5 | 50,5; 0 | alt, öne | ulaşılır, dar | ulaşılır |
 | `F_E5` IR tabancası | 35; 6,5 | 35; 0 | alt, öne | ulaşılır, dar | ulaşılır |
 | `F_P3` ön sağ iç | 22,3; 6,5 | 19,5; 0 | alt, öne | ulaşılır, dar | ulaşılır |
@@ -105,7 +105,7 @@ Paneli sökmek: burun kaputunu aç, üç vidayı çöz, düz yukarı çek. ZONE_
 - Ön taşıyıcının üst köprüsü kalktı (kameranın çıkış yolu ile öndeki fişlerin arasına sığmadı). İki yanağı kamera braketi ve ZONE_F’nin vidaları bağlar; sağlamlık hesabı yapılmadı [?].
 - Panel iki kart arasındaki havayı kapatır. Düşürücü panelin altında; sıcaklık ölçülmedi [?].
 - Titreşimde pim teması ölçülmedi [?].
-- BURUN çizildi ([modul-kartlari-sema.md](modul-kartlari-sema.md#burun)); üretilmedi, uzman gözü bekliyor. Arka sol dikme deliği kenara 1,5 mm düştüğü için kartın o köşesine 2,5 mm’lik kulak eklendi; model henüz 22 mm’lik.
+- BURUN çizildi ([modul-kartlari-sema.md](modul-kartlari-sema.md#burun)); üretilmedi, uzman gözü bekliyor. Arka sol dikme deliği kenara 1,5 mm düştüğü için kartın o köşesine 2,5 mm’lik kulak eklendi; 3D model de kulaklıdır.
 
 ## Kaynaklar
 

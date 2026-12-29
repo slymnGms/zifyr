@@ -236,6 +236,10 @@ class Ortak:
         self.sira = None
         return 0
 
+    @property
+    def cekim_t(self):
+        return getattr(getattr(self.sira, "kamera", None), "cekim_t", None)
+
     def wait(self, timeout=1.0):
         if self.verildi is not None and self.tanici and self.tanici.ms:      # son karenin süresi payını doldurana kadar bekle; kare beklemeden SONRA alınır, bayat olmaz
             dinlen = self.tanici.ms / 1000 / self.ayar["pay"] - (self.saat() - self.verildi)

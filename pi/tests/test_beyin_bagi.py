@@ -293,7 +293,7 @@ class Hat(unittest.TestCase):
         self.kart_ac()
         b = self.pi_ac()
         self.assertTrue(b.wait_ready(4))
-        self.assertEqual((b.name, b.fault, b.status[1]["fw"]), (self.K.ad, None, "0.4.0"))
+        self.assertEqual((b.name, b.fault, b.status[1]["fw"]), (self.K.ad, None, "0.6.0"))
         self.sur()
         self.assertTrue(self.bekle(lambda: b.status[1]["drive"] == 2))
         self.gaz = 1600

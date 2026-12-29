@@ -206,6 +206,7 @@ try:
     sp = importlib.util.spec_from_file_location('kitler', os.path.join(KOK, 'notlar', 'modlar', 'kitler.py'))
     kt = importlib.util.module_from_spec(sp)
     sp.loader.exec_module(kt)
+    LASTIK = {}
     for kit in fo.KIT_KOD:
         if not any('body_bumper_R'.startswith(a) for a in kt.SOK[kit]):
             hata.append('%s kiti orta arka tamponu sokmuyor: miknatis tasiyacak panel yok' % kit)
@@ -214,6 +215,23 @@ try:
         for ad_, _m, v, f in par:
             V_ = [Vector((float(p[1]), -float(p[0]), float(p[2]))) for p in v]                 # kit ekseni: x on, y sol -> model: x sol, y arka
             agac[ad_] = (V_, [tuple(int(i) for i in t) for t in f], BVHTree.FromPolygons(V_, [tuple(int(i) for i in t) for t in f]))
+        # komsu panelle dikis: kit parcasi komsusunun yuzeyinden kalkik durmaz, arada bosluk kalmaz
+        if kit == 'gizlilik':
+            kalkik = []
+            for p in agac['kenar_on_L'][0][::4]:                                                # ic cizgi, burun panelinin ustunde
+                h_ = ARAC['body_nose_L'][2].ray_cast(Vector((p.x, p.y, 40)), Vector((0, 0, -1)))[0]
+                kalkik.append(p.z - h_.z if h_ else 9.9)
+            print('KIT DIKIS: gizlilik on camurluk kenari yuzeyden en cok %.1f mm kalkik' % (max(kalkik) * 10))
+            if max(kalkik) > .1:
+                hata.append('gizlilik: on camurluk kenari kaputun ustune %.1f mm tasiyor' % (max(kalkik) * 10))
+        if kit == 'hiz':
+            V_ = agac['arka_yan_L'][0]
+            uc = max(ARAC['body_side_L'][2].find_nearest(p, 3.0)[3] or 9.9 for p in V_[:9])     # ilk kesit yan panelin arka ucunda
+            ust_ = max(min(ARAC[n][2].find_nearest(p, 3.0)[3] or 9.9 for n in ('body_deck', 'body_airbrake')) for p in V_[::18] if p.y < 22.2)
+            print('KIT DIKIS: hiz arka panel yan panele en cok %.1f mm, orta kapaga en cok %.1f mm' % (uc * 10, ust_ * 10))
+            if max(uc, ust_) > .15:
+                hata.append('hiz: arka panel dikisinde %.1f mm aralik' % (max(uc, ust_) * 10))
+        LASTIK.update({kit + ' ' + n: q for n, q in agac.items() if n.startswith(('kenar_', 'arka_yan'))})
         var = sorted(n[-1] for n in agac if '_gobek_' in n)
         if var != sorted(fo.KIT_KOD[kit]):
             hata.append('%s kitinde miknatis gobekleri %s, kod %s ister' % (kit, var, fo.KIT_KOD[kit]))
@@ -251,6 +269,21 @@ try:
             print('KIT TASLAK: %-8s gobek %s <-> aractaki en yakin parca %s, %.1f mm' % (kit, u, en_ad, yk[en_ad] * 10))
             if dg or yk[en_ad] < .08:
                 hata.append('%s: gobek %s araca degiyor ya da 0,8 mm\'den yakin: %s' % (kit, u, dg or en_ad))
+    # kit camurluklari lastige, tam kirma ve tam sikismada (teker_pay.py ile ayni zarf ve sinir)
+    sys.path.insert(0, BURASI)
+    import teker_pay
+    for n, (V_, F_, _b) in LASTIK.items():
+        me = bpy.data.meshes.new(n)
+        me.from_pydata([tuple(p) for p in V_], [], F_)
+        LASTIK[n] = bpy.data.objects.new(n, me)
+        bpy.context.scene.collection.objects.link(LASTIK[n])
+    bpy.context.view_layer.update()
+    pay_ = teker_pay.tara(LASTIK, [(d_, s_) for d_ in (-1.0, 0.0, 1.0) for s_ in (0.0, 1.0)])
+    (_c, n), q = min(pay_.items(), key=lambda t: t[1][0])
+    print('KIT LASTIK: en dar pay %.1f mm, %s' % (q[0], n))
+    for (_c, n), q in pay_.items():
+        if q[0] < teker_pay.PAY_MM:
+            hata.append('%s lastige %.1f mm' % (n, q[0]))
 except Exception as e_:
     hata.append('kit taslagi okunamadi (%r)' % e_)
 

@@ -1,0 +1,18 @@
+{
+  "_not": "MN-78, 1:12 arazi aracı, yalnız Göz: Pi görüntü alır, kaydeder ve işaret tanır; araç kendi kumandasıyla sürülür, kablosuna dokunulmaz (../../goz-denemesi.md). Araç daha alınmadı.",
+  "kimlik": {"ad": "MN-78", "sinif": "B", "olcek": "1:12"},
+  "_sinif": "ÖLÇÜLECEK: direksiyon servosunun üç telli ve ayrı olduğu görülene kadar B sayılır; öyleyse Sürüş adımında A olur.",
+  "donanim": {"kartlar": [], "kamera": {"on": true, "arka": false}, "teker_hizi": false, "imu": false, "gps": false,
+              "pil_olcumu": false, "sarj": false, "isik": []},
+  "_drive": "yok: motora hiç komut gitmez. Bu satır araca ESP32 kartı takılıp sınanmadan değişmez.",
+  "drive": "yok",
+  "_geometry": "HEPSİ ÖLÇÜLECEK (m). Satıcıdan: iki aks arası ≈ 0,215, boy ≈ 0,36, en ≈ 0,16, hız ≈ 8 km/sa = 2,2 m/sn. Tahmin: arka akstan buruna 0,285 ve kuyruğa 0,075 (toplamı satıcının boyu), direksiyon 25 derece. half_width_m = yarı en + 0,05 pay. Göz adımında yalnız ekrandaki yol çizgilerini etkiler.",
+  "geometry": {"wheelbase_m": 0.215, "front_m": 0.285, "rear_m": 0.075, "half_width_m": 0.13, "body_half_m": 0.08, "max_steer_deg": 25, "v_full_mps": 2.2},
+  "sonars": [],
+  "_camera": "usb: yalnız USB kamera aranır. Pi kamera modülü takılırsa csi yaz.",
+  "camera": "usb",
+  "rear_camera": "",
+  "_konfor": "ÖLÇÜLECEK, tahmin: kamera kaputun üstünde. y yerden yükseklik (m), z iki aksın ortasından öne (m), egim aşağı bakış (derece), fov yatay görüş (derece). kalibre false: ekranda yaklaşık yazar.",
+  "konfor": {"cizgi": {"kalibre": false, "on": {"y": 0.15, "z": 0.08, "egim": 7.0, "fov": 60.0}}},
+  "olculdu": {}
+}

@@ -1,6 +1,7 @@
 """Basılacak her parçayı ayrı, kapalı (manifold) ve mm ölçekli STL olarak baski/ altına döker; tablo verisini baski/parcalar.json'a yazar.
 
     /Applications/Blender.app/Contents/MacOS/Blender -b blender/v3/out/montaj.blend --python blender/v3/tools/baski.py [-- <ad kalıbı>]
+    Hepsi, çekirdeklere bölünmüş: bash blender/v3/tools/baski_hepsi.sh
 
 1  Bir baskı = bir nesne + onunla tek baskı olanlar (tutucu 'butunlesik': kablo eyeri, düğüm kulağı, menteşe yanağı).
 2  Plastik katılar birleştirilir (boolean UNION); metal, kart, LED, cam, conta alınmaz.
@@ -16,6 +17,7 @@ import re
 import struct
 import sys
 import time
+import zlib
 
 import bpy
 import numpy as np
@@ -29,19 +31,21 @@ import bosalt as b_   # noqa: E402
 sys.path.insert(0, HERE)
 import kopuk_ada   # noqa: E402
 from kopuk_ada import ACIK, ADA, KIRINTI, METAL, TAKIM, kati   # noqa: E402
+from somun_et import SOMUN, yuvalar   # noqa: E402   yuvanın yeri ve ölçüsü tek kaynaktan: denetlenen yer basılan yerdir
 
 KOK = os.path.join(HERE, '..', '..', '..')
 CIKTI = os.environ.get('BAT_BASKI') or os.path.join(KOK, 'baski')
 SUZ = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv and len(sys.argv) > sys.argv.index('--') + 1 else ''
 HL = 28.8 - bpy.data.objects['chassis_plate'].matrix_world.translation.y
+PAY = [int(x) for x in os.environ.get('BAT_BASKI_PAY', '0/1').split('/')]      # i/n: parcalarin n'de biri (tools/baski_hepsi.sh)
+AYAR = {'4-govde': (3, .15), '5-alt-taban': (3, .15), '6-esnek': (3, .20), '7-isik': (2, 1.0)}      # takım → (cidar sayısı, iç dolgu); ötekiler taşıyıcı: 5 cidar, % 50
 TABLA = (220.0, 220.0, 250.0)
-YOGUN = {'PETG': 1.27, 'PC': 1.20, 'TPU': 1.21, 'PETG şeffaf': 1.27}
-# ısı somunu yuvası: ölçü → (delik yarıçapı, derinlik) cm. Somunun dış çapından 0,5-0,6 mm küçük; alınan somunun kendi ölçüsüne göre düzelt.
-SOMUN = {'M3': (.20, .65), 'M2.5': (.17, .50), 'M2': (.14, .42)}
+YOGUN = {'PETG': 1.27, 'ASA': 1.07, 'PC': 1.20, 'TPU': 1.21, 'PETG şeffaf': 1.27}
 
 # taşıyıcı parçalarda yön elle: katman çizgisi eğilmeye dik gelmesin. Değer: modeldeki hangi yön tablaya yukarı bakar.
-YON = [(r'^on_bolme$', (0, 0, -1)), (r'^on_bolme_yan_', (0, 0, 1)), (r'^body_post_', (1, 0, 0)), (r'^sokum_itici_', (1, 0, 0)), (r'^sokum_', (0, 0, 1)), (r'^frame_nodes(_T0|_T2|_T3)?$', (0, 0, 1)), (r'^guc_braket$', (0, 0, -1)), (r'^deck_plate$', (0, 0, 1)), (r'^battery_tray$', (0, 0, 1)), (r'^kapak_f0$', (0, 0, -1))]
-NEDEN = {r'^on_bolme$': 'raf tablada, sac dik: desteksiz', r'^sokum_itici_': 'yatık: katman basıya dik gelmez', r'^body_post_': 'yatık: katman eğilmeye dik gelmez', r'^frame_nodes(_T0|_T2|_T3)?$': 'kiriş yatık', r'^guc_braket$': 'tabla aşağıda, ters'}
+YON = [(r'^on_bolme$', (0, 0, -1)), (r'^on_bolme_yan_', (0, 0, 1)), (r'^body_post_', (1, 0, 0)), (r'^sokum_itici_', (1, 0, 0)), (r'^sokum_', (0, 0, 1)), (r'^frame_nodes(_T0|_T2|_T3)?$', (0, 0, 1)), (r'^guc_braket$', (0, 0, 1)), (r'^burun_dayama$', (0, 0, 1)), (r'^body_bumper_F$', (0, -1, 0)), (r'^deck_plate$', (0, 0, 1)), (r'^battery_tray$', (0, 0, 1)), (r'^kapak_f0$', (0, 0, -1))]
+NEDEN = {r'^on_bolme$': 'raf tablada, sac dik: desteksiz', r'^sokum_itici_': 'yatık: katman basıya dik gelmez', r'^body_post_': 'yatık: katman eğilmeye dik gelmez', r'^frame_nodes(_T0|_T2|_T3)?$': 'kiriş yatık', r'^guc_braket$': 'geniş taban plakası tablada', r'^body_bumper_F$': 'yatık: ön yüz yukarı'}
+TABAN_AZ = 300.0                                               # mm²: tablaya bundan az değen yön seçilmez (daha iyisi varsa); hiçbir yönde yoksa kenarlıkla (brim) basılır
 
 
 
@@ -49,7 +53,14 @@ BOL = {'deck_plate': ((0, 1, 0), 37.27)}                       # bolme duzlemi (
 # pil agzinda (x0, x1, s0, s1) on yarinin levhasi yok: orada ne varsa (kablo eyeri) butunuyle arka yariya kalir
 DERZ_CEP = {'deck_plate': (-4.4, 8.0, 34.0, 37.5)}
 # derzlerin altina epoksilenen 3 mm levhalar (kat levhasinin altinda 20 mm bos): ad, takim, (x0, x1, s0, s1, kalinlik)
-EK = [('deck_ek_sol', '1-ilk-surus', (-10.0, -4.9, 35.4, 39.2, .3)), ('deck_ek_sag', '1-ilk-surus', (8.3, 10.0, 35.4, 39.2, .3))]
+EK = [('olcu_cubugu', '0-deneme', (0.0, 15.0, 0.0, 1.0, .4)),      # 150 x 10 x 4 mm: baski cekmesi kumpasla bununla olculur
+      ('deck_ek_sol', '1-ilk-surus', (-10.0, -4.9, 35.4, 39.2, .3)), ('deck_ek_sag', '1-ilk-surus', (8.3, 10.0, 35.4, 39.2, .3))]
+
+if os.environ.get('BAT_FPV'):                                  # FPV kaput modülü (tools/fpv_kit.sh): yalnız kitin üç baskısı
+    TAKIM = [('fpv', r'^(body_hood_nose|fpv_yatak|fpv_ray)$', 'PETG')]
+    YON = [(r'^fpv_yatak$', (0, 0, 1)), (r'^fpv_ray$', (0, 0, 1))] + YON
+if 'ek_modul' in os.environ.get('BAT_OPSIYON', '').split(','):      # MODUL taban kartının kablo klipsleri (tools/ek_modul_kit.sh): yalnız kitin dört baskısı
+    TAKIM = [('modul', r'^klips_ek_\d$', 'PETG')]
 
 
 def bool_(A, B, op, coz='MANIFOLD'):
@@ -215,14 +226,14 @@ def yon_sec(ad, V, T):
     for rx, y in YON:
         if re.search(rx, ad):
             return y
-    en = None
-    for y in ((0, 0, 1), (0, 0, -1), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)):
+    en, olc_ = None, {y: destek_alani(V, T, don(y)) for y in ((0, 0, 1), (0, 0, -1), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0))}
+    yeter = min(TABAN_AZ, .5 * max(t for _d, t in olc_.values()))
+    for y, (d, t) in olc_.items():
         R = don(y)
-        d, t = destek_alani(V, T, R)
         q = V @ R.T
         h = float(np.ptp(q[:, 2])) * 10
         en_dar = min(np.ptp(q[:, 0]), np.ptp(q[:, 1])) * 10
-        puan = d - .5 * t + h * 4 + (400 if h > 4 * max(en_dar, 8) else 0) + (150 if t < 60 else 0)
+        puan = d - .5 * t + h * 4 + (400 if h > 4 * max(en_dar, 8) else 0) + (3000 if t < yeter else 0)
         if en is None or puan < en[0]:
             en = (puan, y)
     return en[1]
@@ -389,8 +400,8 @@ def belge(satir):
     for s in satir:
         if s['takim'] != son:
             son = s['takim']
-            tab += ['', '**%s** (%s)' % (son, s['malzeme']), '', '| Parça | Ölçü mm | Duvar mm | Yukarı | Destek cm² | Gram | Süre |', '|---|---|---|---|---|---|---|']
-        tab.append('| `%s`%s | %s | %s | %s | %s | %s | %d dk |' % (s['ad'], '' if s['acik_kenar'] == 0 else ' (*)', ' × '.join('%.0f' % x for x in s['olcu']), vir(s['duvar']), s['yukari'],
+            tab += ['', '**%s** (%s)' % (son, s['malzeme']), '', '| Parça | Ölçü mm | Duvar mm | Yukarı | Taban cm² | Destek cm² | Gram | Süre |', '|---|---|---|---|---|---|---|---|']
+        tab.append('| `%s`%s | %s | %s | %s | %s%s | %s | %s | %d dk |' % (s['ad'], '' if s['acik_kenar'] == 0 else ' (*)', ' × '.join('%.0f' % x for x in s['olcu']), vir(s['duvar']), s['yukari'], vir(s['taban_mm2'] / 100), ' (kenarlık)' if s['taban_mm2'] < TABAN_AZ else '',
                                                               '–' if s['destek_mm2'] < 20 else vir(s['destek_mm2'] / 100), vir(s['gram']), s['dk']))
     t = koy(t, 'tablo', '\n'.join(tab[1:]) + '\n\n(*) örgüde açık ya da kendi içine binen kenar var; dilimleyicinin onarımından geçir, önizlemeye bak.')
     A = json.load(open(os.path.join(HERE, '..', 'out', 'anchors.json')))
@@ -400,9 +411,13 @@ def belge(satir):
     open(p, 'w', encoding='utf-8').write(t)
 
 
+def payda(n):
+    return zlib.crc32(n.encode()) % PAY[1] == PAY[0]
+
+
 def main():
     t0 = time.time()
-    MJ = json.load(open(os.path.join(HERE, '..', 'moduller.json')))
+    MJ = json.load(open(os.environ.get('BAT_BAGLANTI') or os.path.join(HERE, '..', 'moduller.json')))
     TUT = MJ['tutucular']
     KAT = json.load(open(os.path.join(HERE, '..', 'out', 'anchors.json'), encoding='utf-8'))['elektronik']['kat']
     OBJ = {o.name: o for c in bpy.data.collections['zifyr'].children if c.name[:1].isdigit() for o in c.all_objects if o.type == 'MESH'}
@@ -430,15 +445,18 @@ def main():
                 elif re.search('steel', mats[m[0]]) and re.match('^(frame_|carrier_)', n) and b_._kapali(f):       # gömülü konum pimi / makara: sıkı
                     ks.append((b_._sisir(v, f, .003), f))
         metal[n] = [(v, f if b_._hacim(v, f) > 0 else [p[::-1] for p in f]) for v, f in ks if len(f) >= 4]
-    _say, kopuk_ = kopuk_ada.tara({n: o for n, o in OBJ.items() if not SUZ or re.search(SUZ, kok(n))}, TUT)      # delik açılmadan önce: kopuk göbek küçükse delikle birlikte yok olur, adalar() göremez
+    _say, kopuk_ = kopuk_ada.tara({n: o for n, o in OBJ.items() if payda(kok(n)) and (not SUZ or re.search(SUZ, kok(n)))}, TUT)      # delik açılmadan önce: kopuk göbek küçükse delikle birlikte yok olur, adalar() göremez
     KOPUK.extend(k['neden'] for k in kopuk_)
+    YUVA = {}
+    for q in yuvalar(OBJ, TUT):
+        YUVA.setdefault(q['karsi'], []).append(q)
     satir = []
     ekt = {e[0]: e[1] for e in EK}
     uye.update({n: [] for n in ekt})
     for takim, rx, mal in TAKIM:
         os.makedirs(os.path.join(CIKTI, takim), exist_ok=True)
         for n in sorted(uye):
-            if not (re.search(rx, n) or takim == ekt.get(n)) or (SUZ and not re.search(SUZ, n)):
+            if not (re.search(rx, n) or takim == ekt.get(n)) or (SUZ and not re.search(SUZ, n)) or not payda(n):
                 continue
             ks = [k for u in uye[n] for k in kati(OBJ[u])] if n not in ekt else [kutu(*next(e[2] for e in EK if e[0] == n))]
             if not ks:
@@ -450,27 +468,24 @@ def main():
             del UYARI[u0_:]
             lo, hi = V.min(0) - .3, V.max(0) + .3
             kes = [k for ad, q in metal.items() for k in q if np.all(k[0].max(0) > lo) and np.all(k[0].min(0) < hi)
-                   and (ad.startswith('vida_') or ad.startswith('finaxle') or ad in uye[n])]
+                   and (ad.startswith('vida_') or ad.startswith('finaxle') or ad in uye[n]) and ad not in {q['vida'] for q in YUVA.get(n, ()) if q['tur'] == 'kendi'}]      # plastiğe kendi dişini açan vida: yalnız ön delik
+            for q in YUVA.get(n, ()):
+                kes.append(sil(q['p'] - q['e'] * .02, q['e'], q['r'], q['L'] + .02))
             for t in TUT:
-                bizde = t['karsi'] in uye[n]
-                if t['tur'] == 'vida' and bizde and t.get('asama') != 'hazir':
-                    m_ = re.match(r'M[\d.]+', t['olcu'])
-                    if m_ and m_.group() in SOMUN:
-                        r, L = SOMUN[m_.group()]
-                        p, e = B(t['nokta']), Vector(t['eksen']).normalized()
-                        kes.append(sil(p - e * .02, e, r, L + .02))
-                        dn = re.search(r'x(\d+)', t['olcu'])
-                        if dn:                                    # vidanın ucu somunu geçiyorsa yeri
-                            kes.append(sil(p - e * .02, e, float(m_.group()[1:]) / 20 + .02, int(dn.group(1)) / 10 - .1))
-                elif t['tur'] == 'pim' and t['parca'] in uye[n]:   # pim karşı parçada durur; burada boşluklu delik
+                if t['tur'] == 'pim' and t['parca'] in uye[n]:   # pim karşı parçada durur; burada boşluklu delik
                     d_ = re.search(r'D([\d,.]+)', t['olcu'])
                     r = float(d_.group(1).replace(',', '.')) / 20 if d_ else .15
                     e = Vector(t['eksen']).normalized()
                     kes.append(sil(B(t['nokta']) - e * .05, e, r + .015, .55))
                     kes.append(sil(B(t['nokta']) + e * .05, -e, r + .015, .45))
+                    ilk = next((q for q in TUT if q['tur'] == 'pim' and q['parca'] == t['parca']), t)
+                    if n.startswith('body_') and ilk is not t and 'konum' in t['olcu']:      # panelin ikinci pimi yarik: iki pim dogrultusunda +-0,5 mm (baski cekmesi)
+                        w = B(t['nokta']) - B(ilk['nokta'])
+                        w = (w - e * w.dot(e)).normalized()
+                        kes += [sil(B(t['nokta']) + w * k_ - e * .5, e, r + .015, 1.0) for k_ in (-.05, -.025, .025, .05)]
             if n == 'deck_plate':                                  # vidasi bugun takili olmayan somun yerleri (ses amfisi, bos modul yeri): levhayi boydan boya gecer
                 for q in KAT['somun']:
-                    kes.append(sil(B((*q['p'], KAT['z'] + .05)), Vector((0, 0, -1)), SOMUN[q['olcu']][0], .45))
+                    kes.append(sil(B((*q['p'], q.get('z', KAT['z']) + .05)), Vector((0, 0, -1)), SOMUN[q['olcu']][0], .45))
             if n.startswith('body_post_'):                        # içinden M3 gijon: iki uçta somun
                 x, y = (V.min(0)[:2] + V.max(0)[:2]) / 2
                 z0, z1 = V[:, 2].min(), V[:, 2].max()
@@ -548,8 +563,9 @@ def main():
                     d, tb = destek_alani(v2, T2, R)
                     _n, A, _c = olcum(v2, T2)
                     cm3 = hac / 1000
-                    kabuk = min(cm3, A.sum() * .12 * .5 * 1.0 + 0)             # 3 cidar × 0,4 mm kabuk (iki yüzü sayılan ince levhada hacmi aşmaz)
-                    g = (kabuk + (cm3 - kabuk) * .3) * YOGUN[mal]              # iç dolgu %30
+                    cid, dol = AYAR.get(takim, (5, .50))                       # baski.md “Ayarlar” ile aynı
+                    kabuk = min(cm3, A.sum() * .04 * cid * .5)                 # iki yüzü sayılan ince levhada hacmi aşmaz
+                    g = (kabuk + (cm3 - kabuk) * dol) * YOGUN[mal]
                     dk = g / 14 * 60 + olc[2] / .2 * .06 + 3                   # ≈ 14 g/saat, katman değişimi (T)
                     if d > 150:
                         g *= 1.12
@@ -592,5 +608,7 @@ for u in KAPALI:
 print('ADA DENETIMI:', 'KALDI (%d)' % len(KOPUK) if KOPUK else 'GECTI')
 print('DELIK DENETIMI:', 'KALDI (%d)' % len(KAPALI) if KAPALI else 'GECTI')
 sys.stdout.flush()
-if KOPUK or KAPALI:
+print('KATI DENETIMI:', 'KALDI: kapanmayan katı atıldı, parça eksik basılır' if ACIK else 'GECTI')
+sys.stdout.flush()
+if KOPUK or KAPALI or ACIK:
     sys.exit(1)

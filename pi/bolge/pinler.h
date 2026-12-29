@@ -13,7 +13,7 @@
 #define FAN_PULSES_PER_REV 2
 // 2. tur (2026-12-22): emiş fanı + giriş SHT40 ön karttan ORTA karta taşındı (köprü kanalı kontağı X6). Ön kartta fan yok;
 // arka kartın FAN0'ı yedek (takılı değil). Çıkış SHT40 arka kartta. FAN_TACH / HAVA_SHT40 kart başına aşağıda.
-// PARKn: tek hatlı park dönüştürücüsü (açık kolektör çıkış + zamanlayıcı yakalama girişi aynı pinde, 4,7 kΩ yukarı çekme).
+// PARKn: park sensörünün veri teli (açık kolektör çıkış + kesmeli giriş aynı pinde, 4,7 kΩ yukarı çekme). Ön ve arka kartta iki sensör bir telde (PARK_ORTAK).
 // 3. tur (mimari-tur3.md, elektrik/kartlar.md): panellerde elektrik yok, yaylı pim kontakları kalktı → bütün PNLn = −1 (panel
 //       hep "takılı" sayılır).
 // Başlangıç sürümü (§ 2b): ZONE_M = ANA KART. ESP32-S3 geliştirme modülü sokette; Pi'ye USB (GPIO 19 / 20), öbür kartlara CAN.
@@ -49,7 +49,8 @@
   #define PIN_FAN0_TACH -1
   #define FAN_TACH 0
   #define HAVA_SHT40 0
-  #define PIN_PARK0 7        // PARK0…3: F1, F2, F3, F4 (modül içi)
+  #define PARK_ORTAK 1       // iki sensör bir telde: PARK0 = F1 + F2 (F_EK 5. göz), PARK2 = F3 + F4 (6. göz). PARK1 ve PARK3 kullanılmaz
+  #define PIN_PARK0 7
   #define PIN_PARK1 8
   #define PIN_PARK2 10
   #define PIN_PARK3 18
@@ -70,8 +71,9 @@
   #define PIN_FAN0_TACH 8    //       takometre: açık kolektör, 3,3 V'a 10 kΩ
   #define FAN_TACH 1         // takometre teli bağlı değilse 0 (fan durma kodu üretilmez)
   #define HAVA_SHT40 1       // I2C0'da SHT40 (0x44): giriş havası (opsiyon sht40), fiş X6
-  #define PIN_SDA 14         // I2C0: INA226 0x41, ADS1115 0x48, TCA9534 0x20 (GÜÇ KARTI), MPU-6050 0x68, SHT40 0x44
+  #define PIN_SDA 14         // I2C0: INA226 0x41 ve 0x40 (servo), ADS1115 0x48, TCA9534 0x20 (GÜÇ KARTI), MPU-6050 0x68, SHT40 0x44
   #define PIN_SCL 15
+  #define PARK_ORTAK 0       // her sensör kendi telinde
   #define PIN_PARK0 11       // PARK0…3: SFL, SRL (fiş X3L), SRR, SFR (fiş X3R)
   #define PIN_PARK1 16
   #define PIN_PARK2 21
@@ -85,11 +87,14 @@
   #define PIN_GNSS_RX 18     // UART1 ← GPS TX
   #define PIN_HALL 39        // orta diferansiyel hall sensörü, düşen kenar, 3,3 V'a 4,7 kΩ
   #define PIN_STEER 40       // direksiyon darbesi → 74AHCT125 (OE = DRIVE_EN)
-  #define PIN_ESC 41         // gaz darbesi → 74AHCT125 (OE = DRIVE_EN); GÜÇ KARTI ucunda 10 kΩ aşağı
+  #define PIN_ESC 41         // gaz darbesi → 74AHCT125 (OE = DRIVE_EN); GÜÇ KARTI ucunda 2,2 kΩ aşağı. ESC yalnız bu darbe varken beslenir
   #define PIN_CHG_PRESENT 42 // şarj fişi takılı = düşük (CHG_PRESENT_N; Schottky, dahili yukarı çekme)
-  #define PIN_KALP 37        // bekçi yongasının (U5 74LVC1G123, ≈ 0,22 sn) girişi: ana döngü her turda düzeyi çevirir, takılırsa durur
+  #define PIN_KALP 37        // bekçi yongasının (U5 74LVC1G123, ≈ 0,22 sn) girişi: ana döngü her turda düzeyi çevirir, takılırsa durur. Yonga yalnız yükselen kenarda
+                             // yenilenir (iki turda bir): bir turun payı ≈ 0,11 sn
   #define PIN_DRIVE_EN 47    // düşük = darbeler açık. Hat 10 kΩ ile yukarı çekili (sıfırlamada kapalı) ve şarj fişi takılıyken
                              // donanımda da kapalı
+  #define PIN_ESTOP 3        // acil durdurma düğmesi (fiş X10): yüksek = basılı ya da fiş çıkık, dahili yukarı çekme. Yalnız bilgi: kesme donanımdadır (U10 kilidi + GÜÇ KARTI darbe algılayıcısı).
+                             // Kilit, düğme bırakılmışken PIN_DRIVE_EN yüksekten alçağa inince kurulur. GPIO 3 açılış ayar ucudur ama eFuse yazılmadıkça yalnız okunur
 #elif defined(ZONE_R)        // arka, CAN düğüm 3
   #define ZONE_ID bm::N_R
   #define PIN_LED0 4         // LED0: zincir 3, stop bandı 50 piksel + sonunda şarj halkası 8 piksel, kablo L4
@@ -116,7 +121,8 @@
   #define HAVA_SHT40 1
   #define PIN_SERVO3 10      // SRV3: şarj kapağı mikro servosu (6 V)
                              // GPIO21 BOŞ (yedek): eskiden şarj halkasının ayrı LED çıkışıydı (LED3). Karttaki 74AHCT125'in 4. kapısı da boş
-  #define PIN_PARK0 38       // PARK0…3: R1, R2 (modül içi), R3, R4 (modül içi)
+  #define PARK_ORTAK 1       // PARK0 = R1 + R2 (R_EK 5. göz), PARK2 = R3 + R4 (6. göz). PARK1 ve PARK3 kullanılmaz
+  #define PIN_PARK0 38
   #define PIN_PARK1 39
   #define PIN_PARK2 40
   #define PIN_PARK3 41
@@ -145,6 +151,7 @@
   #undef PIN_WET1
   #undef PIN_KIT0
   #undef PIN_KIT1
+  #undef PIN_ESTOP
   #undef PIN_FAN0_PWM
   #undef PIN_FAN0_TACH
   #undef FAN_TACH
@@ -158,6 +165,7 @@
   #define PIN_PARK3 -1
   #define PIN_WET0 -1
   #define PIN_WET1 -1
+  #define PIN_ESTOP -1       // düğme yok: “basılı” okunmasın
   #define PIN_FAN0_PWM -1
   #define PIN_FAN0_TACH -1
   #define FAN_TACH 0

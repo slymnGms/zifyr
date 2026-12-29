@@ -25,10 +25,12 @@ METAL = re.compile(r'(brass|steel|chip|magnet|alu|silver|gold|pcb|hv_sensor|jst|
 
 # takım, kalıp, malzeme, not
 TAKIM = [
-    ('1-ilk-surus', r'^(guc_braket|battery_tray|sasi_kanal|klips_sasi_\d+|klips_pil_\d+|deck_plate|sokum_(yatak_[LR]|itici_[LR]|kolu)|pi_ayak|body_post_\d|frame_nodes|frame_nodes_T[23]|frame_hoops|frame_kulak_kat.*)$', 'PETG'),
-    ('2-iskelet', r'^(frame_(nodes_T0|nodes_K|dayama)|frame_kulak_(?!kat).*|kanal_govde|kanal_kapak|park_klips_.*|yan_serit_(klips|tepsi)_[LR]|klips_iskelet_\d+)$', 'PETG'),
+    ('0-deneme', r'^$', 'PETG'),                                   # yalniz baski.py EK: olcu cubugu
+    ('9-isiya-yakin', r'^(guc_braket|klips_sasi_\d+)$', 'ASA'),      # motora ya da ESC'ye 5 mm'den yakin: PETG 75 C'de yumusar (tools/dayanik_test.py denetler)
+    ('1-ilk-surus', r'^(burun_dayama|battery_tray|sasi_kanal|klips_pil_\d+|deck_plate|sokum_(yatak_[LR]|itici_[LR]|kolu)|pi_ayak|body_post_\d|frame_nodes|frame_nodes_T[23]|frame_hoops|frame_kulak_kat.*)$', 'PETG'),
+    ('2-iskelet', r'^(frame_(nodes_T0|nodes_K|dayama)|frame_kulak_(?!kat).*|kanal_govde|kanal_kapak|kanal_sag_ust|park_klips_.*|klips_iskelet_\d+)$', 'PETG'),
     ('3-moduller', r'^(carrier_.*|side_rail_.*|kam_braket_.*|kopru_kanali|fan_govdesi|on_perde|on_bolme(_yan_[LR])?|filtre_kaseti|fincore_.*|finbase_.*|ir_gun|charge_flap_arm|sarj_halka)$', 'PETG'),
-    ('4-govde', r'^(body_(?!post).*|liner_.*|fin_[LR]|airbrake_hinge)$', 'PETG'),
+    ('4-govde', r'^(body_(?!post).*|liner_.*|fin_[LR])$', 'PETG'),
     ('5-alt-taban', r'^(alt_panel_.*|giris_labirenti_.*|cikis_panjuru)$', 'PETG'),
     ('6-esnek', r'^(alt_drenaj|rakor_tavan_.*)$', 'TPU'),
     ('7-isik', r'^(led_(v|intake|tail|gill_.*|sill_.*|hood|fin_.*|finbase_.*))$', 'PETG şeffaf'),
@@ -39,6 +41,29 @@ TAKIM = [
 ACIK = []
 
 
+def kaynat(v, f, pay=.0005):
+    """Kapanmayan katıda neredeyse üst üste duran köşeleri (5 mikron) birleştirir, ezilen yüzleri atar. Boolean artığı kıl çatlak böyle kapanır."""
+    from mathutils.kdtree import KDTree
+    k = KDTree(len(v))
+    for i, p in enumerate(v):
+        k.insert(p, i)
+    k.balance()
+    yer = list(range(len(v)))
+    for i, p in enumerate(v):
+        if yer[i] == i:
+            for _p, j, _d in k.find_range(p, pay):
+                if j > i and yer[j] == j:
+                    yer[j] = i
+    y = []
+    for p in f:
+        q = [yer[i] for i in p]
+        q = [a for a, b in zip(q, q[-1:] + q[:-1]) if a != b]
+        if len(set(q)) >= 3:
+            y.append(tuple(q))
+    kul = {i: n for n, i in enumerate(sorted({i for q in y for i in q}))}
+    return v[sorted(kul)], [tuple(kul[i] for i in q) for q in y]
+
+
 def kati(ob):
     """Nesnenin plastik katıları (cm, dünya)"""
     mats = [m.name.replace('BAT_', '') if m else '' for m in ob.data.materials] or ['']
@@ -46,6 +71,8 @@ def kati(ob):
     for v, f, m in b_._parcalar(ob):
         if METAL.search(mats[m[0]]):
             continue
+        if len(f) >= 4 and not b_._kapali(f):
+            v, f = kaynat(v, f)
         if len(f) < 4 or not b_._kapali(f):
             ACIK.append((ob.name, len(f)))
             continue

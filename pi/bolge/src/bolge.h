@@ -175,9 +175,10 @@ class Zone {
   uint8_t popParkFire() { uint8_t m = park_fire_; park_fire_ = 0; return m; }
   bool parkShortPulse() const { return park_.shortPulse(); }
   uint16_t parkJitterUs() const { return park_.jitterUs(); }
-  uint16_t parkListenUs() const { return park_.listenUs(); }
+  void setParkMesgul(bool m) { park_.setMesgul(m); }                      // telde yanıt bekleniyor
   uint16_t parkParam(uint8_t i) const { return i < 2 ? park_param_[i] : 0; }
   void parkEcho(uint8_t ch, uint32_t echo_us, uint32_t ring_us) { park_.onEcho(ch, echo_us, ring_us); }
+  void parkYok(uint8_t ch, bool bozuk) { park_.onYok(ch, bozuk); }
   // Düşme sensörü (aşağı bakan, I2C): kart her ölçümde çağırır. mm < 0: yankı yok (boşluk). DUSME_ESKI_MS boyunca çağrılmazsa "arıza".
   bool dusmeOn() const { return dusme_on_; }
   void setDusme(int32_t mm, uint32_t now) { dusme_ = mm < 0 || mm > 2 * PD_MAX ? PD_NONE : (uint16_t)(mm / 2); dusme_at_ = now; dusme_var_ = true; }

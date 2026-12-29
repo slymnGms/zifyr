@@ -34,6 +34,75 @@ class Sinyal:
         return self.yon
 
 
+HIZ = 1.4                        # sinyalin çakışı, saniyede
+
+
+def evre(now, t0=None):
+    """Çakışın evresi (0…1). t0: elle sinyalin başı; ışık basıldığı anda yanar, üç çakış tam üç olur."""
+    return ((now - (t0 or 0.0)) * HIZ) % 1.0
+
+
+class ElleSinyal:
+    """Gerçek sürüş kipinde sinyal kolu (gercek-surus.md). Kısa dokunuş üç çakış; basılı tutmak ya da o yana dönmek sinyali
+    dönüş bitene dek açık tutar. Aynı yana yeniden basmak söndürür, öteki yan yerine geçer. Direksiyona ve motora dokunmaz."""
+    UC, BASILI_S = 3, 0.35
+
+    def __init__(self):
+        self.yon, self.t0 = 0, None
+        self._bas = self._kal = self._dondu = None
+        self._dondu_t = None
+
+    def sondur(self):
+        self.__init__()
+
+    def bas(self, now, yon):
+        if yon == self.yon and self._kal:
+            return self.sondur()
+        self.sondur()
+        self.yon, self.t0, self._bas = yon, now, now
+
+    def birak(self, now):
+        if self._bas is not None:
+            self._kal = self._kal or now - self._bas >= self.BASILI_S
+            self._bas = None
+
+    def adim(self, now, s):
+        """s: Sinyal.adim ile aynı direksiyon. Dönüş: −1, 0, 1."""
+        if not self.yon:
+            return 0
+        if self._bas is not None and now - self._bas >= self.BASILI_S:      # bırakma iletisi kaybolsa da kural aynı
+            self._kal = True
+        ic = s * self.yon
+        if ic < Sinyal.AC:
+            self._dondu_t = None
+        elif self._dondu_t is None:
+            self._dondu_t = now
+        elif now - self._dondu_t >= Sinyal.TUT_S:
+            self._dondu = self._kal = True
+        if self._dondu and ic < Sinyal.KAPAT or not self._kal and self._bas is None and now - self.t0 >= self.UC / HIZ:
+            self.sondur()
+        return self.yon
+
+
+class Selektor:
+    """Uzun far kırpması: basılı tutuldukça ön bant tam yanar. Far zaten açıksa basınca bir an kısılıp yeniden parlar, yoksa fark edilmezdi.
+    Bırakma iletisi kaybolursa EN_UZUN_S sonra kendiliğinden söner. Farın kendi ayarını değiştirmez."""
+    KIS_S, EN_UZUN_S = 0.15, 3.0
+
+    def __init__(self):
+        self.t0 = None
+
+    def tut(self, now, basili):
+        self.t0 = None if not basili else self.t0 if self.acik(now) else now
+
+    def acik(self, now):
+        return self.t0 is not None and now - self.t0 < self.EN_UZUN_S
+
+    def far(self, now, far):
+        """Dönüş: o an ön ışıkta kullanılacak far değeri."""
+        return not (far and now - self.t0 < self.KIS_S) if self.acik(now) else far
+
+
 class Selam:
     """Telefon bağlanınca bir kez kısa ışık. Son telefon ayrılalı bekleme_s geçmediyse yinelenmez (Wi-Fi kopup dönmesi,
     ekranın kilitlenmesi). engel: sürüş ya da uyarı var; o bağlantının selamı atlanır, sürerken gelirse kesilir."""

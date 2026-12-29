@@ -41,6 +41,18 @@ def kendi(out, px, now, parlak, ayirt=False, uyari=False):
     return yeni
 
 
+def oyun(out, px, faz, parlak):
+    """Oyuncu gezintisi: kendi() çizildikten sonra kesik çizgi ve ön bant, araç gittikçe akar. Bir akış 1,6 m yol sürer (en hızlıyken ≈ 4,5 sn):
+    yanıp sönme değil. faz: gidilen yoldan, radyan; araç durunca ışık da durur."""
+    yeni = list(out)
+    for n, (zone, _, _, t, u) in enumerate(px):
+        if zone == "sill":
+            yeni[n] = _kat(out[n] if any(out[n]) else KENDI[False], 0.35 + 0.65 * (0.5 + 0.5 * math.cos(2 * math.pi * t - faz)))
+        elif zone == "v":
+            yeni[n] = _kat(BEYAZ, (0.15 + 0.6 * math.exp(-((u - 0.8 * math.sin(faz)) / 0.35) ** 2)) * max(0.35, parlak))
+    return yeni
+
+
 def pil_bandi(out, px, x, yuzde, parlak):
     """x: basıştan beri geçen süre. Stop bandı soldan sağa pil oranı kadar dolar; boş kısım belli olsun diye çok kısık kalır.
     Pil azsa dolu kısım saniyede bir kez soluklaşır."""

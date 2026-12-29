@@ -17,7 +17,8 @@ YER = os.path.join(KOK, 'doku', 'hafif')
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 # kart: ([bakis normali, goruntunun yukarisi], ...), piksel/cm
 KART = {'guc_karti': ([(Z, Y)], 78), 'ana_kart': ([(Z, Y)], 78), 'pi5': ([(Z, Y)], 78), 'zone_F': ([(Z, Y)], 78), 'zone_R': ([(-Y, Z), (Y, Z)], 70),
-        'pi_serit': ([(Z, Y)], 70), 'gnss_modul': ([(Z, Y)], 70), 'port_karti': ([(Z, Y)], 60), 'yan_karti_L': ([(-X, Z)], 60), 'yan_karti_R': ([(X, Z)], 60)}
+        'pi_serit': ([(Z, Y)], 70), 'gnss_modul': ([(Z, Y)], 70), 'port_karti': ([(Z, Y)], 60), 'yan_karti_L': ([(-X, Z)], 60), 'yan_karti_R': ([(X, Z)], 60),
+        'motor_karti': ([(X, Z)], 70)}
 
 
 def _sinir(me, sag, yuk):

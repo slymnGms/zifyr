@@ -4,6 +4,7 @@ import json
 import math
 import os
 from mathutils import Matrix, Vector
+from . import soketler
 from . import kilif as K
 from .alet import Y, cer, tasi, dondur, dort
 from .kart import levha
@@ -70,6 +71,11 @@ def govde(p):
         return K.jst(int(k.split('S')[2][0]) if False else int(k.split('_S')[1][0]), 'PH')
     if k.startswith('JST_XH'):
         return K.jst(int(k.split('_S')[1][0]), 'XH')
+    if k.startswith('JST_GH'):                                # yatik, agiz ayak izinin -y'sinde; olcu JST GH: 1,25 mm adim, 4,25 derin, 4,05 yuksek
+        n = int(k.split('_SM')[1][:2])
+        y = Y()
+        y.kat(soketler.baslik_soket([(1.25 * (n - 1) + 4.5) / 10, .425, .405], 'gh%d' % n, ''), tasi(0, -2.4, 2.08) @ dondur(180))
+        return y
     if k.startswith('AMASS'):
         return K.xt60pw('-F_' in k)
     if k.startswith('PinHeader'):

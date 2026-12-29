@@ -3,6 +3,7 @@
   estop_braket / estop_dugme       : T2 kirisinin ustune 2 x M3; bas, guverte kapagindaki O33 agzin icinde ve yuzeyin 1,2 mm altinda.
   etiket_yuva / _kapak / takip_etiketi : guverte kapaginin ic yuzunde; kapakla birlikte acilir, disaridan gorunmez.
   tampon_yumusak                   : body_bumper_F'in ic yuzunu izleyen TPU taban + kafes kanatlar; panelle birlikte takilir / cikar.
+  burun_dayama                     : sasi tamponunun ustunde iki kol; duvara carpmada yuk govde direklerine degil on diferansiyel kutusuna gider.
   ceki_yuva                        : sasi plakasinin arka ucunda somun plakasi (kanca ve romork: ceki.py, arac modeline girmez).
   kizak / kizak_somun_on, _arka    : sasinin on alt yuzunde degisen 2 mm asinma parcasi; darbe 4 vidayla sasi plakasina gider.
   pacalik_*                        : davlumbazin arka duvarina yapisik TPU camur pacaligi.
@@ -18,11 +19,12 @@ import math
 from mathutils import Matrix, Vector
 
 import alt_taban
+import demet
 import kit_yuva
 import moduller
 import ortak as o
 import tutucu as tt
-from fiziki_olcu import CAM_MANDAL, CEKI, ESTOP, ESTOP_VIDA, ETIKET, KAPUT_ISIK, KIZAK, PACALIK, TAMPON, TUTAMAK
+from fiziki_olcu import CAM_MANDAL, CEKI, DAYAMA, ESTOP, ESTOP_VIDA, ETIKET, KAPUT_ISIK, KIZAK, PACALIK, TAMPON, TUTAMAK
 from ortak import G, Q
 
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
@@ -80,6 +82,7 @@ def estop(coll):
     for x in (-.42, -.14, .14, .42):                                                              # 2 x NC: dort lehim ucu
         dx, ds, wx, ws = (0, x, .28, .06) if moduller.SERIT else (x, 0, .06, .28)                    # Pi seridi: dugme ceyrek tur donuk takilir, uclar K_BEYIN kablosunun yolundan cikar
         g.box(Q(dx, s0 + ds, zp - E['govde_h'] - E['uc_h'] / 2), (wx, ws, E['uc_h']), 'gold')
+    demet.soket(g, 'estop_uc', 'lehim', Q(0, s0, zp - E['govde_h'] - E['uc_h'] + .1), -Z, X, ciz=False)      # bes tel: iki kontak + ESC ekrani (X10)
     g.done()
     tm = TM @ Q(E['govde_r'] + .13, s0, zp - kal)                                                 # somun halkanin altina dayanir
     moduller.tutucu('g_estop_dugme', 'gecme', 'estop_dugme', 'estop_braket', (tm.x, o.s_of(tm), tm.z), (0, 0, -1), 'M16 somun, tork 0,5 N·m', 'tezgah')
@@ -182,6 +185,30 @@ def tampon(coll):
 
 # x0, x1, z0, z1, derinlik: kamera (z >= 4), IR tabancasi (x 2,0-4,1), F2 / F3 kovanlari (|x| 3,7-6,0) ve LED seridi (kanatta z 3,9-4,7) disinda
 BOLGELER = [(-3.4, 1.7, 1.95, 3.30, 1.50), (6.35, 9.75, 2.0, 3.55, 1.50), (-9.75, -6.35, 2.0, 3.55, 1.50)]
+
+
+# ------------------------------------------------------------------ burun dayamasi
+def burun_dayama(coll):
+    """Panel -> yumusak tampon -> iki kol -> diferansiyel kutusu / sasi plakasi. Sasiyle kalir: govde yukari kalkinca tirnak tasiyicinin onunden siyrilir."""
+    D = DAYAMA
+    (x0, x1), (s0, s1), (z0, z1), K, T, A_ = D['x'], D['s'], D['z'], D['kafa'], D['tirnak'], D['ayak']
+    g = G("burun_dayama", coll)
+
+    def kutu(xa, xb, sa, sb, za, zb):
+        g.box(Q((xa + xb) / 2, (sa + sb) / 2, (za + zb) / 2), (xb - xa, sb - sa, zb - za), F)
+    for sg in (1, -1):
+        a, b = sorted((sg * x0, sg * x1))
+        kutu(a, b, s0 + .05, s1, z0, z1)                                                # kol
+        kutu(*sorted((sg * K['x'][0], sg * K['x'][1])), s0, s0 + K['et'], *K['z'])      # tampona bakan kafa
+        kutu(a, b, *T['s'], z1 - .02, T['z'])                                           # on tasiyicinin onunde duran tirnak
+    kutu(-x1, x1, *A_['s'], A_['z'], z1)                                                # tamponun ustune oturan ayak: iki kolu birlestirir
+    for sg in (1, -1):
+        g.cyl(Q(sg * D['vida'][0], D['vida'][1], A_['z'] + .25), .2, .5, 'brass', seg=10)
+    g.done()
+    for i, sg in enumerate((1, -1)):
+        tt.bagla(coll, 'v_dayama_%d' % (i + 1), 'burun_dayama', 'bumper_front', Q(sg * D['vida'][0], D['vida'][1], A_['z'] - .005), Z, 'M3x8', 'tezgah', t=A_['z'] - .005 - o.TUB_Z, havsa=True, mat='chip', arkadan=True,
+                 neden='alttan havsa: ustune alt kizak gelir')
+    return dict(D)
 
 
 # ------------------------------------------------------------------ ceki kancasi yuvasi
@@ -313,7 +340,9 @@ def cam_mandal(coll):
 
 def build(coll):
     moduller.sifirla()
-    A = dict(estop=estop(coll), etiket=etiket(coll), tampon=tampon(coll), ceki=ceki_yuva(coll), kizak=kizak(coll), pacalik=pacalik(coll), tutamak=tutamak(coll), kaput_isik=kaput_isik(coll), cam_mandal=cam_mandal(coll), kit=kit_yuva.kur(coll))
+    SK = demet.yeni_kayit()
+    A = dict(estop=estop(coll), etiket=etiket(coll), tampon=tampon(coll), ceki=ceki_yuva(coll), dayama=burun_dayama(coll), kizak=kizak(coll), pacalik=pacalik(coll), tutamak=tutamak(coll), kaput_isik=kaput_isik(coll), cam_mandal=cam_mandal(coll), kit=kit_yuva.kur(coll))
+    A['soketler'] = SK
     A['baglanti'] = moduller.kayit()
     o.anchors_save('ekler', A)
     print("EKLER: acil durdurma %s, etiket %s" % (A['estop'], A['etiket']))

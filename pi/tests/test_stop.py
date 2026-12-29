@@ -72,16 +72,17 @@ class Davranis(unittest.TestCase):
         """Kilit ve Durdur motoru ilk dokunuşta keser; parmak kalkınca kilit açılmaz, araç kapanmaz."""
         s = oku("static/ayrintili.html")
         kod = s[s.index("  let durdu = false"):s.index("  const boostBtn = ")]
-        yardim = "\n".join(re.findall(r"^  const (?:kilitle|gucle) = .*$", s, re.M))
+        yardim = "\n".join(re.findall(r"^  const (?:kilitle|gucle|durdur|kilidiAc) = .*$", s, re.M))
         r = node(f"""const L = [], D = {{}}; const $ = (id) => D[id] ??= {{ dataset: {{}}, o: {{}}, addEventListener(a, f) {{ (this.o[a] ??= []).push(f); }}, ver(a) {{ for (const f of this.o[a] || []) f({{ button: 0 }}); }} }};
-            const S = {{ tel: {{ locked: false, power: {{ state: 'on' }} }} }}, send = (m) => {{ L.push(m); if (m.type === 'lock') S.tel.locked = m.on; }};
+            globalThis.fetch = async (y) => {{ I.push(y); return {{ ok: true }}; }}; const I = [], durma = null, S = {{ connected: true, tel: {{ locked: false, power: {{ state: 'on' }} }} }}, send = (m) => {{ L.push(m); if (m.type === 'lock') S.tel.locked = m.on; }};
             {yardim}
             {kod}
             const al = () => L.splice(0).map((m) => m.type + ':' + m.on), R = [], k = $('lockBtn'), g = $('pwrBtn');
             k.ver('pointerdown'); R.push(al()); k.ver('click'); R.push(al()); k.ver('pointerdown'); R.push(al()); k.ver('click'); R.push(al());
             g.dataset.basili = 800; g.ver('pointerdown'); R.push(al()); g.ver('click'); R.push(al()); g.ver('tutuldu'); R.push(al());
-            delete g.dataset.basili; S.tel.power.state = 'off'; g.ver('pointerdown'); g.ver('click'); R.push(al()); console.log(JSON.stringify(R));""")
-        self.assertEqual(r, [["lock:true"], [], [], ["lock:false"], ["lock:true"], [], ["power:false"], ["power:true", "lock:false"]])
+            delete g.dataset.basili; S.tel.power.state = 'off'; g.ver('pointerdown'); g.ver('click'); R.push(al());
+            S.connected = false; S.tel.locked = true; I.length = 0; k.ver('pointerdown'); k.ver('click'); R.push(al(), I); console.log(JSON.stringify(R));""")
+        self.assertEqual(r, [["lock:true"], [], [], ["lock:false"], ["lock:true"], [], ["power:false"], ["power:true", "lock:false"], ["lock:true"], ["/api/dur"]])      # bağlantı yokken düğme STOP'tur, son bilinen kilitli olsa da
 
     def test_basma_js_stopa_karismaz(self):
         """Basma katmanı STOP'un olayını durdurmaz, geciktirmez, düğmeye dokunmaz."""

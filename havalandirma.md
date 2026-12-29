@@ -224,7 +224,8 @@ aşağı, ESC ve motora inen havadır; sütunlar toplanınca 100 etmez, çünkü
 | Su | giriş labirenti, sol ve sağ | iletkenlik pedi (iki uç), opsiyon | ANA KART (X8) |
 | Fan devri | fanın takometre ucu | açık kolektör | ANA KART (X6) |
 
-Fanı ANA KART sürer: pil hattından sigortalı besleme, alçak taraf MOSFET, 25 kHz PWM, takometre girişi. Eğri,
+Fanı ANA KART sürer: pil hattından sigortalı besleme, alçak taraf MOSFET, 25 kHz PWM, takometre girişi. Üç telli fanın devri PWM sırasında okunamaz: ara hızda
+2 saniyede bir 0,2 saniye tam güç verilir, devir yalnız o anda sayılır (gerçek fanla denenmedi). Eğri,
 ΔT = T_çıkış − T_giriş ve en sıcak parçaya göre:
 
 | Durum | PWM |
@@ -292,6 +293,7 @@ Raf ile levhanın ön kenarı arasında **8 mm’lik yarık bilerek açık**: or
 - **Sızıntının sıcaklığı düşük** (dışarıdan 2–3 °C fazla): önden çıkan havanın çoğu parçalara uğramadan kaçan havadır. Sıcak havanın fana dönmesi bu yüzden küçük bir etki (T).
 - **Fan:** kabin basıncı ≈ 6 Pa yükselir, debi ≈ 1 m³/h (% 8) azalır (T). Tablo iki durumda da 13,5 m³/h ile hesaplandı; bu düşüş yapılan satırların sıcaklığına ≈ % 8 ekler, sonuç değişmez.
 - **Fan bozulursa bölme zararlıdır:** bölmesiz araçta önden giren rüzgâr soğutmanın yerini kısmen tutuyordu, artık giremiyor. Son iki satır ısı sert sürüşteyken bunun sınırıdır. **Bu yüzden motor ve ESC sıcaklık sensörü artık seçenek değil, şart** ([`koruma.md`](koruma.md) § 3): motor 80, ESC 70 °C’de gücü kısar, 95 ve 85 °C’de keser. Önerilen yerleri (motorun arka kapağı, burundan 422 mm; ESC gövdesi, 224 mm) bölmenin arkasında, ısının kaldığı yerdedir. **Bugün ikisi de takılı değil, koruma kapalı** (`takili: false`; yazılımın iki ucu hazır, yalnız benzetimde denendi). Sensörler çalışana kadar bölmeyi takma. “Orta fan dönmüyor” uyarısında (P-068) da sürüşü bitir. Araç ve fan ikisi de dururken bu model hesap yapamaz (sıcak havanın yükselmesi yok).
+- **Kamera modülü** (kat altında, pilin arkasında) bu tabloda yok. Ayrı koşumda çevresi fanla 4, fan bozukken 8 °C ısındı; yonganın sınırı aşmaması için 10 mm soğutucu şart ([kablo düzeni](blender/v3/kablo-duzeni.md)).
 - **Direksiyon ve şaft:** orta şaft ile servonun yuvaları alttan açık. Şafta 5,5 mm, direksiyon takımına 2,8 mm, ön tekere 7,6 mm kalır (`ek_hareket_test.py`, 25 konum). Esnek dudak bilerek yok: yırtılıp direksiyona dolanabilecek parça konmadı.
 - **Su:** alt kenar şasi tabanından 4 mm yukarıda, su çıkar. Sol yanın arkasında X3L kablosu için boşluk var. Bölme sıçramayı azaltır; IPX4 bununla sağlanmış sayılmaz.
 - **Gerçek araçta bak:** şasi esnerken sac şafta ya da servoya değiyor mu; servo ve alıcı kabloları sacın altından sıkışmadan geçiyor mu. Bu ikisi modelde yok.

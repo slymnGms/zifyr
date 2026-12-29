@@ -189,6 +189,7 @@ class Program(taban.Web):
 
     async def test_isik_gecicidir(self):
         a, show = await self.arac(), self.p.show
+        self.assertTrue(taban.bm.disk.bosalt())               # önceki testin arkada süren yazması karışmasın
         once, dosya = json.dumps(show.user), show.user_path.read_bytes() if show.user_path.exists() else None
         await self.is_(a.isik, on="#0000ff", arka=("#00ff00", "sabit", 1.0))
         p = {"v": 0.0, "t": 0.0, "s": 0.0, "boost": False, "head": False, "locked": False, "stage": "free", "battery": "ok", "park": False, "brake": False,
@@ -199,6 +200,7 @@ class Program(taban.Web):
         self.assertTrue(all(c[0] > 0.9 and c[1] < 0.2 for c in renk("tail", brake=True)))            # fren ışığı üstte
         self.assertIn(taban.bm.AMBER, {c for i in range(8) for c in renk("v", an=i / 10, sinyal=1)})                                         # sinyal üstte
         self.assertEqual(once, json.dumps(show.user))
+        self.assertTrue(taban.bm.disk.bosalt())
         self.assertEqual(dosya, show.user_path.read_bytes() if show.user_path.exists() else None)
         show.user["zones"]["v"]["on"] = False                 # sahibin kapattığı bölge yanmaz
         self.assertEqual(renk("v"), {(0.0, 0.0, 0.0)})

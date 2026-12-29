@@ -12,13 +12,22 @@ Hazır modüllü ilk araca ilk kez elektrik verme ve sürme sırası. Bir adım 
 
 ## Güvenlik
 
-- **Acil durdurma XT90-S fişidir.** Çekince her şey söner. Paneldeki STOP motoru yazılımla keser; yazılım takılırsa işe yaramaz.
+- **Bu belgede acil durdurma XT90-S fişidir.** Çekince her şey söner. Paneldeki STOP motoru yazılımla keser; yazılım takılırsa işe yaramaz.
+- Hangi fişin çekileceği araca göre değişir:
+
+| Araç | Pili ayıran fiş | Yeri |
+|---|---|---|
+| Hazır modüllü ilk araç (**bu belge**), GÜÇ KARTI yok | **XT90-S**: pil (XT60) → 60 A sigorta → XT90-S | aracın üstünde, renkli kulplu |
+| GÜÇ KARTI’lı bitmiş araç ([`elektrik/guc-ve-sarj.md`](elektrik/guc-ve-sarj.md)) | **pilin XT60’ı** (`J_BAT`). Bu araçta XT90-S yoktur | kaputun altında: önce STOP, sonra ana düğme 2 sn, en son fiş |
+
+Bitmiş araçta fiş kaputun altında olduğu için bir hamlede çekilemez. Yazılım donarsa ana düğmeyi ≈ 5 sn basılı tutmak gücü donanımla keser; o düğme de burun kaputunun altındadır. **Bitmiş araçta dışarıdan çekilen bir acil ayırma yoktur**, bu açık bir karardır.
+
 - **STOP ile Kapat ayrıdır.** STOP gazı kilitler, araç açık kalır. Kapat gösteriyi ve sürüşü kapatır; pili ayırmaz.
 - Motor dönebilecek her adımda: araç sehpada, dört teker havada, el ve kablo tekerden uzak, XT90-S elinin altında.
 - LiPo: yalnız başındayken, yanmaz zeminde. Şişmiş, ezilmiş, delinmiş ya da bir hücresi 3,0 V’un altına inmiş pili kullanma ve şarj etme. Şarjda LiPo çantası ve başında durmak şart.
 - Hücre alarmı 3,5 V’a ayarlı ve denge fişinde. Araç pili **ölçmez**: panel “Pil ölçülmüyor” der, pilin bittiğini yalnız alarm söyler. Akım da ölçülmez: aşırı akımda gaz kendiliğinden kısılmaz, tek koruma 60 A sigortadır.
 - Pil bağlıyken lehim, fiş ve tel işi yok. Pil araçta **şarj edilmez**.
-- Duman, koku, ıslık ya da 60 °C’yi geçen parça: XT90-S’yi çek. Pil şişiyor ya da ısınıyorsa açık havaya, yanıcı olmayan zemine al ve uzaklaş.
+- Duman, koku, ıslık ya da 60 °C’yi geçen parça: XT90-S’yi çek. Pil şişiyor ya da ısınıyorsa, yalnız güvenliyse açık havaya, yanıcı olmayan zemine al ve uzaklaş. Alev varsa pille uğraşma: uzaklaş, 112’yi ara.
 
 ## A. Masada, pil yok
 
@@ -166,6 +175,7 @@ Sonra şunları da dene; hepsinde motor durmalı:
 | Ön ya da arka kartın beslemesini çek | ≈ 1 sn’de durur, panel “bölge kartı yok” der |
 | STOP’a iki kez bas | durur, kilitli kalır; ancak **Sür** açar |
 | XT90-S’yi çek | her şey söner |
+| Acil durdurma düğmesine bas (yalnız baskılı iki kart ve X10 varsa) | motor boşa düşer, ESC söner, ekran “acil durdurma düğmesi basılı” der. Bırakınca **kalkmaz**; ancak **Sür** açar. Bir de X10’u çekerek dene |
 
 ## C. Yerde
 

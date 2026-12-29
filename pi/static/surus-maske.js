@@ -25,7 +25,7 @@ function kapla(c, ara, W, H, k) {
 }
 
 export const MASKE_CSS = `
-.mk{display:grid;gap:14px}.mk canvas{display:block;width:100%;height:auto;background:#060708;touch-action:none;cursor:crosshair}
+.mk{display:grid;gap:14px}.mk canvas{display:block;width:auto;max-width:100%;height:auto;max-height:52dvh;margin:auto;background:#060708;touch-action:none;cursor:crosshair}
 .mk input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--vurgu,#ff3b2f)}.mk .mk-uc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mk p{margin:0}
 .mk progress{width:100%;height:6px;accent-color:var(--vurgu,#ff3b2f)}`;
 

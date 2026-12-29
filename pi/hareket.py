@@ -71,6 +71,8 @@ class Hareket:
         self.v = self.vb = self.vdot = 0.0               # teker hızı, kestirilen gövde hızı (m/sn, işaretli), türevi
         self.delta = self.bek = 0.0                      # süzülmüş direksiyon açısı (rad), beklenen dönüş (rad/sn, + sol)
         self.kol = self.bz = 0.0
+        self.bx = self.by = 0.0                          # yatma ve yunuslama jiroskopunun kalan sıfırı (rad/sn)
+        self._sakin, self._kipirtisiz = None, 0.0        # ivme ve dönüşün hızlı, yavaş ortalaması; ne zamandır sabit
         self.motor = False                               # çıkışta gaz var: teker darbesi gelmese de araç yola çıkmış olabilir
         self.donus = 0.0                                 # tüketilmemiş dönüş (rad, + sol): konum kestirimi alır
         self.donus_top = 0.0                             # açılıştan beri toplam dönüş: yarış konumu farkını okur (yaris_bag.py)
@@ -116,6 +118,8 @@ class Hareket:
         wx, wy, wz = (math.radians(s.get(k) or 0.0) for k in ("gx", "gy", "gz"))
         self._jiro_sifir(dt, wz, ax, ay, az)
         wz -= self.bz
+        self._egim_sifir(dt, wx, wy, ax, ay, az)
+        wx, wy = wx - self.bx, wy - self.by
         self.wz = wz
         self.donus += wz * dt
         self.donus_top += wz * dt
@@ -145,6 +149,20 @@ class Hareket:
         if self._gazsiz > 1.0:
             self.bz += (wz - self.bz) * dt / 2.0
             self.sifir_tamam = self.sifir_tamam or self._gazsiz > 5.0
+
+    def _egim_sifir(self, dt, wx, wy, ax, ay, az):
+        """Açılış sıfırı araç yere bırakılırken alınmışsa düz zemin hep yokuş görünür (2,8°/sn kalan sıfır 5,5° eder). Araç dururken, gaz yokken ve
+        ivmenin yönü hiç değişmezken okunan dönüş sıfırdır. Elle yavaşça eğilen araçta ivme döner: öğrenilmez. En çok 5°/sn."""
+        q = (ax, ay, az, wx, wy)
+        if self._sakin is None:
+            self._sakin = q, q
+        h, y = self._sakin = tuple(tuple(o + (x - o) * min(1.0, dt / T) for o, x in zip(e, q)) for e, T in zip(self._sakin, (0.3, 2.0)))      # gürültü 0,3 sn'de süzülür
+        sabit = self._gazsiz > 1.0 and math.dist(h[:3], y[:3]) < 0.02 and math.dist(h[3:], y[3:]) < math.radians(1) and max(abs(h[3] - self.bx), abs(h[4] - self.by)) < math.radians(6)
+        self._kipirtisiz = self._kipirtisiz + dt if sabit else 0.0
+        if self._kipirtisiz > 1.0:
+            m, k = math.radians(5), dt / 2.0
+            self.bx = max(-m, min(m, self.bx + (h[3] - self.bx) * k))
+            self.by = max(-m, min(m, self.by + (h[4] - self.by) * k))
 
     def _egim(self, dt, ax, ay, az, wx, wy, wz):
         """Yukarı vektörü jiroskopla döner, ivmeölçerle yavaşça düzelir. İvmeden viraj (v·ω) ve hızlanma çıkarılır; kalan 1 g

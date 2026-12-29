@@ -13,6 +13,7 @@ import os
 import threading
 import time
 
+import disk
 from hiz_sabit import _kmsa, hiz_siniri, teker_olculuyor
 import yerler
 
@@ -59,10 +60,7 @@ class Performans:
         def yaz():
             with self._yazan:
                 try:
-                    os.makedirs(os.path.dirname(self.dosya) or ".", exist_ok=True)
-                    with open(self.dosya + ".yeni", "w", encoding="utf-8") as f:
-                        f.write(m)
-                    os.replace(self.dosya + ".yeni", self.dosya)
+                    disk.yaz(self.dosya, m)
                 except OSError as exc:
                     log.warning("Ölçüm geçmişi yazılamadı: %s", exc)
         threading.Thread(target=yaz, daemon=False).start()   # SD kart yavaşsa sürüş çevrimi beklemez

@@ -17,7 +17,7 @@ PI = Path(__file__).resolve().parents[1]
 HARF = "A-Za-zÇĞİÖŞÜçğıöşü"
 OZ = ("aria-label", "title", "placeholder", "alt", "data-text", "data-basili-soz", "aria-description", "aria-valuetext", "aria-roledescription", "label")
 CSS_DISI = {"surus-alan.js"}                  # deneme sayfasının 3B sahnesi: ekrana yazı koymaz
-KOMUT = {"isaret_sahne.py", "direksiyon_orta.py", "arac.py", "kart_yukle.py"}      # yalnız komut satırı, benzetim ve açılış hatası (profil yanlışsa sunucu açılmaz)
+KOMUT = {"goz_denetim.py", "isaret_sahne.py", "direksiyon_orta.py", "arac.py", "kart_yukle.py", "kam_yayin.py"}      # yalnız komut satırı, kamera modülü (Pi'de çalışmaz), benzetim ve açılış hatası (profil yanlışsa sunucu açılmaz)
 
 
 # ---------- JS ----------

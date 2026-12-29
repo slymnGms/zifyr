@@ -154,7 +154,7 @@ class SahneKamera:
         self.t0 = time.monotonic()
         self.kisi = 1.75 + geo["front_m"]                    # kişinin dünyadaki yeri (m)
         self.kisi_v, self.gizle, self.sure = 0.0, False, 0.0
-        self.frame, self.cond, self.bitti = None, threading.Condition(), False
+        self.frame, self.kare_t, self.cond, self.bitti = None, 0.0, threading.Condition(), False
         self.pilot = None
         self.zemin = None
         if tur == "cizgi":                                   # kısa kopması ve kesişmesi olan, sonunda biten pist
@@ -251,7 +251,7 @@ class SahneKamera:
                 L.append(levha(1, x, y, 0.35))
             f = jpeg(ciz(L, self.ayar, gurultu=3, tohum=i, zemin=(self.zemin, self.x, self.y, self.yon) if self.zemin else None))
             with self.cond:
-                self.frame = f
+                self.frame, self.kare_t = f, time.monotonic()
                 self.cond.notify_all()
 
     def wait(self, timeout=1.0):

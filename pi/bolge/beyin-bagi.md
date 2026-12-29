@@ -55,7 +55,7 @@ python3 -B kart_yukle.py --paketle --ortam zone_m_serit
 python3 -B kart_yukle.py --paketle
 
 # Pi'de
-python3 -B kart_yukle.py zifyr-serit-0.4.0.zip
+python3 -B kart_yukle.py zifyr-serit-0.6.0.zip
 ```
 
 Hangi yazılımın yükleneceğini seçili araç profili söyler. Öbür kartın paketi geri çevrilir: hem paketin adına hem derlenmiş dosyanın içindeki damgaya bakılır.

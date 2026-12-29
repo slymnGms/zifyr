@@ -108,7 +108,7 @@ class Kopru(unittest.TestCase):
         self.assertIsNone(bm.cobs_decode(b"\x05ab"))
         with open(os.path.join(BOLGE, "src", "kopru.h"), encoding="utf-8") as f:
             metin = f.read()
-        for ad, v in re.findall(r"\b(KP_(?:CAN|SURUS|KAPAT|KIM|CAN_UP|NAV|NMEA|GUC|DURUM)) = 0x(\w+)", metin):
+        for ad, v in re.findall(r"\b(KP_(?:CAN|SURUS|KAPAT|KIM|CAN_UP|NAV|NMEA|GUC|DURUM|KORUMA)) = 0x(\w+)", metin):
             self.assertEqual(getattr(bm, ad), int(v, 16), ad)
         self.kur()
         gelen = []
@@ -165,7 +165,7 @@ class Kopru(unittest.TestCase):
                 self.ilerle(2.5)
                 self.assertEqual((self.kart.s[0], self.kart.s[3]), (NOTR, 1500))   # basılı gazla dönüş: açılmaz
                 self.gaz = 1500
-                self.ilerle(2.5)
+                self.ilerle(3.5)
                 self.assertEqual(self.kart.s[0], ACIK)
 
     def test_acil_durdurma_ve_sarj_fisi(self):
@@ -264,7 +264,7 @@ class Kopru(unittest.TestCase):
         self.assertEqual(bm.ESC_DENEME, int(re.search(r"ESC_DENEME = (\d)", metin).group(1)))
 
     def test_esc_acilir_sonra_gaz_verilir(self):
-        """Güç kartı var, ESC kapalı: izin gelince röle 0,3 sn basar; ESC açılmadan ve 2 sn nötr geçmeden gaz gitmez."""
+        """Güç kartı var, ESC kapalı: izin gelince röle 0,3 sn basar; ESC açılmadan ve 3 sn nötr geçmeden gaz gitmez."""
         self.kur()
         self.guc_karti()
         self.gaz = 1500
@@ -282,7 +282,7 @@ class Kopru(unittest.TestCase):
         self.ilerle(3.0)
         self.assertEqual((self.kart.s[0], self.kart.s[3]), (NOTR, 1500))             # basılı gazla başlamaz
         self.gaz = 1500
-        self.ilerle(2.3)
+        self.ilerle(3.3)
         self.gaz = 1700
         self.ilerle(0.1)
         self.assertEqual((self.kart.s[0], self.kart.s[3], self.b.esc()), (ACIK, 1700, bm.ED_ACIK))
@@ -306,7 +306,7 @@ class Kopru(unittest.TestCase):
             self.ilerle(0.02)
 
     def test_kart_notr_beklerken_engel_gorunur(self):
-        """ESC açık, Pi hazır ama kart 2 sn'lik nötr beklemesinde: panel nedeni gösterir, sonra 'önce gazı bırak' der."""
+        """ESC açık, Pi hazır ama kart 3 sn'lik nötr beklemesinde: panel nedeni gösterir, sonra 'önce gazı bırak' der."""
         self.kur()
         self.guc_karti()
         self.b.esc_ac = True
@@ -319,7 +319,7 @@ class Kopru(unittest.TestCase):
         self.sur(p, 0.3, 0.9)
         d = p.telemetry()
         self.assertEqual((d["block"], d["armed"], d["release"], d["throttle"]), ("motor sürücüsü hazırlanıyor", False, False, 0))
-        self.sur(p, 2.3, 0.9)                                # gaz basılı kaldı: Pi nötr yolladığı için bekleme yine biter
+        self.sur(p, 3.3, 0.9)                                # gaz basılı kaldı: Pi nötr yolladığı için bekleme yine biter
         d = p.telemetry()
         self.assertEqual((self.kart.s[0], self.kart.s[3]), (ACIK, 1500))
         self.assertEqual((d["block"], d["armed"], d["release"]), (None, True, True))
@@ -327,11 +327,50 @@ class Kopru(unittest.TestCase):
         self.sur(p, 0.1, 0.9)
         self.assertGreater(self.kart.s[3], 1520)
 
+    def test_acil_durdurma_dugmesi(self):
+        """X10'daki düğme: araç kilitlenir. Düğmeyi bırakmak yetmez, basılıyken kilit açılmaz; sürücü açınca kart yeniden 3 sn nötr ister."""
+        self.dir_kur()
+        p, sur = self.p, self.dir_yurut
+        sur(4.0)
+        sur(0.2, gaz=0.3)
+        self.assertEqual(self.kart.s[3], 1620)
+        self.kart.cmd("H 1")
+        sur(0.1, gaz=0.3)
+        self.assertEqual((self.kart.s[0], self.kart.s[1], self.kart.s[3], p.locked), (KAPALI, 0, 0, True))
+        self.assertIn("acil durdurma düğmesi basılı ya da fişi çıkık", self.link.drive_lock())
+        p.set_lock(False)
+        self.assertTrue(p.locked)
+        self.assertIn("düğmesini bırak", p.notice[0])
+        self.kart.cmd("H 0")
+        sur(5.0)
+        self.assertEqual((self.kart.s[0], p.locked), (KAPALI, True))                 # bırakmak ve beklemek açmaz
+        self.assertIn("acil durdurmadan sonra aracı yeniden aç", self.link.drive_lock())
+        p.set_lock(False)
+        self.assertFalse(p.locked)
+        sur(2.5)
+        self.assertEqual(self.kart.s[0], NOTR)
+        sur(1.0)
+        self.assertEqual(self.kart.s[0], ACIK)
+        self.assertNotIn("acil durdurmadan sonra aracı yeniden aç", self.link.drive_lock())
+
+    def test_esc_gucu_kesilmiyorsa_kilit(self):
+        """Sürüş kapandı ama ESC 5 sn sonra hâlâ güçlü ve açık: bağımsız kesme çalışmıyor (P-055)."""
+        self.kur()
+        self.guc_karti(acik=True)
+        self.gaz, self.b.esc_ac = 1500, True
+        self.ilerle(4.0)
+        self.b.acil_tut = True                               # izin biti gitmez: kart çıkışı kapatır
+        self.ilerle(4.5)
+        self.assertEqual((self.kart.s[0], self.b.acil() & 64), (KAPALI, 0))
+        self.ilerle(1.0)
+        self.assertIn("P-055", [d["code"] for d in self.link.dtc_list()])
+        self.assertIn("motorun gücü kesilemiyor", self.link.drive_lock())
+
     def test_kapanis_baslayinca_kol_da_gaz_veremez(self):
         self.kur()
         self.b.esc_ac = True
         p = self.pilot()
-        self.sur(p, 3.0, 0.0)
+        self.sur(p, 4.0, 0.0)
         self.sur(p, 0.2, 0.9)
         self.assertGreater(self.kart.s[3], 1520)
         hw = bm.Hardware.__new__(bm.Hardware)
@@ -467,6 +506,132 @@ class Kopru(unittest.TestCase):
         self.assertEqual(self.kart.s[5], 0)
         self.ilerle(0.2)
         self.assertEqual(self.kart.s[5], 1)
+
+    def test_guc_kes_surerken_reddedilir(self):
+        self.kur()
+        self.gaz = 1500
+        self.ilerle(3.0)
+        self.assertTrue(self.b.power_off(5))
+        self.ilerle(6.0)
+        self.assertEqual((self.kart.s[5], self.b.status[1]["kapanis"], self.b.status[1]["kapanis_red"]), (0, False, True))
+        self.pi = False                                      # Pi'nin sürüş yazılımı öldü: 0,6 sn sonra çıkış kapanır, istek kabul edilir
+        self.ilerle(0.8)
+        self.b.power_off(5)
+        self.ilerle(0.3)
+        self.assertEqual((self.b.status[1]["kapanis"], self.b.status[1]["kapanis_red"]), (True, False))
+        self.ilerle(5.0)
+        self.assertEqual(self.kart.s[5], 1)
+
+    def test_kapanis_araci_red_kabul(self):
+        """install.sh'nin kapanış betiği: kart teker dönerken reddeder, araç durunca kabul eder; hep dönüyorsa araç bunu söyler."""
+        self.kur()
+        self.pi = False
+        n = [0]
+
+        def bekle(sn):                                       # teker 2 sn daha döner
+            for _ in range(int(sn * 100)):
+                n[0] += 1 if self.saat.t < bitis[0] and round(self.saat.t * 100) % 4 == 0 else 0
+                self.kart.cmd(f"N 0 0 0 0 0 0 0 {n[0]} 40000 0")
+                self.ilerle(0.01)
+
+        saat = types.SimpleNamespace(monotonic=lambda: self.saat.t, sleep=bekle)
+        self.b.wait_ready = lambda t: bekle(1.0) or True
+        for sure, kod, metin in ((99, 1, "araç hareket ediyor"), (3, 0, "15 sn sonra kesecek")):
+            bitis, cikti = [self.saat.t + sure], io.StringIO()
+            eski = bm.time, bm.EspBridge
+            bm.time, bm.EspBridge = saat, lambda cfg: self.b
+            try:
+                with contextlib.redirect_stdout(cikti):
+                    self.assertEqual(bm.tool_power_off(self.cfg, 15), kod)
+            finally:
+                bm.time, bm.EspBridge = eski
+            self.assertIn(metin, cikti.getvalue())
+
+    # ---- direksiyon arızası: kart bulur, Pi STOP yolunu çalıştırır ----
+    def dir_kur(self, takili=True):
+        self.kur()
+        self.cfg["koruma"] = {"servo_akimi": {"takili": takili}}
+        self.b.korum = bm.koruma_ayar.kart_paketi(bm.koruma_ayar.ayar(self.cfg), self.b.shunt)
+        self.cfg["can"]["charge"]["state_file"], self.cfg["olculdu"] = None, {k: "2026-12-28" for k in bm.OLCUM}
+        self.p = bm.Pilot(self.cfg, bm.CarDrive(self.b, self.cfg), self.link, bm.ParkArray(self.cfg, link=self.link), bm.Battery(None, self.cfg, True),
+                          bm.Turbine(self.cfg, enabled=False))
+        self.assertEqual(self.p.olculmemis, [])
+        self.p.koruma = None
+        self.kart.cmd("D 1 4")
+
+    def dir_yurut(self, sn, us=1500, gaz=0.0, v=0.0):
+        """Pilot'un çevrimi, sürüş hesabı olmadan: STOP freninin kendisi apply()'dan gelir."""
+        ch = self.cfg["pca_channels"]
+        for _ in range(int(round(sn / 0.02))):
+            self.p.v, self.p.esc_fwd = v, True
+            self.p.update_zones(self.saat.t)
+            if self.p.locked:
+                self.p.apply()
+            else:
+                self.b.pulse_us(ch["steer"], us)
+                self.b.pulse_us(ch["esc"], 1500 + gaz * 400)
+            self.ilerle(0.02)
+
+    def kodlar(self):
+        return [d["code"] for d in self.link.dtc_list()]
+
+    def test_direksiyon_fisi_cikik(self):
+        self.dir_kur()
+        self.dir_yurut(4.0)
+        self.dir_yurut(10.0, gaz=0.3)                        # düz giderken duran servonun 4 mA'i arıza değildir
+        self.assertFalse(self.p.locked)
+        self.assertEqual(self.kart.s[3], 1620)
+        self.dir_yurut(0.6, us=1800, gaz=0.3, v=3.0)
+        self.assertTrue(self.p.locked, "STOP'un aynısı")
+        self.assertIn("C-010", self.kodlar())
+        self.assertIn("direksiyon servosu yanıt vermiyor", self.link.drive_lock())
+        self.assertEqual((self.kart.s[1], self.kart.s[3]), (1, 1500 - 0.5 * self.cfg["esc_range_us"]), "STOP freni karttan geçiyor")
+        self.dir_yurut(1.0, v=0.0)
+        self.assertEqual(self.kart.s[3], 1500)
+        # Kendiliğinden kalkmaz; Pi yeniden başlasa kart, kart yeniden başlasa Pi hatırlar
+        self.dir_yurut(5.0)
+        self.assertIn("C-010", self.kodlar())
+        self.link.dir_kod, self.p.locked = None, False
+        self.dir_yurut(0.3)
+        self.assertEqual((self.p.locked, self.kodlar().count("C-010")), (True, 1))
+        # Sürücü kilidi açar: silinir. Fiş hâlâ çıkıksa ilk direksiyon hareketinde yeniden durur
+        self.p.set_lock(False)
+        self.assertIn("C-010", self.kodlar(), "kart onaylayana kadar kilit sürer")
+        self.dir_yurut(1.5)
+        self.assertEqual((self.p.locked, "C-010" in self.kodlar()), (False, False))
+        self.dir_yurut(0.6, us=1200)
+        self.assertTrue(self.p.locked)
+        self.kart.cmd("D 1 300")                             # fiş takıldı; bu kez kodları silerek
+        self.link.clear_dtcs()
+        self.dir_yurut(0.5)
+        self.assertNotIn("C-010", self.kodlar())
+
+    def test_direksiyon_sikisti_ve_kart_sifirlandi(self):
+        self.dir_kur()
+        self.dir_yurut(3.0)
+        self.kart.cmd("D 1 2000")
+        self.dir_yurut(2.0)
+        self.assertFalse(self.p.locked, "dururken bakılmaz")
+        self.dir_yurut(1.4, gaz=0.3)
+        self.assertTrue(self.p.locked)
+        self.assertIn("C-011", self.kodlar())
+        self.kart.cmd("R")
+        self.dir_yurut(3.0)
+        self.assertIn("C-011", self.kodlar())
+
+    def test_direksiyon_olculmuyorsa_durdurmaz(self):
+        self.dir_kur(takili=False)
+        self.kart.cmd("D 1 4")
+        self.dir_yurut(3.0)
+        self.dir_yurut(1.0, us=1900, gaz=0.3)
+        self.assertEqual((self.p.locked, self.b.direksiyon()), (False, 0))
+        self.dir_kur()
+        self.kart.cmd("D 0 0")                               # takılı yazıyor ama yonga susuyor
+        self.dir_yurut(3.0)
+        self.dir_yurut(1.0, us=1900, gaz=0.3)
+        self.assertEqual((self.p.locked, self.b.direksiyon()), (False, bm.DD_OLCULMUYOR))
+        k = types.SimpleNamespace(p=self.p, a=bm.koruma_ayar.ayar(self.cfg))
+        self.assertIn("ölçülmüyor", bm.koruma_ayar.Koruma.direksiyon_eksik(k))
 
 
 class Opsiyon(unittest.TestCase):

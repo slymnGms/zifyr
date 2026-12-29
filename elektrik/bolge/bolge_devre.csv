@@ -1,8 +1,9 @@
 deger,uretici_no,kilif,takilan,opsiyon_yeri,birim_usd,kaynak,yerler
 0,kalın film 0,0603,4,1,0.02,genel; fiyat (T),ZONE_F:R1 ZONE_F:R9 ZONE_R:R1 ZONE_R:R7 ZONE_R:R15
+0 0402,kalın film 0,0402,0,12,0.02,genel; fiyat (T),PARK:R6
 0451002.MRL,0451002.MRL,2410,2,0,[?],"GÜÇ KARTI’ndaki 0451 serisi, 2 A",ZONE_R:F_X4L ZONE_R:F_X4R
 10,kalın film 10,0603,12,0,0.02,genel; fiyat (T),PARK:R1
-100,kalın film 100,0603,10,0,0.02,genel; fiyat (T),ZONE_F:R17 ZONE_F:R19 ZONE_F:R41 ZONE_F:R42 ZONE_F:R43 ZONE_F:R44 ZONE_R:R51 ZONE_R:R52 ZONE_R:R53 ZONE_R:R54
+100,kalın film 100,0603,8,0,0.02,genel; fiyat (T),ZONE_F:R17 ZONE_F:R19 ZONE_F:R41 ZONE_F:R42 ZONE_F:R44 ZONE_R:R51 ZONE_R:R52 ZONE_R:R54
 100 0402,kalın film 100,0402,12,0,0.02,genel; fiyat (T),PARK:R5
 100k,kalın film 100k,0603,13,1,0.02,genel; fiyat (T),ZONE_F:R6 ZONE_F:R12 ZONE_F:R13 ZONE_F:R16 ZONE_F:R18 ZONE_R:R6 ZONE_R:R12 ZONE_R:R18 ZONE_R:R19 ZONE_R:R20 ZONE_R:R24 ZONE_R:R26 ZONE_R:R28 ZONE_R:R30
 100k 1%,kalın film 100k 1%,0603,2,1,0.02,genel; fiyat (T),ZONE_F:R2 ZONE_R:R2 ZONE_R:R8
@@ -25,7 +26,7 @@ deger,uretici_no,kilif,takilan,opsiyon_yeri,birim_usd,kaynak,yerler
 200 1/4W,"200 Ω, darbe dayanımlı 0805 [?]",0805,12,0,[?],,PARK:R2
 20k 1%,kalın film 20k 1%,0603,0,1,0.02,genel; fiyat (T),ZONE_R:R9
 22,kalın film 22,0603,2,0,0.02,genel; fiyat (T),ZONE_F:R24 ZONE_F:R25
-220,kalın film 220,0603,13,0,0.02,genel; fiyat (T),ZONE_F:R15 ZONE_F:R28 ZONE_F:R30 ZONE_F:R32 ZONE_F:R34 ZONE_R:R25 ZONE_R:R27 ZONE_R:R29 ZONE_R:R31 ZONE_R:R38 ZONE_R:R40 ZONE_R:R42 ZONE_R:R44
+220,kalın film 220,0603,9,0,0.02,genel; fiyat (T),ZONE_F:R15 ZONE_F:R28 ZONE_F:R32 ZONE_R:R25 ZONE_R:R27 ZONE_R:R29 ZONE_R:R31 ZONE_R:R38 ZONE_R:R42
 220u 16V,EEE-FK1E221P,D8 SMD,4,0,0.85,"Panasonic FK 25 V, Ø 8 × 10,2, 0,16 Ω, 600 mA; DigiKey 765969 (arama alıntısı). 16 V’luk EEE-FK1C221P Ø 8 × 6,2’dir, kartın pedine uymaz",ZONE_F:CE_U_5F ZONE_R:CE_U_5R YAN_L:CE1 YAN_R:CE1
 "220u 16V D6,3",EEE-FK1C221XP,"D6,3 SMD",2,0,0.9,"Panasonic FK, Ø 6,3 × 7,7, 0,34 Ω, 280 mA; DigiKey 766164 (1,22 CAD)",ZONE_R:CE_X4L ZONE_R:CE_X4R
 22u 10V,X7R / C0G 22u 10V,0805,4,0,0.15,genel; fiyat (T),ZONE_F:C17 ZONE_F:C19 ZONE_R:C17 ZONE_R:C32
@@ -41,15 +42,11 @@ deger,uretici_no,kilif,takilan,opsiyon_yeri,birim_usd,kaynak,yerler
 43045-0800,43045-0800,MF 2x4Y,2,0,[?],yatık; KiCad kılıfı aynı numara,ZONE_F:X1 ZONE_R:X2
 470n 50V,X7R / C0G 470n 50V,0603,4,2,0.05,genel; fiyat (T),ZONE_F:C4 ZONE_F:C6 ZONE_R:C4 ZONE_R:C6 ZONE_R:C19 ZONE_R:C21
 470u 16V,EEE-FK1E471P,D10 SMD,0,1,[?],"Panasonic FK 25 V, Ø 10 × 10,2, 0,08 Ω, 850 mA; 16 V’luk EEE-FK1C471P Ø 8’dir, kartın pedine uymaz",ZONE_R:CE_V6
-4k7,kalın film 4k7,0603,16,0,0.02,genel; fiyat (T),ZONE_F:R22 ZONE_F:R23 ZONE_F:R29 ZONE_F:R31 ZONE_F:R33 ZONE_F:R35 ZONE_F:R45 ZONE_F:R46 ZONE_R:R32 ZONE_R:R33 ZONE_R:R39 ZONE_R:R41 ZONE_R:R43 ZONE_R:R45 ZONE_R:R55 ZONE_R:R56
+4k7,kalın film 4k7,0603,12,0,0.02,genel; fiyat (T),ZONE_F:R22 ZONE_F:R23 ZONE_F:R29 ZONE_F:R33 ZONE_F:R45 ZONE_F:R46 ZONE_R:R32 ZONE_R:R33 ZONE_R:R39 ZONE_R:R43 ZONE_R:R55 ZONE_R:R56
 4k99 1%,kalın film 4k99 1%,0603,2,1,0.02,genel; fiyat (T),ZONE_F:R4 ZONE_R:R4 ZONE_R:R10
 5k1,kalın film 5k1,0603,2,0,0.02,genel; fiyat (T),BURUN:R1 BURUN:R2
 ABNTC-0603-103J-3950F-T,ABNTC-0603-103J-3950F-T,0603,2,0,0.33,DigiKey 4211351,ZONE_F:RN1 ZONE_R:RN1
 Adafruit 5470,Adafruit 5470,manyetik,1,0,[?],"9 pim, 2,2 mm; 8 hat: 1. ve 6. hat çift pim (guc-karti-sema.md § 6.3); pim deliği doğrulanamadı [?]",PORT:PORT_FIS
-B2B-PH-K-S,B2B-PH-K-S,PH-2,0,3,[?],JST,ZONE_F:F_LID ZONE_R:R_LID0 ZONE_R:R_LID1
-B3B-XH-A,B3B-XH-A,XH-3,4,0,[?],JST,YAN_L:YL_P1 YAN_L:YL_P2 YAN_R:YR_P1 YAN_R:YR_P2
-B4B-PH-K-S,B4B-PH-K-S,PH-4,0,1,[?],JST,ZONE_R:R_TC
-B6B-PH-K-S,B6B-PH-K-S,PH-6,2,0,[?],JST,ZONE_F:F_EK ZONE_R:R_EK
 BAT54,"BAT54 (SOT-23, tekli)",SOT-23,1,0,[?],,ZONE_F:D3
 ESP32-S3-MINI-1-N8,ESP32-S3-MINI-1-N8,ESP32-S3-MINI-1,2,0,5.43,DigiKey 15295890,ZONE_F:U1 ZONE_R:U1
 LED kırmızı,APTD1608LSURCK,0603,2,0,0.31,"Kingbright, DigiKey 7043092; 630 nm, 1,75 V, 110 mcd / 2 mA",ZONE_F:LD5 ZONE_R:LD5
@@ -59,16 +56,19 @@ LM61480RPHR,LM61480RPHR,VQFN-HR-16,1,0,5.08,DigiKey 15853851,ZONE_F:U_5F
 LM61495RPHR,LM61495RPHR,VQFN-HR-16,1,0,5.83,DigiKey 15853821,ZONE_R:U_5R
 LM62460RPHR,LM62460RPHR,VQFN-HR-16,0,1,[?],"DigiKey UK 15853869: £3,67",ZONE_R:U_6R
 MF-MSMF050-2,MF-MSMF050-2,1812,2,0,[?],"DigiKey 662816 (0,5 A tutma, 15 V); fiyat okunamadı",ZONE_F:PTC1 ZONE_R:PTC1
+NF 1x2,105309-1202,NF 1x2,0,1,[?],DigiKey 6131607,ZONE_F:F_LID
+NF 1x3,105309-1203,NF 1x3,0,1,[?],DigiKey: 28 Aralık 2026’da 12.417 adet,ZONE_R:R_LID
+NF 1x4,105309-1204,NF 1x4,2,0,[?],"dik; numara ailesinden (1202, 1203, 1205 doğrulandı), stok bakılmadı [?]",YAN_L:YL_P1 YAN_R:YR_P1
 NF 1x5 yatık,105313-1205,NF 1x5Y,2,0,[?],"yatık; DigiKey 6164227, 0,38 µm altın",ZONE_F:F_L1 ZONE_R:R_L4
 NF 1x8 yatık,105313-1208,NF 1x8Y,1,0,[?],yatık; KiCad kılıfı 105313-xx08,PORT:X5
-NF 2x3 L yatık,105314-1206,NF 2x3Y,1,0,[?],"yatık, siyah; DigiKey 6131619, 0,38 µm altın",ZONE_R:X4L
+NF 2x2 L,105310-1204,NF 2x2,0,1,[?],yalnız isteğe bağlı fiş; stok bakılmadı [?],ZONE_R:R_TC
+NF 2x3 L yatık,105314-1206,NF 2x3Y,2,0,[?],"yatık, siyah; DigiKey 6131619, 0,38 µm altın",ZONE_F:F_E5 ZONE_R:X4L
 NF 2x3 R yatık,105314-2206,NF 2x3Y,1,0,[?],"yatık, doğal; Molex ve Heilind sayfası",ZONE_R:X4R
-NF 2x4 L yatık,105314-1208,NF 2x4Y,1,0,[?],"yatık (90°), siyah; DigiKey 6131620, 0,38 µm altın",YAN_L:X3L
+NF 2x4 L,105310-1208,NF 2x4,1,0,[?],netlist.json,ZONE_F:F_EK
+NF 2x4 L yatık,105314-1208,NF 2x4Y,2,0,[?],"yatık (90°), siyah; DigiKey 6131620, 0,38 µm altın",ZONE_R:R_EK YAN_L:X3L
 NF 2x4 R yatık,105314-2208,NF 2x4Y,1,0,[?],"yatık, doğal; numara L’nin (105314-1208) eşi [?]",YAN_R:X3R
 PESD2CAN,"PESD2CAN,215",SOT-23,2,0,0.2,"Farnell 1510712 (£0,154 / 100); bacak sırası veri sayfasından bakılacak [?]",ZONE_F:D1 ZONE_R:D1
-"PTC 0,5 A 1206",MF-NSMF050-2,1206,3,0,[?],"Bourns, LCSC C75464; 0,5 A tutma, 1 A atma, 13,2 V; 60 °C’de ≈ 0,35 A tutar",ZONE_F:PTC2 ZONE_R:PTC2 PORT:PTC1
-S3B-XH-A,S3B-XH-A,XH-3Y,8,0,[?],"JST, yatık",ZONE_F:F_P1 ZONE_F:F_P2 ZONE_F:F_P3 ZONE_F:F_P4 ZONE_R:R_P1 ZONE_R:R_P2 ZONE_R:R_P3 ZONE_R:R_P4
-S4B-XH-A,S4B-XH-A,XH-4Y,1,0,[?],"JST, yatık",ZONE_F:F_E5
+"PTC 0,5 A 1206",MF-NSMF050-2,1206,4,0,[?],"Bourns, LCSC C75464; 0,5 A tutma, 1 A atma, 13,2 V; 60 °C’de ≈ 0,35 A tutar",ZONE_F:PTC3 ZONE_F:PTC2 ZONE_R:PTC2 PORT:PTC1
 SMBJ16A,SMBJ16A,SMB,2,0,[?],GÜÇ KARTI ile aynı,ZONE_F:D2 ZONE_R:D2
 SN65HVD230DR,SN65HVD230DR,SOIC-8,2,0,2.18,DigiKey 404367 (bölge sitesi),ZONE_F:U2 ZONE_R:U2
 SN74AHCT125PWR,SN74AHCT125PWR,TSSOP-14,2,0,[?],,ZONE_F:U3 ZONE_R:U3

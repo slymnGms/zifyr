@@ -5,11 +5,11 @@ BU = os.path.dirname(os.path.abspath(__file__)); sys.path.append(os.path.join(BU
 import tarz as Z
 mm = pn.FromMM
 ISIK = {'LD1': '12V', 'LD2': '5V', 'LD3': '3V3', 'LD4': 'VERI', 'LD5': 'ARIZA'}
-YAZI = {'F': {**ISIK, 'X1': 'X1 ANA KART', 'X9': 'X9 PANEL', 'F_L1': 'F_L1 ÖN LED', 'F_P1': 'P1 PARK', 'F_P2': 'P2 PARK', 'F_P3': 'P3 PARK', 'F_P4': 'P4 PARK', 'F_E5': 'E5 IR', 'F_E1': 'E1 SERVO', 'F_LID': 'LID', 'F_EK': 'EK GENİŞLEME', 'U_5F': 'U_5F'},
-        'R': {**ISIK, 'X2': 'X2 ANA KART', 'R_L4': 'R_L4 ARKA LED', 'X4L': 'X4L SOL YÜZGEÇ', 'X4R': 'X4R SAĞ YÜZGEÇ', 'R_P1': 'P1 PARK', 'R_P2': 'P2 PARK', 'R_P3': 'P3 PARK', 'R_P4': 'P4 PARK', 'R_E2': 'E2', 'R_E8': 'E8', 'R_LID0': 'LID0', 'R_LID1': 'LID1', 'R_TC': 'TC', 'R_EK': 'EK GENİŞLEME', 'R_KIT': 'KIT'}}
+YAZI = {'F': {**ISIK, 'X1': 'X1 ANA KART', 'X9': 'X9 PANEL', 'F_L1': 'F_L1 ÖN LED', 'F_E5': 'E5 IR', 'F_E1': 'E1 SERVO', 'F_LID': 'LID', 'F_EK': 'EK SENSÖR', 'U_5F': 'U_5F'},
+        'R': {**ISIK, 'X2': 'X2 ANA KART', 'R_L4': 'R_L4 ARKA LED', 'X4L': 'X4L SOL YÜZGEÇ', 'X4R': 'X4R SAĞ YÜZGEÇ', 'R_E2': 'E2', 'R_E8': 'E8', 'R_LID': 'LID', 'R_TC': 'TC', 'R_EK': 'EK', 'R_KIT': 'KIT'}}
 AYRI = {'F': [(56.6, .7, 64.1, 6.3)], 'R': []}                                                        # imzaya ayrılan yer: parça adı yazılmaz
 # Alt yüzdeki fişin adı, üst yüzde kendi kenarında da yazar (kart araçta üstten görülür): (yazı, x, y, açı)
-KENAR_YAZI = {'F': [('P3', 19.5, 43.6, 0), ('E5 IR', 35, 43.6, 0), ('P2', 50.5, 43.6, 0), ('P1', 68.2, 34.2, 90), ('P4', 1.8, 34.2, 90), ('L1 LED', 1.8, 21.6, 90), ('X1', 68.2, 15.2, 90)], 'R': []}
+KENAR_YAZI = {'F': [('E5 IR', 19.5, 43.6, 0), ('L1 LED', 1.8, 20.6, 90), ('X1', 68.2, 14.0, 90), ('X9', 25.8, 11.6, 90)], 'R': []}
 # imzanın aranacağı yer (en, boy oranı); hız çizgileri (x, üst y, alt y)
 YER = {'F': ((.862, .09), (57.0, .7, 2.0)), 'R': ((.78, .3), (57.4, 16.2, 19.9))}
 

@@ -40,7 +40,7 @@ class Akis:
         self.adres, self.yon, self.oku, self.saat = adres, yon, oku, saat
         self.yolda = collections.deque()                     # (bayt, karenin zamanı)
         self.ornek = collections.deque()                     # (şimdi, gecikme sn)
-        self._son_kare = None
+        self.son_t = None                                    # telefonun aldığı en yeni karenin zamanı
 
     def yazildi(self, bayt, kare_t):
         if kare_t is not None:
@@ -61,6 +61,7 @@ class Akis:
         for _ in range(n):
             _, t = self.yolda.popleft()
             self.ornek.append((now, now - t))
+            self.son_t = t if self.son_t is None else max(self.son_t, t)
         while self.ornek and now - self.ornek[0][0] > PENCERE_S:
             self.ornek.popleft()
 
@@ -94,6 +95,10 @@ class Gecikme:
             await asyncio.sleep(ADIM_S)
             for a in list(self.akislar):
                 a.adim()
+
+    def son_kare(self, adres, yon):
+        """Bu telefonun aldığı en yeni karenin zamanı; akış yoksa ya da daha kare gitmediyse None."""
+        return max((a.son_t for a in self.akislar if a.adres == adres and a.yon == yon and a.son_t is not None), default=None)
 
     def ozet(self, adres):
         """Bu telefona giden akışlar; aynı yönde birden çoksa en yeni açılan."""

@@ -26,7 +26,7 @@ const CSS = `
 .ck-serit{display:flex;gap:8px;margin:0 0 14px;padding:4px 0 8px;overflow-x:auto;scrollbar-width:none}.ck-serit button{flex:0 0 96px;padding:0 0 8px;border-bottom:2px solid transparent;font-size:14px;line-height:18px}.ck-serit img{margin-bottom:4px}.ck-serit button[aria-pressed=true]{border-color:var(--vurgu,#ff3b2f)}
 .ck-sar .kf-sec{flex-wrap:wrap}.ck-sar .kf-sec button{flex:1 1 28%}
 .ck-kutu{display:block;font-weight:600}.ck-kutu input{display:block;box-sizing:border-box;width:100%;min-height:48px;margin:6px 0;padding:0 12px;border:1px solid var(--cizgi);background:var(--yuzey);color:inherit;font:inherit;font-size:18px}
-.kf video.kf-buyuk{aspect-ratio:4/3}`;
+.kf video.kf-buyuk{aspect-ratio:4/3;background:#060708}`;
 const SATIR_ORAN = 1 / 3, UST = { saksi: 'bahce', duzenle: 'video' };
 const GUN = new Intl.DateTimeFormat('tr', { day: 'numeric', month: 'long' }), gunTarih = (g) => new Date(+g.slice(0, 4), g.slice(4, 6) - 1, +g.slice(6)), gun = (g) => GUN.format(gunTarih(g));
 const ara = (a, b) => { const n = Math.round((gunTarih(b) - gunTarih(a)) / 864e5); return n < 14 ? `${n} gün` : `${Math.round(n / 7)} hafta`; };
@@ -77,7 +77,7 @@ class Sayfa {
     this.govde = el('div', { class: 'kf-govde' }); this.ad = el('h1', { id: 'ck-ad', tabindex: '-1' });
     this.geri = el('button', { type: 'button', class: 'kf-duz', 'data-baglam': 'sayfa', onclick: () => this.git(UST[this.gorunum] || 'ana', this.id) }, 'Geri');
     this.d = el('dialog', { class: 'kf', 'aria-labelledby': 'ck-ad', onclose: () => { clearInterval(this.z); this.gozKapat(); this.dzKapat(); this.silinen = null; } },
-      el('header', {}, this.ad, el('span', {}, this.geri, el('button', { type: 'button', class: 'kf-duz', onclick: () => this.d.close() }, 'Kapat'))), this.govde);
+      el('header', {}, this.ad, el('span', {}, this.stop = el('button', { type: 'button', class: 'ck-stop', hidden: true, 'aria-label': 'Motoru durdur', onclick: () => { this.k.u.durdur(); this.suruseDon(); } }, 'STOP'), this.geri, el('button', { type: 'button', class: 'kf-duz', onclick: () => this.d.close() }, 'Kapat'))), this.govde);
     this.d.addEventListener('cancel', (e) => { if (this.gorunum !== 'ana') { e.preventDefault(); this.git(UST[this.gorunum] || 'ana', this.id); } });      // Esc önce bir geri gider
     this.d.addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.target.closest('button, a, video')) return; e.stopPropagation(); });     // boşluk yine STOP
     document.body.append(this.d);
@@ -102,10 +102,11 @@ class Sayfa {
     if (['video', 'duzenle'].includes(this.gorunum) && d && !x) { this.gorunum = 'ana'; this.geri.hidden = true; }
     const y = JSON.stringify([this.gorunum, ['video', 'duzenle'].includes(this.gorunum) ? x : this.gorunum === 'saksi' ? d?.bahceler : this.gorunum === 'alt' ? d?.alt : d && { ...d, haber: 0 }, this.hata, this.kopuk, this.silinen, this.mesgul]); if (!zorla && y === this.y) return; this.y = y;
     const o = this.govde.contains(document.activeElement) ? document.activeElement.dataset.o : null, kay = this.govde.scrollTop;
+    this.stop.hidden = !(this.gorunum === 'alt' && d?.alt.acik);          // altı bakış sürüşün parçasıdır: pencere sürüş ekranındaki STOP'u örter
     this.ad.textContent = this.gorunum === 'video' && x ? turAd(x) : this.baslik?.[this.gorunum] || 'Çekimler';
     this.govde.replaceChildren(...[this.hata && el('p', { role: 'alert' }, this.hata), d && this.kopuk && el('p', { role: 'alert' }, this.kopuk, ' Son okunan değerler görünüyor.'), d ? (this.gorunum === 'video' ? this.videoCiz(x) : this.gorunum === 'duzenle' ? (this.dz ||= new Duzenle(x, ['video', 'vusb'].includes(x.tur))).kok : this[`${this.gorunum}Ciz`](d)) : this.bekle()].flat(3).filter(Boolean)); this.govde.scrollTop = kay;
     for (const s of this.govde.querySelectorAll('.ck-serit')) { const p = s.querySelector('[aria-pressed=true]'); if (p) s.scrollLeft = p.offsetLeft - s.offsetLeft - (s.clientWidth - p.clientWidth) / 2; }
-    if (o) (this.govde.querySelector(`[data-o="${o}"]`) || this.ad).focus?.();
+    if (o) (this.govde.querySelector(`[data-o="${o}"]:not(:disabled)`) || this.govde.querySelector('[data-o="goz"]') || this.ad).focus?.();      // düğme gitti ya da sınıra geldi: altı bakışta odak görüntüde kalır
   }
   bekle() {
     return this.kopuk ? el('div', { class: 'kf-bos', role: 'alert' }, el('p', {}, this.kopuk), el('button', { type: 'button', class: 'kf-ana', 'data-o': 'yeniden', onclick: () => { this.kopuk = null; this.ciz(); this.al(); } }, 'Yeniden dene'))
@@ -165,7 +166,7 @@ class Sayfa {
   /* ---- Parkta zaman atlama ---- */
   parkCiz(d) {
     const p = d.park;
-    if (p.acik) return [el('p', { class: 'kf-deger', role: 'status' }, el('b', {}, String(p.kare)), ' kare', el('small', {}, `${DK(p.sure)} geçti, videoda ${tr(p.kare / 24)} sn`)), this.dugme('bitir', 'Çekimi bitir', () => this.emir('park-bitir'), 'ana'), el('p', { class: 'kf-gri' }, 'Araç hareket edince, pil %35’e inince ya da 3 saat dolunca kendiliğinden biter. Bu sırada araç açık kalır.')];
+    if (p.acik) return [el('p', { class: 'kf-deger', role: 'status' }, el('b', {}, String(p.kare)), ' kare çekildi', el('small', {}, `${DK(p.sure)} geçti, videoda ${tr(p.kare / 24)} sn`)), this.dugme('bitir', 'Çekimi bitir', () => this.emir('park-bitir'), 'ana'), el('p', { class: 'kf-gri' }, 'Araç hareket edince, pil %35’e inince ya da 3 saat dolunca kendiliğinden biter. Bu sırada araç açık kalır.')];
     if (!p.kameralar.includes(this.kamera)) this.kamera = p.kameralar[0];
     const saat = { 5: '30 saniyelik', 15: '10 saniyelik', 60: '2,5 saniyelik' }[this.aralik];
     return [el('p', {}, 'Aracı bir yere park et. Aralıklarla kare çeker, bitince hepsini kısa bir videoya dönüştürür.'),
@@ -249,7 +250,7 @@ class Sayfa {
       g.donuk ? [el('p', {}, g.isaret.length ? `${g.isaret.length} işaret kondu.` : 'Göstermek istediğin yere dokun, işaret koyar.', ' ', g.isaret.length > 0 && this.dugme('isil', 'İşaretleri sil', () => { g.isaret = []; g.ciz(); this.ciz(true); })),
         el('label', { class: 'ck-kutu', for: 'ck-not' }, 'Not', this.notKutu), this.dugme('kaydet', 'Telefona kaydet', kaydet, 'ana'), this.dugme('canli', 'Canlı görüntüye dön', () => { this.notKutu.value = ''; g.canli(true); this.ciz(true); }, 'ikinci')]
         : [this.dugme('dondur', 'Dondur ve not al', () => dene(() => g.dondur()), 'ana'), el('div', { class: 'kf-iki' }, this.dugme('don', 'Sürüşe dön', () => this.suruseDon(), 'ikinci'), this.dugme('bitir', 'Altı bakışı bitir', () => this.emir('alt-bitir'), 'ikinci'))],
-      el('p', { class: 'kf-gri' }, 'Ölçek yaklaşıktır ve yalnız yerdeki şeyler için geçerlidir. Bakmak istediğin yere dokununca ortaya gelir.')];
+      el('p', { class: 'kf-gri' }, 'Ölçek yaklaşıktır ve yalnız yerdeki şeyler için geçerlidir.', !g.donuk && ' Bakmak istediğin yere dokununca ortaya gelir.')];
   }
   ekBilgi(x) {
     const b = [x.metin, x.atlanan > 0 && `${x.atlanan} kare atlandı`, x.tur === 'vusb' && 'USB bellekte duruyor', x.tur === 'yol' && x.m != null && `${tr(x.m)} m yol`, x.tur === 'park' && x.aralik && `${x.kare ?? 0} kare, ${x.aralik} saniyede bir`, x.bitis && `Bitiş nedeni: ${x.bitis}`].filter(Boolean);

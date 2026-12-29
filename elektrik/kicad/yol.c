@@ -25,7 +25,8 @@ static short *st[NC][L];            /* sabit engel: 0 boş, n yalnız n ağı ge
 static unsigned char *dy[NC][L];    /* çizilmiş yolların şişirilmiş sayısı */
 static float *ge[L];                /* geçmiş çakışma */
 static unsigned char *viaYok; static short *rez[L]; static unsigned char *rezK[L]; static short *duz[L];
-typedef struct{int net,k;float x0,y0,x1,y1,d;int buyuk;}Pad; static Pad P[4000]; static int np;
+typedef struct{int net,k;float x0,y0,x1,y1,d;int buyuk;}Pad; static Pad P[4000]; static int np; /* buyuk -2: çizili yolu olan eski pad, yalnız hedef (ek_yol.py) */
+static int (*HC)[2]; static int nhc, chc; /* çizili eski yolun hücreleri {ağ, durum}: yeni pad buraya bağlanır */
 typedef struct{int s,h;}Net; static Net A[400]; static int nn;
 typedef struct{int c;unsigned char l,w;}Hc; /* l: 0-3 yol, 4 delik */
 typedef struct{Hc*h;int n,cap;int *kop;int nk;}Yol; static Yol Y[400];
@@ -85,12 +86,13 @@ static int cogalt(int n,int bas){ /* bas'tan sonraki güç deliklerinin her biri
     if(!s)tekk[n]++;}
   return ek;}
 static int cizNet(int n){ /* ağı baştan çizer; bağlanamayan bacak sayısını döndürür */
-  Yol*y=&Y[n];y->n=0;y->nk=0;tekk[n]=0;int L_[200],m=0,kalan=0;for(int p=0;p<np;p++)if(P[p].net==n)L_[m++]=p;if(m<2)return 0;
-  hdmg++;int bx[4]={1<<20,1<<20,-1,-1};int duzVar=0;
+  Yol*y=&Y[n];y->n=0;y->nk=0;tekk[n]=0;int L_[200],m=0,kalan=0;int esk=0;for(int p=0;p<np;p++)if(P[p].net==n){if(P[p].buyuk==-2)esk=1;else L_[m++]=p;}if(m+esk<2||!m)return 0;
+  hdmg++;int bx[4]={1<<20,1<<20,-1,-1};int duzVar=0;if(esk)for(int p=0;p<np;p++)if(P[p].net==n&&P[p].buyuk==-2)isaretPad(p,bx);
+  if(esk)for(int k=0;k<nhc;k++)if(HC[k][0]==n){int s=HC[k][1],i=s%N%NX,j=s%N/NX;hed[s]=hdmg;if(i<bx[0])bx[0]=i;if(j<bx[1])bx[1]=j;if(i>bx[2])bx[2]=i;if(j>bx[3])bx[3]=j;}
   for(int l=1;l<3;l++)for(int k=0;k<N;k++)if(duz[l][k]==n){hed[l*N+k]=hdmg;duzVar=1;}
   if(duzVar){bx[0]=0;bx[1]=0;bx[2]=NX;bx[3]=NY;}
   char bag[200]={0};int kal=m;for(int a=0;a<m;a++)if(duzVar&&nereden(L_[a])){bag[a]=1;kal--;isaretPad(L_[a],bx);}
-  if(!duzVar){int b=0;for(int a=1;a<m;a++)if((P[L_[a]].d>0)>(P[L_[b]].d>0)||((P[L_[a]].d>0)==(P[L_[b]].d>0)&&(P[L_[a]].x1-P[L_[a]].x0)*(P[L_[a]].y1-P[L_[a]].y0)>(P[L_[b]].x1-P[L_[b]].x0)*(P[L_[b]].y1-P[L_[b]].y0)))b=a;bag[b]=1;kal--;isaretPad(L_[b],bx);}
+  if(!duzVar&&!esk){int b=0;for(int a=1;a<m;a++)if((P[L_[a]].d>0)>(P[L_[b]].d>0)||((P[L_[a]].d>0)==(P[L_[b]].d>0)&&(P[L_[a]].x1-P[L_[a]].x0)*(P[L_[a]].y1-P[L_[a]].y0)>(P[L_[b]].x1-P[L_[b]].x0)*(P[L_[b]].y1-P[L_[b]].y0)))b=a;bag[b]=1;kal--;isaretPad(L_[b],bx);}
   float ux[200],uy[200];for(int a=0;a<m;a++)ux[a]=(P[L_[a]].x0+P[L_[a]].x1)/2,uy[a]=(P[L_[a]].y0+P[L_[a]].y1)/2;
   while(kal){int en=-1;float ed=1e9;for(int a=0;a<m;a++)if(!bag[a]){float d=1e8;for(int b=0;b<m;b++)if(bag[b]){float t=fabsf(ux[a]-ux[b])+fabsf(uy[a]-uy[b]);if(t<d)d=t;}if(d<ed)ed=d,en=a;}
     int w=P[L_[en]].buyuk?A[n].h:(A[n].s);int s=ara(n,L_[en],w,bx);bag[en]=1;kal--;
@@ -109,9 +111,10 @@ int main(int ac,char**av){
   char t[16];
   while(fscanf(f,"%15s",t)==1){
     if(!strcmp(t,"AG")){int i,s,h;fscanf(f,"%d %d %d",&i,&s,&h);A[i]=(Net){s,h};if(i>=nn)nn=i+1;}
-    else if(!strcmp(t,"PAD")){Pad p;fscanf(f,"%d %d %f %f %f %f %f %d",&p.net,&p.k,&p.x0,&p.y0,&p.x1,&p.y1,&p.d,&p.buyuk);if(p.net>0&&p.buyuk>=0)P[np++]=p;
+    else if(!strcmp(t,"PAD")){Pad p;fscanf(f,"%d %d %f %f %f %f %f %d",&p.net,&p.k,&p.x0,&p.y0,&p.x1,&p.y1,&p.d,&p.buyuk);if(p.net>0&&p.buyuk!=-1)P[np++]=p;
       for(int c=0;c<NC;c++)for(int l=0;l<L;l++)if((p.k>>l&1))dikd(c,l,p.x0,p.y0,p.x1,p.y1,YR[c]+PAY+.003f,p.net);
       for(int j=(int)floorf((p.y0-.35f)*10);j<=(int)ceilf((p.y1+.35f)*10);j++)for(int i=(int)floorf((p.x0-.35f)*10);i<=(int)ceilf((p.x1+.35f)*10);i++)if(i>=0&&j>=0&&i<NX&&j<NY){float x=i*.1f,y=j*.1f,ddx=fmaxf(fmaxf(p.x0-x,x-p.x1),0),ddy=fmaxf(fmaxf(p.y0-y,y-p.y1),0);if(ddx*ddx+ddy*ddy<.35f*.35f)viaYok[j*NX+i]=1;}}
+    else if(!strcmp(t,"HED")){int n,l,i,j;fscanf(f,"%d %d %d %d",&n,&l,&i,&j);if(nhc==chc){chc=chc?chc*2:4096;HC=realloc(HC,chc*sizeof*HC);}HC[nhc][0]=n;HC[nhc++][1]=l*N+j*NX+i;}
     else if(!strcmp(t,"YASAK")){int k;float x0,y0,x1,y1,r;fscanf(f,"%d %f %f %f %f %f",&k,&x0,&y0,&x1,&y1,&r);for(int c=0;c<NC;c++)for(int l=0;l<L;l++)if(k>>l&1)dikd(c,l,x0,y0,x1,y1,YR[c]+r,-1);}
     else if(!strcmp(t,"KENAR")){float r;fscanf(f,"%f",&r);for(int c=0;c<NC;c++)for(int l=0;l<L;l++)for(int k=0;k<N;k++){float x=(k%NX)*.1f,y=(k/NX)*.1f,q=YR[c]+r;if(x<q||y<q||x>(NX-1)/10.f-q||y>(NY-1)/10.f-q)st[c][l][k]=-1;}}
     else if(!strcmp(t,"REZ")){int n,l,k;float x0,y0,x1,y1;fscanf(f,"%d %d %d %f %f %f %f",&n,&l,&k,&x0,&y0,&x1,&y1);for(int j=(int)(y0*10);j<=y1*10;j++)for(int i=(int)(x0*10);i<=x1*10;i++)if(i<NX&&j<NY){rez[l][j*NX+i]=n;rezK[l][j*NX+i]=k;}}

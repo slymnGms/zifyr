@@ -3,7 +3,7 @@
 
 İki iz: direksiyon dönerken çekilen akımın ortancası (sürtünme) ve tepelerin ortancaya oranı (dişlide takılma). Yalnız yavaş yuvarlanırken
 ölçülür: dururken lastik zemine sürter, hızlıyken yol iter; ikisi de servonun değil yolun yüküdür.
-Servo akımı bugünkü araçta ölçülmüyor: koruma.servo_akimi.takili false iken bu modül çalışmaz ve "takılı değil" der."""
+Ölçen parça GÜÇ KARTI’ndadır (U11 INA226, 0x40, 10 mΩ şönt); kart üretilmedi. koruma.servo_akimi.takili false iken bu modül çalışmaz ve "takılı değil" der."""
 import collections
 import random
 import statistics
@@ -14,7 +14,7 @@ from egilim import Olcer, kiyas, sayi
 HIZ = (0.3, 2.0)                                             # m/sn: yalnız bu aralıkta
 DONUS_S, DONUS_EN_AZ, TUT_EN_COK = 0.3, 0.25, 0.02           # son 0,3 sn'de direksiyonun aldığı yol (−1…+1 ölçeğinde)
 EN_AZ, EN_COK = 60, 4000                                     # bir sürüşün sayılması için dönerken ölçüm
-A_EN_COK = 12.0                                              # bundan büyüğü ölçüm hatasıdır (yükselticinin üst ucu)
+A_EN_COK = 8.0                                               # bundan büyüğü ölçüm hatasıdır (yonganın üst ucu 81,92 mV = 8,19 A)
 ARTTI, COK = 1.3, 1.6                                        # ilk sürüşlere göre dönerken akım
 TAKILMA = 1.4                                                # tepe/ortanca oranının büyümesi
 
@@ -36,9 +36,9 @@ class ServoSaglik(Olcer):
     AD = "servo_saglik"
 
     def __init__(self, dizin, saat=lambda: None, c=None, volt=None, sahte=None):
-        """c: koruma.servo_akimi; volt(): yükselticinin çıkışı (V) ya da None."""
+        """c: koruma.servo_akimi; volt(): şöntün iki ucu arasındaki gerilim (V) ya da None."""
         self.takili, self.volt, self.sahte = bool(c and c["takili"]), volt, sahte
-        self.bolen = c["sont_ohm"] * c["kazanc"] if c else 1.0
+        self.bolen = c["sont_ohm"] if c else 1.0
         super().__init__(dizin, saat)
 
     def satir_denetle(self, s):

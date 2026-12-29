@@ -9,17 +9,20 @@ globalThis.ZSES = (() => {
   /* Uzaklık eşiği hızla açılır: söz yaklaşık bir saniye sürer. TAHMİN, gerçek araçta ayarlanacak */
   const yakin = (d, m) => m != null && (hizli(d) > 0.08 || Math.abs(d.throttle || 0) > 0.02) && m < Math.max(0.5, hizli(d) * 1.2);
   const bag = (d) => (d.koruma?.bag?.kol ? '' : d.koruma?.bag?.kademe);
+  const garaj = (d) => !!d.garaj?.mod;                     // Garaj modu: gözün duvarları engel değildir, gerçek engelde mod durur ve bunu söyler
   const isi = (d, x) => d.koruma?.isi?.[x]?.durum;
 
   /* [ad, sınıf, söz, koşul bu kadar sürsün (sn), aynı söz en az bu kadar arayla (sn), koşul] */
   const KURAL = [
     ['pil_dur', GUVENLIK, 'Pil bitiyor, hemen dur', 0, 60, (d) => d.battery?.kademe === 'dur' || d.battery?.state === 'cutoff' || !!d.battery?.stop],
     ['kenar', GUVENLIK, 'Kenar var, dur', 0, 6, (d) => !!(d.dusme?.on?.kesik || d.dusme?.arka?.kesik)],
-    ['engel_arka', GUVENLIK, 'Arkada engel var', 0.15, 6, (d) => geri(d) && yakin(d, d.rearDist)],
-    ['engel_on', GUVENLIK, 'Önde engel var', 0.15, 6, (d) => !geri(d) && yakin(d, d.frontDist)],
+    ['engel_arka', GUVENLIK, 'Arkada engel var', 0.15, 6, (d) => !garaj(d) && geri(d) && yakin(d, d.rearDist)],
+    ['engel_on', GUVENLIK, 'Önde engel var', 0.15, 6, (d) => !garaj(d) && !geri(d) && yakin(d, d.frontDist)],
     ['motor_durdu', GUVENLIK, 'Motor çok sıcak, güç kesildi', 0, 60, (d) => isi(d, 'motor') === 'durdu'],
     ['esc_durdu', GUVENLIK, 'Motor sürücüsü çok sıcak, güç kesildi', 0, 60, (d) => isi(d, 'esc') === 'durdu'],
     ['bag_zayif', GUVENLIK, 'Bağlantı zayıf, araca yaklaş', 1, 20, (d) => ['zayif', 'kotu'].includes(bag(d))],
+    ['garaj_durdu', GUVENLIK, 'Garaj modu durdu', 0, 3, (d) => !garaj(d) && d.garaj?.durum === 'durdu' && !['surucu', 'iptal', 'dur'].includes(d.garaj.kod)],
+    ['garaj', BILGI, 'Garaj modu', 0, 3, garaj],
     ['pil_don', BILGI, 'Pil azaldı, dönüşe geç', 0, 120, (d) => d.battery?.kademe === 'don' || d.battery?.state === 'low'],
     ['motor_isindi', BILGI, 'Motor ısındı, güç azaldı', 1, 60, (d) => isi(d, 'motor') === 'kisik' || isi(d, 'esc') === 'kisik'],
   ];

@@ -16,7 +16,7 @@ Ne yapar:
     harita, park radarı, eğim göstergesi, şarj kartı (manyetik port: evre, sınır, port ışığı, kapak).
   * Başlat / Durdur (güç durumu: off / boot / on / shut): kapalıyken sürüş kilitli, ışıklar kilit nabzında.
   * Güvenlik: tarayıcı komutu 0,5 sn gelmezse, kol koparsa ya da kilit açıksa araç durur;
-    açılışta ESC 2 sn nötrde bekler; batarya kesme geriliminin altına inince güç sınırlanır.
+    açılışta ESC 3 sn nötrde bekler (süreyi kart tutar); batarya kesme geriliminin altına inince güç sınırlanır.
 
 Komutlar:
   python3 zifyr.py                 sunucu (servis bunu çalıştırır)
@@ -52,8 +52,12 @@ import arac_sesi                                              # noqa: E402  (mot
 from arac_sesi import Turbine                                 # noqa: E402
 import ozellik                                                # noqa: E402  (hangi özellik bu araçta var)
 import gizlilik                                               # noqa: E402  (kameraların önündeki perde: cekimler.md)
+import ag_kamera                                              # noqa: E402  (kameralar ağdan: kamera-modulu.md)
+import fpv_kamera                                             # noqa: E402  (FPV kaputu: fpv.md)
+import usb_kart                                                # noqa: E402  (laptopun modemi kart sayılmaz)
 import yan_kamera                                             # noqa: E402  (yan aynalar: dikiz-ayna.md)
 import kara_kutu_bag                                          # noqa: E402
+import disk                                                   # noqa: E402  (küçük dosyaları kesintiye dayanıklı yazma: koruma.md § 12)
 import dusme                                                  # noqa: E402  (düşme algılama: dusme-algilama.md)
 import kamera_temiz                                           # noqa: E402  (kirli kamera: kamera-temizligi.md)
 import nobet                                                  # noqa: E402  (nöbet: nobet-modu.md)
@@ -62,6 +66,7 @@ import duyu_kaybi                                             # noqa: E402  (sü
 import karakter                                               # noqa: E402  (sürüş karakteri: surus-karakteri.md)
 import yerler                                                 # noqa: E402
 import titresim                                               # noqa: E402
+import koruma as koruma_ayar                                  # noqa: E402  (koruma.ayar, kart_paketi: koruma.md)
 import kurulum                                                # noqa: E402  (araç kurulumu ve durma sınamaları: araclar/README.md)
 import kumanda                                                # noqa: E402  (profil, kol ataması, gecikme: kumanda-ve-ekran.md)
 from pil_sure import PilSure                                  # noqa: E402
@@ -90,7 +95,7 @@ DEFAULTS = {
     # false: bölge kartları o pimi okumaz / sürmez; panelde düğmesi, satırı, arıza kodu ve otomatik kuralı yoktur.
     "opsiyon": {"sht40": False, "su": False, "kapak_algi": False, "sarj_kapak_servo": False,
                 "yuzgec_servo": False, "hava_freni": False, "kalkan": False, "ses": False,
-                "dusme": False, "yan_kamera": False},    # yan_kamera: iki yan ayna (yan_kamera.py) · dusme: merdiven / masa kenarı (dusme.py); yerleşim ölçüleri isteğe bağlı "dusme" bölümünde
+                "dusme": False, "yan_kamera": False, "fpv_kaput": False},    # fpv_kaput: ön kaputun yerine FPV kaputu, kamerası Pi'nin CSI girişinde (fpv_kamera.py) · yan_kamera: iki yan ayna (yan_kamera.py) · dusme: merdiven / masa kenarı (dusme.py); yerleşim ölçüleri isteğe bağlı "dusme" bölümünde
     # Oyun donanımı (../kapisma.md). radyo: ön kartta zone_f_oyun yazılımı var (ek parça istemez). ir_alici: iki kızılötesi alıcı takılı.
     "kapisma": {"radyo": False, "ir_alici": False},
     # İlk deneme kipi: gövde, sensör ve özel kart yokken aracı ilk kez sürmek için. Yalnız burada açılır (ya da --ilk-deneme).
@@ -200,10 +205,10 @@ DEFAULTS = {
     # Hava freni (3d.html mechAuto ile aynı): on_mps üstünde sert fren (gaz ≤ brake_t ya da asistan fren / dur) açar;
     # fren bırakılınca (gaz > release_t ve asistan freni yok) ya da off_mps altında kapanır.
     "airbrake": {"on_mps": 3.0, "off_mps": 1.0, "brake_t": -0.5, "release_t": -0.2},
-    "camera": "auto",               # auto | csi | usb
-    "usb_device": "",               # boşsa ilk UVC kamera; sabit olsun diye /dev/v4l/by-path/... yaz
+    "camera": "auto",               # auto | csi | usb | ag (kamera modülü, ag_kamera.py; ön, arka ve yan kameralar ağ kablosundan)
+    "usb_device": "",               # boşsa Pi'ye doğrudan bağlı ilk UVC kamera (kamera kartında ön kamera); sabit olsun diye /dev/v4l/by-path/... yaz
     "usb_copy": False,              # True: kameranın MJPEG'ini olduğu gibi aktar (daha az işlemci)
-    "rear_camera": "auto",          # auto: ikinci UVC kamera | "" kapalı | /dev/v4l/by-path/...
+    "rear_camera": "auto",          # auto: kamera kartının arka portu, kart yoksa ikinci UVC kamera | "" kapalı | /dev/v4l/by-path/...
     "rear_flip": False,
     # Park modu: arka kamera görüntüsüne çizilen yer çizgileri için kameranın konumu
     "park": {"auto": True, "reverse_limit": 0.12, "forward_limit": 0.15,
@@ -371,9 +376,7 @@ def config_yaz(path, degerler, tarih=None):
         k += 1
         yedek = path.with_name(f"{path.name}.yedek-{time.strftime('%Y%m%d-%H%M%S')}-{k}")
     shutil.copy2(path, yedek)
-    gecici = path.with_name(path.name + ".yeni")
-    gecici.write_text(text, encoding="utf-8")
-    os.replace(gecici, path)
+    disk.yaz(path, text)
     return yedek
 
 
@@ -769,12 +772,7 @@ class LightShow:
         self.user = sanitize_led_user(d, set(self.keys))
         if self.user["power"] and not was:
             self.wake()
-        try:
-            tmp = self.user_path.with_suffix(".tmp")
-            tmp.write_text(json.dumps(self.user))
-            tmp.replace(self.user_path)
-        except OSError as exc:
-            log.warning("Işık ayarı kaydedilemedi: %s", exc)
+        disk.arkada(self.user_path, json.dumps(self.user), lambda exc: log.warning("Işık ayarı kaydedilemedi: %s", exc))
         return self.user
 
     def layout_info(self):
@@ -833,7 +831,7 @@ class LightShow:
         drl = 1.0 if p["head"] else c["drl"]
         rev = p["v"] < -0.05 or p["t"] < -0.05
         cside, selam, bul = p.get("sinyal", 0), p.get("selam"), p.get("bul")
-        sig = (now * 1.4) % 1.0                 # sıralı sinyal evresi (0,7 sn)
+        sig = isik_ek.evre(now, p.get("sinyal_t0"))      # sıralı sinyal evresi (0,7 sn)
         breath = 0.12 + 0.3 * (0.5 + 0.5 * math.sin(now * math.tau / 4.0))
         comet = ((now - self.idle_since) % 4.0) / 4.0 * 1.4 - 0.2
         speed = clamp(abs(p["v"]) / max(0.1, p["vmax"]), 0.0, 1.0) * 5
@@ -986,7 +984,7 @@ SERIAL_CLAIMS = {}                       # gerçek yol → "esp" | "leds" | "kop
 def serial_candidates():
     byid = sorted(Path("/dev/serial/by-id").glob("*")) if Path("/dev/serial/by-id").exists() else []
     paths = [str(p) for p in byid if any(k in p.name for k in ("Espressif", "USB_JTAG", "CP210", "CH34", "CH910"))]
-    paths += [str(p) for p in sorted(Path("/dev").glob("ttyACM*"))]
+    paths += [str(p) for p in sorted(Path("/dev").glob("ttyACM*")) if usb_kart.kart_olabilir(p)]
     seen, out = set(), []
     for p in paths:
         r = os.path.realpath(p)
@@ -1159,7 +1157,7 @@ INPUT_NAMES = ("master", "service", "nose_hood", "body_hood", "deck", "rear_hatc
 # Opsiyon bitleri (PAIR 5. bayt; protokol.h enum Opsiyon ile aynı sıra)
 OPSIYONLAR = ("sht40", "su", "kapak_algi", "sarj_kapak_servo", "yuzgec_servo", "hava_freni", "kalkan", "ses")
 OPSIYON_EK = ("dusme",)                        # ikinci opsiyon baytı (PAIR 6. bayt); yalnız biri açıksa yollanır
-OPSIYON_PI = ("yan_kamera",)                   # Pi'ye takılan parça: kartlara bildirilmez
+OPSIYON_PI = ("yan_kamera", "fpv_kaput")                   # Pi'ye takılan parça: kartlara bildirilmez
 
 
 def opsiyon_bit(ops):
@@ -1181,7 +1179,9 @@ ESC_DENEME = 3
 ESC_KILIT = {ED_ELEKTRIK_YOK: "motor sürücüsüne elektrik gelmiyor", ED_KAPALI: "motor sürücüsü açılıyor", ED_BASIYOR: "motor sürücüsü açılıyor",
              ED_BEKLIYOR: "motor sürücüsü açılıyor", ED_HATA: f"motor sürücüsü {ESC_DENEME} denemede açılmadı",
              ED_KAPANDI: "motor sürücüsü kendi kapandı"}
-SB_IZIN, SB_ESC_AC, SB_ESC_DENE = 1, 2, 4                 # SURUS paketinin bayrakları (surus.h)
+SB_IZIN, SB_ESC_AC, SB_ESC_DENE, SB_FREN = 1, 2, 4, 8     # SURUS paketinin bayrakları (surus.h)
+DD_OLCULMUYOR, DD_YANITSIZ, DD_SIKISTI = 1, 4, 5          # direksiyon servosu akımının durumu (direksiyon.h)
+DIR_KOD = {DD_YANITSIZ: ("C-010", "direksiyon servosu yanıt vermiyor"), DD_SIKISTI: ("C-011", "direksiyon sıkıştı")}
 TG_6V, TG_ESC_P, TG_SARJ_P, TG_ESC_ACIK = 0x04, 0x08, 0x10, 0x40   # GÜÇ KARTI TCA9534 girişleri (escac.h)
 CAN_PI_HB_S, CAN_ZONE_HB_S, CAN_PI_TIMEOUT_S, CAN_ZONE_TIMEOUT_S = 0.1, 0.2, 0.6, 1.0
 # Park sensörleri (bolge/src/park.h ile aynı): PARK_DIST 6 × 10 bit mesafe (2 mm adım) + 4 bit sıra no.
@@ -1237,6 +1237,8 @@ DTC_TABLE = {
     "P-050": ("LED hattı A akım sınırına takıldı", "B"), "P-051": ("LED hattı B akım sınırına takıldı", "B"),
     "P-052": ("Servo hattı 6 V yok", "K"),
     "P-053": ("Motor güç anahtarı kapanmıyor: pili ayır", "K"),
+    "P-054": ("Sürüş kapalıyken motor akım çekti: güç kesiliyor", "K"),
+    "P-055": ("Motorun gücü sürüş kapanınca kesilmiyor: acil durdurmanın ikinci yolu çalışmıyor", "K"),
     "P-061": ("Ön kart sıcak (> 60 °C)", "U"), "P-062": ("Orta kart sıcak (> 60 °C)", "U"), "P-063": ("Arka kart sıcak (> 60 °C)", "U"),
     "P-064": ("Ön kart çok sıcak (> 75 °C): sürüş kilitli", "K"), "P-065": ("Orta kart çok sıcak (> 75 °C): sürüş kilitli", "K"),
     "P-066": ("Arka kart çok sıcak (> 75 °C): sürüş kilitli", "K"),
@@ -1244,7 +1246,7 @@ DTC_TABLE = {
     "P-071": ("Şarj kablosu takılı: sürüş kilitli", "B"), "P-072": ("Çıkış havası sıcak (> 45 °C): LED parlaklığı kısıldı", "B"),
     "P-073": ("Şarj hatası: gerilim ya da sıcaklık sınır dışı, fişi çek", "U"),
     "P-080": ("Ön sıcaklık sensörü yok", "U"), "P-081": ("Orta sıcaklık sensörü yok", "U"), "P-082": ("Arka sıcaklık sensörü yok", "U"),
-    "C-010": ("Direksiyon servosu yanıt vermiyor", "K"),
+    "C-010": ("Direksiyon servosu yanıt vermiyor", "K"), "C-011": ("Direksiyon sıkıştı: servo zorlanıyor", "K"),
     # C-021…024: eski 4 HC-SR04 sonar (2026-12-22'de kalktı; kapaklar.md § 6 tablosunda durduğu için burada da duruyor, üretilmez)
     "C-021": ("Ön sol sonar yanıt vermiyor (kullanım dışı)", "U"), "C-022": ("Ön orta sonar yanıt vermiyor (kullanım dışı)", "U"),
     "C-023": ("Ön sağ sonar yanıt vermiyor (kullanım dışı)", "U"), "C-024": ("Arka sonar yanıt vermiyor (kullanım dışı)", "U"),
@@ -1543,6 +1545,7 @@ class PythonCanBus:
 KP_PROTO = 1
 KP_CAN, KP_SURUS, KP_KAPAT, KP_KIM, KP_CAN_UP, KP_NAV, KP_NMEA, KP_GUC, KP_DURUM = 0x01, 0x02, 0x03, 0x04, 0x81, 0x82, 0x83, 0x84, 0x85
 KP_SAVRULMA, KP_SAV_DURUM = 0x05, 0x86                    # savrulma düzeltmesinin ayarı ve durumu (savrulma.h)
+KP_KORUMA = 0x06                                          # direksiyon akımı ve motor kaçağı eşikleri (direksiyon.h, kacak.h)
 KP_MAX = 240
 SURUS_TEXT = ("kapalı", "nötr bekleniyor", "açık")
 SURUS_ACIK = 2                                            # surus.h SD_ACIK: kart Pi'nin istediği gazı geçiriyor
@@ -1614,8 +1617,13 @@ class EspBridge:
         self.on_nav = self.on_nmea = None
         self.power, self.status, self.sav = None, None, None      # (zaman, alanlar)
         self.uyumsuz = False                                 # kart başka köprü sürümü konuşuyor
+        self.acil_tut = False                                # acil durdurma düğmesi ya da kesilen ESC gücü: sürücü yeniden açana kadar izin biti gitmez (acil.h)
         self.esc_ac = False                                  # Pilot: ESC açılsın mı (araç açık, kilitsiz, pil iyi)
         self.esc_dene_t = -10.0                              # "yeniden dene" bayrağının bittiği an
+        self.korum = koruma_ayar.kart_paketi(koruma_ayar.ayar(cfg), self.shunt)      # KP_KORUMA yükü; karta 1 sn'de bir gider
+        self.korum_t, self.dir_sil_t = -10.0, -10.0          # son gönderim · "arızayı sil" bayrağının bittiği an
+        self.fren = False                                    # Pilot: sıradaki gaz değeri frendir. Her pakette sıfırlanır
+        self.i2c_son, self.i2c_t = None, -100.0              # kartın I2C hata sayısı ve son uyarının anı
         self.bad = 0
         self.closing = False
         # Beyin kartı (can.hat uart): kapı hep durur, kart sıfırlanınca kaybolmaz. Kopmayı ve sıfırlanmayı buradaki alanlar söyler.
@@ -1698,7 +1706,7 @@ class EspBridge:
                         gelen += len(veri)
                         if ours and eski is False and self.yeni:
                             log.warning("%s sürüş ortasında yeniden başladı (açılış nedeni %s)", self.name, self.status[1]["reset"])
-                            break                            # USB'de kapı kaybolurdu: aynı yoldan geç, kart yeniden 2 sn nötr ister
+                            break                            # USB'de kapı kaybolurdu: aynı yoldan geç, kart yeniden 3 sn nötr ister
                         self._yokla(ser.write)
                         if ours and self.sagir() != sagir:
                             sagir = not sagir
@@ -1852,10 +1860,10 @@ class EspBridge:
                 taps = [0.0] + [i16(5 + 2 * k) * m / 8000 for k, m in enumerate(self.CELL_DIV)]
                 p["cells"] = [b - a for a, b in zip(taps, taps[1:])]
                 p["temp"] = ntc_c(i16(11) / 26400)
-            if d[0] & 16 and len(d) >= 17:                   # ikinci ADS1115 (koruma.md § 3, bolge/src/isi.h): motor ve ESC NTC'leri
+            if d[0] & 16 and len(d) >= 17:                   # motor bölge kartı (koruma.md § 3, bolge/src/isi.h): motor ve ESC NTC'leri
                 p["motor"], p["esc"] = ntc_c(i16(13) / 26400), ntc_c(i16(15) / 26400)
-                if len(d) >= 19:                             # direksiyon servosunun akımı, yükselticinin çıkışı (saglik-gecmisi.md § 3)
-                    p["servo"] = None if i16(17) == 0x7FFF else i16(17) / 8000
+                if len(d) >= 19:                             # direksiyon servosunun şöntü, V (GÜÇ KARTI U11; saglik-gecmisi.md § 3)
+                    p["servo"] = None if i16(17) == 0x7FFF else i16(17) * 2.5e-6
             self.power = (now, p)
         elif kind == KP_SAV_DURUM and len(d) >= 3 and d[0] <= 5:
             self.sav = (now, (d[0], int.from_bytes(d[1:2], "little", signed=True), d[2]))
@@ -1869,10 +1877,20 @@ class EspBridge:
                 self.yeni = bool(d[11] & 2)
                 if (e := self.status) and (e[0] < self.kim_t and now - e[0] < 0.13 or now - e[0] < 0.5 and d[5] != e[1]["seq"]):
                     self.duydu, self.duydu_t = True, now     # sorumuza sırası gelmeden cevap ya da yeni sürüş paketimizin numarası
+            i2c = d[16] | d[17] << 8 if len(d) >= 18 else None
+            if i2c is not None:
+                if self.i2c_son is not None and i2c > self.i2c_son and now - self.i2c_t >= 60:
+                    self.i2c_t = now
+                    log.warning("ANA KART'ın I2C hattında hata: açılıştan beri %d. Sensör kablolarını kontrol et", i2c)
+                self.i2c_son = i2c
             self.status = (now, {"fw": f"{d[1]}.{d[2]}.{d[3]}", "drive": min(d[4], 2), "seq": d[5], "reset": d[6],
                                  "dropped": d[7] | d[8] << 8, "bad": d[9] | d[10] << 8,
                                  "esc": min(d[12] & 15, ED_KAPANDI) if len(d) >= 14 else ED_OKUNMUYOR, "esc_n": d[12] >> 4 if len(d) >= 14 else 0,
-                                 "tca": d[13] & 0x7F if len(d) >= 14 and d[13] & 0x80 else None, "tur_ms": d[14] if len(d) >= 15 else None})
+                                 "tca": d[13] & 0x7F if len(d) >= 14 and d[13] & 0x80 else None, "tur_ms": d[14] if len(d) >= 15 else None,
+                                 "kapanis": bool(d[11] & 1), "kapanis_red": bool(d[11] & 4), "kacak": bool(d[11] & 8), "acil": d[11] & 112,
+                                 "dir": d[15] if len(d) >= 18 else None, "i2c": i2c})
+            if d[11] & 48:
+                self.acil_tut = True
 
     # ---- CAN veri yolu (ZoneLink) ----
     @staticmethod
@@ -1912,6 +1930,14 @@ class EspBridge:
         if not self.susuyor():
             self._write(kp_packet(KP_SAVRULMA, yuk))
 
+    def koruma_yolla(self):
+        """Direksiyon ve motor kaçağı eşikleri: saniyede bir, "arızayı sil" sürerken 0,1 sn'de bir. Pilot'un çevriminden, sürüş paketinden ayrı."""
+        now = self.clock()
+        sil = now < self.dir_sil_t
+        if not self.susuyor() and now - self.korum_t >= (0.1 if sil else 1.0):
+            self.korum_t = now
+            self._write(kp_packet(KP_KORUMA, bytes([self.korum[0] | (2 if sil else 0)]) + self.korum[1:]))
+
     def sav_durum(self, now):
         """Karttan (durum, düzeltme %, düzeltme sayısı); 0,5 sn'dir gelmediyse None."""
         return self.sav[1] if self.sav and self.clock() - self.sav[0] < 0.5 else None
@@ -1928,19 +1954,45 @@ class EspBridge:
                 self.gaz_t = self.clock()
             if self.susuyor():
                 return
-            flags = SB_IZIN | (SB_ESC_AC if self.esc_ac else 0) | (SB_ESC_DENE if self.clock() < self.esc_dene_t else 0)
+            now = self.clock()
+            flags = SB_IZIN | (SB_ESC_AC if self.esc_ac else 0) | (SB_ESC_DENE if now < self.esc_dene_t else 0) | (SB_FREN if self.fren else 0)
+            if self.acil_tut:
+                flags = 0                                    # kart bunu görünce tutmayı bırakır; izin ancak sürücünün komutuyla döner
+            self.fren = False
             self._write(kp_packet(KP_SURUS, bytes([self.seq, flags]) + b"".join(v.to_bytes(2, "little") for v in (self.steer_us, us, self.neutral_us))))
 
     def esc_yeniden(self):
         """ESC açılmadıysa ya da kendi kapandıysa kart üç hak daha kullansın (bayrak 0,3 sn yinelenir: paket kaybolabilir)."""
         self.esc_dene_t = self.clock() + 0.3
 
+    def direksiyon(self):
+        """Kartın direksiyon servosu akımından çıkardığı durum (direksiyon.h DirDurum); bağlantı yoksa ya da kart yazılımı eskiyse None."""
+        return self.status[1].get("dir") if self.status and self.clock() - self.status[0] < 1.0 else None
+
+    def direksiyon_sil(self):
+        """Kart arızayı unutsun (bayrak 0,5 sn yinelenir). Kart bunu yalnız gaz nötrde ve teker dururken kabul eder."""
+        self.dir_sil_t, self.korum_t = self.clock() + 0.5, -10.0
+
+    def kacak(self):
+        """Kart, sürüş kapalıyken motor akımı görüp gücü kesmeye mi karar verdi (kacak.h)?"""
+        return bool(self.status and self.clock() - self.status[0] < 1.0 and self.status[1].get("kacak"))
+
+    def acil(self):
+        """Acil durdurma bayrakları (acil.h): 16 düğme basılı, 32 kart yeniden açma komutu bekliyor, 64 ESC'nin gücü kesilemiyor. Eski kartta 0."""
+        return self.status[1].get("acil", 0) if self.status and self.clock() - self.status[0] < 1.0 else 0
+
+    def acil_ac(self):
+        """Sürücü aracı yeniden açtı. Düğme bırakılmadıysa ya da kart hâlâ tutuyorsa False: tutma sürer."""
+        if self.acil_tut and self.status and self.clock() - self.status[0] < 0.5 and not self.status[1].get("acil", 0) & 48:
+            self.acil_tut = False
+        return not self.acil_tut
+
     def esc(self):
         """ESC durumu (ED_*); bağlantı yoksa None."""
         return self.status[1]["esc"] if self.status and self.clock() - self.status[0] < 1.0 else None
 
     def gaz_kapali(self):
-        """Kartın bekçisi gazı geçirmiyor mu (surus.h: çıkış kapalı ya da 2 sn'lik nötr beklemesi)? Bağlantı yoksa False: onu drive_lock söyler."""
+        """Kartın bekçisi gazı geçirmiyor mu (surus.h: çıkış kapalı ya da 3 sn'lik nötr beklemesi)? Bağlantı yoksa False: onu drive_lock söyler."""
         return bool(self.status and self.clock() - self.status[0] < 1.0 and self.status[1]["drive"] != SURUS_ACIK)
 
     def surus_kapali(self):
@@ -1975,7 +2027,7 @@ class EspBridge:
         return self._p(ad)
 
     def servo_volt(self):
-        """Direksiyon servosunun akım yükselticisi (V); ölçülmüyorsa None. Amper: servo_saglik.py."""
+        """Direksiyon servosunun şöntündeki gerilim (V); ölçülmüyorsa None. Amper: servo_saglik.py."""
         return self._p("servo")
 
     def charge_present(self):
@@ -1986,7 +2038,8 @@ class EspBridge:
 
     # ---- kapanış ----
     def power_off(self, delay_s):
-        """Kart delay_s sonra PWR_KILL_N'i çeker: Pi'nin kapanması bu sürede bitmiş olmalı."""
+        """Kart delay_s sonra PWR_KILL_N'i çeker: Pi'nin kapanması bu sürede bitmiş olmalı. Sürüş çıkışı açıkken ya da teker dönerken
+        kart reddeder; sonuç DURUM'dadır (kapanis, kapanis_red)."""
         return self._write(kp_packet(KP_KAPAT, bytes([0xB7, 0x4D, int(clamp(delay_s, 5, 120))])))
 
     def wait_ready(self, timeout):
@@ -2027,7 +2080,7 @@ class SimZone:
 
     def __init__(self, zone, zmap, temp=38.0):
         self.zone, self.node, self.map = zone, ZONE_IDS[zone], zmap
-        self.fw = (0, 4, 0)                                  # bolge/src/protokol.h FW_* ile aynı
+        self.fw = (0, 6, 0)                                  # bolge/src/protokol.h FW_* ile aynı
         self.n = zmap.count[zone]
         self.state, self.paired, self.session = ZS_WAIT, False, 0
         self.estop = self.blackout = self.forced_safe = self.service = False
@@ -2580,6 +2633,9 @@ class ZoneLink:
             self.park_mode = PM_OFF
         self.esc_elle = cfg["esc_ac"] == "elle"
         self.kodlar = []                                     # Pilot'un bulduğu arıza kodları (pil, Pi sıcaklığı)
+        self.dir_kod = None                                  # direksiyon arızası (DIR_KOD): sürücü silene kadar kalır
+        self.acil_vardi = False
+        self.dir_sil_t = -10.0
         self._guc_t = {}                                     # GÜÇ KARTI girişinin yanlış olduğu ilk an
         self._ring_param = {}                                # bölge → çınlama sınırı en son ne zaman yazıldı
         self.disp, self.disp_sent, self.disp_at = [], {}, -10.0
@@ -2649,8 +2705,40 @@ class ZoneLink:
             self.pi["flags"] &= ~PF_ESTOP
             self._tx(ID_MODE_CMD, bytes([MC_RUN, 1]))
 
+    def direksiyon_bak(self):
+        """Kartın direksiyon arızasını tutar. Dönüş: arıza bu çağrıda mı çıktı (Pilot STOP yolunu çalıştırır).
+        Kart da tutar; ikisi ayrı ayrı: kart ya da Pi yeniden başlasa arıza kaybolmaz."""
+        if self.board is None:
+            return False
+        self.board.koruma_yolla()
+        st, now = self.board.direksiyon(), self.clock()
+        if st in DIR_KOD:
+            if self.dir_kod is None:
+                self.dir_kod = DIR_KOD[st]
+                log.error("Direksiyon arızası: %s", self.dir_kod[1])
+                return True
+        elif self.dir_kod and st is not None and now < self.dir_sil_t:
+            self.dir_kod = None
+            log.warning("Direksiyon arızası silindi")
+        return False
+
+    def acil_bak(self):
+        """Acil durdurma düğmesine basıldı ya da ESC'nin gücü sürerken kesildi mi? Dönüş: bu çağrıda mı çıktı (Pilot aracı kilitler)."""
+        tut = bool(self.board and self.board.acil_tut)
+        yeni, self.acil_vardi = tut and not self.acil_vardi, tut
+        if yeni:
+            log.warning("Acil durdurma: %s. Yeniden sürmek için sürücü aracı açmalı", "düğmeye basıldı ya da fişi çıktı" if self.board.acil() & 16 else "motorun gücü kesildi")
+        return yeni
+
+    def direksiyon_sil(self):
+        """Sürücü arızayı sildi. Kart kabul edene (araç durana) kadar kilit sürer; neden sürüyorsa ilk direksiyon hareketinde yeniden çıkar."""
+        if self.dir_kod:
+            self.dir_sil_t = self.clock() + 1.0
+            self.board.direksiyon_sil()
+
     def clear_dtcs(self):
         """Kayıtlı kodları siler; nedeni süren (etkin) kodlar kartta kalır ve yeniden bildirilir."""
+        self.direksiyon_sil()
         with self.lock:
             self._tx(ID_DTC_CMD, bytes([3, 0, 0]))
             for z in self.z.values():
@@ -2744,7 +2832,18 @@ class ZoneLink:
             out.append("şarj kablosu takılı")
         if self.error:
             return out + [DTC_TABLE["U-037"][0]]
+        if self.dir_kod:
+            out.append(self.dir_kod[1])
         if self.board is not None:
+            if self.board.kacak():
+                out.append("motor sürüş kapalıyken akım çekti")
+            acil = self.board.acil()
+            if acil & 16:
+                out.append("acil durdurma düğmesi basılı ya da fişi çıkık")
+            elif self.board.acil_tut:
+                out.append("acil durdurmadan sonra aracı yeniden aç")
+            if acil & 64:
+                out.append("motorun gücü kesilemiyor")
             out += [m for _k, m in self._guc_sorun()]
             esc = ESC_KILIT.get(self.board.esc())
             if self.esc_elle and self.board.esc() in (ED_KAPALI, ED_KAPANDI):
@@ -2787,7 +2886,13 @@ class ZoneLink:
             out.append({"code": "P-072", "zone": "R"})
         if self.board is not None and self.pil_var and (self.board.batt_temp() or 0) > 55:
             out.append({"code": "P-012", "zone": None})
+        if self.dir_kod:
+            out.append({"code": self.dir_kod[0], "zone": None})
         if self.board is not None:
+            if self.board.kacak():
+                out.append({"code": "P-054", "zone": None})
+            if self.board.acil() & 64:
+                out.append({"code": "P-055", "zone": None})
             out += [{"code": k, "zone": None} for k, _m in self._guc_sorun()]
             if self.board.esc() in (ED_HATA, ED_KAPANDI):
                 out.append({"code": "P-030", "zone": None})
@@ -3303,6 +3408,7 @@ class PathAssist:
         self.near = None                                     # gidiş yönünde koridor dışındaki en yakın engel (m)
         self.side = None                                     # dönüşte iç yan uyarısı: {"id", "d", "side"}
         self.hits, self.points = [], []
+        self.haric = None                                    # Garaj modu: gözün kendi yankıları (garaj_hat.fren_haric); başka hiçbir yerden yazılmaz
         self.zemin(cfg["assist"])
 
     def zemin(self, a):
@@ -3404,6 +3510,8 @@ class PathAssist:
         self.points = self.locate(units, direction)
         for p in self.points:
             pf, pr = p["x"], p["y"]
+            if self.haric and self.haric(p):
+                continue
             if not math.isfinite(R):
                 arc, e = pf, abs(pr)
             else:
@@ -3594,12 +3702,7 @@ class ChargeMonitor:
             return False
         self.limit, self.limit_hit = pct, False
         if self.file:
-            try:
-                os.makedirs(os.path.dirname(self.file), exist_ok=True)
-                with open(self.file, "w", encoding="utf-8") as f:
-                    json.dump({"limit_pct": pct}, f)
-            except OSError as exc:
-                log.warning("Şarj sınırı kaydedilemedi (%s)", exc)
+            disk.arkada(self.file, json.dumps({"limit_pct": pct}), lambda exc: log.warning("Şarj sınırı kaydedilemedi (%s)", exc))
         return True
 
     def _raw(self, v, i, temp):
@@ -4296,6 +4399,7 @@ class Pilot:
         self.konfor = konfor.Konfor(cfg, self)
         self.arac_sesi = None           # motor sesi, korna, nöbet alarmı, bas-konuş (arac_sesi.py); build_app takar
         self.asistan = None             # kendi giden sürüş: gezinti, rota, yer bulup park, yasak bölge… (asistan.py); build_app takar
+        self.garaj = None               # garaja geri geri yanaşma ve garajla hat (garaj_hat.py); build_app takar
         self.saha = None                # öbür araçlar, kutular, düello, cepteki STOP (saha.py); build_app takar
         self.sonar_gorus = self.operasyon = self.murettebat = None      # sonar görüşü, görevler, ikinci telefon (../operasyon.md); build_app takar
         self.nesne = self.on_goz = None  # kameradan nesne tanıma ve canlı görünce hız tavanı (nesne.py, on_goz.py); build_app takar
@@ -4390,10 +4494,15 @@ class Pilot:
 
     def set_lock(self, on):
         """STOP (on=True) ve kilidi açma. Değer açıkça verilir: yinelenen ya da geç gelen STOP kilidi AÇMAZ. Gücü değiştirmez."""
+        if not on and self.zones and self.zones.board is not None and not self.zones.board.acil_ac():
+            self.notice = ("Acil durdurma düğmesini bırak, sonra yeniden aç", time.monotonic())
+            return self.apply()
         if bool(on) != self.locked:
             self.locked = bool(on)
             if not self.locked:
                 self.show.wake()
+                if self.zones:
+                    self.zones.direksiyon_sil()              # kilidi açmak, sürücünün "gördüm" demesidir
             log.warning("Araç %s", "KİLİTLİ" if self.locked else "kilidi açık")
         self.apply()
 
@@ -4537,7 +4646,7 @@ class Pilot:
         return None
 
     def hazir(self, now):
-        """ESC'nin nötr beklemesi bitti mi: hem buradaki süre hem kartın kendi beklemesi (ESC açılınca 2 sn, kart basılı gazla bitirmez)."""
+        """ESC'nin nötr beklemesi bitti mi: hem buradaki süre hem kartın kendi beklemesi (ESC açılınca 3 sn, kart basılı gazla bitirmez)."""
         return now >= self.armed_at and not (self.zones and self.zones.board is not None and self.zones.board.gaz_kapali())
 
     @property
@@ -4693,6 +4802,8 @@ class Pilot:
         steer = expo(s, cfg["steer_expo"]) * self.dir_oran(out)
         steer = self.yardim.direksiyon(steer)
         self.out_t, self.out_s = out, steer
+        if self.zones and self.zones.board is not None:
+            self.zones.board.fren = out < -0.02 and self.esc_fwd and self.v > 0.05       # direksiyon arızasında kart yalnız bunu geçirir
         self.drive.set(out, steer)
         self.sound.set(min(1.0, abs(self.v) / (cfg["geometry"]["v_full_mps"] * 0.85)), boost and out > 0.05)
 
@@ -4779,6 +4890,7 @@ class Pilot:
         self.karakter.adim(now, dt, self)
         limit = self.karakter.sinir(limit)
         prev = self.pa.stage
+        self.pa.haric = self.garaj.fren_haric(now) if self.garaj else None
         stage = self.pa.step(dt, list(self.sonar.units.values()), self.v, delta, direction, limit, on)
         if stage != prev and stage not in ("off", "warn") and prev not in ("warn",):
             log.info("asistan: %s (yolda engel %s, hız %.2f m/sn)", stage,
@@ -4862,6 +4974,8 @@ class Pilot:
         if z and z.board is not None and z.board.esc() == ED_OKUNMUYOR:
             out.append("Motor sürücüsünün açık olduğu okunmuyor: düğmesine elle bas")
         if self.koruma and (m := self.koruma.eksik()):
+            out.append(m)
+        if self.koruma and (m := self.koruma.direksiyon_eksik()):
             out.append(m)
         if self.olculmemis:
             out.append("Ölçülmedi: " + ", ".join(OLCUM[a][4] for a in self.olculmemis) + ". Gaz %15'i geçmez")
@@ -4950,6 +5064,10 @@ class Pilot:
             z.board.arac_kapali = self.locked or not self.power.drive_ok
             z.board.esc_ac = (cfg["esc_ac"] == "role" and self.power.drive_ok and not self.locked and not self.service
                               and not self.battery.stop and not self.ariza and not (self.nobet and self.nobet.acik))
+        if z.acil_bak():
+            self.set_lock(True)
+        if z.direksiyon_bak():                               # STOP'un aynısı: gaz kesilir, ileri gidiyorsa frenler. Kart gazı zaten nötre aldı
+            self.set_lock(True)
         hold = z.drive_lock()
         if hold != self.zone_hold:
             if hold:
@@ -5036,6 +5154,8 @@ class Pilot:
                 self.otonom.adim(now, dt)
             if self.asistan:
                 self.asistan.adim(now, dt)
+            if self.garaj:
+                self.garaj.adim(now, dt)
             if self.isaret:
                 self.isaret.adim(now, dt)
             if self.geri_iz:
@@ -5098,6 +5218,7 @@ class Pilot:
             **(self.geri_iz.telemetri() if self.geri_iz else {}),
             **(self.otonom.telemetri() if self.otonom else {}),
             **(self.asistan.telemetri() if self.asistan else {}),
+            **(self.garaj.telemetri() if self.garaj else {}),
             **(self.isik_merkez.telemetri() if self.isik_merkez else {}),
             **({"koruma": self.koruma.ozet()} if self.koruma else {}),
             "konfor": self.konfor.ozet(),
@@ -5214,42 +5335,41 @@ def find_uvcs():
     return out
 
 
-def find_uvc():
-    found = find_uvcs()
-    return found[0] if found else None
+def find_uvc(cfg):
+    """Ön USB kamera: ayarda yazan ya da kendi hattından gelen; yan ve park kamerası ön görüntü diye açılmaz."""
+    return yan_kamera.on_arka(cfg, find_uvcs())[0]
 
 
 def csi_present(cfg):
-    """Ön kameranın kullanabileceği CSI kamera numaraları (yan aynalarınki hariç)."""
-    return yan_kamera.on_icin(cfg)
+    """Ön kameranın kullanabileceği CSI kamera numaraları (FPV kaputununki hariç)."""
+    return fpv_kamera.on_icin(cfg)
 
 
 def open_camera(cfg, size, fps, flip):
     kind = cfg["camera"]
+    if ag_kamera.secili(cfg):
+        return ag_kamera.ac(cfg, "on", flip), "ağ"
     csi = csi_present(cfg) if kind == "auto" or kind == "csi" else []
-    if kind == "csi" and not csi and yan_kamera.takili(cfg):
-        raise OSError("CSI girişleri yan aynalarda: ön kamera USB olmalı")
+    if kind == "csi" and not csi and fpv_kamera.takili(cfg):
+        raise OSError("CSI girişi FPV kaputunda: ön kamera USB olmalı")
     if kind == "csi" or csi:
         return Camera(size, fps, flip, csi[0] if csi else 0), "CSI"
-    dev = cfg["usb_device"] or find_uvc()
+    dev = find_uvc(cfg)
     if not dev:
         raise OSError("ne CSI ne USB kamera bulundu")
     return UsbCamera(dev, size, fps, flip, cfg["usb_copy"], ham=True), f"USB {dev}"
 
 
 def open_rear_camera(cfg, front_kind, size, fps):
-    """Park kamerası: config'te yol yoksa ön kameranın kullanmadığı ilk UVC kamera."""
-    want = cfg["rear_camera"]
+    """Park kamerası: ayarda yazan, yoksa kamera kartının arka portu, o da yoksa ön kameranın kullanmadığı ilk UVC kamera."""
+    if ag_kamera.secili(cfg) and cfg["rear_camera"] == "auto":
+        return ag_kamera.ac(cfg, "arka", cfg["rear_flip"]), "ağ"
+    uvc = find_uvcs()
+    on, want = yan_kamera.on_arka(cfg, uvc)
+    if want is None and cfg["rear_camera"] == "auto" and on and not (front_kind or "").startswith("USB"):
+        want = on                                 # ön kamera CSI: tek USB kamera park kamerasıdır
     if not want:
         return None, None
-    if want == "auto":
-        used = Path(cfg["usb_device"]).resolve() if cfg["usb_device"] else None
-        rest = [d for d in find_uvcs() if Path(d).resolve() != used]
-        if front_kind and front_kind.startswith("USB") and not cfg["usb_device"]:
-            rest = rest[1:]                       # ilki ön kamera oldu
-        if not rest:
-            return None, None
-        want = rest[0]
     return UsbCamera(want, size, fps, cfg["rear_flip"], cfg["usb_copy"]), f"USB {want}"
 
 
@@ -5303,16 +5423,31 @@ class KareOkur:
 
 
 class UsbCamera(KareOkur):
-    """UVC web kamerası: ffmpeg MJPEG okur, kareleri JPEG başı/sonu (FFD8/FFD9) ile ayırır."""
-    HAM_FPS = 30
+    """UVC web kamerası: ffmpeg MJPEG okur, kareleri JPEG başı/sonu (FFD8/FFD9) ile ayırır.
+    MJPEG vermeyen kamera sıkıştırılmamış YUYV ile, en çok 640x480 açılır (USB 2.0 fazlasını taşımaz); JPEG'i ffmpeg yapar."""
+    HAM_FPS, YUYV_EN_COK = 30, (640, 480)
+
+    @staticmethod
+    def yalniz_yuyv(dev):
+        """Kamera YUYV veriyor, MJPEG vermiyor mu? Liste okunamazsa False: MJPEG istenir."""
+        try:
+            f = subprocess.run(["v4l2-ctl", "-d", dev, "--list-formats"], capture_output=True, text=True, timeout=5).stdout
+        except (OSError, subprocess.SubprocessError):
+            return False
+        return "'YUYV'" in f and "'MJPG'" not in f
 
     def __init__(self, dev, size, fps, flip, copy_stream, ham=False, giris=None):
         """ham: sürüş videosu için ikinci, 30 kare/sn akış (ters takılı kamerada yok: çevirmek yeniden sıkıştırmak ister)."""
         if not shutil.which("ffmpeg"):
             raise OSError("ffmpeg yok: sudo apt install ffmpeg")
+        yuyv = giris is None and self.yalniz_yuyv(dev)
+        if yuyv:
+            copy_stream, ham = False, False                  # kameranın kendi JPEG'i yok: olduğu gibi aktarılacak akış da yok
+            size = size if size[0] * size[1] <= self.YUYV_EN_COK[0] * self.YUYV_EN_COK[1] else self.YUYV_EN_COK
+            log.warning("USB kamera %s MJPEG vermiyor: sıkıştırılmamış %dx%d açılıyor", dev, *size)
         ham = ham and not flip and not copy_stream
         w, h = size
-        giris = giris or ["-f", "v4l2", "-input_format", "mjpeg", "-video_size", f"{w}x{h}", "-framerate", str(max(fps, self.HAM_FPS) if ham else fps), "-i", dev]
+        giris = giris or ["-f", "v4l2", "-input_format", "yuyv422" if yuyv else "mjpeg", "-video_size", f"{w}x{h}", "-framerate", str(max(fps, self.HAM_FPS) if ham else fps), "-i", dev]
         r = w_ = None
         if ham:
             r, w_ = os.pipe()
@@ -5469,8 +5604,9 @@ async def detailed(request):
 
 async def stream(request):
     from aiohttp import web
-    yon, olcum = {"rear": "arka", "sol": "sol", "sag": "sag"}.get(request.query.get("cam"), "on"), request.app["pilot"].kumanda.gecikme
-    cam = request.app["yan"].get(yon) if yon in ("sol", "sag") else request.app["rear" if yon == "arka" else "camera"]
+    yon, olcum = {"rear": "arka", "sol": "sol", "sag": "sag", "fpv": "fpv"}.get(request.query.get("cam"), "on"), request.app["pilot"].kumanda.gecikme
+    fpv = request.app["fpv"]
+    cam = (fpv if fpv and fpv.yayinda else None) if yon == "fpv" else request.app["yan"].get(yon) if yon in ("sol", "sag") else request.app["rear" if yon == "arka" else "camera"]
     if cam is None:
         raise web.HTTPNotFound(text="Kamera yok")
     resp = web.StreamResponse(headers={
@@ -5481,7 +5617,7 @@ async def stream(request):
     loop, akis = asyncio.get_running_loop(), olcum.ac(request, yon)
     try:
         while not request.app["pilot"].kapaniyor:
-            frame = await loop.run_in_executor(yan_kamera.IS if yon in ("sol", "sag") else None, cam.wait)
+            frame = await loop.run_in_executor(yan_kamera.IS if yon in ("sol", "sag", "fpv") else None, cam.wait)
             if frame is None:
                 if request.transport is None or request.transport.is_closing():      # kare gelmeyen kamerada yazma yoktur: kapanan telefon buradan anlaşılır
                     break
@@ -5503,6 +5639,7 @@ def selam(app):
     """Sürüş ekranının ilk iletisi: aracın ölçüleri, kipleri, takılı parçaları."""
     pilot = app["pilot"]
     return {"type": "hello", "camera": app["camera"] is not None, "rearCamera": app["rear"] is not None, "yanKamera": {y: y in app["yan"] for y in yan_kamera.YANLAR} if yan_kamera.takili(app["cfg"]) else None,
+            **({"fpv": f} if (f := app["fpv"] and app["fpv"].selam()) else {}),      # yalnız kare akarken; yoksa koltuk ön kamerayla sürer
             "park": app["cfg"]["park"], "geometry": app["cfg"]["geometry"], "sim": app["sim"],
             "drive": app["cfg"]["drive"], "opsiyon": app["cfg"]["opsiyon"], "modes": [m["name"] for m in app["cfg"]["modes"]],
             "modeKmh": mod_kmh(pilot, app["sim"]), "modeKmhTurbo": mod_kmh(pilot, app["sim"], True),
@@ -5583,6 +5720,8 @@ async def ws_handler(request):
                 for z in pilot.zones.bus.zones:
                     if z.zone == {"on": "F", "arka": "R"}.get(d.get("yon")):
                         z.dusme = {"bosluk": None, "ariza": "fault"}.get(d.get("durum"), 0.07)
+            elif kind == "fpvSim" and app["sim"]:                         # yalnız benzetimde: koltuk kamerası donsun ya da kopsun
+                fpv_kamera.sim_mesaj(d)
             elif kind == "nobetSim" and app["sim"]:                       # yalnız benzetimde: araca dokun
                 pilot.nobet.sim_ek = (time.monotonic() + 1.5, {"egim": {"ax": 0.2}, "donus": {"gz": 40.0}}.get(d.get("ne"), {"ay": 0.6}))
             elif kind == "kameraSim" and app["sim"] and app.get("rear" if d.get("kam") == "arka" else "camera"):
@@ -5627,6 +5766,9 @@ async def ws_handler(request):
             elif kind == "asistan" and pilot.asistan:
                 if (yanit := pilot.asistan.mesaj(d, id(ws))) is not None:
                     await ws.send_json(yanit)
+            elif kind == "garaj" and pilot.garaj:
+                if (yanit := pilot.garaj.mesaj(d, id(ws))) is not None:
+                    await ws.send_json(yanit)
             elif kind == "otonom" and pilot.otonom:
                 if (yanit := pilot.otonom.mesaj(d, id(ws))) is not None:
                     await ws.send_json(yanit)
@@ -5652,6 +5794,14 @@ async def ws_handler(request):
 async def broadcast(app):
     while True:
         await asyncio.sleep(0.2)
+        p, f = app["pilot"], app["fpv"]
+        if f and f.adim(abs(p.v) < 0.05 and abs(p.out_t) < 0.01):      # koltuk kamerası geldi ya da gitti: bağlı bütün ekranlara yeni karşılama
+            m = json.dumps(app["selam"]())
+            for ws in {*app["clients"], *(b.ws for b in app["kapi"].baglar if b.ws is not None and b.oturum.rol == "misafir")}:
+                try:
+                    await ws.send_str(m)
+                except (ConnectionResetError, RuntimeError):
+                    pass
         if not app["clients"]:
             continue
         data = json.dumps(app["pilot"].telemetry())
@@ -5671,6 +5821,7 @@ def build_app(args, cfg):
     import olcum_kaydi
     import isaret_kip
     import asistan
+    import garaj_hat
     import otonom
     import tur_ek
     sim, ariza = args.sim, None
@@ -5701,10 +5852,14 @@ def build_app(args, cfg):
         except Exception as exc:
             log.warning("Park kamerası açılamadı (%s): park modu yalnız sonarla", exc)
 
-    yan = {}
+    yan, fpv = {}, None
     if not args.no_camera and not sim:
         try:
-            yan = yan_kamera.ac(cfg)
+            fpv = fpv_kamera.ac(cfg)
+        except Exception as exc:
+            log.warning("FPV kamerası açılamadı (%s): koltuk ön kamerayla", exc)
+        try:
+            yan = ag_kamera.yanlar(cfg) if ag_kamera.secili(cfg) else yan_kamera.ac(cfg, lambda yol, size, fps: UsbCamera(yol, size, fps, False, cfg["usb_copy"]))
         except Exception as exc:
             log.warning("Yan kameralar açılamadı (%s): yan ayna yok", exc)
 
@@ -5721,9 +5876,13 @@ def build_app(args, cfg):
     if sim and getattr(args, "sim_kamera", False):                              # deneme: yapay ön kamera (otomatik far ve fotoğraf için)
         import konfor_sim
         camera, rear = konfor_sim.YapayKamera(pilot), konfor_sim.YapayKamera(pilot, arka=True)
+        fpv = fpv_kamera.sahte(cfg, pilot)
     kam = cfg["donanim"]["kamera"]
     camera, rear = camera if kam["on"] else None, rear if kam["arka"] else None      # yapay görüntü de yalnız takılı kameraya
-    camera, rear = gizlilik.kur(pilot, camera, rear, str(olcum_kaydi.klasor(sim).parent), yan)
+    perde = {**yan, **({"fpv": fpv} if fpv else {})}
+    camera, rear = gizlilik.kur(pilot, camera, rear, str(olcum_kaydi.klasor(sim).parent), perde)
+    fpv = perde.pop("fpv", None)
+    yan = perde
     pilot.kayit = kayit = kara_kutu_bag.kur(cfg, sim)
     if kayit and pilot.gizlilik:
         gizlilik.kutuya_bagla(pilot.gizlilik, kayit.kutu)
@@ -5740,6 +5899,7 @@ def build_app(args, cfg):
     pilot.geri_iz = geri_iz.GeriIz(pilot, cfg)
     pilot.otonom = otonom.Otonom(pilot, cfg, pilot.isaret)
     pilot.asistan = asistan.Asistan(pilot, cfg, pilot.isaret)
+    pilot.garaj = garaj_hat.Garaj(pilot, cfg, pilot.isaret, pilot.asistan, rear)
     if getattr(args, "olc", None) and not sim:
         pilot.olcucu = SurusOlcer(args.olc, lambda ad, v: (config_kaydet(args.config, ad, v, cfg["arac"]), print("  Bitti: Ctrl+C ile kapat")))
         print(f"\nÖLÇÜM: {OLCUM[SurusOlcer.AD[args.olc]][4]}\n  {OLC_ANLAT[args.olc]}\n  Aracı her zamanki gibi panelden ya da kolla sür; "
@@ -5750,7 +5910,7 @@ def build_app(args, cfg):
         log.info("eksik: %s", m)
     # Büyük çerezli tarayıcılar 8 KB başlık sınırına takılmasın
     app = web.Application(handler_args={"max_field_size": 32768, "max_line_size": 32768})
-    app.update(pilot=pilot, camera=camera, rear=rear, yan=yan, cfg=cfg, sim=sim, clients=set())
+    app.update(pilot=pilot, camera=camera, rear=rear, yan=yan, fpv=fpv, cfg=cfg, sim=sim, clients=set())
     tur_ek.kur(app, pilot)
     pilot.kumanda.dosya_ac(yerler.yol(cfg["kumanda"]["dizin"]), app["clients"])
     app.router.add_get("/", index)
@@ -5763,6 +5923,7 @@ def build_app(args, cfg):
     if kayit:
         kara_kutu_bag.web_kur(app, kayit)
     nobet.web_kur(app, pilot.nobet)
+    garaj_hat.kur(app, pilot)                            # garajla konuşma: izin gelir, gaz gelmez (garaj-sozlesme.md)
     if pilot.gizlilik:
         gizlilik.web_kur(app, pilot.gizlilik)
     kamera_temiz.web_kur(app, pilot.kamera_temiz)
@@ -5843,7 +6004,7 @@ def build_app(args, cfg):
             kayit.kutu.kapat()
         pilot.olcumler.kapat()
         pilot.kumanda.kapat()
-        for c in (camera, rear, *yan.values()):
+        for c in (camera, rear, fpv, *yan.values()):
             if c:
                 c.close()
 
@@ -5906,7 +6067,11 @@ def tool_check(cfg):
             time.sleep(0.8)
             st = bridge.status[1]
             if st["tur_ms"] is not None:
-                (ok if st["tur_ms"] < 110 else bad)(f"kartın en uzun döngü turu {st['tur_ms']} ms (bekçi ≈ 220 ms'de keser)")
+                (ok if st["tur_ms"] < 110 else bad)(f"kartın en uzun döngü turu {st['tur_ms']} ms (110 ms'yi geçerse bekçi sürüş çıkışını keser)")
+            if st["i2c"] is not None:
+                (ok if not st["i2c"] else bad)(f"kartın I2C hattında {st['i2c']} hata" + (": sensör kablolarını kontrol et" if st["i2c"] else ""))
+            if st["dir"] is not None and koruma_ayar.ayar(cfg)["servo_akimi"]["takili"]:
+                (bad if st["dir"] == DD_OLCULMUYOR else ok)("direksiyon servosu akımı " + ("okunmuyor: GÜÇ KARTI kablosunu kontrol et" if st["dir"] == DD_OLCULMUYOR else "ölçülüyor"))
             guc = bool(bridge.power and (bridge.power[1]["v"] is not None or bridge.power[1]["cells"])) or st["tca"] is not None
             if not guc:
                 (print if ilk or not don["pil_olcumu"] else bad)(("    " if ilk or not don["pil_olcumu"] else "") + "GÜÇ KARTI yok: pil, akım ve şarj fişi ölçülmüyor, aşırı akım koruması çalışmaz. Denge fişine hücre alarmı tak, "
@@ -5965,21 +6130,34 @@ def tool_check(cfg):
         (print if ilk else bad)(("    " if ilk else "") + "ANA KART sensörlerinden veri yok: IMU (I2C 0x68), K_GPS ve hall fişini kontrol et")
     else:
         bad("ESP32'den veri yok: USB kablosu veri kablosu mu? Arduino'da 'USB CDC On Boot: Enabled' seçili mi?")
-    uvcs = find_uvcs()
-    (ok if len(uvcs) >= 2 or not cfg["rear_camera"] else bad)(
-        f"{len(uvcs)} USB kamera: {', '.join(uvcs) or 'yok'}" + ("" if len(uvcs) >= 2 else " · park kamerası için ikincisini tak"))
-    if yan_kamera.takili(cfg):
-        bulunan = yan_kamera.esle(yan_kamera.ayar(cfg), yan_kamera.csi_listesi())
-        for y, ad in (("sol", "sol (CAM0)"), ("sag", "sağ (CAM1)")):
-            ok(f"Yan kamera {ad}") if y in bulunan else bad(f"Yan kamera {ad} yok: CSI kablosunun yönünü ve kilidini kontrol et")
-    if cfg["camera"] in ("auto", "csi") and (csi := csi_present(cfg)):
-        ok(f"CSI kamera: {next((q['Model'] for i, q in enumerate(yan_kamera.csi_listesi()) if q.get('Num', i) == csi[0]), '')}")
-    elif cfg["camera"] in ("auto", "usb") and (cfg["usb_device"] or find_uvc()):
-        dev = cfg["usb_device"] or find_uvc()
+    ag = ag_kamera.secili(cfg)
+    if ag:
+        gerek = [("on", "ön")] + ([("arka", "arka")] if cfg["rear_camera"] == "auto" else []) + ([("sol", "sol"), ("sag", "sağ")] if yan_kamera.takili(cfg) else [])
+        try:
+            var = ag_kamera.durum(ag_kamera.ayar(cfg))["kameralar"]
+            for k, ad in gerek:
+                ok(f"Kamera modülünde {ad} kamera tanımlı") if k in var else bad(f"Kamera modülünün ayarında {ad} kamera yok")
+        except (OSError, KeyError, TypeError) as exc:
+            bad(f"Kamera modülüne ulaşılamadı ({exc}): ağ kablosuna, modülün beslemesine ve iki ucun adresine bak")
+    else:
+        uvcs = find_uvcs()
+        (ok if len(uvcs) >= 2 or not cfg["rear_camera"] else bad)(
+            f"{len(uvcs)} USB kamera: {', '.join(uvcs) or 'yok'}" + ("" if len(uvcs) >= 2 else " · park kamerası için ikincisini tak"))
+        if yan_kamera.takili(cfg):
+            bulunan = yan_kamera.esle(yan_kamera.ayar(cfg), yan_kamera.usb_portlari())
+            for y, ad in (("sol", "sol"), ("sag", "sağ")):
+                ok(f"Yan kamera {ad}") if y in bulunan else bad(f"Yan kamera {ad} yok: {yan_kamera.KABLO[y]} kablosunun iki ucuna ve kamera kartının ışığına bak")
+    if fpv_kamera.takili(cfg):
+        ok("FPV kaputu kamerası (CAM1)") if fpv_kamera.bul(fpv_kamera.ayar(cfg), fpv_kamera.csi_listesi()) is not None else bad("FPV kaputunun kamerası yok (CAM1): CSI kablosunun yönünü ve kilidini kontrol et")
+    if ag:
+        pass                                                 # yukarıda bakıldı
+    elif cfg["camera"] in ("auto", "csi") and (csi := csi_present(cfg)):
+        ok(f"CSI kamera: {next((q['Model'] for i, q in enumerate(fpv_kamera.csi_listesi()) if q.get('Num', i) == csi[0]), '')}")
+    elif cfg["camera"] in ("auto", "usb") and (dev := find_uvc(cfg)):
         fmts = subprocess.run(["v4l2-ctl", "-d", dev, "--list-formats"], capture_output=True, text=True).stdout \
             if shutil.which("v4l2-ctl") else ""
         (ok if "MJPG" in fmts or not fmts else bad)(
-            f"USB kamera {dev}" + ("" if not fmts else (", MJPEG destekli" if "MJPG" in fmts else ": MJPEG yok, başka kamera dene")))
+            f"USB kamera {dev}" + ("" if not fmts else (", MJPEG destekli" if "MJPG" in fmts else ": MJPEG yok, sıkıştırılmamış görüntüyle en çok 640x480 açılır")))
         (ok if shutil.which("ffmpeg") else bad)("ffmpeg kurulu" if shutil.which("ffmpeg") else "ffmpeg yok: sudo apt install ffmpeg")
     else:
         bad("Kamera bulunamadı: USB kamerayı tak ya da CSI kablosunun yönünü kontrol et")
@@ -6093,7 +6271,7 @@ class BridgeTool:
         self.dur = False
         threading.Thread(target=self._run, daemon=True).start()
         end = time.monotonic() + 20                          # ESC'yi açma 3 denemeye kadar sürebilir
-        while self.bridge.status[1]["drive"] != 2:           # kart, ESC açık ve 2 sn aralıksız nötr görünce açar
+        while self.bridge.status[1]["drive"] != 2:           # kart, ESC açık ve 3 sn aralıksız nötr görünce açar
             if time.monotonic() > end:
                 self.dur = True
                 self.link.close()
@@ -6117,14 +6295,25 @@ def tool_pwm(cfg):
     return BridgeTool(cfg) if uses_bridge(cfg) else PCA9685(open_bus(cfg["i2c_bus"]), cfg["pca_address"])
 
 
+KAPAT_BEKLE_S = 20.0
+
+
 def tool_power_off(cfg, delay_s):
-    """Kapanış betiği çağırır (install.sh): gerçek portu dener, ağ ve sunucu gerekmez."""
+    """Kapanış betiği çağırır (install.sh): gerçek portu dener, ağ ve sunucu gerekmez. Bu anda sürüş yazılımı ölmüştür, kart sürüş çıkışını
+    en geç 0,6 sn'de kapatır. Teker dönüyorsa kart reddeder: KAPAT_BEKLE_S boyunca yeniden istenir."""
     if not uses_bridge(cfg):
         return 0
     b = EspBridge(cfg)
-    ok = b.wait_ready(4) and b.power_off(delay_s)
-    time.sleep(0.1)
-    print("ANA KART gücü %d sn sonra kesecek" % delay_s if ok else "ANA KART yok: güç kesilmeyecek, düğmeyi 5 sn basılı tut")
+    var, ok, son = b.wait_ready(4), False, time.monotonic() + KAPAT_BEKLE_S
+    while var and not ok:
+        b.power_off(delay_s)
+        time.sleep(0.3)
+        ok = b.status[1]["kapanis"]
+        if time.monotonic() > son:
+            break
+    print("ANA KART gücü %d sn sonra kesecek" % delay_s if ok else
+          "ANA KART gücü kesmedi: araç hareket ediyor. Aracı durdur, düğmeyi 5 sn basılı tut" if var and b.status[1]["kapanis_red"] else
+          "ANA KART yok: güç kesilmeyecek, düğmeyi 5 sn basılı tut")
     return 0 if ok else 1
 
 

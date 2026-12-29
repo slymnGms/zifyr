@@ -19,6 +19,10 @@ TAMPON = dict(taban=.20, kanat=.12, pay=.02, adim=.90)
 # Ceki kancasi yuvasi: sasi plakasinin arka ucunda, ustten yapisik somun plakasi; kanca alttan ayni 2 x M3 ile takilir
 CEKI = dict(s=49.8, x=.70, en=2.4, boy=1.10, kal=.42)
 
+# Burun dayamasi (basili, tek parca): iki kol, burundan gelen yuku on diferansiyel kutusuna verir. Kol 12 x 6,4 mm; ortasi (|x| < 0,6) on kamera kablosuna, disi park sensorlerine acik.
+# on: yumusak tamponun 0,4 mm arkasi; arka: diferansiyel kutusunun 0,2 mm onu; tirnak: on tasiyicinin on duvarinin (s 4,75) 0,3 mm onu: govdenin ataleti de buradan gecer
+DAYAMA = dict(x=(.62, 1.85), s=(1.98, 9.63), z=(1.95, 2.58), kafa=dict(x=(.50, 1.90), et=.30, z=(1.95, 3.05)), tirnak=dict(s=(4.32, 4.72), z=3.00), ayak=dict(s=(6.45, 8.5), z=1.605), vida=(1.2, 7.0))
+
 # Alt kizak: sasinin on alt yuzunde degisen asinma parcasi (4 x M3 havsa, alttan). 2 mm: on kosede yaklasma ve bel acisini kotulestirmez
 KIZAK = dict(s0=4.3, s1=19.8, en=5.6, kal=.20, rampa=1.0, vida_x=1.9, vida_s=(9.15, 18.4), somun=dict(en=4.9, boy=.80, kal=.40))
 
@@ -34,7 +38,7 @@ TUTAMAK = dict(x=(10.45, 12.85), et=.20, s=((21.95, 28.05), (29.15, 34.55)), z=(
 KAPUT_ISIK = dict(x=-5.2, s=(18.9, 23.9), en=.27, kal=.10)
 
 # Degisebilir kamera cami: cam yatagina icten duser, iki yandaki donen mandal tutar (M2x4 mil; yarim tur gevset, mandali dik cevir). x: mandal mili cam ortasindan
-CAM_MANDAL = dict(x=dict(cam_glass_front=1.90, cam_glass_rear=2.25), z=.20, kal=.10, uc=.62, en=.44, r=.22, basi=.16)
+CAM_MANDAL = dict(x=dict(cam_glass_front=1.90, cam_glass_rear=2.25), z=.20, kal=.10, uc=.62, en=.44, r=.25, basi=.16)
 
 # Kit tanima (elektrik/bolge-kartlari-sema.md § 10): iki cam govdeli manyetik anahtar ARAC tarafinda, orta arka tamponun ic yuzune paralel ve x boyunca yatik.
 # Miknatis yalniz kit panelinde. x / s / z: anahtarin ortasi (A solda +x, B sagda -x). n: tampon ic yuzunun iceri bakan normali, d: yuzeyde yukari.

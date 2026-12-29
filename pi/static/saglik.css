@@ -28,3 +28,4 @@
   #etiket .yardim{display:none}
   #etiket img{width:32mm;height:32mm;margin:2mm 0}
 }
+@media screen and (max-height:500px){#etiket #etiketKare{width:36dvh;height:36dvh}}

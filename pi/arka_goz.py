@@ -90,6 +90,10 @@ class Gozler:
         self.i += 1
         self.ayna = sira[self.i % len(sira)]
 
+    @property
+    def cekim_t(self):
+        return getattr(self.kam.get(self.ayna), "cekim_t", None)
+
     def wait(self, timeout=1.0):
         ad = self.ayna
         f = self.kam[ad].wait(timeout)

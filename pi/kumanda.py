@@ -13,6 +13,7 @@ from gecikme import Gecikme
 from profil import Hata
 
 log = logging.getLogger("zifyr")
+SINYAL = {"sinyal_sol": -1, "sinyal_sag": 1}
 
 DUR = "Önce dur ve kumandayı bırak, sonra yeniden dene"
 YAKALA_SN = 6.0                                              # atama ekranı bunu yeniler; telefon koparsa tuşlar kendiliğinden geri gelir
@@ -163,12 +164,11 @@ class KolTus:
     def __init__(self, kumanda, dev, e):
         self.k, self.e = kumanda, e
         self.kod = kol_atama.evdev_tuslari(dev, e)
-        self.basili = set()
+        self.basili = {}                                     # tuş: basıldığı andaki işlevi. Atama arada değişse de o bırakılır
 
     @property
     def turbo(self):
-        t = self.k.atama.tablo
-        return any(t[x] == "turbo" for x in self.basili)
+        return "turbo" in self.basili.values()
 
     def olay(self, ev):
         """True: tuş ya da yön tuşuydu, burada bitti."""
@@ -186,21 +186,32 @@ class KolTus:
 
     def _yaz(self, tus, basili):
         if not basili:
-            self.basili.discard(tus)
+            if tus in self.basili:
+                self.birakildi(self.basili.pop(tus))
             return
         if tus in self.basili:
             return
-        k, islev = self.k, self.k.atama.tablo[tus]
+        k = self.k
+        islev = kol_atama.etkin(k.atama.tablo, k.p.konfor.gercek_etkin() and k.p.konfor.gercek["sinyal"])[tus]
         if k.yakaliyor():
             k.panele({"type": "kol", "tus": tus})
             if islev != "stop" and k.hareketsiz():           # atama ekranında yalnız STOP çalışır; araç gidiyorsa hepsi
                 return
-        self.basili.add(tus)
+        self.basili[tus] = islev
         self.calistir(islev)
+
+    def birakildi(self, islev):
+        f = self.k.p.konfor
+        if islev in SINYAL:
+            f.sinyal_elle(SINYAL[islev], False)
+        elif islev == "far":
+            f.far_tus(False)
+        elif islev == "korna":
+            f.korna_kol(False)
 
     def calistir(self, islev):
         p, now = self.k.p, time.monotonic()
-        dugme = {"stop": "lock", "far": "head", "asistan": "assist", "park": "park", "baslat": "power", "ses": "sound",
+        dugme = {"stop": "lock", "asistan": "assist", "park": "park", "baslat": "power", "ses": "sound",
                  "sabitle": "cruise"}.get(islev)
         if islev == "stop" and sum(self.k.atama.tablo[x] == "stop" for x in self.basili) > 1:
             p.set_lock(True)                                 # iki STOP tuşuna birden basmak kilidi geri açmasın
@@ -212,7 +223,16 @@ class KolTus:
             if p.yok("karakter"):
                 return
             p.notice = ("Sürüş karakteri: " + p.karakter.kaydir(1 if islev == "karakter_sonraki" else -1, now), now)
-        elif islev == "korna" and p.arac_sesi:
-            p.arac_sesi.korna("kol", "sahip", True, now)
+        elif islev in SINYAL:
+            if not p.yok("konfor", {"ne": "sinyal"}):
+                p.konfor.sinyal_elle(SINYAL[islev], True)
+        elif islev == "far":
+            if not p.yok("head"):
+                p.konfor.far_tus(True)
+        elif islev == "korna":
+            if not p.yok("korna"):
+                p.konfor.korna_kol(True)
+        elif islev == "dortlu":
+            p.konfor.dortlu_elle()
         elif islev in ("kamera", "sakla"):                   # telefonda yapılan işler
             self.k.panele({"type": "kol", "islev": islev})

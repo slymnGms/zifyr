@@ -8,8 +8,8 @@
 import csv, json, math, os, re, sys
 from collections import defaultdict
 BU = os.path.dirname(os.path.abspath(__file__)); KOK = os.path.join(BU, '..')
-sys.path.insert(0, BU)
-import vpark_onerisi
+sys.path[:0] = [BU, KOK]
+import denetim, vpark_onerisi
 from parcalar import KILIF, PARCA
 
 
@@ -27,6 +27,8 @@ class Kart:
 
     def R(s, v, a, b, **k): s.iki('R', v, a, b, **k)
     def C(s, v, a, b='GND', **k): s.iki('C', v, a, b, **k)
+
+    def atla(s, harf, n): s._say[harf] += n      # sökülen parçanın numarası boş kalır: öbürlerinin karttaki adı ve yeri değişmez
 
     def fis(s, ref, deger, hatlar, **k): s.p(ref, deger, dict(enumerate(hatlar.split(), 1)), **k)
 
@@ -105,6 +107,9 @@ def tampon(k, V5, kapi):
 
 
 def park_hat(k, V3, gpio_ag, hat): k.R('220', gpio_ag, hat); k.R('4k7', V3, hat)
+def park_hatlari(k, V3):
+    """Bir yandaki iki sensör tek telde: PARK_x1 = 1 ve 2, PARK_x3 = 3 ve 4 (../park-hatti.md). PARK1 ve PARK3 uçları boş."""
+    for i in (0, 2): park_hat(k, V3, 'P%d_G' % i, 'PARK_%s%d' % (k.ad[-1], i + 1)); k.atla('R', 2)
 def ledcikis(k, y, hat): k.R('330', y, hat)
 def kapak(k, V3, g, hat): k.R('10k', V3, hat); k.R('1k', hat, g); k.C('100n', g)
 def servo(k, g, hat): k.R('100k', g, 'GND'); k.R('220', g, hat, not_='3,3 V darbe (T)')
@@ -114,16 +119,18 @@ def tani(k, vbat, V5, V3):
         k.p('LD%d' % i, 'LED ' + renk, {1: 'LD%d_A' % i, 2: 'GND'}, n); k.R(ohm, kay, 'LD%d_A' % i)
 
 
-def genisleme(k, V5, V3, **a):
-    """Genişleme fişi (bolge-kartlari-sema.md § 10): bugün takılı modül yok. Kendi I2C ve UART hattı: bozuk modül kartın öbür işlerini tutamaz. tani()'den sonra çağrılır."""
+def genisleme(k, V5, V3, fis='NF 2x4 L', **a):
+    """Sensör demetinin fişi (bolge-kartlari-sema.md § 10): zemin sensörü, kızılötesi alıcı ve dört park sensörü. Kendi I2C ve UART hattı: bozuk sensör kartın öbür işlerini tutamaz. Göz sırası: ../park-hatti.md. tani()'den sonra çağrılır."""
     z = k.ad[-1]; h = lambda x: '%s_%s' % (z, x); v = 'V5_EK' + z
-    k.fis(z + '_EK', 'B6B-PH-K-S', ' '.join((v, 'GND', h('EKSDA'), h('EKSCL'), h('EKTX'), h('EKRX'))), not_='genişleme; sinyaller 3,3 V', **a)
+    k.fis(z + '_EK', fis, ' '.join((v, 'GND', h('EKSDA'), 'VPARK_' + z, 'PARK_%s1' % z, 'PARK_%s3' % z, h('EKSCL'), h('EKRX'))), not_='sensör demeti; 4. göz 12 V (VPARK), sinyaller 3,3 V', **a)
     k.p('PTC2', 'PTC 0,5 A 1206', {1: V5, 2: v}, 'genişleme fişi 5 V'); k.C('10u 16V', v)
-    for x in ('SDA', 'SCL', 'TX', 'RX'): k.R('100', 'EK%s_G' % x, h('EK' + x))
+    for x in ('SDA', 'SCL', None, 'RX'):
+        if x: k.R('100', 'EK%s_G' % x, h('EK' + x))
+        else: k.atla('R', 1)      # TX'in fişte gözü kalmadı
     k.R('4k7', V3, 'EKSDA_G'); k.R('4k7', V3, 'EKSCL_G')
 
 
-EK_GPIO = lambda son: {35: 'EKSDA_G', 36: 'EKSCL_G', 37: 'EKTX_G', son: 'EKRX_G'}      # hem MINI-1'de hem ilk denemedeki DevKitC-1'de bacağa çıkan uçlar; 26, 33, 34 yalnız MINI-1'de, boş bırakıldı
+EK_GPIO = lambda son: {35: 'EKSDA_G', 36: 'EKSCL_G', son: 'EKRX_G'}      # hem MINI-1'de hem ilk denemedeki DevKitC-1'de bacağa çıkan uçlar; 26, 33, 34 yalnız MINI-1'de, boş bırakıldı; 37 (EK_TX) boş: fişte gözü yok
 
 
 def girisler(k, vbat, vpark):
@@ -140,17 +147,16 @@ def zone_f():
     A = dict(yuz='arka')      # bütün kablolar alt yüzde, kenardan dışarı bakar; üst yüzde yalnız burun panelinin soketi (burun-istif.md)
     k.fis('X1', '43045-0800', 'VBAT_F GND CANH PWR_BTN VBAT_F GND CANL NC', not_='8 = DRIVE_EN: bölge kartı kullanmıyor', **A)
     k.fis('X9', 'SSW 2x6', X9, not_='BURUN kartı üstüne oturur; 12. delik tıpalı (PK-06-N): panel ters takılamaz'); k.fis('F_L1', 'NF 1x5 yatık', 'V5_F V5_F GND GND LED_V', **A)
-    k.fis('F_E1', 'servo 1x3', 'GND V5_F KALKAN_PWM', dnp=True, **A); k.fis('F_E5', 'S4B-XH-A', 'V5_F GND IR_TX AIM', **A); k.fis('F_LID', 'B2B-PH-K-S', 'LID_BURUN GND', dnp=True, **A)
-    for i in range(1, 5): k.fis('F_P%d' % i, 'S3B-XH-A', 'VPARK_F GND PARK_F%d' % i, **A)
+    k.fis('F_E1', 'servo 1x3', 'GND V5_F KALKAN_PWM', dnp=True, **A); k.p('PTC3', 'PTC 0,5 A 1206', {1: V5, 2: 'V5_NIS'}, 'tabanca telinde kısa devre 26 AWG’yi yakmasın: 5 V düşürücü 8–10 A verebilir'); k.fis('F_E5', 'NF 2x3 L yatık', 'V5_NIS GND IR_TX NC NC AIM', **A); k.fis('F_LID', 'NF 1x2', 'LID_BURUN GND', dnp=True, **A)
     girisler(k, 'VBAT_F', 'VPARK_F'); buck(k, 'U_5F', 'VBAT_F', V5, V3); buck33(k, V5, V3)
     esp(k, V3, {1: 'CAN_TX', 2: 'CAN_RX', 9: 'NTC0', 4: 'LED0_G', 11: 'SRV0_G', 12: 'AIM_G', 13: 'IR_G', 42: 'TANI_V', 47: 'TANI_A', 15: 'BTN0', 16: 'BTNLED_G', 17: 'LID0_G', 5: 'F_SDA', 6: 'F_SCL',
-                7: 'P0_G', 8: 'P1_G', 10: 'P2_G', 18: 'P3_G', 19: 'DN_G', 20: 'DP_G', **EK_GPIO(38)})
+                7: 'P0_G', 10: 'P2_G', 19: 'DN_G', 20: 'DP_G', **EK_GPIO(38)})
     can(k, V3); ntc(k, V3); tampon(k, V5, [('LED0_G', 'LED0_Y'), ('SRV0_G', 'SRV0_Y'), None, None])
     ledcikis(k, 'LED0_Y', 'LED_V'); k.R('220', 'SRV0_Y', 'KALKAN_PWM')
     k.R('100k', 'IR_G', 'GND'); k.R('100', 'IR_G', 'IR_TX'); k.R('100k', 'AIM_G', 'GND'); k.R('100', 'AIM_G', 'AIM')
     k.p('D3', 'BAT54', {1: 'BTN0', 2: 'NC', 3: 'PWR_BTN'}, 'anot GPIO15 ucunda'); k.R('10k', V3, 'BTN0'); k.R('150', 'BTNLED_G', 'BTN_LED')
     k.R('4k7', V3, 'F_SDA'); k.R('4k7', V3, 'F_SCL'); k.R('22', 'DP_G', 'USB_DP'); k.R('22', 'DN_G', 'USB_DN'); kapak(k, V3, 'LID0_G', 'LID_BURUN')
-    for i in range(4): park_hat(k, V3, 'P%d_G' % i, 'PARK_F%d' % (i + 1))
+    park_hatlari(k, V3)
     tani(k, 'VBAT_F', V5, V3); genisleme(k, V5, V3, **A)
     return k
 
@@ -162,20 +168,19 @@ def zone_r():
     for s in 'LR':
         k.fis('X4' + s, 'NF 2x3 %s yatık' % s, 'V6_R GND FIN_PWM_%s V5_X4%s GND LED_F%s' % (s, s, s), **A)
         k.p('F_X4' + s, '0451002.MRL', {1: V5, 2: 'V5_X4' + s}); k.p('CE_X4' + s, '220u 16V D6,3', {1: 'V5_X4' + s, 2: 'GND'}, 'yüzgeç LED kondansatörü; Ø 8 sığmıyor')
-    for i in range(1, 5): k.fis('R_P%d' % i, 'S3B-XH-A', 'VPARK_R GND PARK_R%d' % i, yuz='on' if i == 1 else 'arka')
     k.fis('R_E2', 'servo 1x3', 'GND V6_R FREN_PWM', dnp=True); k.fis('R_E8', 'servo 1x3', 'GND V6_R KAPAK_PWM', dnp=True)
-    k.fis('R_LID0', 'B2B-PH-K-S', 'LID_SERVIS GND', dnp=True); k.fis('R_LID1', 'B2B-PH-K-S', 'LID_SARJ GND', dnp=True); k.fis('R_TC', 'B4B-PH-K-S', 'V3_R GND R_SDA R_SCL', dnp=True)
+    k.fis('R_LID', 'NF 1x3', 'LID_SERVIS GND LID_SARJ', dnp=True); k.fis('R_TC', 'NF 2x2 L', 'V3_R GND R_SDA R_SCL', dnp=True)
     girisler(k, 'VBAT_R', 'VPARK_R'); buck(k, 'U_5R', 'VBAT_R', V5, V3); buck33(k, V5, V3); buck(k, 'U_6R', 'VBAT_R', 'V6_R', V3, dnp=True, ce=False)
     k.p('CE_V6', '470u 16V', {1: 'V6_R', 2: 'GND'}, 'U_6R’nin toplu kondansatörü de bu; ayrı 220 µF sığmıyor', dnp=True)
     esp(k, V3, {1: 'CAN_TX', 2: 'CAN_RX', 9: 'NTC0', 4: 'LED0_G', 5: 'LED1_G', 6: 'LED2_G', 11: 'SRV0_G', 12: 'SRV1_G', 13: 'SRV2_G', 10: 'SRV3_G', 15: 'LID0_G', 42: 'TANI_V', 47: 'TANI_A', 16: 'LID1_G',
-                17: 'R_SDA', 18: 'R_SCL', 38: 'P0_G', 39: 'P1_G', 40: 'P2_G', 41: 'P3_G', 19: 'USB_DN', 20: 'USB_DP', **EK_GPIO(14), 33: 'KIT0_G', 34: 'KIT1_G'})
+                17: 'R_SDA', 18: 'R_SCL', 38: 'P0_G', 40: 'P2_G', 19: 'USB_DN', 20: 'USB_DP', **EK_GPIO(14), 33: 'KIT0_G', 34: 'KIT1_G'})
     k.fis('TP_USB', 'ölçüm pedi x3', 'USB_DP USB_DN GND', not_='USB fişi yok; ilk yükleme J_PROG ya da bu pedlerden')
     can(k, V3); ntc(k, V3); tampon(k, V5, [*(('LED%d_G' % i, 'LED%d_Y' % i) for i in range(3)), None])      # 4. kapı ve GPIO21 boş: şarj halkası stop bandının ucundan beslenir
     for i, h in enumerate(('LED_S', 'LED_FL', 'LED_FR')): ledcikis(k, 'LED%d_Y' % i, h)
     for i, h in enumerate(('FREN_PWM', 'FIN_PWM_L', 'FIN_PWM_R', 'KAPAK_PWM')): servo(k, 'SRV%d_G' % i, h)
     k.R('4k7', V3, 'R_SDA'); k.R('4k7', V3, 'R_SCL'); kapak(k, V3, 'LID0_G', 'LID_SERVIS'); kapak(k, V3, 'LID1_G', 'LID_SARJ')
-    for i in range(4): park_hat(k, V3, 'P%d_G' % i, 'PARK_R%d' % (i + 1))
-    tani(k, 'VBAT_R', V5, V3); genisleme(k, V5, V3)
+    park_hatlari(k, V3)
+    tani(k, 'VBAT_R', V5, V3); genisleme(k, V5, V3, 'NF 2x4 L yatık', **A)
     k.fis('R_KIT', 'lehim pedi x3', 'GND KIT_A KIT_B', not_='kit tanıma: araç tarafındaki iki manyetik anahtar (reed) toprağa çeker; ESP32 dahili yukarı çekme, okuma ters')
     k.R('1k', 'KIT0_G', 'KIT_A'); k.R('1k', 'KIT1_G', 'KIT_B')
     return k
@@ -188,21 +193,23 @@ def park():
     k.p('BZ1', 'UTR-1440K-TT-R', {1: 'OUTA', 2: 'OUTB'}, 'ön yüz; elle lehim')
     k.p('U1', 'TUSS4470TRTJR', {1: 'OUT3', 2: 'GND', 3: 'NCS', 4: 'SCLK', 5: 'SDI', 6: 'SDO', 7: 'IO1', 8: 'IO2', 9: 'VOUT', 10: 'V33', 11: 'INN', 12: 'INP', 13: 'GND', 14: 'GND', 15: 'OUTA', 16: 'OUTB',
         17: 'VDRV', 18: 'FLT', 19: 'OUT4', 20: 'VPWR', 21: 'GND'}, '21 = alt ped', **A)
-    k.p('U2', 'STM32C011F6U6TR', {1: 'NC', 2: 'V33', 3: 'GND', 4: 'NRST', 5: 'VOUT', 6: 'SCLK', 7: 'SDI', 8: 'NC', 9: 'NCS', 10: 'OUT4', 11: 'SDO', 12: 'OUT3', 13: 'IO2', 14: 'NC', 15: 'NC', 16: 'SWDIO', 17: 'SWCLK',
-        18: 'HAT_M', 19: 'IO1', 20: 'NC'}, 'HAT = PB6 (5 V’a dayanıklı, açık savak + zamanlayıcı yakalama)', **A)
+    k.p('U2', 'STM32C011F6U6TR', {1: 'ADR', 2: 'V33', 3: 'GND', 4: 'NRST', 5: 'VOUT', 6: 'SCLK', 7: 'SDI', 8: 'NC', 9: 'NCS', 10: 'OUT4', 11: 'SDO', 12: 'OUT3', 13: 'IO2', 14: 'NC', 15: 'NC', 16: 'SWDIO', 17: 'SWCLK',
+        18: 'HAT_M', 19: 'IO1', 20: 'NC'}, 'HAT = PB6: USART1_TX tek telli seri ya da TIM1_CH3, açık savak, 5 V’a dayanıklı (DS13866 Rev 5, tablo 12 ve 15); ADR = PC15 (LSE takılı değil, sıradan giriş), dahili yukarı direnç açılır', **A)
     k.p('U3', 'TPS70933DRVR', {1: 'V33', 2: 'NC', 3: 'GND', 4: 'VPLUS', 5: 'NC', 6: 'VPLUS', 7: 'GND'}, **A)
     o = A
     k.C('1u 25V', 'VPLUS', **o); k.C('2u2 10V', 'V33', **o); k.R('10', 'VPLUS', 'VPWR', **o); k.C('100n 50V', 'VPWR', **o); k.C('2u2 25V', 'VDRV', **o); k.C('10n 0402', 'V33', **o); k.C('100n 0402', 'V33', **o)
     k.R('200 1/4W', 'OUTA', 'INP_R', **o); k.C('330p 50V 0402', 'INP_R', 'INP', **o); k.C('100n 0402', 'INN', **o); k.C('15n 0402', 'FLT', **o); k.C('100n 0402', 'NRST', **o)
     k.R('10k 0402', 'V33', 'NCS', **o); k.R('10k 0402', 'V33', 'IO1', not_='açılışta sürücü kapalı', **o); k.R('100 0402', 'HAT', 'HAT_M', **o)
+    k.R('0 0402', 'ADR', 'GND', not_='adres: boş = A (F1 F3 R1 R3 ve yanlar), dizili = B (F2 F4 R2 R4); ../park-hatti.md', dnp=True, **o)
     k.fis('TP_SWD', 'ölçüm pedi x3 küçük', 'SWDIO SWCLK NRST', **A)
     return k
 
 
 # ------------------------------------------------------------------ modül kartları
 def yan(s, p1, p2):
+    """İki yan sensör tek 1×4 fişte (P1), veri telleri ayrı."""
     k = Kart('YAN_' + s, 45, 18); v = 'V5_X3' + s
-    k.fis('X3' + s, 'NF 2x4 %s yatık' % s, '%s GND LED_Y%s %s %s GND VPARK_M %s' % (v, s, p1, v, p2)); k.fis('Y%s_P1' % s, 'B3B-XH-A', 'VPARK_M GND ' + p1); k.fis('Y%s_P2' % s, 'B3B-XH-A', 'VPARK_M GND ' + p2)
+    k.fis('X3' + s, 'NF 2x4 %s yatık' % s, '%s GND LED_Y%s %s %s GND VPARK_M %s' % (v, s, p1, v, p2)); k.fis('Y%s_P1' % s, 'NF 1x4', 'VPARK_M GND %s %s' % (p1, p2))
     k.fis('Y%s_LED' % s, 'lehim pedi x3', '%s GND LED_Y%s_S' % (v, s)); k.R('330', 'LED_Y' + s, 'LED_Y%s_S' % s); k.p('CE1', '220u 16V', {1: v, 2: 'GND'}); k.C('100n', v); k.C('10u 50V', 'VPARK_M')
     return k
 
@@ -239,11 +246,12 @@ YONGA = {'ESP32-S3-MINI-1-N8': ('3', '1 2 42 43', '4 45'), 'SN65HVD230DR': ('3',
 YONGA['LM61495RPHR'] = YONGA['LM62460RPHR'] = YONGA['LM61480RPHR']
 YASAK = {0, 3, 45, 46, 19, 20, 26}
 # pinler.h adı → aynı kartın fişinde ulaşması gereken hat (None: kart içi, ağ adı ayrıca denetlenir)
-UC = {'ZONE_F': dict(CAN_TX='CAN_TX', CAN_RX='CAN_RX', NTC0='NTC0', LED0='LED_V', SERVO0='KALKAN_PWM', LASER='AIM', IR_TX='IR_TX', MASTER='PWR_BTN', BTN_LED='BTN_LED', LID0='LID_BURUN', TANI_VERI='LD4_A', TANI_ARIZA='LD5_A', SDA='F_SDA', SCL='F_SCL', EK_SDA='F_EKSDA', EK_SCL='F_EKSCL', EK_TX='F_EKTX', EK_RX='F_EKRX',
-                     PARK0='PARK_F1', PARK1='PARK_F2', PARK2='PARK_F3', PARK3='PARK_F4'),
+UC = {'ZONE_F': dict(CAN_TX='CAN_TX', CAN_RX='CAN_RX', NTC0='NTC0', LED0='LED_V', SERVO0='KALKAN_PWM', LASER='AIM', IR_TX='IR_TX', MASTER='PWR_BTN', BTN_LED='BTN_LED', LID0='LID_BURUN', TANI_VERI='LD4_A', TANI_ARIZA='LD5_A', SDA='F_SDA', SCL='F_SCL', EK_SDA='F_EKSDA', EK_SCL='F_EKSCL', EK_RX='F_EKRX',
+                     PARK0='PARK_F1', PARK2='PARK_F3'),
       'ZONE_R': dict(CAN_TX='CAN_TX', CAN_RX='CAN_RX', NTC0='NTC0', LED0='LED_S', LED1='LED_FL', LED2='LED_FR', SERVO0='FREN_PWM', SERVO1='FIN_PWM_L', SERVO2='FIN_PWM_R', SERVO3='KAPAK_PWM', LID0='LID_SERVIS', TANI_VERI='LD4_A', TANI_ARIZA='LD5_A',
-                     LID1='LID_SARJ', SDA='R_SDA', SCL='R_SCL', EK_SDA='R_EKSDA', EK_SCL='R_EKSCL', EK_TX='R_EKTX', EK_RX='R_EKRX', KIT0='KIT_A', KIT1='KIT_B', PARK0='PARK_R1', PARK1='PARK_R2', PARK2='PARK_R3', PARK3='PARK_R4')}
-BOS_GPIO = {('ZONE_R', 'FAN0_PWM'), ('ZONE_R', 'FAN0_TACH')}                 # yedek fan: fişi yok
+                     LID1='LID_SARJ', SDA='R_SDA', SCL='R_SCL', EK_SDA='R_EKSDA', EK_SCL='R_EKSCL', EK_RX='R_EKRX', KIT0='KIT_A', KIT1='KIT_B', PARK0='PARK_R1', PARK2='PARK_R3')}
+BOS_GPIO = {('ZONE_R', 'FAN0_PWM'), ('ZONE_R', 'FAN0_TACH'),                 # yedek fan: fişi yok
+            *((z, p) for z in ('ZONE_F', 'ZONE_R') for p in ('PARK1', 'PARK3', 'EK_TX'))}      # sade kablo düzeni: iki park sensörü tek telde, EK fişinde TX gözü yok
 BOS_FIS = {('ZONE_F', 'X1', 'DRIVE_EN'), ('ZONE_R', 'X2', 'DRIVE_EN'), ('ZONE_R', 'X2', 'PWR_BTN')}   # hat kartta kullanılmıyor
 RAY = re.compile(r'^(GND|VBAT|V5|V6|V3|VPARK|VPLUS|VPWR|VDRV|VBUS)')
 
@@ -263,8 +271,12 @@ def oku_pinler(metin=None):
     return {z: {**ortak, **b} for z, b in blok.items()}
 
 
-def oku_netlist():
-    with open(os.path.join(KOK, 'netlist.json')) as c: return json.load(c)
+def oku_netlist(kur=True):
+    """netlist.json, açık kurulumlar (yapilar) uygulanmış; opsiyonların hepsi yerinde. kur=False: dosyanın kendisi."""
+    with open(os.path.join(KOK, 'netlist.json')) as c: n = json.load(c)
+    for y in n['yapilar'].values():
+        if kur and y['acik']: denetim.yapi_kur(n, y)
+    return n
 
 
 def ulas(k, bas, gec):
@@ -345,17 +357,19 @@ def denetle(K=None, net=None, pinler=None, yaz=False):
     for f in n['fisler']:
         for uc in 'ab':
             z = f[uc]['kart']
-            if z.startswith('PARK_'): kart, ref, es = 'PARK', 'J1', {1: 'VPLUS', 2: 'GND', 3: 'HAT'}
+            if 'ayrilir' in f[uc]: continue                               # kablodan ayrılan kol: kartta kendi fişi yok, ayrıldığı fiş denetlenir
+            if z.startswith('PARK_'): kart, ref, es = 'PARK', 'J1', {1: 'VPLUS', 2: 'GND', 3: 'HAT', 4: 'HAT'}      # çift kablo: 3. ve 4. tel iki ayrı sensörün HAT ucuna
             elif z == 'PORT_HALKA': kart, ref, es = 'PORT', 'R_HALKA', None
             elif z in K: kart, ref, es = z, f['ad'], None
             else: continue
             q = K[kart].P.get(ref)
             if not q: h.append('FIS %s: %s yok' % (kart, ref)); continue
             say['fis'] += 1
-            if len(q['bacak']) != len(f[uc]['pimler']): h.append('FIS %s %s: pim sayısı' % (kart, ref))
+            if len(q['bacak']) != len({es[p['no']] for p in f[uc]['pimler']} if es else f[uc]['pimler']): h.append('FIS %s %s: pim sayısı' % (kart, ref))
             if z in K and kart != 'PARK' and PARCA[q['deger']].get('fis') != f['aile']: h.append('AILE %s %s: %s, netlist %s' % (kart, ref, PARCA[q['deger']].get('fis'), f['aile']))
             for p in f[uc]['pimler']:
                 a = q['bacak'].get(str(p['no'])); bek = es[p['no']] if es else p['hat']; say['pim'] += 1
+                if es: a = es[p['no']] if es[p['no']] in q['bacak'].values() else None
                 if (kart, ref, p['hat']) in BOS_FIS: bek = 'NC'
                 if bek == 'BOS': bek = p.get('kartta', 'NC')      # telsiz göz: kart ucunda hat varsa netlist adını yazar
                 if a != bek and not (a == bek + '_S' and f['aile'] == 'lehim'): h.append('FARK %s %s-%d: devrede %s, netlist %s' % (kart, ref, p['no'], a, bek))

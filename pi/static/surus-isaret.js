@@ -149,11 +149,11 @@ const satirHtml = (ad, alt, deg, ek = '') => `<li><span>${ad}${alt ? `<small>${a
 /* Yalnız kamerası olan araçta görülen işaret yazıyla söylenir (numaralar: pi/isaret.py) */
 const ISARET = { 1: 'Takip işareti görünüyor', 10: 'Başlangıç işareti görünüyor', 11: 'Ters yön işareti görünüyor', 12: 'Zemin işareti görünüyor' };
 function yerles(V, kamerada) {
-  const st = `${V.ekT}`, iz = st + V.yan + kamerada + surenKip + !!V.pipVar + V.dy?.yan + !!V.kamBekle; if (ev.eski === iz) return; ev.eski = iz; ev.style.cssText = st;
+  const st = `${V.ekT}`, iz = st + V.yan + kamerada + surenKip + !!V.pipVar + V.dy?.yan + !!V.kamBekle + !!V.tunel + V.dortEk + !!V.dy?.yanVar; if (ev.eski === iz) return; ev.eski = iz; ev.style.cssText = st;
   const W = parseFloat(ev.style.width), H = parseFloat(ev.style.height), yatay = W > H * 1.08, sol = parseFloat(V.yan);
   const kutu = (e, l, w) => { e.style.left = `${l}px`; e.style.width = `${w}px`; };
-  isr.style.top = V.pipVar ? `${uyg.ayna.yer.Y + uyg.ayna.yer.H + 12}px` : '60px';
-  gir.style.cssText = yatay ? 'left:44px;top:60px' : V.g.sade ? `right:${sol + 8}px;top:${V.kamH - 52}px` : `left:${sol + 114}px;bottom:514px`;   // yolu ve dikiz aynasını örtmez
+  isr.style.top = V.pipVar ? `${uyg.ayna.yer.Y + uyg.ayna.yer.H + 12}px` : `${60 + V.dortEk}px`;
+  gir.style.cssText = yatay ? `left:44px;top:${V.dy?.yanVar ? 148 : 60}px` : V.g.sade ? `right:${sol + 8}px;top:${V.kamH - 52}px` : V.tunel ? `left:${sol + 120}px;bottom:434px;gap:0` : `left:${sol + 114}px;bottom:514px`;   // yolu ve dikiz aynasını örtmez
   for (const c of [cT, cS, ek.kC, ek.aC]) { if (yatay) kutu(c, W / 2 - 190, 380); else kutu(c, sol + 12, 366); }   // üst kenarda durur: gökyüzünü ve aynayı örter, işareti ve çizgiyi örtmez
   for (const s of SAYFALAR) {
     if (yatay) { kutu(s, W - 400, 400); s.style.top = '0'; s.style.bottom = '0'; }

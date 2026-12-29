@@ -32,13 +32,16 @@ def main(ad_, cikti):
         for p in f.Pads():
             n = ters.get(p.GetNumber()); gor.add(p.GetNumber())
             if n: p.SetNet(ag[n]); bagli += 1
-            if n == 'GND' and ((s.kl(ref), p.GetNumber()) in (('WQFN-20', '21'), ('WSON-6 2x2', '7'), ('ped guc', '2'), ('Minicast', '2'), ('NF 2x4 yatık', '2'), ('NF 2x4 yatık', '6')) or (ad_, ref, n) == ('PARK', 'C10', 'GND')): p.SetLocalZoneConnection(pn.ZONE_CONNECTION_FULL)
+            if n == 'GND' and ((s.kl(ref), p.GetNumber()) in (('WQFN-20', '21'), ('WSON-6 2x2', '7'), ('ped guc', '2'), ('Minicast', '2'), ('NF 2x4 yatık', '2'), ('NF 2x4 yatık', '6'), ('SO-8EP', '7'), ('SO-8EP', '9')) or (ad_, ref, n) == ('PARK', 'C10', 'GND')): p.SetLocalZoneConnection(pn.ZONE_CONNECTION_FULL)
         assert set(ters) <= gor, (ref, set(ters) - gor)
     fp, r = VIDA[s.DELIK]
     for i, (x, y) in enumerate(s.VIDA, 1):
         f = pn.FootprintLoad(lib, fp); f.SetFPID(pn.LIB_ID('modul', fp)); f.SetReference('H%d' % i); f.Reference().SetVisible(False); f.Value().SetVisible(False); b.Add(f); f.SetPosition(V(x, y)); yasak(b, [(x + r * math.cos(t * math.pi / 12), y + r * math.sin(t * math.pi / 12)) for t in range(24)], 'VİDA %d' % i)
     YOL = json.load(open(os.path.join(BU, s.dosya + '_yollar.json')))
     for n, l, x0, y0, x1, y1, g in YOL['yol']: assert l in (0, 3) or s.KATLAR == 4 and l == 2, 'iç katta yol'; t = pn.PCB_TRACK(b); t.SetLayer(KAT['F12B'[l]]); t.SetWidth(mm(g)); t.SetStart(V(x0, y0)); t.SetEnd(V(x1, y1)); t.SetNet(ag[n]); b.Add(t)
+    for n, Q in K.ELLE.get(ad_, {}).items():
+        for kat, ps, g in Q:
+            for p0, p1 in zip(ps, ps[1:]): t = pn.PCB_TRACK(b); t.SetLayer(KAT[kat]); t.SetWidth(mm(g)); t.SetStart(V(*p0)); t.SetEnd(V(*p1)); t.SetNet(ag[n]); b.Add(t)
     for n, x, y in YOL['delik'] + [list(q) for q in K.dikis(ad_)]: v = pn.PCB_VIA(b); v.SetPosition(V(x, y)); v.SetWidth(mm(vi)); v.SetDrill(mm(ma)); v.SetNet(ag[n]); b.Add(v)
     for n, kat, p, onc, _ in K.ALAN[ad_]:
         z = pn.ZONE(b); z.SetLayer(KAT[kat]); z.SetNet(ag[n]); z.SetAssignedPriority(onc); z.SetLocalClearance(mm(.2 if ad_ == 'PARK' else .25)); z.SetMinThickness(mm(.2 if ad_ == 'PARK' else .25)); z.SetZoneName('%s %s' % (n, kat)); z.SetPadConnection(pn.ZONE_CONNECTION_THERMAL if n == 'GND' else pn.ZONE_CONNECTION_FULL)

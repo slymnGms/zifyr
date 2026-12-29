@@ -66,7 +66,7 @@ Düğme aracı yalnız durdurur, hiçbir zaman yürütmez. Sertifikalı bir güv
 
 - **Araç haberi:** öndeki araç 2,5 m/sn²’den sert yavaşlarsa uyarı çıkar. Gaz ancak o aracın arka işareti kamerada, önümüzde ve 5 m’den yakındaysa 1,5 saniye %35’e iner. Radyo yönü bilmediği için arkadaki aracın freni bizi yavaşlatmaz.
 - **Düello:** 5 can. Vurulan aracın gazı 2,5 saniye yarıya iner, 3 saniye yeniden vurulmaz. Yalnız düelloya girmiş araçların atışı sayılır. Araçta kızılötesi alıcı ister: `"kapisma": {"ir_alici": true}`, `zone_f_oyun` ve `zone_r_oyun`.
-- **Atış:** her aracın kodu ayrıdır (1–250), kimliğinden çıkar.
+- **Atış:** her aracın kodu ayrıdır (1–250), kimliğinden çıkar. Yakındaki iki aracın kodu aynıysa kimliği büyük olan sıradaki boş koda geçer.
 - Gaz saniyede en çok 0,8 iner, 0,6 çıkar.
 
 ## 6. Yarış sunucusundaki oyunlar (`yaris/sunucu/oyun.py`)

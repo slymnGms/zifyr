@@ -31,6 +31,7 @@ PARCA = {
     "arka_kamera": ("arka kamera", lambda c: c["donanim"]["kamera"]["arka"] and bool(c["rear_camera"])),
     "kamera": ("ön ya da arka kamera", lambda c: PARCA["on_kamera"][1](c) or PARCA["arka_kamera"][1](c)),
     "yan_kamera": ("yan kamera", lambda c: c["opsiyon"].get("yan_kamera", False)),
+    "fpv_kaput": ("FPV kaputu", lambda c: c["opsiyon"].get("fpv_kaput", False)),
     "arka_goz": ("arka kamera ya da arka mesafe sensörü", lambda c: PARCA["arka_kamera"][1](c) or _yon(c, "arka")),
     "imu": ("hareket sensörü", lambda c: c["donanim"]["imu"]),
     "gps": ("GPS", lambda c: c["donanim"]["gps"]),
@@ -65,7 +66,7 @@ GEREK = {
     "kendi_karakteri": ("surus",), "g_cemberi": ("surus", "imu"), "kit_davranisi": ("surus", "arka_kart"),
     "slalom": ("surus", "on_kamera", "teker"), "sarsinti_haritasi": ("surus", "teker", "imu"), "metre_enerji": ("surus", "teker", "pil"),
     "geri_iz": ("surus", "teker", "imu", "arka_mesafe", "dusme"),
-    "on_kamera": ("on_kamera",), "arka_kamera": ("arka_kamera",), "dikiz_ayna": ("arka_kamera",), "yan_ayna": ("yan_kamera",), "nesne_tanima": ("on_kamera",), "canli_tavan": ("surus", "on_kamera"), "foto": ("on_kamera",), "an_sakla": ("on_kamera",), "park_atlama": ("kamera",), "yol_video": ("on_kamera", "teker"), "isik_yazi": ("surus", "teker", "serit"), "bahce": ("surus", "on_kamera"), "alt_bakis": ("surus", "on_kamera", "far"),
+    "on_kamera": ("on_kamera",), "arka_kamera": ("arka_kamera",), "dikiz_ayna": ("arka_kamera",), "yan_ayna": ("yan_kamera",), "koltuk_kamerasi": ("fpv_kaput",), "nesne_tanima": ("on_kamera",), "canli_tavan": ("surus", "on_kamera"), "foto": ("on_kamera",), "an_sakla": ("on_kamera",), "park_atlama": ("kamera",), "yol_video": ("on_kamera", "teker"), "isik_yazi": ("surus", "teker", "serit"), "bahce": ("surus", "on_kamera"), "alt_bakis": ("surus", "on_kamera", "far"),
     "akici_video": ("surus", "on_kamera"), "video_sabitleme": ("on_kamera", "imu"), "takip_cekimi": (*ALGI, "on_kamera"), "an_yakala": ("surus", "on_kamera", "teker", "imu"),
     "gizlilik": ("kamera",), "cekim_hareketi": (*ALGI, "on_kamera"), "hayvan_turu": (*ALGI, "on_kamera"),
     "kara_kutu": (),
@@ -80,8 +81,9 @@ GEREK = {
     "arac_gorusu": ("surus", "mesafe"), "cikis_oku": ALGI,
     "yasak_bolge": ("surus", "teker", "on_kamera"), "hareketli_engel": ("mesafe", "teker"), "mesafe_koruma": ALGI, "konvoy": ALGI, "gezinti": (*ALGI, "yan_mesafe"), "engelden_gecme": (*ALGI, "yan_mesafe", "arka_mesafe", "imu"),
     "rota": (*ALGI, "on_kamera", "imu"), "yer_park": (*ALGI, "arka_mesafe", "yan_mesafe", "imu"), "oda_izi": ("surus", "teker", "mesafe", "imu"), "pist_mimari": ("surus", "teker", "mesafe", "imu"),
+    "garaj_yanas": (*ALGI, "arka_mesafe", "yan_mesafe", "imu", "arka_kamera"),      # garaj-sozlesme.md
     "zemin_tani": ("surus", "teker", "imu"), "sallan": (*ALGI, "arka_mesafe", "imu", "pil"), "gecit": ("surus", "on_kamera"), "gel": (*ALGI, "on_kamera", "imu"), "yokus_uyari": ("surus", "teker", "imu"),
-    "far": ("far",), "otomatik_far": ("far", "on_kamera"), "fren_isigi": ("fren_isigi",), "sinyal": ("sinyal",), "dortlu": ("sinyal",), "geri_isigi": ("geri_lambasi",),
+    "far": ("far",), "otomatik_far": ("far", "on_kamera"), "fren_isigi": ("fren_isigi",), "sinyal": ("sinyal",), "elle_sinyal": ("surus", "sinyal"), "dortlu": ("sinyal",), "geri_isigi": ("geri_lambasi",),
     "isik_efektleri": ("serit",), "kendi_isigi": ("surus", "serit"), "pil_isigi": ("serit", "pil"), "arac_adi": ("serit",), "ruh_hali": ("surus", "serit"), "isik_paketi": ("serit",), "kamp": ("serit", "pil"), "gosteri": ("serit",), "karsilama_isigi": ("serit",), "viraj_fari": ("surus", "serit"),
     "konum": ("gps",), "sinir": ("surus", "gps"), "egim": ("imu",), "devrilme": ("surus", "imu"), "carpma_kontrol": ("surus", "imu"), "duz_gitme": ("surus", "imu"),
     "park_alarmi": ("imu",), "nobet": ("imu", "pil"),
@@ -115,7 +117,7 @@ ISTEK = {
     "saha.arka": "yakalamaca", "chargeLimit": "sarj", "chargeSim": "sarj", "chargeFlap": "sarj_kapagi", "track": "konum",
     "kumanda.profil_sec": "karakter", "kumanda.profil_ekle": "karakter", "kumanda.profil_kaydet": "karakter", "kumanda.hassasiyet": "surus", "kumanda.tani": "surucu_tanima", "kumanda.tani_kol": "surucu_tanima",
     "kumanda.kol_ata": "surus", "kumanda.kol_varsayilan": "surus", "kumanda.yakala": "surus",
-    "konfor.sabit": "hiz_sabitleme", "konfor.far": "otomatik_far", "konfor.selam": "karsilama_isigi", "konfor.olcum.basla": "performans", "konfor.foto.cek": "foto",
+    "konfor.sabit": "hiz_sabitleme", "konfor.far": "otomatik_far", "konfor.selam": "karsilama_isigi", "konfor.gercek": "elle_sinyal", "konfor.sinyal": "elle_sinyal", "konfor.dortlu": "dortlu", "konfor.selektor": "far", "konfor.olcum.basla": "performans", "konfor.foto.cek": "foto",
     "isaret.takipBas": "takip", "isaret.takipAc": "takip", "isaret.cizgiBas": "cizgi_takibi", "isaret.cizgiAc": "cizgi_takibi", "isaret.turAc": "tur_sayaci", "geriIz.bas": "geri_iz",
     "isaret.kalkisBasla": "kalkis_isigi", "isaret.avBasla": "isaret_avi", "isaret.bolumAyar": "tur_sayaci",
     "konum.baslangic": "konum", "konum.baslangic_geri": "konum", "konum.sinir": "sinir", "konum.tepe": "egim", "konum.duz_gitme": "duz_gitme",
@@ -126,10 +128,11 @@ ISTEK = {
     "ses.alarm": "nobet_alarmi", "ses.alarmDene": "nobet_alarmi", "ses.konus": "bas_konus", "isik.muzikAc": "muzik_isigi", "isik.muzik": "muzik_isigi",
     "asistan.gezintiBas": "gezinti", "asistan.rotaBas": "rota", "asistan.rotaOgret": "rota", "asistan.yerParkBas": "yer_park", "asistan.yasakEkle": "yasak_bolge",
     "asistan.mesafe": "mesafe_koruma", "asistan.engelGec": "engelden_gecme", "asistan.konvoy": "konvoy", "asistan.konvoyKod": "konvoy", "asistan.izBasla": "oda_izi", "asistan.pistCiz": "pist_mimari",
+    "garaj.girBas": "garaj_yanas", "garaj.cikBas": "garaj_yanas", "garaj.onayla": "garaj_yanas", "garaj.esles": "garaj_yanas",
     "asistan.sallanBas": "sallan", "asistan.gelBas": "gel", "asistan.gecitOlc": "gecit", "asistan.zeminOgren": "zemin_tani",
     "isik.pil": "pil_isigi", "isik.ad": "arac_adi", "isik.ruh": "ruh_hali", "isik.kamp": "kamp", "isik.gosteriYukle": "gosteri", "isik.gosteriBasla": "gosteri", "isik.paket": "isik_paketi", "isik.paketEkle": "isik_paketi", "isik.sarjIsik": "isik_paketi",
 }
-ALT = {"kumanda": "ne", "konfor": "ne", "isaret": "is", "geriIz": "is", "konum": "ne", "isik": "is", "otonom": "is", "ses": "is", "cekimHareket": "is", "asistan": "is", "saha": "is", "operasyon": "is", "sonar": "is", "goz": "is", "erisim": "is"}      # bu iletilerde asıl istek ikinci alandadır
+ALT = {"kumanda": "ne", "konfor": "ne", "isaret": "is", "geriIz": "is", "konum": "ne", "isik": "is", "otonom": "is", "ses": "is", "cekimHareket": "is", "asistan": "is", "saha": "is", "operasyon": "is", "sonar": "is", "goz": "is", "erisim": "is", "garaj": "is"}      # bu iletilerde asıl istek ikinci alandadır
 
 
 def istek(tur, d=None):

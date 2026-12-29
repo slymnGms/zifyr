@@ -74,6 +74,7 @@ class Ayar(Klasor):
                 self.assertEqual(c["koruma"].pop("servo_akimi"), {"takili": False})
                 self.assertEqual(set(c.pop("dusme")), {"yukseklik_m", "egim_deg", "on_aks_m", "arka_aks_m"})      # sensörün araçtaki yeri
                 self.assertIs(c["opsiyon"].pop("yan_kamera"), False)
+                self.assertIs(c["opsiyon"].pop("fpv_kaput"), False)
                 self.assertEqual(c, beklenen)
 
     def test_profilsiz_eski_kurulum(self):
@@ -86,6 +87,7 @@ class Ayar(Klasor):
         self.assertEqual(c.pop("isik_cikis"), {})
         self.assertEqual(c.pop("kapisma"), {"radyo": False, "ir_alici": False})
         self.assertIs(c["opsiyon"].pop("yan_kamera"), False)
+        self.assertIs(c["opsiyon"].pop("fpv_kaput"), False)
         self.assertEqual(c, oku(VERI / "ayar-beklenen.json"))
 
     def test_oncelik(self):
@@ -181,7 +183,7 @@ class Olculen(Klasor):
         z, o = self.yukle(), self.yukle("ornek-kamera")
         self.assertEqual((z["geometry"]["v_full_mps"], z["assist"]["esc_brake_mps2"], list(z["olculdu"])), (8.0, 6.1, ["esc_brake_mps2"]))
         self.assertEqual((o["geometry"]["v_full_mps"], list(o["olculdu"])), (6.5, ["v_full_mps"]))
-        self.assertEqual(arac.liste(self.cfg_yol), ["ornek-beyin", "ornek-goz", "ornek-kamera", "ornek-serit", "zifyr"])      # yedekler araç sayılmaz
+        self.assertEqual(arac.liste(self.cfg_yol), ["mn-78", "ornek-beyin", "ornek-goz", "ornek-kamera", "ornek-serit", "zifyr"])      # yedekler araç sayılmaz
 
     def test_duzen_korunur(self):
         yol = self.d / "araclar" / "zifyr.json"
@@ -201,7 +203,7 @@ class Olculen(Klasor):
         self.assertEqual(self.kod, 1)
         self.assertIn("kaydedilmedi", self.yaz("v_full_mps=9", "../config"))
         self.assertIn("bilinmiyor", self.yaz("uydurma=9"))
-        self.assertEqual(len(list((self.d / "araclar").iterdir())), 6)
+        self.assertEqual(len(list((self.d / "araclar").iterdir())), 7)
 
 
 class Ozellikler(Klasor):
@@ -211,7 +213,7 @@ class Ozellikler(Klasor):
     def test_uc_arac(self):
         z, k, g = (self.liste(a) for a in ("zifyr", *ORNEKLER))
         self.assertEqual({a for a, v in z.items() if not v["acik"]},
-                         {"dusme", "geri_iz", "ses", "motor_sesi", "yapay_vites", "yavas_ses", "korna", "nobet_alarmi", "bas_konus", "yuzgec", "hava_freni", "kalkan", "sarj_kapagi", "kapak_algilama", "su_algilama", "servo_sagligi", "yan_ayna",
+                         {"dusme", "geri_iz", "ses", "motor_sesi", "yapay_vites", "yavas_ses", "korna", "nobet_alarmi", "bas_konus", "yuzgec", "hava_freni", "kalkan", "sarj_kapagi", "kapak_algilama", "su_algilama", "servo_sagligi", "yan_ayna", "koltuk_kamerasi",
                           "kablosuz_stop", "arac_haberi", "trafik_isigi", "atis_talimi", "bitis_kapisi", "duello"})      # hepsi opsiyon
         her = {"kayit_sagligi", "guvenlik_gunlugu", "kurulum_denetimi", "belge_arama", "agda_bulma", "kisayol", "ariza_raporu", "parca_foto", "pit_ekrani", "ariza_oyunu", "gercek_boy", "sanal_garaj", "kaplama_studyosu", "sesli_komut", "serbest_komut", "rutinler",
                "ev_baglantisi", "kilit_ekrani", "saat", "ic_gorunum", "ev_tarama"}      # parça istemez, her araçta vardır

@@ -43,6 +43,8 @@ class Yollar(unittest.TestCase):
     def test_guc_delikleri_esli(self):
         k = [q[1:] for q in self.Y['delik'] if q[0] == 'Q3_S' and q[2] > 50]              # 3 A tek 0,3 mm delikten geçmesin (elle.py unutulursa yakalar); y < 50'deki yalnız R140'ın
         self.assertGreaterEqual(len(k), 2); self.assertEqual([q for q in k if not any(r is not q and math.dist(r, q) < 1.6 for r in k)], [])
+        k = [q[1:] for q in self.Y['delik'] if q[0] == 'V6S_IN' and q[2] > 25 and q[2] < 27 and q[1] < 20]              # direksiyon regülatörünün VIN1 ucu: 2,9 A iki deliğe bölünür
+        self.assertEqual(len(k), 2); self.assertLess(math.dist(*k), 1)
         self.assertLessEqual(self.Y['tek'], 2)
 
     def test_kopru_teli_uclari(self):

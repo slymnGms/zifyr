@@ -283,7 +283,7 @@ def build(layers, root):
     hareket = o.anchors_load().get('kablolar', {}).get('hareket', {})
     kapak = {}
     for prop, eksen, aci, parcalar in (
-            ('hood_nose', 'hood_nose', M_['hood_nose']['angle'], ['body_hood_nose', 'hinge_tongue_nose']),
+            ('hood_nose', 'hood_nose', M_['hood_nose']['angle'], ['body_hood_nose', 'hinge_tongue_nose', 'fpv_cam']),
             ('hood_mid', 'hood_mid', M_['service_v']['hood'], ['body_hood', 'hinge_tongue_hood', 'led_hood', 'cob_hood', 'carrier_hood', 'kaput_led_ucu', 'isik_kaput_ic']),
             ('hood_deck', 'hood_deck', M_['service_v']['deck'], ['body_deck', 'hinge_tongue_deck', 'etiket_yuva', 'etiket_kapak', 'takip_etiketi', 'vida_etiket_1', 'vida_etiket_2']),
             ('rear_service', 'rear_service', M_['rear_service']['angle'], ['body_service_R', 'cam_glass_rear', 'cam_mandal_arka_L', 'cam_mandal_arka_R', 'vida_cam_arka_L', 'vida_cam_arka_R']),

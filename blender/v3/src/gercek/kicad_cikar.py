@@ -10,6 +10,7 @@ kicad_cikar.py - elektrik/kicad/guc.kicad_pcb -> Blender'in okudugu iki sey (KiC
     python3 src/gercek/kicad_cikar.py <kicad-cli yolu> ana        ANA KART: elektrik/ana/kicad/ana.kicad_pcb -> doku/ana_ust.png, ana_alt.png (30 piksel/mm)
                                                                   ve doku/ana.json (kartlar.py'nin bicimi: y yukari, parcalar govde ortasindan)
     python3 src/gercek/kicad_cikar.py <kicad-cli yolu> zone_f     ZONE_F ve (zone_r) ZONE_R: elektrik/bolge/kicad/zone_*.kicad_pcb -> ayni uc dosya
+    python3 src/gercek/kicad_cikar.py <kicad-cli yolu> yan_l | yan_r | motor | kamera      yan kartlar, motor bolge karti, kamera karti
     python3 src/gercek/kicad_cikar.py <kicad-cli yolu> serit      PI SERIDI: elektrik/serit/kicad/serit.kicad_pcb -> ayni uc dosya
 
 Neden doku, neden kicad-cli'nin glb'si degil: glb'de bakir ve yazi milyonlarca ucgen, parca govdeleri de KiCad kutuphanesinin
@@ -287,11 +288,44 @@ def serit_json(veri):
     return _json(veri, parca, {'SERIT_K': 'K_BEYIN'}, [[x, round(H - y, 4)] for x, y in veri['dis']])
 
 
+KISA = (('_0402_', '0402'), ('_0603_', '0603'), ('_0805_', '0805'), ('_1210_', '1210'), ('D_SMB', 'SMB'), ('SOT-23-5', 'SOT-23-5'), ('SOT-23-6', 'SOT-23-6'), ('MSOP-10', 'VSSOP-10'),
+        ('QFN-36', 'QFN36'), ('SRP6060', 'SRP6060'), ('SOIC-8-1EP', 'SOIC-8'), ('Crystal_SMD_3225', 'XTAL'), ('CP_Elec_8x10', 'ELKO8'))
+YAN_FIS = {'yan_l': {'YL_X3': 'X3L', 'YL_P1': 'YL_P1', 'YL_P2': 'YL_P2'}, 'yan_r': {'YR_X3': 'X3R', 'YR_P1': 'YR_P1', 'YR_P2': 'YR_P2'}}
+
+
+def modul_json(veri, ad):
+    """Yan, motor ve kamera kartlari: parca turu KiCad kilifindan, aci KiCad acisindan; lehim pedleri parca yerelinde (y yukari)."""
+    sys.path[:0] = [os.path.dirname(BU)]
+    H, parca = veri['H'], []
+    if ad in YAN_FIS:
+        fis = YAN_FIS[ad]
+    else:
+        import kart_pcb
+        fis = {m: q[0] for m, q in kart_pcb.FIS[ad.upper()].items()}
+    P = {p['ref']: p for p in veri['parca']}
+    fis = {m: r for m, r in fis.items() if any(q['delik'] and q['ad'] for q in P[r]['ped'])}          # yuzey montaj fisin delikli bacagi yok
+    for p in veri['parca']:
+        t = next((t_ for k, t_ in KISA if k in p['kilif']), None)
+        if t is None or p['dnp']:
+            continue
+        a = math.radians(p['aci'])
+        ped = []
+        for q in p['ped']:
+            if q['delik'] or not q['ad'] or 'F.Paste' not in q['kat'] and 'B.Paste' not in q['kat']:
+                continue
+            dx, dy = q['x'] - p['x'], p['y'] - q['y']
+            don = round((q['aci'] - p['aci']) % 180) == 90
+            ped.append([round(dx * math.cos(a) + dy * math.sin(a), 3), round(-dx * math.sin(a) + dy * math.cos(a), 3), q['h'] if don else q['w'], q['w'] if don else q['h']])
+        parca.append(dict(ref=p['ref'], tur=t, deger=p['deger'], x=p['x'], y=round(H - p['y'], 4), aci=p['aci'], yuz='alt' if p['alt'] else 'ust', ped=ped))
+    return _json(veri, parca, fis, [[x, round(H - y, 4)] for x, y in veri['dis']])
+
+
 def main():
     global PPM
     cli, ad_ = sys.argv[1], (sys.argv[2:] or ['guc'])[0]
     PCB = {'guc': GUC, 'ana': os.path.join(ELK, 'ana', 'kicad', 'ana.kicad_pcb'), 'zone_f': os.path.join(ELK, 'bolge', 'kicad', 'zone_f.kicad_pcb'),
-           'zone_r': os.path.join(ELK, 'bolge', 'kicad', 'zone_r.kicad_pcb'), 'serit': os.path.join(ELK, 'serit', 'kicad', 'serit.kicad_pcb')}[ad_]
+           'zone_r': os.path.join(ELK, 'bolge', 'kicad', 'zone_r.kicad_pcb'), 'serit': os.path.join(ELK, 'serit', 'kicad', 'serit.kicad_pcb'),
+           'kamera': os.path.join(ELK, 'kamera', 'kicad', 'kamera.kicad_pcb'), **{k: os.path.join(ELK, 'modul', 'kicad', k + '.kicad_pcb') for k in ('yan_l', 'yan_r', 'motor')}}[ad_]
     PPM = PPM if ad_ == 'guc' else 30
     os.makedirs(DOKU, exist_ok=True)
     veri, _ = pcb_oku(PCB)
@@ -314,7 +348,7 @@ def main():
             Image.merge('RGBA', (cu, ma, si, pa)).save(os.path.join(DOKU, '%s_%s.png' % (ad_, ad)), optimize=True)
             print(ad, cu.size, os.path.getsize(os.path.join(DOKU, '%s_%s.png' % (ad_, ad))) // 1024, 'KB')
     if ad_ != 'guc':
-        json.dump(ana_json(veri) if ad_ == 'ana' else serit_json(veri) if ad_ == 'serit' else bolge_json(veri, ad_[-1].upper()), open(os.path.join(DOKU, ad_ + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+        json.dump(ana_json(veri) if ad_ == 'ana' else serit_json(veri) if ad_ == 'serit' else modul_json(veri, ad_) if ad_ in ('yan_l', 'yan_r', 'motor', 'kamera') else bolge_json(veri, ad_[-1].upper()), open(os.path.join(DOKU, ad_ + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     else:
         json.dump({k: v for k, v in veri.items() if k != 'dis'}, open(os.path.join(DOKU, 'guc.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     shutil.rmtree(kopya)

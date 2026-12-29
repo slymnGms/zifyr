@@ -257,6 +257,72 @@ class PilotTesti(unittest.TestCase):
         geri = self.gaz(-1.0)
         self.assertEqual(geri, 0.0)
 
+    def izle(self, sn, t=1.0, goz="on", akiyor=True):
+        """20 ms'lik adımlarla sür: telefon komut yollar, kareler akar ya da akmaz."""
+        for _ in range(round(sn / 0.02)):
+            self.saat.t += 0.02
+            if akiyor:
+                self.kare = self.saat.t
+            self.k.goruntu.bak(self.saat.t, "tel1", goz)
+            self.k.tik()
+            self.gaz(t)
+        return self.p.out_t
+
+    def donuk_kur(self):
+        self.p.power.state, self.kare, self.k.sim_isi["motor"] = "on", None, 40
+        self.k.kare_yasi = lambda kim, yon: self.kare
+        self.gaz(0)
+        self.assertGreater(self.izle(2.0), 0.1)
+
+    def test_donan_goruntu_gazi_keser(self):
+        self.donuk_kur()
+        self.assertGreater(self.izle(0.4, akiyor=False), 0.1)
+        self.assertEqual(self.izle(0.2, akiyor=False), 0.0)
+        self.assertEqual((self.p.telemetry()["cap"], self.k.ozet()["goruntu"]), ("görüntü dondu", {"yon": "on", "donuk": True}))
+        self.p.v, self.p.esc_fwd = 2.0, True
+        self.assertLess(self.gaz(-1.0), 0.0)                 # fren serbest
+        self.p.v, self.p.esc_fwd = 0.0, False
+        self.assertEqual(self.izle(0.3), 0.0)                # tek tük kare yetmez
+        self.assertEqual(self.izle(1.0), 0.0)                # görüntü geldi ama gaz basılı: araç fırlamaz
+        self.assertFalse(self.k.goruntu.donuk)
+        self.izle(0.1, 0.0)
+        self.assertGreater(self.izle(0.1), 0.1)
+
+    def test_fpv_kaputunun_goruntusu_donunca_da_gaz_kesilir(self):
+        self.donuk_kur()
+        self.k.goruntu.yon = None
+        self.assertGreater(self.izle(2.0, goz="fpv"), 0.1)
+        self.assertEqual(self.izle(0.7, goz="fpv", akiyor=False), 0.0)
+        self.assertEqual(self.k.ozet()["goruntu"], {"yon": "fpv", "donuk": True})
+        self.assertEqual(self.izle(1.0, goz="on"), 0.0)      # telefon ön kameraya döndü: gaz bırakılmadan araç yürümez
+        self.izle(0.1, 0.0)
+        self.assertGreater(self.izle(0.1), 0.1)
+
+    def test_kamera_ekrani_disinda_goruntu_kurali_yok(self):
+        self.donuk_kur()
+        self.assertGreater(self.izle(2.0, goz=None, akiyor=False), 0.1)
+        self.assertGreater(self.izle(2.0, goz=["on"], akiyor=False), 0.1)      # bozuk ileti kural başlatmaz, hata da vermez
+
+    def test_hic_gelmeyen_ve_kamera_degistirince_donuk_kalan_goruntu(self):
+        self.donuk_kur()
+        self.kare = None
+        self.k.goruntu.yon = None
+        self.assertGreater(self.izle(1.2, akiyor=False), 0.1)      # yayın açılıyor
+        self.assertEqual(self.izle(0.5, akiyor=False), 0.0)
+        self.assertEqual(self.izle(1.0, goz="arka", akiyor=False), 0.0)      # öbür kameraya geçmek süre kazandırmaz
+
+    def test_kameralar_kapaliyken_ve_ayar_kapaliyken_gaz_kesilmez(self):
+        self.donuk_kur()
+        self.p.gizlilik = mock.Mock(acik=True)
+        self.assertGreater(self.izle(2.0, akiyor=False), 0.1)
+        self.p.gizlilik.acik, self.k.goruntu.c = False, {**self.k.goruntu.c, "acik": False}
+        self.assertGreater(self.izle(2.0, akiyor=False), 0.1)
+
+    def test_goruntu_ayari_denetlenir(self):
+        for kotu in ({"donuk_sn": 5}, {"acik": 1}, {"don_sn": 0}):
+            with self.assertRaises(ValueError):
+                ayar({"koruma": {"goruntu": kotu}})
+
     def test_kopma_durusu_degismedi(self):
         self.assertEqual(bm.WS_TIMEOUT, 0.5)
 
@@ -370,7 +436,7 @@ class KartUyumu(unittest.TestCase):
     def test_kopru_paketi_eklenince_surum_artar(self):
         """Bilmediği paketi kart sessizce atar: savrulma düzeltmesi açık görünür ama çalışmaz. Bu yüzden her paketin geldiği sürüm yazılıdır ve o
         sürümden eski kart sürüş kilidine girer. Yeni paket eklersen protokol.h → FW_*, surum.json → kart_en_az ve buradaki tablo birlikte değişir."""
-        ILK = {**dict.fromkeys(("CAN", "SURUS", "KAPAT", "KIM", "CAN_UP", "NAV", "NMEA", "GUC", "DURUM"), (0, 3, 0)), **dict.fromkeys(("SAVRULMA", "SAV_DURUM"), (0, 4, 0))}
+        ILK = {**dict.fromkeys(("CAN", "SURUS", "KAPAT", "KIM", "CAN_UP", "NAV", "NMEA", "GUC", "DURUM"), (0, 3, 0)), **dict.fromkeys(("SAVRULMA", "SAV_DURUM"), (0, 4, 0)), "KORUMA": (0, 5, 0)}
         metin = open(os.path.join(BOLGE, "src", "kopru.h"), encoding="utf-8").read()
         self.assertEqual(set(re.findall(r"^  KP_(\w+) = 0x", metin, re.M)), set(ILK))
         self.assertGreaterEqual(Kurulum().zones["F"].fw, max(ILK.values()))
@@ -402,7 +468,7 @@ class KartUyumu(unittest.TestCase):
         self.assertIsNone(k.motor_isi("esc"))
         self.assertIsNone(k.servo_volt())                    # eski kart yazılımı: servo alanı yok
         al(bm.KP_GUC, bytes([16]) + bytes(12) + yarim * 2 + (1600).to_bytes(2, "little"))
-        self.assertAlmostEqual(k.servo_volt(), 0.2)
+        self.assertAlmostEqual(k.servo_volt(), 0.004)       # 10 mΩ’da 0,4 A
         self.assertAlmostEqual(k.motor_isi("motor"), 25, 3)
         al(bm.KP_GUC, bytes([16]) + bytes(12) + yarim * 2 + (0x7FFF).to_bytes(2, "little"))
         self.assertIsNone(k.servo_volt())
@@ -415,6 +481,27 @@ class KartUyumu(unittest.TestCase):
         self.assertEqual(k.fault, "ANA KART yazılımı uyumsuz")
         al(bm.KP_DURUM, bytes([bm.KP_PROTO]) + bytes(11))
         self.assertIsNone(k.fault)
+
+    def test_durum_eski_ve_yeni_kart(self):
+        """DURUM'un sonuna eklenen alanlar: eski kart 15 bayt yollar, "ölçülmüyor" görünür; hiçbiri sürüşü kilitlemez."""
+        k, al = self.kopru()
+        al(bm.KP_DURUM, bytes([bm.KP_PROTO, 0, 4, 0, 2]) + bytes(10))
+        self.assertEqual((k.direksiyon(), k.status[1]["i2c"], k.status[1]["kapanis_red"], k.kacak()), (None, None, False, False))
+        al(bm.KP_DURUM, bytes([bm.KP_PROTO, 0, 5, 0, 2, 0, 0, 0, 0, 0, 0, 4 | 8, 0, 0, 0, bm.DD_SIKISTI, 0x34, 0x12, 99]))        # sonraki sürüm bir bayt daha ekler
+        self.assertEqual((k.direksiyon(), k.status[1]["i2c"], k.status[1]["kapanis_red"], k.kacak()), (bm.DD_SIKISTI, 0x1234, True, True))
+        k.clock.t += 2
+        self.assertEqual((k.direksiyon(), k.kacak()), (None, False))
+
+    def test_esikler_ham_adima_cevrilir(self):
+        a = koruma.ayar({"koruma": {"guc_karti": True, "servo_akimi": {"takili": True}, "kacak": {"acik": True}}})
+        p = koruma.kart_paketi(a, 0.0005)
+        self.assertEqual((p[0], [int.from_bytes(p[i:i + 2], "little") for i in range(1, 15, 2)]), (5, [6800, 1000, 160, 300, 120, 5000, 4000]))
+        self.assertEqual(koruma.kart_paketi(koruma.ayar({}), 0.0005)[0], 0, "ayar açılmadan kart hiçbir şeye bakmaz")
+        a["guc_karti"] = False
+        self.assertEqual(koruma.kart_paketi(a, 0.0005)[0], 1, "GÜÇ KARTI yoksa kesecek anahtar da yok")
+        for ad, q in (("servo_akimi", {"sikisma_a": 9}), ("servo_akimi", {"yanit_a": 0.003}), ("servo_akimi", {"sikisma_sn": 0}), ("kacak", {"esik_hiz_a": 12}), ("kacak", {"esik_a": 19})):
+            with self.assertRaises(ValueError, msg=q):
+                koruma.ayar({"koruma": {ad: q}})
 
     def test_eski_kart_yazilimi_surusu_kilitler(self):
         k = Kurulum()

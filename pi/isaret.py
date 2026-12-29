@@ -45,7 +45,7 @@ VARSAYILAN = {
                   # Oyunlar (../kapisma.md): 3–9 araçların arkası, 43–49 güç levhaları, 54–59 trafik ışığının altı
                   **{str(n): {"gorev": g, "olcu_m": o} for a, b, g, o in ((3, 10, "arac", 0.08), (43, 50, "guc", 0.16), (54, 60, "isik", 0.10)) for n in range(a, b)},
                   **{str(n): {"gorev": "oda", "olcu_m": 0.16} for n in range(60, 72)},
-                  # 100–119 garajlara ayrıldı, okuyan yazılım yok; tabloda olmayan numara atlanır
+                  # 100–119 garaj gözleri: yalnız arka kamera arar (garaj_hat.py ArkaGoz); tabloda olmayan numara atlanır
                   # kart: komut kartları (kart.py)
                   **{str(n): {"gorev": "kart", "olcu_m": 0.16} for n in range(90, 98)}},
     "zaman_asimi_s": 0.4,          # tanıma süreci bir kareye bu sürede yanıt vermezse öldürülür ve yeniden açılır
@@ -75,6 +75,7 @@ class Bulucu:
         import numpy as np
         self.cv2, self.np, self.k, self.burun = cv2, np, ayar["kamera"], burun_m
         self.isaretler = {int(n): q for n, q in ayar["isaretler"].items()}
+        self.uydur = bool(ayar.get("kenar_uydur"))          # küçük işaretin dönüklüğü için (garaj_hat.py)
         cv2.setNumThreads(1)                               # dört çekirdekten birini kullan, gerisi sürüş ve görüntüye
         ar = cv2.aruco
         sozluk = ar.getPredefinedDictionary(ar.DICT_APRILTAG_36h11)
@@ -87,6 +88,47 @@ class Bulucu:
         p.minDistanceToBorder, p.perspectiveRemovePixelPerCell = 0, 8
         p.errorCorrectionRate = 0.4                        # fazlasını düzeltme: yanlış okumaktansa okumasın
         self.ara = ar.ArucoDetector(sozluk, p).detectMarkers if yeni else (lambda g: ar.detectMarkers(g, sozluk, parameters=p))
+
+    def _kenar_uydur(self, gri, c):
+        """Köşeler, dört dış kenara uydurulan doğruların kesişiminden. 30 piksellik işarette köşe araması bir pikseli aşan hata yapıyor,
+        kenarın bütünü 0,1 pikselin altında kalıyor (yapay görüntü). Dönüş: köşeler ya da None (kenar seçilmiyor)."""
+        cv2, np = self.cv2, self.np
+        c, L = c.astype(np.float64), []
+        orta, G = c.mean(0), gri.astype(np.float32)
+        for i in range(4):
+            a, e = c[i], c[(i + 1) % 4] - c[i]
+            boy = float(np.hypot(*e))
+            if boy < 10:
+                return None
+            e = e / boy
+            n = np.array([e[1], -e[0]])
+            n = n if n @ (a - orta) > 0 else -n
+            s = np.linspace(0.12, 0.88, max(8, int(boy))) * boy
+            t = np.arange(-2.5, 2.51, 0.25) * max(1.0, min(1.6, boy / 40))
+            P = (a + s[:, None, None] * e + t[None, :, None] * n).astype(np.float32)
+            v = cv2.remap(G, P[..., 0], P[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            g = np.clip(np.gradient(v, axis=1), 0, None)     # karadan beyaza
+            w = g.sum(1)
+            ok = w > 15
+            if ok.sum() < 6:
+                return None
+            y, x = (g * t).sum(1)[ok] / w[ok], s[ok]
+            k = np.polyfit(x, y, 1)
+            r = np.abs(y - np.polyval(k, x))
+            m = r < max(0.15, 2 * float(r.std()))
+            if m.sum() < 5:
+                return None
+            k = np.polyfit(x[m], y[m], 1)
+            L.append((a + n * k[1], e + n * k[0]))
+        C = []
+        for i in range(4):
+            (p, u), (q, v) = L[i - 1], L[i]
+            A = np.array([u, -v]).T
+            if abs(np.linalg.det(A)) < 0.2:
+                return None
+            C.append(p + u * np.linalg.solve(A, q - p)[0])
+        C = np.array(C)
+        return C if np.abs(C - c).max() < 4 else None
 
     def bul(self, gri):
         """Gri görüntüdeki bilinen işaretler: [{no, x, y, z, n, u, px, kenarda}].
@@ -102,6 +144,8 @@ class Bulucu:
                 continue
             h = q["olcu_m"] / 2
             c = c.reshape(4, 2)
+            if self.uydur and (y := self._kenar_uydur(gri, c)) is not None:
+                c = y
             obj = np.array([[-h, h, 0], [h, h, 0], [h, -h, 0], [-h, -h, 0]], np.float64)
             n, R, T, hata = cv2.solvePnPGeneric(obj, c.astype(np.float64), K, None, flags=cv2.SOLVEPNP_IPPE_SQUARE)[:4]
             if not n:
@@ -285,6 +329,7 @@ class Tanici:
                     self.sonuc(t, None)
                     continue
                 eski, self.son_kare = kare, t
+                yas = max(0.0, t - (getattr(self.kamera, "cekim_t", None) or t))      # ağ kamerası karenin çekildiği anı da verir
                 son = t + self.ayar["zaman_asimi_s"]
                 d = self._oku(son) if self._yaz(BAS.pack(t, len(kare), ne) + kare, son) else None
                 if d is None:
@@ -293,7 +338,7 @@ class Tanici:
                     raise TimeoutError("süre doldu")
                 self.ms, self.son_ok, bekle = d["ms"], time.monotonic(), 1.0
                 self.cizgi = d.get("cizgi")
-                self.sonuc(t - self.ayar["kamera"]["gecikme_s"], d["bul"])
+                self.sonuc(t - yas - self.ayar["kamera"]["gecikme_s"], d["bul"])
                 self.kapan.wait(max(0.0, 1 / self.ayar["en_cok_hz"] - (time.monotonic() - t) - 0.004))
             except Exception as exc:                        # tanıma ne yaparsa yapsın sunucu sürmeye devam eder
                 self._oldur()

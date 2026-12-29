@@ -50,6 +50,12 @@ def govde(ref):
     return round(u1 - u0 - 2 * PAY, 3), round((v1 - PAY - v) if abs(v0 + PAY - v) < abs(v1 - PAY - v) else (v - v0 - PAY), 3)
 
 
+def kutu(ref):
+    """Govde kutusu (u0, u1, v0, v1) mm."""
+    u0, u1, v0, v1 = _kutu(ref, T.kilif(ref)['kutu'])
+    return u0 + PAY, u1 - PAY, v0 + PAY, v1 - PAY
+
+
 def merkez(ref):
     x, y = YER[ref][:2]
     return _uv(x, y)

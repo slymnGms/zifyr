@@ -126,24 +126,6 @@ def ntc(p, n):
     return p
 
 
-def olcer():
-    """ikinci ADS1115 modulu 28 x 18 mm, pil ile GUC KARTI arasinda"""
-    p = Q(-.7, 27, 5.8)
-    kutu(p, (1, 0, 0), (0, 1, 0), (0, 0, 1), (2.8, 1.8, .16))
-    kutu(p + Vector((-.2, 0, .14)), (1, 0, 0), (0, 1, 0), (0, 0, 1), (.5, .5, .12))
-    kutu(p + Vector((0, .75, .3)), (1, 0, 0), (0, 1, 0), (0, 0, 1), (2.5, .25, .45))
-    return p
-
-
-def ust(ad, x, s):
-    """parcanin (x, s) noktasindaki ust yuzeyi"""
-    ob = bpy.data.objects[ad]
-    M = ob.matrix_world.inverted()
-    ok, p, n, _ = ob.ray_cast(M @ Q(x, s, 40), (M.to_3x3() @ Vector((0, 0, -1))).normalized())
-    assert ok, (ad, x, s)
-    return ob.matrix_world @ p
-
-
 def isi():
     for m in bpy.data.materials:                      # tek kirmizi vurgu: motorun kirmizi kapagi bu cizimde gri
         if m.name.startswith('mat_red_alu') and m.use_nodes:
@@ -152,7 +134,7 @@ def isi():
                     b.inputs['Base Color'].default_value = (.25, .25, .26, 1)
     m = Q(3.35, 42.25, CZ + 1.0)
     e = ust('esc', 1.2, 22.4)
-    return {'motor': ntc(m, (0, 1, 0)), 'esc': ntc(e, (0, 0, 1)), 'olcer': olcer()}
+    return {'motor': ntc(m, (0, 1, 0)), 'esc': ntc(e, (0, 0, 1))}
 
 
 def miknatis():

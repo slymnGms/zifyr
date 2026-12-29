@@ -17,7 +17,7 @@ from mathutils import Vector     # noqa: E402
 KOSEGEN, TEPE = 92.0, .37
 k = math.tan(math.radians(KOSEGEN / 2)) / math.hypot(16, 9)
 TH, TV = 16 * k, 9 * k
-kume = park.Kume(park.MODULLER + ['park', 'kablolar'], haric=('camera_', 'cam_glass_'))
+kume = park.Kume(park.MODULLER + ['park', 'kablolar'] + (['fpv'] if os.environ.get('BAT_FPV') else []), haric=('camera_', 'cam_glass_'))
 hata = 0
 for ad, w in o.windows().items():
     M = tasiyici.kam_cerceve(w)

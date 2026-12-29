@@ -359,6 +359,9 @@ class IsikMerkez:
         if self.kendi_acik:
             yeni = isik_anlam.kendi(yeni, show.px, now, show.user["bright"], self.v["ayar"]["ayirt"],
                                     p["stage"] in ("brake", "stop", "slow") or p["battery"] in ("low", "cutoff"))
+            G = self.p.asistan and self.p.asistan.kipler.get("gezinti")
+            if G and G.acik and G.bicim == "oyuncu" and p["stage"] == "free" and not (p.get("dortlu") or p["brake"] or p.get("sinyal") or p["battery"] in ("low", "cutoff")):
+                yeni = isik_anlam.oyun(yeni, show.px, G.faz, show.user["bright"])
         c, renk = self.p.charge, isik_paket.SARJ[self.v["sarj"]]
         if renk and c and c["plugged"] and c["state"] != "fault" and self.p.battery.pct is not None and not self.kendi_acik and not self.yuruyor() and not self.gosteri.acik and not self.muzik.acik and not self.isik_mesgul():
             yeni = isik_anlam.sarj_cizgisi(yeni, show.px, now, self.p.battery.pct, c["state"] == "charging", renk, show.user["bright"])

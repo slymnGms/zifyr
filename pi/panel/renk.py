@@ -23,7 +23,8 @@ RENK = {
 # İki temada da aynı: kırmızı dolgular ve hep koyu duran çizimler (minik araç, STOP düğmesi, örtü)
 SABIT = {"#c4231a", "#dc3427", "#b3221a", "#8f1d16", "#3a1a18", "#4a1410", "#4a1a16", "#7a241d", "#000",
          "#1c2024", "#23282e", "#24282d", "#282d34", "#2d3238", "#343a42", "#383e46", "#4a515a",
-         "#fff1e0", "#4a7dff", "#3ddc6e"}                  # ışıkla yazının örnek renkleri: ışığın kendi rengi, temadan etkilenmez
+         "#fff1e0", "#4a7dff", "#3ddc6e",
+         "#ffa01f", "#4a3212", "#8b7247"}       # ışıkla yazının örnek renkleri: ışığın kendi rengi, temadan etkilenmez; sonuncusu sönük sinyal oku
 UST = "#fff"                                                # kırmızı dolgu üstündeki yazı
 TABLO = {**{k: ad for ad, (k, _) in RENK.items()}, "#ffffff": "beyaz"}
 HEX = re.compile(r"(?<![\w&/])#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")

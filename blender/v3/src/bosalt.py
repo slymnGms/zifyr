@@ -30,8 +30,8 @@ DIS_ET = .075                                       # dis yuzde en az 0,75 mm et
 PAY_DAR = .015                                      # panelin DAYANDIGI parca (iskelet kulagi, kendi vidasi) ve kapaga yapisik parcalar: temas yuzu acilmaz
 DAYANAK = re.compile(r'^(frame_kulak|insert_|liner_)')
 KAPAK = re.compile(r'^body_(deck|hood|hood_nose|airbrake|service|charge_flap)')      # menteseli: oteleme yolu yok
-DELER = re.compile(r'^(fincore_|finbase_|fin_fis_|fin_rod_|vida_kanat_|alet_|yan_(yuva|kapak|kamera)_|vida_yankam_|vida_tail_[LR]_2)')      # dis yuzden gecmesi istenenler (yuzgec altinda / gorunur havsa bas)
-YAN_KAM = re.compile(r'^(yan_(yuva|kapak|kamera)_|vida_yankam_)')      # DELER'in yandan takilani: birim panelden SONRA distan girer, pencere disa dogru supurulur
+DELER = re.compile(r'^(fincore_|finbase_|fin_fis_|fin_rod_|vida_kanat_|alet_|yan_(yuva|kapak|kamera)_|vida_tail_[LR]_2)')      # dis yuzden gecmesi istenenler (yuzgec altinda / gorunur havsa bas)
+YAN_KAM = re.compile(r'^yan_(yuva|kapak|kamera)_')      # DELER'in yandan takilani: panel, yerindeki kameranin USTUNE gelir; mercek ve omuz kosesi dis yuzden gecer (disini yan_kaplama orter)
 YALNIZ = os.environ.get('BAT_BOSALT', '')           # hizli deneme: yalniz bu panel kalibi
 
 # panel -> takma yonu (parcanin geldigi yon, birim). Kilavuzdaki 'yon' ile ayni olmali.
@@ -40,12 +40,12 @@ YON = [(r'^body_side_L$', (1, 0, 0)), (r'^body_side_R$', (-1, 0, 0)), (r'^body_h
        (r'^body_bumper_FL$', (.8, -.6, 0)), (r'^body_bumper_FR$', (-.8, -.6, 0)), (r'^body_bumper_RL$', (.7071, .7071, 0)), (r'^body_bumper_RR$', (-.7071, .7071, 0)),
        (r'^body_service', (0, 1, 0)), (r'^body_', (0, 0, 1))]
 # takma yolunun UZUN supuruldugu ciftler (panel, engel, cm): panelin arka dudagi / kolu, yol ustundeki bu parcaya takiliyordu
-UZUN_YOL = [(r'^body_haunch_', r'^frame_kulak_haunch', 5.0), (r'^body_haunch_', r'^cob_rear', 4.0), (r'^body_side_', r'^body_nose_', 3.0),
+UZUN_YOL = [(r'^body_haunch_', r'^frame_kulak_haunch', 5.0), (r'^body_haunch_', r'^cob_rear', 4.0), (r'^body_side_', r'^body_nose_', 3.0), (r'^body_side_', r'^yan_(yuva|kapak)_', 2.4),
             (r'^body_bumper_F$', r'^ir_gun', 4.0), (r'^body_bumper_R[LR]$', r'^(led_tail|carrier_rear|park_R|body_haunch_)', 7.0)]
 AGIZ = re.compile(r'^led_')                          # difuzor kabuktaki kendi yariginda durur: dis yuze acilan agiz zaten orada, yalniz iceride kalan dudak kesilir
 SIRA = [r'^body_bumper_F$', r'^body_bumper_F[LR]$', r'^body_nose_', r'^body_side_', r'^body_haunch_', r'^body_bumper_R$', r'^body_bumper_R[LR]$', r'^body_tail_C$', r'^body_tail_[LR]$',
         r'^body_deck$', r'^body_airbrake$', r'^body_hood_nose$', r'^body_hood$', r'^body_service', r'^body_charge_flap$']
-ATLA = re.compile(r'^(kb_(?!yan_[LR]_kamera$)|fis_|spiral_|win_|yan_tipa_|cam_glass_|body_|fin_[LR]$|wheel_|battery|pil_|tampon_yumusak|LED|led_dot)')
+ATLA = re.compile(r'^(kb_(?!kat_K_(SOL|SAG)$)|fis_(?!kat_K_(SOL|SAG)_B)|spiral_|win_|yan_kaplama_|cam_glass_|body_|fin_[LR]$|wheel_|battery|pil_|tampon_yumusak|LED|led_dot)')
 
 
 def _sira(ad):
@@ -455,14 +455,14 @@ def calistir():
             kes, bv = [], None
             for e, q, g in aday if _kapali(f) else []:
                 kendi = e.startswith('vida_%s_' % ad[5:])                      # panelin kendi vidasi panel oturduktan sonra takilir: takma yonunde yarik acilmaz
-                if kendi or e.startswith('kb_yan_'):                          # serit kablo da panelden sonra, yuvanin penceresinden girer
+                if kendi:
                     kesici = [(0.0, q, g)]
                 elif e.startswith('body_'):
                     kesici = [(d, q - yon * d, g) for d in GIRIS[:2]]
                 elif YAN_KAM.search(e):
                     kesici = [(0.0, q, g)]
-                    for d0, d1 in ((0.0, .4), (.4, 1.0), (1.0, 2.0), (2.0, 4.0)) if _disbukey(q, g) else ():
-                        hv, hf = _zarf(np.concatenate([q + yon * d0, q + yon * d1]))
+                    for d0, d1 in YOL if _disbukey(q, g) else ():
+                        hv, hf = _zarf(np.concatenate([q - yon * d0, q - yon * d1]))
                         if len(hf) >= 4 and _kapali(hf):
                             kesici.append((d0, hv, [p_[::-1] for p_ in hf] if _hacim(hv, hf) < 0 else hf))
                 elif e.startswith('fin_rod_'):        # servolu yuzgecin itme teli: parkta 4 mm asagi, 0,7 mm one iner (egik parcasi agizda yana kayar)
@@ -514,7 +514,7 @@ def calistir():
                                 h = raw.find_nearest(Vector(p), 2.0)
                                 if h[0] is not None:
                                     ince = min(ince, (h[0] - Vector(p)).dot(h[1]))
-                    if ince < DIS_ET and not e.startswith('body_') and not DELER.search(e) and not AGIZ.search(e) and not (e.startswith('kb_yan_') and ad.startswith('body_side_')):      # seridin panelden cikan ucu yuvanin penceresinin icinde
+                    if ince < DIS_ET and not e.startswith('body_') and not DELER.search(e) and not AGIZ.search(e):
                         uyari.append('%s <- %s (d %.2f): dis yuze %.1f mm kaliyor, kesilmedi' % (ad, e, d, ince * 10))
                         continue
                     pay_ = PAY_DAR if (kendi or AGIZ.search(e) or e.startswith('body_') or KAPAK.search(ad) or DAYANAK.search(e) or e in bagli.get(ad, ())) else PAY

@@ -123,7 +123,7 @@ def sod323(yazi=''):
 # ---------------------------------------------------------------- marti kanadi bacakli kiliflar
 MARTI = {  # govde x, govde y, yukseklik, uctan uca, adim, bacak eni, pim sayisi, tek yan pimleri (y sirasi) ; bacaklar +-x'te
     'SOT-23': (1.3, 2.9, 1.0, 2.4, .95, .42, 3), 'SOT-23-5': (1.6, 2.9, 1.1, 2.8, .95, .40, 5), 'SOT-23-6': (1.6, 2.9, 1.1, 2.8, .95, .40, 6), 'SOT-23-8': (1.6, 2.9, 1.0, 2.8, .65, .30, 8), 'TSOT-23-8': (1.6, 2.9, .85, 2.8, .65, .30, 8),
-    'SC70-6': (1.25, 2.0, .95, 2.1, .65, .22, 6), 'VSSOP-8': (3.0, 3.0, .95, 4.9, .65, .30, 8), 'VSSOP-10': (3.0, 3.0, .95, 4.9, .5, .22, 10),
+    'SC-70-5': (1.25, 2.0, .95, 2.1, .65, .22, 5), 'SC70-6': (1.25, 2.0, .95, 2.1, .65, .22, 6), 'VSSOP-8': (3.0, 3.0, .95, 4.9, .65, .30, 8), 'VSSOP-10': (3.0, 3.0, .95, 4.9, .5, .22, 10),
     'TSSOP-16': (4.4, 5.0, 1.0, 6.4, .65, .24, 16), 'TSSOP-14': (4.4, 5.0, 1.0, 6.4, .65, .24, 14), 'SOIC-8': (3.9, 4.9, 1.6, 6.0, 1.27, .41, 8), 'SSOP-8': (2.8, 2.95, 1.1, 4.0, .65, .24, 8), 'SOP-4': (4.4, 4.3, 2.0, 6.8, 2.54, .4, 4)}
 
 
@@ -133,7 +133,7 @@ def pim_y(kod):
     if n == 3:
         return [(-1, .95), (-1, -.95), (1, 0)]
     if n == 5:
-        return [(-1, .95), (-1, 0), (-1, -.95), (1, -.95), (1, .95)]
+        return [(-1, a), (-1, 0), (-1, -a), (1, -a), (1, a)]
     m = n // 2
     s = [a * ((m - 1) / 2 - i) for i in range(m)]
     return [(-1, v) for v in s] + [(1, v) for v in s[::-1]]
@@ -146,7 +146,7 @@ def marti(kod, satir=(), don_yazi=0):
     y.prizma(dort(bx, by, .06, 2), H * .1, zm, 'epoksi', H * .06, 0, M=None)
     y.prizma(dort(bx, by, .06, 2), zm, H, 'epoksi', 0, .04, konik=H * .07)
     ust = H
-    if n > 3 and kod not in ('SOT-23-5', 'SC70-6', 'SOT-23-6'):                      # 1. pim cukuru
+    if n > 3 and kod not in ('SOT-23-5', 'SC70-6', 'SC-70-5', 'SOT-23-6'):                      # 1. pim cukuru
         r = min(bx, by) * .075
         y.don([(r, 0), (r * .75, -.004), (0, -.006)][::-1], 'epoksi_cukur', 16, M=tasi(-bx / 2 + H * .07 + r * 2.1, by / 2 - H * .07 - r * 2.1, ust + .008))
     uz = max(.28, (sp - bx) / 2 * .5)
@@ -154,7 +154,7 @@ def marti(kod, satir=(), don_yazi=0):
         p = serit([(bx / 2 - .15, zm), (bx / 2 + (sp - bx) * .16, zm), (sp / 2 - uz, t / 2 + .015), (sp / 2, t / 2 + .015)], t, t * 1.5)
         y.prizma(yuvar(p, .012), yy - bw / 2, yy + bw / 2, 'kalay', .015, .015, M=(dondur(180) if yan < 0 else Matrix.Identity(4)) @ YANK @ tasi(0, 0, -2 * yy if yan > 0 else 0))
     if satir:
-        dar = kod in ('SOT-23', 'SOT-23-5', 'SOT-23-6', 'SOT-23-8', 'TSOT-23-8', 'SC70-6')
+        dar = kod in ('SOT-23', 'SOT-23-5', 'SOT-23-6', 'SOT-23-8', 'TSOT-23-8', 'SC70-6', 'SC-70-5')
         M0 = dondur(90 if dar else don_yazi)
         en = (by if dar else bx) * .74
         hh = min((bx if dar else by) * (.36 if len(satir) == 1 else .24), en * .36)

@@ -24,8 +24,8 @@ ARACA_OZEL = (
     "battery_temp_stop_c", "battery_cells", "battery_mah", "pil_sure", "esc_ac", "drive", "reverse_limit", "steer_center_us",
     "steer_range_us", "steer_left_us", "steer_right_us", "steer_invert", "esc_neutral_us", "esc_range_us", "esc_invert",
     "pca_address", "pca_channels", "i2c_bus", "ina_address", "power_sensor", "shunt_ohm", "leds", "isik_cikis", "can", "sonars", "park_sensors",
-    "geometry", "assist", "airbrake", "camera", "usb_device", "usb_copy", "rear_camera", "rear_flip", "yan_kamera", "park", "esp32", "nav", "tank",
-    "dusme", "hareket", "direksiyon_orta", "koruma.guc_karti", "koruma.isi", "koruma.servo_akimi", "konfor.cizgi", "karakter.ayar", "isaret.kamera", "kurulum")
+    "geometry", "assist", "airbrake", "camera", "usb_device", "usb_copy", "rear_camera", "rear_flip", "yan_kamera", "fpv_kamera", "ag_kamera", "park", "esp32", "nav", "tank",
+    "dusme", "hareket", "direksiyon_orta", "koruma.guc_karti", "koruma.isi", "koruma.servo_akimi", "koruma.kacak", "konfor.cizgi", "karakter.ayar", "isaret.kamera", "kurulum")
 GENEL = ("modes", "default_mode", "boost_extra", "steer_expo", "steer_speed_reduction", "steer_speed_kaynak", "lights", "power", "bakim", "karakter", "kumanda",
          "konfor", "sound", "volume", "koruma", "kayit", "olcum_kaydi", "konum", "isaret", "nobet", "arka_goz", "nesne", "kol_sessizlik_s")
 OLCULER = {"wheelbase_m": (0.05, 1.0), "front_m": (0.05, 1.5), "rear_m": (0.0, 1.0), "half_width_m": (0.03, 0.6), "body_half_m": (0.03, 0.5),
@@ -159,7 +159,7 @@ def denetle(cfg, yer):
         ret("donanim", "isik ESP32 kartına bağlanır, kartlar boş; [] yaz")
     beyin_bagi.denetle(cfg, ret)
     isik_sade.denetle(cfg, ret)
-    if not zifyr and set(d["kartlar"]) != set(KARTLAR) and (k := [a for a, v in cfg["opsiyon"].items() if v is True and a not in ("ses", "yan_kamera")]):
+    if not zifyr and set(d["kartlar"]) != set(KARTLAR) and (k := [a for a, v in cfg["opsiyon"].items() if v is True and a not in ("ses", "yan_kamera", "fpv_kaput")]):
         ret("opsiyon", f"{', '.join(k)} üç kartlı yapı ister")
 
 

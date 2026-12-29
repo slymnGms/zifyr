@@ -15,6 +15,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+import disk
+
 log = logging.getLogger("zifyr")
 
 VARSAYILAN = {"en_az_tur_s": 2.0, "en_az_tur_m": 3.0,       # bundan kısa "tur" aynı geçişin tekrarıdır
@@ -197,8 +199,7 @@ class TurSayaci:
         except (OSError, ValueError, KeyError, TypeError):
             kimlik = "zifyr-" + uuid.uuid4().hex[:8]
             try:
-                self.klasor.mkdir(parents=True, exist_ok=True)
-                yol.write_text(json.dumps({"arac": kimlik}), encoding="utf-8")
+                disk.yaz(yol, json.dumps({"arac": kimlik}))
             except OSError as exc:
                 log.warning("Tur klasörü yazılamıyor (%s): geçmiş saklanmayacak", exc)
             return kimlik

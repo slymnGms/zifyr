@@ -14,6 +14,8 @@ import sys
 import time
 from pathlib import Path
 
+import yan_kamera
+
 log = logging.getLogger("zifyr")
 HERE = Path(__file__).resolve().parent
 HZ, EN_COK, HAM_EN_COK, KAYIP_S = 10, 4, 24, 10.0            # kare/sn; aynı anda ekran; bir iletideki ham kare; kaybın penceresi
@@ -231,7 +233,15 @@ class Tani:
                 iz = self.kare_izi[ad] = (f, now)
             o["kamera." + ad] = "takılı değil" if c is None else "var" if now - iz[1] < 2.0 else None
             o["fov." + ad] = kb.get(ad, {}).get("fov")
+        o.update({"kamera." + y: self.yan_ayna(y, now) for y in yan_kamera.YANLAR})
         return o
+
+    def yan_ayna(self, yan, now):
+        """Yan aynanın hâli. Kamerayı açmaz: yan kamera yalnız sürüş ekranı bakarken çalışır, o yüzden boş durması arıza değildir."""
+        if yan not in yan_kamera.yanlar(self.cfg):
+            return "takılı değil"
+        k = self.app["yan"].get(yan) if self.app else None
+        return "bulunamadı" if k is None else "var" if k.frame is not None and now - k.kare_t < 2.0 else "kapalı, bakan yok"
 
     def olcumler(self):
         """Düz ölçüm sözlüğü. Anahtarı burada olmayan ölçüm ekranda "ölçülmüyor"dur."""

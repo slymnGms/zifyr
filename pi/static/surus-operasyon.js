@@ -67,10 +67,11 @@ class Pencere {
   }
   gorev(t) {
     const o = t.operasyon; if (!o) return el('p', { role: 'status' }, 'Araçtan görev verisi gelmiyor.');
-    const engel = o.durum === 'kapali' && o.gorevler.length > 1 && o.gorevler.every((g) => g.engel === o.gorevler[0].engel) ? o.gorevler[0].engel : null;        // hepsinin engeli aynıysa bir kez, başta
+    // Birkaç görevin ortak engeli (ör. kamera yok) bir kez, başta yazılır; satırda yalnız o göreve özel olan kalır
+    const E = o.gorevler.map((g) => g.engel), engel = o.durum === 'kapali' ? E.find((x, i) => x && E.indexOf(x) !== i) || null : null;
     if (o.durum === 'kapali') return [o.neden && o.neden !== engel && el('p', { class: 'kf-not', role: 'status' }, o.neden), engel && el('p', { class: 'kf-not', role: 'status' }, engel), el('p', {}, 'İşaret avındaki 21–30 numaralı işaretleri eve koy, sonra bir görev seç.'),
       o.gorevler.map((g) => el('button', { type: 'button', class: 'kf-satir', 'data-o': g.id, disabled: !!g.engel || !!this.mesgul, onclick: async () => { if (await this.is('operasyon', 'basla', { gorev: g.id })) this.surus(); } },
-        el('span', {}, g.ad, el('small', {}, (!engel && g.engel) || `${g.hedef} hedef`), g.kit && !g.engel && el('small', {}, KIT[g.kit])), g.rekor != null && el('b', {}, `En iyi ${g.rekor}`))),
+        el('span', {}, g.ad, el('small', {}, (g.engel !== engel && g.engel) || `${g.hedef} hedef`), g.kit && !g.engel && el('small', {}, KIT[g.kit])), g.rekor != null && el('b', {}, `En iyi ${g.rekor}`))),
       el('p', { class: 'kf-gri' }, 'Gürültü mikrofonla değil, hızdan ve motorun çektiği akımdan hesaplanır.')];
     if (o.durum === 'suruyor') return [el('h2', { style: 'margin-top:0' }, o.ad), el('p', {}, o.sebep || 'Sebep satırı boş.'), this.dugme('sur', 'Kameraya dön', () => this.surus(), 'ana'),
       !o.sirali && [el('h2', {}, 'Sıradaki hedef'), el('div', { class: 'kf-sec', role: 'group', 'aria-label': 'Sıradaki hedef' }, o.hedefler.map((h) => el('button', { type: 'button', 'data-o': `h${h.no}`, 'aria-pressed': h.no === o.hedef, 'aria-label': h.tamam ? `Hedef ${h.no} tamam` : `Hedef ${h.no}`, disabled: h.tamam || !!this.mesgul, onclick: () => this.is('operasyon', 'sec', { no: h.no }) }, h.tamam ? 'Tamam' : `${h.no}`)))],

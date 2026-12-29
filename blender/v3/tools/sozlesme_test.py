@@ -509,6 +509,15 @@ def main():
         err("kablo demeti yok ya da denetlenmemis")
     elif den['hata']:
         err("kablo demeti denetimi: %d hata (%s)" % (den['hata'], den.get('ozet') or den.get('sayim') or ''))
+    # yan kamera kablosu panelin penceresinden gecer; demet denetimi pencereyi gormez (sonra kesilir), kesilmis hali burada olculur
+    for kd, sd in (('K_SOL', 'L'), ('K_SAG', 'R')):
+        pn = bpy.data.objects.get('body_side_' + sd)
+        for n in ('kb_kat_' + kd, 'fis_kat_%s_B' % kd):
+            ob = bpy.data.objects.get(n)
+            if ob and pn:
+                agac = [BVHTree.FromPolygons([q.matrix_world @ v.co for v in q.data.vertices], [tuple(p.vertices) for p in q.data.polygons]) for q in (ob, pn)]
+                if agac[0].overlap(agac[1]):
+                    err("%s yan panelin penceresine degiyor (%s)" % (n, pn.name))
     kset = set(kablo)
     worst = {}
     for fv in (0, 0.5, 1):

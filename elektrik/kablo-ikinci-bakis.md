@@ -74,7 +74,7 @@ Kararın gerekçesi:
 - Kablo fandan sola, yandaki karta gidiyor; öbür kablo oradan ANA KART’a dönüyor. Doğrudan yol **15,1 cm**, bugünkü iki kablo 16,4 cm.
 - Yeni yolun çevresinde sabit parçalara en az **2 mm** boşluk ölçüldü. İki bekleme klipsi 0,3–0,7 mm’ye geliyor; `X6`’nınki kalkar, `X3R`’ninki biraz kayar.
 - **ANA KART değişmez.** `X6` 7 uçlu kalır, bugün de yalnız üç ucu telli. Fanın teli o üç uca takılır.
-- `X6`’nın kart parçasında stok sorunu yazılıydı (16 hafta). İki yerine **bir** tane gerekir.
+- `X6`’nın altın kaplı kart parçası stokta yoktu; 28 Aralık 2026’da aynı ölçüdeki kalay kaplı 105313-1107 seçildi.
 
 Kartın gizli bir görevi var: `X6` yuvası, ıslak ön bölme ile kuru elektronik katını ayıran perdedeki pencereyi dolduruyor. Kart kalkınca pencere kapatılır, yerine telin geçeceği küçük lastik geçiş konur. Bu, bugünkünden daha iyi kapanır (T).
 

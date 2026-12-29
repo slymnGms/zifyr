@@ -94,6 +94,12 @@ class Olcek(unittest.TestCase):
         self.assertAlmostEqual(k["fov"], 68.4, places=1)
         self.assertAlmostEqual(k["burun"], 0.013, places=3)
 
+    def test_acik_ekranda_stop_var(self):
+        """Pencere sürüş ekranındaki STOP'u örter: altı bakış açıkken kendi STOP'u görünür ve sürüş ekranınınkiyle aynı işi yapar."""
+        js = (PI / "static/surus-cekim.js").read_text(encoding="utf-8")
+        self.assertIn("this.stop.hidden = !(this.gorunum === 'alt' && d?.alt.acik)", js)
+        self.assertRegex(js, r"this\.stop = el\('button', \{[^}]*onclick: \(\) => \{ this\.k\.u\.durdur\(\);")
+
 
 if __name__ == "__main__":
     unittest.main()

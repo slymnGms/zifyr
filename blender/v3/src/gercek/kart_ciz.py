@@ -272,6 +272,13 @@ def pedler(t):
     if t in IKI:
         c, w, h = IKI[t][:3]
         return [('1', -c, 0, w, h, 0), ('2', c, 0, w, h, 0)]
+    if t in ('SOD-323', 'SOD-523'):
+        c, w, h = {'SOD-323': (1.05, .6, .45), 'SOD-523': (.7, .6, .7)}[t]
+        return [('1', -c, 0, w, h, 0), ('2', c, 0, w, h, 0)]
+    if t == 'SC-70-5':
+        return [(str(i + 1), -.838, .65 - .65 * i, 1.025, .35, 0) for i in range(3)] + [('4', .838, -.65, 1.025, .35, 0), ('5', .838, .65, 1.025, .35, 0)]
+    if t == 'PH-5':                                              # JST B5B-PH-K, dik: bacaklarin ortasina gore
+        return [(str(i + 1), -4 + 2.0 * i, 0, 1.2, 1.75, .75) for i in range(5)]
     if t in MRT:
         sp, ad, n = MRT[t][:3]
         w, h = .95, min(ad * .6, .9)
@@ -798,12 +805,6 @@ def _kicad_yer(ad, H, atla=()):
     return {rf: (x, H - y, a % 360) for rf, (x, y, a, arka) in d.items() if not arka and rf not in atla}
 
 
-def yan():
-    for sd in 'LR':
-        es = {'Y%s_X3' % sd: 'X3' + sd, 'Y%s_P1' % sd: 'Y%s_P1' % sd, 'Y%s_P2' % sd: 'Y%s_P2' % sd}
-        _bolge('YAN_' + sd, 'yan_karti_' + sd, es, [('YAN ' + sd, 22, 16.4, 1.3, 0, 'alt')], sabit={k: v for k, v in _kicad_yer('yan_' + sd.lower(), 18.0).items() if k[0] in 'CR'})
-
-
 def port():
     V = _oku()['port_karti']
     cx, cy = 20.5, 16.2                                         # port ekseni (kart yereli); parca yerleri KiCad ciziminden
@@ -848,7 +849,7 @@ def moduller():
         _modul(ad, **m)
 
 
-HEPSI = ['pi5', 'yan', 'port', 'moduller']
+HEPSI = ['pi5', 'port', 'moduller']
 
 if __name__ == '__main__':
     for a in (HEPSI if sys.argv[1:] == ['hepsi'] else sys.argv[1:] or ['pi5']):

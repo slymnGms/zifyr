@@ -121,6 +121,12 @@ class Ayna(unittest.TestCase):
         self.assertAlmostEqual(r[2][-1][0], 112)
         self.assertEqual({tuple(q) for q in r[3]}, {(56, 1)})          # öteki yan yarım kalır
 
+    def test_sinyal_yaninda_tam_acilir(self):
+        """Gerçek sürüş kipi: ayna direksiyon düzken, yalnız sinyal verilen yanda ve yalnız ileri giderken açılır."""
+        r = self.node(self.ORTAK + """const o = (ek) => { const y = S(new A.Ayna(), ek, 30).y; return [y.sol.yer.gor, y.sag.yer.gor]; };
+        yaz([o({ sinyal: -1 }), o({ sinyal: 1 }), o({ sinyal: 0 }), S(new A.Ayna(), { duz: false, sinyal: 1 }, 30).y.sag.acik]);""")
+        self.assertEqual(r, [[1, .5], [.5, 1], [.5, .5], False])
+
     def test_yan_yayin_bir_sure_acik_kalir(self):
         r = self.node(self.ORTAK + """const a = new A.Ayna(); S(a, {}); const k = S(a, { duz: false }, 30), s = S(a, { duz: false }, 60);
         yaz([[k.y.sag.acik, k.y.sag.src, k.surer], [s.y.sag.src, s.surer]]);""")

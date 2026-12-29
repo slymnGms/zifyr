@@ -50,7 +50,7 @@ def main(z_, cikti):
         v = pn.PCB_VIA(b); v.SetPosition(V(x, y)); v.SetWidth(mm(.6)); v.SetDrill(mm(.3)); v.SetNet(ag[n]); b.Add(v)
     for n, kat, p, onc, _ in K.ALAN[z_]:
         for c in kat:
-            z = pn.ZONE(b); z.SetLayer(KAT[c]); z.SetNet(ag[n]); z.SetAssignedPriority(onc); z.SetLocalClearance(mm(.25)); z.SetMinThickness(mm(.25)); z.SetZoneName('%s %s' % (n, c))
+            z = pn.ZONE(b); z.SetLayer(KAT[c]); z.SetNet(ag[n]); z.SetAssignedPriority(onc); z.SetLocalClearance(mm(.2 if n == 'GND' and c == '1' else .25)); z.SetMinThickness(mm(.25)); z.SetZoneName('%s %s' % (n, c))
             # GND ve V3 ısı köprüsüyle; güç alanlarında yalnız delikli bacaklar köprülü (elle lehim), yüzey pedleri dolu bağlanır
             z.SetPadConnection(pn.ZONE_CONNECTION_THERMAL if n[:2] in ('GN', 'V3') else pn.ZONE_CONNECTION_THT_THERMAL); z.SetThermalReliefGap(mm(.25)); z.SetThermalReliefSpokeWidth(mm(.5 if n == 'GND' and c in 'FB' else .8)); z.SetIslandRemovalMode(pn.ISLAND_REMOVAL_MODE_ALWAYS)
             o = z.Outline(); o.NewOutline(); [o.Append(V(x, y)) for x, y in p]; b.Add(z)

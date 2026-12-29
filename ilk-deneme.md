@@ -77,15 +77,15 @@ Süre: 5,4 Ah’in %80’iyle olağan yükte ≈ 27 dk, 20 A motorla ≈ 12 dk (
 
 ### 2. Masada (motor ve pil yok)
 
-1. [Masa denemesinin](pi/bolge/masa-denemesi.md) 8 adımı.
-2. **Düşürücü yük denemesi:** Pi 5’i düşürücüden besle, işlemciyi 30 dk tam yükte çalıştır, kamera açık. `vcgencmd get_throttled` `0x0` kalmalı, Pi’deki gerilim ≥ 4,9 V, modül ısısı ≤ 80 °C (T).
+1. [Masa denemesinin](pi/bolge/masa-denemesi.md) adımları.
+2. **Düşürücü yük denemesi:** Pi 5’i düşürücüden besle, işlemciyi 30 dk tam yükte çalıştır, kamera açık. `vcgencmd get_throttled` `0x0` kalmalı, Pi’deki gerilim ≥ 4,9 V, modül ısısı ≤ 60 °C.
 3. Kamerayı aracın ön yüksekliğine koy: gündüz, gece, füme malzemenin arkasında birer görüntü al.
 
 ### 3. Tekerler havada
 
 Araç sehpada, pinyon **motordan sökülü** başlar. Elektrik verme sırası `ilk-acilis.md`’de. Bu aşamadan geçmek için:
 
-- [ ] Kumanda kapatılınca, Pi’nin USB’si çekilince ve ESP32 sıfırlanınca motor kendiliğinden durur (≤ 0,6 sn).
+- [ ] Kumanda kapatılınca, Pi’nin USB’si çekilince ve ESP32 sıfırlanınca motor kendiliğinden durur (≤ 0,6 sn). Pi’ye bağlı oyun kolunda yazılımın sınırı 2 sn: 0,6 sn’yi aşan kolla sürme, telefonla sür.
 - [ ] XT90-S çekilince her şey söner.
 - [ ] ESC’nin bağlantı kesilince verdiği tepki görüldü; “ileri / geri, frenli” kipte.
 - [ ] Direksiyon iki uçta mekanik sınıra dayanmıyor.
@@ -122,4 +122,4 @@ Boş, düz, kuru, kapalı bir alan; en az 20 × 10 m, çocuk ve hayvan yok. İki
 | | tutmuyor | sensör ya da sürücü değişir, ZONE kartları bekler |
 | Aks aralığı, iz, direk yerleri | modelle aynı | iskelet ve gövde baskısı başlar |
 
-Kart siparişi sırası değişmez: GÜÇ KARTI, ZONE_R, ANA KART. Yurt dışından alınacaksa hepsi tek koliye toplanır ([gümrük](alisveris-listesi.md#gümrük-2026)).
+Kart siparişi sırası: ZONE_R, ZONE_F, GÜÇ KARTI, en son ANA KART. Yurt dışından alınacaksa hepsi tek koliye toplanır ([gümrük](alisveris-listesi.md#gümrük-2026)).

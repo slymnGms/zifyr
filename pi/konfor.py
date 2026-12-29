@@ -11,9 +11,11 @@ import logging
 import os
 import time
 
+import disk
 import foto
 import hiz_sabit
 import isik_ek
+import kor_nokta
 import oto_far
 import performans
 import yerler
@@ -41,6 +43,13 @@ VARSAYILAN = {
     # Karşılama ışığı: son telefon ayrılalı bekleme_s geçmeden yinelenmez. Ekrandaki anahtar acik'ı ezer ve dosyada saklanır.
     "selam": {"acik": True, "bekleme_s": 600.0, "dosya": "~/.config/zifyr/konfor.json"},
 }
+
+
+# Gerçek sürüş kipi: acik ana anahtar, ötekiler tek tek kapatılır. ses ve ayna yalnız ekranı ilgilendirir.
+GERCEK = {"acik": False, "sinyal": True, "ses": True, "ayna": True, "kor": True}
+
+
+BASILI_S = 0.35                                              # tuş bundan uzun basılıysa selektördür; ekranlarda da aynı
 
 
 def ayar(cfg):
@@ -76,7 +85,11 @@ class Konfor:
         self.olcum = performans.Performans(self.c["olcum"], e["wheel_d_m"], e["pulses_per_rev"])
         self.foto = foto.Fotograf(self.c["foto"])
         self.cekiyor = False
-        self.sinyal = isik_ek.Sinyal()
+        self.sinyal, self.elle, self.yon = isik_ek.Sinyal(), isik_ek.ElleSinyal(), 0
+        self.gercek = dict(GERCEK)
+        self.kor, self.kor_son, self.selektor = kor_nokta.KorNokta(), None, isik_ek.Selektor()
+        self._sinyal_tus = set()                             # basılı duran sinyal düğmeleri
+        self._far_t, self._korna_kol = None, False           # oyun kolunda basılı duran Far ve Korna tuşu
         self.selam = isik_ek.Selam(self.c["selam"]["acik"], self.c["selam"]["bekleme_s"])
         self.bul = isik_ek.Bul()
         self.dosya, self.oran, self.ekranlar = None, 4 / 3, ()
@@ -109,6 +122,11 @@ class Konfor:
         self.sabit.son_t = 0.0
         self._birak("Bağlantı koptu")
         self.olcum.iptal("Bağlantı koptu")
+        self.elle.sondur()
+        self._sinyal_tus.clear()
+        self.selektor.tut(0.0, False)
+        self._far_t = None
+        self.korna_kol(False)
 
     def sabitle(self, acik, kim):
         """acik None: değiştir (oyun kolu düğmesi)."""
@@ -127,6 +145,29 @@ class Konfor:
         """Far düğmesi (panel, oyun kolu): elle seçim otomatiği kapatır."""
         if self.far.acik:
             self._far_oto(False)
+
+    def far_tus(self, basili):
+        """Oyun kolunun Far tuşu: kısa basış farı açar ya da kapatır, basılı tutmak selektördür."""
+        now = time.monotonic()
+        if basili:
+            self._far_t = now
+        elif self._far_t is not None:
+            kisa, self._far_t = now - self._far_t < BASILI_S, None
+            self.selektor.tut(now, False)
+            if kisa:
+                self.p.toggle("head")
+
+    def korna_kol(self, basili):
+        """Oyun kolunun Korna tuşu: basılı tutuldukça çalar; en uzun süre ve dinlenme arac_sesi.py'dedir."""
+        if self.p.arac_sesi and basili != self._korna_kol:
+            self.p.arac_sesi.korna("kol", "sahip", basili, time.monotonic())
+        self._korna_kol = basili
+
+    def _tus_adim(self, now):
+        if self._far_t is not None and now - self._far_t >= BASILI_S and self.selektor.t0 is None:
+            self.selektor.tut(now, True)
+        if self._korna_kol and self.p.arac_sesi:
+            self.p.arac_sesi.korna("kol", "sahip", True, now)
 
     def _far_oto(self, acik):
         neden = self.olcer.neden if acik else None
@@ -155,11 +196,65 @@ class Konfor:
                     or abs(p.v) > 0.05 or abs(p.out_t) > 0.02 or p.inp["t"] or p.power.state not in ("on", "off")
                     or now - p.show.wake_at < p.show.WAKE_S)
 
+    # ---- gerçek sürüş kipi (gercek-surus.md) ----
+    def gercek_etkin(self):
+        """Kip araçta saklanır; misafir ve çocuk sürerken, araç kendi giderken uygulanmaz: o zaman sinyali araç verir."""
+        y, m = self.p.yetki, self.p.isik_merkez
+        return self.gercek["acik"] and not (y and y.misafir_durum() == "suruyor") and not (m and m.kendi_mi())
+
+    def gercek_sec(self, ne, acik):
+        self.gercek[ne] = acik
+        if not (self.gercek["acik"] and self.gercek["sinyal"]):
+            self.elle.sondur()
+        self._yaz()
+
+    def sinyal_elle(self, yon, basili):
+        """Sinyal düğmesi ya da kolun tuşu. Kip kapalıyken etkisizdir."""
+        now = time.monotonic()
+        if not basili:
+            self._sinyal_tus.discard(yon)
+            self.elle.birak(now)
+            return
+        self._sinyal_tus.add(yon)
+        if len(self._sinyal_tus) == 2:                       # iki yan birden: dörtlü (gercek-surus.md)
+            self.elle.sondur()
+            self.dortlu_elle()
+        elif self.gercek_etkin() and self.gercek["sinyal"] and not self.p.locked and not self.p.power.dark:
+            self.elle.bas(now, yon)
+
+    def dortlu_elle(self, acik=None):
+        """Sürücünün dörtlüsü: kipten bağımsızdır, kilitli araçta da yanar."""
+        if not self.p.yok("konfor", {"ne": "dortlu"}) and not self.p.power.dark:
+            self.p.yardim.dortlu.elle(time.monotonic(), acik)
+
+    def _kor(self, now):
+        acik = self.gercek_etkin() and self.gercek["sinyal"] and self.gercek["kor"] and not self.p.locked and not self.p.yardim.dortlu.neden
+        a = getattr(self.p, "arka_goz", None)
+        k = self.kor.adim(now, self.yon if acik else 0, self.p.clearance, ((a.ozet() or {}).get("n") or ()) if a and acik and self.yon else ())
+        if k and not self.kor_son and self.p.titresim:
+            self.p.titresim.bildir("kor", now, yazi="Solda bir şey var" if k["yon"] < 0 else "Sağda bir şey var")
+        self.kor_son = k
+
+    def _sinyal(self, now, s):
+        """Kip kapalıyken direksiyondan, kipte yalnız elle. Direksiyon kuralı kipte de sayar: sinyalsiz dönüş özete yazılır."""
+        p, once = self.p, self.sinyal.yon
+        oto = self.sinyal.adim(now, s)
+        if not (self.gercek_etkin() and self.gercek["sinyal"]):
+            self.elle.sondur()
+            return oto, None
+        if p.locked or p.power.dark:
+            self.elle.sondur()
+        yon, t0 = self.elle.adim(now, s), self.elle.t0
+        if oto and oto != once and p.v > 0.1 and p.surus:
+            p.surus.donus(yon == oto)
+        return yon, t0
+
     def isik(self, now):
         """LightShow.frame'e eklenen alanlar. Direksiyon, hızla kısılmadan önceki hâliyle okunur: kural her hızda aynı kalır."""
         p = self.p
         s = p.out_s / max(0.2, p.dir_oran())
-        return {"sinyal": self.sinyal.adim(now, s), "selam": self.selam.an(now, self.selam_engeli(now)), "bul": self.bul.an(now, self.bul_engeli())}
+        self.yon, t0 = self._sinyal(now, s)
+        return {"head": self.selektor.far(now, p.head), "sinyal": self.yon, "sinyal_t0": t0, "selam": self.selam.an(now, self.selam_engeli(now)), "bul": self.bul.an(now, self.bul_engeli())}
 
     def bul_engeli(self):
         """Aracı bul yalnız duran araçta çakar: sürerken fren ve sinyal ışıkları karışmasın."""
@@ -179,23 +274,25 @@ class Konfor:
 
     def selam_sec(self, acik):
         self.selam.acik = acik
+        self._yaz()
+
+    def _yaz(self):
         if self.dosya:
-            try:
-                os.makedirs(os.path.dirname(self.dosya) or ".", exist_ok=True)
-                with open(self.dosya + ".yeni", "w", encoding="utf-8") as f:
-                    json.dump({"selam": acik}, f)
-                os.replace(self.dosya + ".yeni", self.dosya)
-            except OSError as exc:
-                log.warning("Karşılama ışığı seçimi yazılamadı: %s", exc)
+            def hata(exc):
+                log.warning("Konfor seçimi yazılamadı: %s", exc)
                 self.soyle("Seçim aracın diskine yazılamadı, yeniden açılınca eskiye döner")
+            disk.arkada(self.dosya, json.dumps({"selam": self.selam.acik, "gercek": self.gercek}), hata)
 
     def dosya_ac(self, yol):
         self.dosya = yerler.yol(yol)
         try:
             with open(self.dosya, encoding="utf-8") as f:
-                v = json.load(f).get("selam")
+                d = json.load(f)
+            v, g = d.get("selam"), d.get("gercek")
             if isinstance(v, bool):
                 self.selam.acik = v
+            if isinstance(g, dict):
+                self.gercek.update({k: x for k, x in g.items() if k in GERCEK and isinstance(x, bool)})
         except FileNotFoundError:
             pass
         except (OSError, ValueError, AttributeError) as exc:
@@ -207,6 +304,8 @@ class Konfor:
             self.selam.bagli(now)
         try:                                                 # buradaki bir hata sürüş çevrimini durdurmasın
             self._far_adim(now)
+            self._tus_adim(now)
+            self._kor(now)
             self.foto.adim(now)
             self.olcum.adim(now, self.p)
         except Exception:
@@ -219,7 +318,7 @@ class Konfor:
         n, m = self._mesaj
         return {"sabit": self.sabit.ozet(), "far": {"oto": self.far.acik, "neden": self.olcer.neden}, "olcum": self.olcum.ozet(),
                 "foto": {"var": self.foto.cam is not None, "cekiyor": self.cekiyor, "dolu": self.foto.dolu, "sayi": self.foto.sayi},
-                "selam": self.selam.acik, "mesaj": {"no": n, "yazi": m}}
+                "selam": self.selam.acik, "sinyal": self.yon, "kor": self.kor_son, "selektor": self.selektor.acik(time.monotonic()), "gercek": {**self.gercek, "etkin": self.gercek_etkin()}, "mesaj": {"no": n, "yazi": m}}
 
     # ---- websocket: {"type": "konfor", "ne": ..., ...} ----
     async def mesaj(self, d, kim, yolla):
@@ -230,6 +329,14 @@ class Konfor:
             self._far_oto(d["oto"])
         elif ne == "selam" and isinstance(d.get("on"), bool):
             self.selam_sec(d["on"])
+        elif ne == "gercek" and isinstance(is_, str) and is_ in GERCEK and isinstance(d.get("on"), bool):
+            self.gercek_sec(is_, d["on"])
+        elif ne == "sinyal" and d.get("yon") in (-1, 1) and not isinstance(d["yon"], bool) and isinstance(d.get("on"), bool):
+            self.sinyal_elle(d["yon"], d["on"])
+        elif ne == "dortlu" and isinstance(d.get("on"), bool):
+            self.dortlu_elle(d["on"])
+        elif ne == "selektor" and isinstance(d.get("on"), bool):
+            self.selektor.tut(now, d["on"])
         elif ne == "bul":
             if self.bul.baslat(now, self.bul_engeli()):
                 log.info("aracı bul ışığı")

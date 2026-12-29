@@ -1,10 +1,11 @@
 // Sürüş çıkışı bekçisi (yalnız ANA KART): direksiyon + gaz darbeleri ve DRIVE_EN. Saf C++.
-//   KAPALI  DRIVE_EN kapalı, darbe yok. Açılışta, şarj fişi takılıyken, acil durdurmada, bölge RUN / SERVICE değilken ve
+//   KAPALI  DRIVE_EN kapalı, darbe yok: GÜÇ KARTI ESC'nin gücünü de keser (≈ 0,25 sn), motor freni kalmaz. Açılışta, şarj fişi
+//           takılıyken, acil durdurmada (düğme: acil.h), bölge RUN / SERVICE değilken ve
 //           Pi'nin SURUS paketi 600 ms gelmediğinde.
-//   NOTR    DRIVE_EN açık, gaz zorla nötr. Pi 2 sn aralıksız nötr gaz istemeden çıkılmaz (kart ya da Pi basılı gazla
+//   NOTR    DRIVE_EN açık, gaz zorla nötr. ESC'nin gücü bu darbelerle gelir. Pi 3 sn aralıksız nötr gaz istemeden çıkılmaz (kart ya da Pi basılı gazla
 //           yeniden başlasa da araç fırlamaz; ESC de bu sürede kurulur).
 //   ACIK    Pi'nin istediği gider. Paket 300 ms gecikirse gaz nötre iner, gelirse sürer. ESC kapanırsa NOTR'e dönülür:
-//           ESC açıldıktan sonra da 2 sn aralıksız nötr beklenir (escac.h).
+//           ESC açıldıktan sonra da 3 sn aralıksız nötr beklenir (escac.h).
 // Kart sıfırlanırsa GPIO'lar yüksek empedanstır: DRIVE_EN yukarı çekili (kapalı), darbe hatları 10 kΩ ile aşağı (darbe yok).
 #pragma once
 #include "protokol.h"
@@ -12,9 +13,9 @@
 
 namespace bm {
 
-enum SurusBayrak : uint8_t { SB_IZIN = 1, SB_ESC_AC = 2, SB_ESC_DENE = 4 };   // SURUS paketinin 2. baytı
+enum SurusBayrak : uint8_t { SB_IZIN = 1, SB_ESC_AC = 2, SB_ESC_DENE = 4, SB_FREN = 8 };   // SURUS paketinin 2. baytı. FREN: bu gaz değeri frendir (direksiyon arızasında yalnız o geçer)
 enum SurusDurum : uint8_t { SD_KAPALI = 0, SD_NOTR = 1, SD_ACIK = 2 };
-constexpr uint32_t SURUS_NOTR_MS = 300, SURUS_KES_MS = PI_TIMEOUT_MS, SURUS_KUR_MS = 2000;
+constexpr uint32_t SURUS_NOTR_MS = 300, SURUS_KES_MS = PI_TIMEOUT_MS, SURUS_KUR_MS = 3000;
 constexpr uint16_t SURUS_MIN_US = 800, SURUS_MAX_US = 2200, SURUS_NOTR_PAY_US = 20;
 
 class Surus {

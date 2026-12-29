@@ -78,6 +78,31 @@ class Fan {
   uint32_t kick_until_ = 0;
 };
 
+// 3 telli fanın devri yalnız fan sürekli beslenirken okunur: 25 kHz kesikken fanın eksisi kopar, devir ucu yalan söyler.
+// Bu yüzden ara hızda 2 sn'de bir 0,2 sn tam güç verilir; ilk 60 ms atılır, kalanında kenar sayılır. Tam güçte pencereler arka arkaya gelir.
+struct TachPencere {
+  static constexpr uint32_t ARA = 2000, OTUR = 60, SAY = 140;
+  // cagir: her döngüde. sayac: kesmenin durmadan artan sayısı. Dönen: fana yazılacak görev oranı
+  uint8_t cagir(uint8_t duty, uint32_t sayac, uint32_t now, uint8_t puls) {
+    yeni_ = false;
+    if (!duty) { evre_ = 0; t_ = now - ARA; rpm_ = 0; return 0; }
+    if (evre_ == 0 && (duty == 255 || now - t_ >= ARA)) { evre_ = 1; t_ = now; }
+    if (evre_ == 1 && now - t_ >= OTUR) { evre_ = 2; ilk_ = sayac; say_t_ = now; }
+    else if (evre_ == 2 && now - say_t_ >= SAY) {
+      rpm_ = (uint16_t)((sayac - ilk_) * 60000UL / puls / (now - say_t_)); yeni_ = true; evre_ = 0;
+    }
+    return evre_ ? 255 : duty;
+  }
+  bool yeni() const { return yeni_; }
+  uint16_t rpm() const { return rpm_; }
+
+ private:
+  uint8_t evre_ = 0;
+  bool yeni_ = false;
+  uint32_t t_ = 0 - ARA, say_t_ = 0, ilk_ = 0;
+  uint16_t rpm_ = 0;
+};
+
 // Takometreli fan durdu mu: görev oranı ≥ %30 iken 3 sn devir yok
 struct StallWatch {
   uint32_t since = 0;

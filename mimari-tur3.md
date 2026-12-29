@@ -72,11 +72,11 @@ Her modül **tezgâhta** tamamlanır, tek parça taşınır, vidayla bağlanır.
 | **M-ŞASİ** | Kit, motor, ESC, direksiyon servosu, hall, pil tablası, **GÜÇ KARTI** (XT60 giriş, MOSFET anahtar, INA226, sigortalar, ESC çıkışı, X0 şasi yarısı), 4 direk | – | pil XT60 |
 | **M-İSKELET** | Boru, düğüm, çember, eşik, kablo kanalı, menteşe yanakları, bütün modül ve panel bağlantı kulakları | direkler (4 × M3) | X0 kör geçme |
 | **M-KAT** | Kat levhası, Pi 5, ANA KART (`ZONE_M` dahil), hoparlör, X0 gövde yarısı | iskeletin altına asılı (≥ 4 × M3) | – |
-| **M-ÖN** | Ön taşıyıcı, V bandı + hava girişi LED, ön kamera, IR tabancası, ön IR alıcı, kalkan + servo, F1–F4, `ZONE_F` | iskelet burun kirişi (≥ 4 × M3, ayarlı) | X1, U1 |
+| **M-ÖN** | Ön taşıyıcı, V bandı + hava girişi LED, ön kamera, IR tabancası, ön IR alıcı, kalkan + servo, F1–F4, `ZONE_F` | iskelet burun kirişi (≥ 4 × M3, ayarlı) | X1, `K_ON` |
 | **M-BURUN PANELİ** | Ana düğme, teşhis ekranı, USB-C | `ZONE_F` (üç M2,5 dikme) | kablosuz: X9 kart-kart başlığı |
-| **M-YAN L / R** | Yan ray, solungaç + eşik LED, 2 yan park sensörü, yan IR alıcı, ToF yeri, yan ayna kamerası ([dikiz-ayna.md](dikiz-ayna.md#yan-aynalar)) | iskelet çemberleri + eşik (≥ 3 × M3) | X3L / X3R |
+| **M-YAN L / R** | Yan ray, solungaç + eşik LED, 2 yan park sensörü, yan IR alıcı, ToF yeri, yan ayna kamerası ([dikiz-ayna.md](dikiz-ayna.md#yan-aynalar)) | iskelet çemberleri + eşik (≥ 3 × M3) | X3L / X3R, `K_SOL` / `K_SAG` |
 | **M-YÜZGEÇ L / R** | Kaide, mil, bıçak, servo, kol, kaide + bıçak LED’i | iskelet arka kirişi (≥ 3 × M3) | X4L / X4R |
-| **M-ARKA** | Arka taşıyıcı, stop bandı LED, park kamerası, R1–R4, arka IR alıcı, hava freni servosu, şarj portu + ışık çerçevesi, SHT40, `ZONE_R` | iskelet kuyruk (≥ 4 × M3, ayarlı) | X2, U2, X5 (şarj) |
+| **M-ARKA** | Arka taşıyıcı, stop bandı LED, park kamerası, R1–R4, arka IR alıcı, hava freni servosu, şarj portu + ışık çerçevesi, SHT40, `ZONE_R` | iskelet kuyruk (≥ 4 × M3, ayarlı) | X2, `K_ARKA`, X5 (şarj) |
 | **M-HAVA** | Fan, filtre, köprü kanalı, giriş SHT40 | iskelet T1 | X6 |
 | **M-KAPUT** | Orta kaput kabuğu + kaput LED’i | menteşe | X7 (esnek), LED şeridine lehimli |
 | **Paneller** | Yan L/R, omuz L/R, burun köşesi L/R, ön tampon + köşeler, kuyruk, arka tampon + köşeler, davlumbazlar | iskelet, her biri ≥ 3 nokta (≥ 2 vida + konum pimi) | **yok** |
@@ -96,13 +96,15 @@ Her modül **tezgâhta** tamamlanır, tek parça taşınır, vidayla bağlanır.
 | X7 | ANA KART → kaput | kilitli, 3–5 pim, silikon tel | 5 V, GND, veri |
 | X8L/R | ANA KART → su sensörü | 2 pim | iki elektrot |
 | X9 | `ZONE_F` → burun paneli | 2 × 6 kart-kart başlık, kablosuz (12. uç anahtar) | NP hatları |
-| U1, U2 | Pi USB → ön / arka kamera | kilitli USB-A ya da kart üstü başlık | USB 2.0 |
+| `K_ON`, `K_ARKA`, `K_SOL`, `K_SAG` | KAMERA KARTI → dört kamera (28 Aralık 2026’dan beri; `U1` ve `U2` kalktı) | kilitli JST GH, 5 pim, dördü aynı düzende | USB 2.0, 5 V |
+| `K_USB1`, `K_USB2` | KAMERA KARTI → Pi’nin iki USB soketi | kart ucu GH, Pi ucu kilit braketli USB-A | USB 2.0 |
+| `K_MOTOR` | GÜÇ KARTI → MOTOR KARTI | kilitli JST GH, 8 pim | gaz sinyali, hız sensörü, motor ve ESC sıcaklığı |
 
 Kurallar: yakındaki iki fiş yanlış takılamaz (farklı pim sayısı ya da anahtar) ya da aynı pin düzenindedir; pil gerilimi taşıyan açık uç **dişi/korumalı** taraftadır; her hat kaynağında sigortalıdır (denge hatları dahil); `ANA KART` pil tarafında ters gerilim korumalıdır.
 
 ## 5. Kablo sınıfları ve hedefler
 
-- **Saha kablosu:** araç üstünde takılan ya da iki modül arasında giden. Hedef ≤ 12 adet, toplam ≤ 230 cm (25 Aralık’ta 220’den; X6 ve X7 fan ve kaput LED’inin telini de kapsıyor); X1, X2, U1, U2, X5 kanal içinde.
+- **Saha kablosu:** araç üstünde takılan ya da iki modül arasında giden. Hedef ≤ 12 adet, toplam ≤ 230 cm; dört kamera USB’ye geçince 13 adet, 267 cm oldu, denetim bunu uyarı olarak yazar (25 Aralık’ta 220’den; X6 ve X7 fan ve kaput LED’inin telini de kapsıyor); X1, X2, X5 kanal içinde; kamera kabloları klipslerde.
 - **Modül içi kablo:** tezgâhta modülün içinde kalan, taşıyıcıya klipsli. Hedef: tek parça ≤ 8 cm.
 - **Şasi kablosu:** pil ucu, ESC gücü, 3 motor fazı, direksiyon, ESC sinyali, hall. Hedef ≤ 8, hepsi şasi kanalında ya da doğrudan komşu; GÜÇ KARTI pil, ESC ve motorun arasında.
 - **Kapak açıkken görünen, kanalsız kablo:** ≤ 4 (X7 dahil).

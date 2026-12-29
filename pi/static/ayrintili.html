@@ -278,7 +278,7 @@
   @media (pointer: coarse) { .seg button { min-height: 44px; } .sws button, .sws label { width: 40px; height: 40px; } .pxb { width: 38px; height: 38px; } .pxc { gap: 6px; } }
   /* Bağlantı yok: son değerler soluk, kumandalar kapalı */
   .left, .right, .btns, .pad, .modes { transition: opacity 200ms var(--ease); }
-  body.nolink :is(.left, .right, .btns, .pad, .modes) { opacity: .4; pointer-events: none; }
+  body.nolink :is(.left, .right, .btns > :not(#lockBtn), .pad, .modes) { opacity: .4; pointer-events: none; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; animation-duration: 1ms !important; } }
 </style>
@@ -720,19 +720,25 @@
       const d = JSON.parse(ev.data);
       if (d.type === 'hello') { S.hello = d; $('soundBtn').hidden = !opt('ses'); buildModes(d.modes, d.modeKmh); buildRadar(d.sonars || []); setView(); ledHello(d); }
       else if (d.type === 'leds') { L.st = d.state; syncLed(); }
-      else if (d.type === 'telemetry') { S.tel = d; telemetry(d); }
+      else if (d.type === 'telemetry') { S.tel = d; durma?.telemetri(d.locked); telemetry(d); }
       else if (d.type === 'track') S.track = d.pts || [];
       else if (d.type === 'pong') $('ping').textContent = `${Math.round(performance.now() - d.id)} ms`;
     };
   }
   // İstenen durum açıkça yollanır: geç kalan ikinci dokunuş kilidi ya da gücü geri çevirmez
-  const kilitle = () => { if (S.tel) send({ type: 'lock', on: !S.tel.locked }); };
+  const kilitle = () => { if (!S.connected || durma?.bekler) durdur(); else if (S.tel) { if (S.tel.locked) kilidiAc(); else durdur(); } };
   const gucle = () => { if (S.tel) send({ type: 'power', on: !['on', 'boot'].includes(S.tel.power.state) }); };
+  // STOP iki yoldan gider ve araç doğrulayana kadar yinelenir (surus-dur.js). Modül yüklenmediyse yine iki yoldan bir kez yollanır.
+  let durma = null;
+  import('/s/surus-dur.js').then((m) => { durma = new m.Durdurma({ ws: () => send({ type: 'lock', on: true }), iste: (signal) => fetch('/api/dur', { method: 'POST', keepalive: true, signal }), oldu: () => { $('connText').textContent = S.connected ? 'Araca bağlı' : 'STOP araca ulaştı'; }, degis: () => { $('connText').textContent = durma.uyari || durma.yazi || (S.connected ? 'Araca bağlı' : 'Bağlantı yok, yeniden deneniyor'); } }); }, () => {});
+  const durdur = () => { if (durma) { durma.bas(); return; } send({ type: 'lock', on: true }); fetch('/api/dur', { method: 'POST', keepalive: true }).catch(() => { $('connText').textContent = 'STOP iletilemedi, yeniden bas'; }); };
+  const kilidiAc = () => { durma?.ac(); send({ type: 'lock', on: false }); };
   function setConn(on) {
     document.body.classList.toggle('nolink', !on);
-    $('btns').inert = $('modes').inert = !on;
+    $('modes').inert = !on;
+    for (const b of $('btns').querySelectorAll('button')) if (b.id !== 'lockBtn') b.inert = !on;      // bağlantı yokken de STOP'a basılır
     $('connChip').classList.toggle('on', on);
-    $('connText').textContent = on ? 'Araca bağlı' : 'Bağlantı yok, yeniden deneniyor';
+    $('connText').textContent = durma?.uyari || durma?.yazi || (on ? 'Araca bağlı' : 'Bağlantı yok, yeniden deneniyor');
     for (const id of ['ping', 'sonar', 'temp', 'gpsChip']) $(id).hidden = !on;
     if (!on) { S.hello = null; setView(); }
   }
@@ -968,11 +974,10 @@
     $(id).addEventListener('click', () => send({ type }));
   // Durdurmak ilk dokunuşta, gecikmesiz: parmağın kalkışı beklenmez. Kilidi açmak ayrı bir dokunuştur (tests/test_stop.py)
   let durdu = false, kapatirken = false;
-  const durdur = () => send({ type: 'lock', on: true });
-  $('lockBtn').addEventListener('pointerdown', (e) => { durdu = !e.button && !S.tel?.locked; if (durdu) durdur(); });
+  $('lockBtn').addEventListener('pointerdown', (e) => { durdu = !e.button && (!S.connected || !!durma?.bekler || !S.tel?.locked); if (durdu) durdur(); });
   $('lockBtn').addEventListener('click', () => { if (durdu) { durdu = false; return; } kilitle(); });
   $('pwrBtn').addEventListener('pointerdown', (e) => { if (!e.button && $('pwrBtn').dataset.basili && !S.tel?.locked) { kapatirken = true; durdur(); } });
-  $('pwrBtn').addEventListener('click', () => { if ($('pwrBtn').dataset.basili) return; gucle(); if (kapatirken) { kapatirken = false; send({ type: 'lock', on: false }); } });
+  $('pwrBtn').addEventListener('click', () => { if ($('pwrBtn').dataset.basili) return; gucle(); if (kapatirken) { kapatirken = false; kilidiAc(); } });
   $('pwrBtn').addEventListener('tutuldu', () => gucle());
   const boostBtn = $('boostBtn');
   const setBoost = (on) => { S.boostHeld = on; boostBtn.setAttribute('aria-pressed', on); };

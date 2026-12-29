@@ -1,6 +1,6 @@
 # Zifyr kablo demeti (eski düzen)
 
-> **Kablolamada kullanma.** Bu belge önceki kablo düzenlerinin kaydıdır. Geçerli düzen: [`mimari-tur3.md`](mimari-tur3.md) ve [`elektrik/fisler.md`](elektrik/fisler.md). Ucuz ek parçaların kabloları (`F_EK`, `R_EK`, `J_ISIM`, `J_ISIE`, `X6_ISI`, `K_SES`, `K_SPK`): [eksik-donanim.md](eksik-donanim.md#ucuz-parçalar-yeri-hazır).
+> **Kablolamada kullanma.** Bu belge önceki kablo düzenlerinin kaydıdır. Geçerli düzen: [`mimari-tur3.md`](mimari-tur3.md) ve [`elektrik/fisler.md`](elektrik/fisler.md). Ucuz ek parçaların kabloları (`F_EK`, `R_EK`, `J_ISIM`, `J_ISIE`, `K_SES`, `K_SPK`): [eksik-donanim.md](eksik-donanim.md#ucuz-parçalar-yeri-hazır).
 
 Amaç: her modül birkaç fişle sökülsün, her kablo tek başına değiştirilebilsin, güç ve sinyal ayrı yollardan geçsin.
 

@@ -22,17 +22,30 @@ TUSLAR = {
 }
 # kimlik: (ad, açıklama). Yeni işlev: buraya, kumanda.py KolTus.calistir'a ve surus-kumanda.js ISLEV'e eklenir.
 ISLEVLER = {
-    "stop": ("STOP", "Motoru kilitler"), "turbo": ("Turbo", "Basılı tuttukça"), "far": ("Far", ""), "asistan": ("Asistan", "Aç, kapat"),
+    "stop": ("STOP", "Motoru kilitler"), "turbo": ("Turbo", "Basılı tuttukça"), "far": ("Far", "Basılı tutunca selektör"), "asistan": ("Asistan", "Aç, kapat"),
     "sabitle": ("Hız sabitle", "Aç, kapat"),
     "park": ("Park", "Park görünümü"), "kamera": ("Kamera", "Aç, ön ile arkayı değiştir"),
     "baslat": ("Başlat", "Araçtaki kolda aynı tuş aracı kapatır da"),
     "mod_ust": ("Üst hız modu", ""), "mod_alt": ("Alt hız modu", ""),
     "karakter_sonraki": ("Sonraki karakter", ""), "karakter_onceki": ("Önceki karakter", ""),
-    "sakla": ("Kaydı sakla", "Son saniyeler"), "ses": ("Motor sesi", "Aç, kapat"), "korna": ("Korna", "Her basışta kısa çalar"), "bos": ("Boş", ""),
+    "sakla": ("Kaydı sakla", "Son saniyeler"), "ses": ("Motor sesi", "Aç, kapat"), "korna": ("Korna", "Basılı tuttukça çalar"), "dortlu": ("Dörtlü", "Aç, kapat"),
+    "sinyal_sol": ("Sol sinyal", "Yalnız Gerçek sürüş açıkken"), "sinyal_sag": ("Sağ sinyal", "Yalnız Gerçek sürüş açıkken"), "bos": ("Boş", ""),
 }
 VARSAYILAN = {"a": "far", "b": "stop", "x": "kamera", "y": "asistan", "lb": "sabitle", "rb": "turbo", "select": "park", "start": "baslat",
               "l3": "bos", "r3": "bos", "yukari": "mod_ust", "asagi": "mod_alt", "sol": "karakter_onceki", "sag": "karakter_sonraki"}
 MICROSOFT = 0x045E
+
+
+def etkin(tablo, gercek):
+    """Gerçek sürüşte omuz tuşları sinyaldir; oradaki işler çubuklara basmaya geçer (boşsa). Sürücü sinyali kendisi bir tuşa verdiyse ya da
+    omuzda STOP varsa tablo olduğu gibi kalır. Aynısı surus-kumanda.js ve KolKurali.swift'te; eşlik tests/test_gercek_surus.py ve test_kol_kurali.py."""
+    if not gercek or {"sinyal_sol", "sinyal_sag"} & set(tablo.values()) or "stop" in (tablo["lb"], tablo["rb"]):
+        return tablo
+    t = dict(tablo, lb="sinyal_sol", rb="sinyal_sag")
+    for omuz, cubuk in (("lb", "l3"), ("rb", "r3")):
+        if tablo[cubuk] == "bos":
+            t[cubuk] = tablo[omuz]
+    return t
 
 
 def denetle(v):

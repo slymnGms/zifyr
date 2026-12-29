@@ -4,6 +4,7 @@ Her tasiyici tek baski parca: LED yuvalari (serit arkaligi) + omurga + iskelet p
 park sensoru) kendi modullerinde cizilir ve `aski()` ile tasiyiciya M2 vidali kisa kolla baglanir.
 """
 import math
+import os
 
 import bmesh
 import bpy
@@ -11,6 +12,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 import bolge_pcb
+import kablo_duzeni as kd
 import demet
 import iskelet_olcu as isk
 import algilayici
@@ -75,6 +77,7 @@ def engelli(a, b, pay=.45):
     return False
 
 
+YAN_KAM = (21.0, 25.15) if os.environ.get('BAT_YAN_KAMERA', '1') != '0' else None      # ust rayda yan kamera yuvasinin yeri (s araligi)
 PED = {}            # park sensoru adi -> dict(p = ped ust yuzu merkezi, n, r): sensor tutucusunun kulagi buraya vidalanir
 PED_R, PED_D = 1.5, .65     # pedin sensor ekseninden uzakligi; ped ust yuzunun panel dis yuzunden EN AZ derinligi
 YUZEY = []                  # ham dis yuzey BVH'i (isiklar verir): ped + kulak + vida basi kabugun (3 mm) 5 mm altinda kalacak kadar derine iner
@@ -226,8 +229,8 @@ def on(g, coll, slots, bars):
         g.bar(Q(sg * 4.72, 8.82, 7.3), Q(sg * 3.95, 8.82, 7.3), .3, .36, C)
         g.bar(Q(sg * 4.05, 8.82, 7.3), Q(sg * xk, zf1 - .3, 7.3), .3, .36, C)
         for s_, z_ in ((zf0 + .3, 6.7), (zf1 - .3, 7.2)):
-            g.cyl(Q(sg * xk, s_, (z_ + zk) / 2), .22, zk - z_, C, seg=12)
-            g.cyl(Q(sg * xk, s_, zk - .15), .13, .3, 'brass', seg=6)
+            tt.dikme(g, Q(sg * xk, s_, zk), -Z, zk - z_ + .05, 'M2.5', C, ust=.26)      # uc O5,2: kartin bakir yasak bolgesi
+        tt.dikme(g, Q(sg * 3.6, 5.55, zt - .16), Z, .55, 'M3', C)                    # burun alt panelinin vidasi (alt_taban.tasiyici_alti): tabla tek basina 1,6 mm
     PS = 4.9
     zb1 = 6.9
     # dik perde: ortasi acik (34 mm). Kamera kendi braketiyle (kam_braket_on) bu agizdan ARKADAN girer, 2 x M2.5 ile perdeye vidalanir:
@@ -372,7 +375,7 @@ def arka(g, coll, slots):
     kb.box(Vector((0, (yb + y0) / 2, (5.95 + 9.62) / 2)), (2.5, yb - y0, 9.62 - 5.95), C)
     for k, sx in enumerate((-1, 1)):
         p = Mc @ Vector((sx * 1.05, ya, -1.05))
-        kb.cyl(p + ek * .18, .16, .35, 'brass', d=ek, seg=8)
+        tt.dikme(kb, p, ek, (y0 - p.y) / ek.y, 'M2', C)                       # braketin kenarini vida cevresinde 1 mm genisletir
         tt.bagla(coll, 'v_kamarka_%d' % (k + 1), 'camera_rear', 'kam_braket_arka', p, ek, 'M2x10', 'tezgah', t=.75)
         pu = Mc @ Vector((sx * 1.05, ya, 1.05))
         kb.cyl(pu - ek * .3, .09, .62, 'steel', d=ek, seg=8)
@@ -388,7 +391,7 @@ def arka(g, coll, slots):
     s0p, zkp = el.get('port_karti', [51.7, 9.9])
     for dx_, ds_ in tt.PORT_VIDA:                                          # iki ray: kameranin iki yanindan kirise; arka uclar kartin vidasiz dayanagi
         pb, pr_ = Q(dx_, s0p + ds_, zkp - .16), Q(dx_, s0p + .5, zkp - .16)
-        g.cyl(pb - Z * .25, .22, .5, C, seg=8)
+        tt.dikme(g, pb, -Z, .5, 'M2', C, ust=.26, kirp=(X * (-1 if dx_ > 0 else 1), 2.6))      # ic yanda park kamerasinin karti (|x| 1,25)
         g.cyl(pr_ - Z * .25, .2, .5, C, seg=8)
         g.bar(pr_ - Z * .37, pb - Z * .37, .36, .25, C)
         g.bar(pb - Z * .37, Q(dx_, sm, kz1 - .1), .36, .25, C)
@@ -411,7 +414,7 @@ def arka(g, coll, slots):
     for i, (sx, sz) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
         p_ = kose(sx, sz)
         p = cz + X * p_[0] + Z * p_[1]
-        g.rod(p + Y * .16, Vector((p.x, Q(0, PS - .15, 0).y, p.z)), .2, C, seg=8)
+        tt.dikme(g, p + Y * .16, Y, Q(0, PS + .15, 0).y - p.y - .16, 'M2.5', C, ust=.26)      # perdenin arka yuzune kadar: somun 4 mm
         tt.bagla(coll, 'v_zoner_%d' % (i + 1), 'zone_R', 'carrier_rear', p, Y, 'M2.5x6', 'tezgah', t=.16)
 
 
@@ -437,14 +440,18 @@ def yan(g, coll, slots, sg, bvh):
     xl0, xl1 = wall(S0, ZL) - 1.15, wall(S1, ZL) - 1.15       # (ray_x ile iceri almak on / arka cemberlere 2,3 mm giriyor: iki kez denendi)
     a0, a1 = Q(sg * xu0, S0, ZU), Q(sg * xu1, S1, ZU)
     b0, b1 = Q(sg * xl0, S0, ZL), Q(sg * xl1, S1, ZL)
-    g.bar(a0, a1, .25, 1.4, C)
+    if YAN_KAM:                                               # rayin on parcasinin yerinde yan kameranin yuvasi durur (yan_kamera.py; ayni baski)
+        g.bar(a0 + (a1 - a0) * ((YAN_KAM[1] - S0) / (S1 - S0)), a1, .25, 1.4, C)
+        g.box(a0, (.25, .8, 1.4), C)                          # rayin kesilen on ucu: rayla ayni et (cubuk dikken enine doner, kulagin arkasina geciyordu)
+    else:
+        g.bar(a0, a1, .25, 1.4, C)
     g.bar(b0, b1, .25, .8, C)
     for a, b in ((a0, b0), (a1, b1)):
         zs = (7.2, 5.6)
         pts = [a] + [Q(sg * (wall(o.s_of(a), z_) - (RP if z_ > 7 else 1.0)), o.s_of(a), z_) for z_ in zs] + [b]
         for p, q in zip(pts, pts[1:]):
             g.bar(p, q, .8, .25, C)
-    kok = [a0 + (a1 - a0) * t for t in (0, .25, .5, .75, 1)] + [b0 + (b1 - b0) * t for t in (0, .25, .75, 1)]          # alt rayin ortasi yan vidanin: esik kolu oradan cikmaz
+    kok = [a0 + (a1 - a0) * t for t in ((0, .32, .5, .75, 1) if YAN_KAM else (0, .25, .5, .75, 1))] + [b0 + (b1 - b0) * t for t in (0, .25, .75, 1)]          # alt rayin ortasi yan vidanin: esik kolu oradan cikmaz
     yp_ = lambda s: s['chain'] == 2 and sum(s['quad'], Vector()).x * sg > 0
     uc_ = led_uclari(slots, yp_)
     sensor_pedleri(g, 'carrier_side_' + sd, agac(g, kok, uc_))
@@ -462,23 +469,26 @@ def yan(g, coll, slots, sg, bvh):
         tt.bagla(coll, 'v_yan_%s_%d' % (sd, i + 1), 'carrier_side_' + sd, 'frame_kulak_yan_' + sd, p, -X * sg, 'M3x8', 'tezgah', t=.25)
     # yan modul karti (45 x 18 mm): ust rayin ic yuzunde dik; yerel X = s, Y = z, ust yuz iceri bakar
     pm = (a0 + a1) / 2
-    cz = Vector((pm.x - sg * .45, Q(0, 27.0, 0).y, ZU))
-    R = Matrix((Y * sg, Z, -X * sg)).transposed()
+    cz = Vector((pm.x - sg * .45, Q(0, 28.2 if YAN_KAM else 27.0, 0).y, ZU))      # yan kamera varken 12 mm arkada: on ucu yuvaya girmesin
+    ters = -1 if YAN_KAM else 1                                           # yan kamera varken kart duzleminde 180 derece doner: X3 arkaya bakar, kablosu kameranin arkasina girmez (ayni PCB)
+    R = Matrix((Y * sg * ters, Z * ters, -X * sg)).transposed()
     gk = kart(coll, "yan_karti_" + sd, cz, R, 4.5, 1.8, 'pcb_black')
     # fisler kisa kenarlarda, ray boyunca: one bakan kenarda on sensor + LED, arkaya bakan kenarda X3 + arka sensor
     pf, pr = ('Y%s_P1' % sd, 'Y%s_P2' % sd) if sg > 0 else ('Y%s_P2' % sd, 'Y%s_P1' % sd)
-    # ON kenar: X3 (ANA KART'in on kenarindan U donusuyle gelir) + on sensor (dik duran XH); ARKA kenar: arka sensor; LED lehimi alt kenarda
+    # X3 + on sensor bir kenarda, arka sensor obur kenarda, LED lehimi uzun kenarda. Kamerasiz kart X3'u one, kamerali (180 derece donuk) arkaya bakar
     sr = 1 if sg > 0 else -1
     soket(gk, 'Y%s_X3' % sd, 'nf8d' if sg > 0 else 'nf8e', (-sr * 2.25, .3, demet.FIS['nf8d']['sok'][2] / 2), -X * sr, Z)
-    # sensor fisleri DIK (B3B-XH-A, 7 mm; elektrik/modul/kicad/yan_*.kicad_pcb): kablo ice dogru cikar, sensore tek S ile iner
-    for ad_, x_ in ((pf, -.05), (pr, 1.025)):
-        soket(gk, ad_, 'xh3', (sr * x_, -.535, .70), Z, Y, govde=(.99, .70, .575))
+    # sensor fisleri DIK (Nano-Fit 1x3, 10 mm; elektrik/modul/kicad/yan_*.kicad_pcb): kablo ice dogru cikar, sensore tek S ile iner
+    if kd.YENI:                                                           # iki park sensoru tek 4'lu fiste
+        soket(gk, 'Y%s_P1' % sd, 'nf4', (sr * .62, -.53, 1.0), Z, Y, govde=(1.094, 1.0, .634))
+    for ad_, x_ in () if kd.YENI else ((pf, -.05), (pr, 1.025)):
+        soket(gk, ad_, 'nf3', (sr * x_, -.53, 1.0), Z, Y, govde=(.844, 1.0, .634))
     gk.cyl((sr * .93, .28, .51), .4, 1.02, 'cap', seg=20)                    # 220 uF, O8 x 10,2 mm
     kenar_soket(gk, (('Y%s_LED' % sd, 'lehim', -sr * 1.0),), 'y-', .9)
     gk.done()
     for i, t in enumerate((-1.9, 1.9)):
-        p = cz + Y * sg * t - (Z * .62 if sg * t < 0 else Z * 0)             # on uctaki vida X3 soketinin altinda (soket govdesi tornavida ekseninin disinda)
-        g.rod(p + X * sg * .16, p + X * sg * .55, .2, C, seg=8)            # gobek ray kirisinin ICINDE biter: .33'te arka gobek kirise 0,1 mm kala havada kaliyordu
+        p = cz + (Y * sg * t - (Z * .62 if sg * t < 0 else Z * 0)) * ters             # on uctaki vida X3 soketinin altinda (soket govdesi tornavida ekseninin disinda)
+        tt.dikme(g, p + X * sg * .16, X * sg, .39, 'M2', C, ust=.26)       # gobek ray kirisinin ICINDE biter: .33'te arka gobek kirise 0,1 mm kala havada kaliyordu
         tt.bagla(coll, 'v_yan_%s_%d' % (sd, i + 4), 'yan_karti_' + sd, 'carrier_side_' + sd, p, X * sg, 'M2x5', 'tezgah', t=.16)
 
 
@@ -572,7 +582,12 @@ def aski(coll, g, taban, tad, p, vid, olcu='M2x6', w=.45, h=.25, m=C, maks=6.0, 
         d, co, e, kal, q = en
         if d > .05:
             g.bar(Mi @ p, Mi @ co, w, h, m)
-        tt.bagla(coll, vid, g.name, tad, q, -e, olcu, 'tezgah', t=round(kal + .02, 3), arkadan=True)
+        cap = olcu.split('x')[0]
+        M0, g.M = g.M, Matrix.Identity(4)
+        tt.dikme(g, co, -e, .40, cap, m)                   # somun kolun ucunda; boy: tasiyicinin eti + en az 2,2 mm dis
+        g.M = M0
+        boy = next(b for b in (6, 8, 10, 12) if b >= (kal + .22) * 10)
+        tt.bagla(coll, vid, g.name, tad, co, -e, '%sx%d' % (cap, boy), 'tezgah', t=round(kal, 3), arkadan=True)
         return co
     co, d = co0, d0
     e = (co - p).normalized() if d > .05 else -n0

@@ -28,7 +28,7 @@ function gorev(g) {
   const acik = g?.durum === 'suruyor', H = $('hedefler'); H.hidden = !acik || g.sirali;
   const imza = H.hidden ? '' : JSON.stringify([g.hedefler, g.hedef]);
   if (H.dataset.imza !== imza) { H.dataset.imza = imza; const o = H.contains(document.activeElement) ? document.activeElement.dataset.no : null;
-    H.replaceChildren(...(imza ? g.hedefler : []).map((h) => { const b = document.createElement('button'); b.dataset.no = h.no; b.textContent = h.tamam ? 'Tamam' : `Hedef ${h.no}`; b.disabled = h.tamam; b.setAttribute('aria-pressed', h.no === g.hedef); b.onclick = () => gonder({ type: 'murettebat', is: 'sec', no: h.no }); return b; }));
+    H.replaceChildren(...(imza ? g.hedefler : []).map((h) => { const b = document.createElement('button'); b.dataset.no = h.no; b.textContent = h.tamam ? `Hedef ${h.no} tamam` : `Hedef ${h.no}`; b.disabled = h.tamam; b.setAttribute('aria-pressed', h.no === g.hedef); b.onclick = () => gonder({ type: 'murettebat', is: 'sec', no: h.no }); return b; }));
     if (o) H.querySelector(`[data-no="${o}"]`)?.focus(); }
   $('karar').hidden = !acik || !g.isaretle || !g.okundu; $('hayir').hidden = !!g?.sebep;
 }

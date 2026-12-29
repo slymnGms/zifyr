@@ -32,8 +32,8 @@ class Devre(unittest.TestCase):
 
     def test_isi_modulu_teli_x6_gozunden(self):
         with open(os.path.join(BU, 'netlist.json'), encoding='utf-8') as c: nl = json.load(c)
-        a = next(f for f in nl['fisler'] if f['ad'] == 'X6_ISI')['a']
-        self.assertEqual([A.P['X6']['bacak'][str(g)] for g in a['ayrilir']['pim']], ['GND', 'V3_ANA', 'SDA', 'SCL'])
+        a = dict(kart='ANA', pimler=[dict(no=i, hat=h) for i, h in enumerate(('GND', 'V3_ANA', 'SDA', 'SCL'), 1)], ayrilir=dict(fis='X6', pim=[3, 5, 6, 7])); nl['fisler'].append(dict(ad='X6_ISI', a=a, b={}))      # bugün bu kartta ayrılan tel yok; kural örnek kayıtla sınanır
+        self.assertEqual([A.P['X6']['bacak'][str(g)] for g in a['ayrilir']['pim']], ['GND', 'V3_X6', 'SDA_X', 'SCL_X'])      # hatların korumalı uçları: akım sınırlayıcı ve 100 Ω ardında
         a['ayrilir']['pim'] = [3, 5, 7, 6]; self.yakala('FARK X6_ISI-3: burada X6-7 SCL', A.denetle(nl=nl))      # SDA ile SCL yer değişti
         a['ayrilir']['pim'] = [1, 5, 6, 7]; self.yakala('FARK X6_ISI-1: burada X6-1 VBAT_FAN', A.denetle(nl=nl))  # toprak yerine 12 V
         a['ayrilir']['pim'] = [3, 5, 6]; self.yakala('AYRILIR X6_ISI', A.denetle(nl=nl))
@@ -97,7 +97,7 @@ class Devre(unittest.TestCase):
 
 class Deneme(unittest.TestCase):
     def test_pinler_yazilimla_ayni(self):
-        p = A.pinler(); bek = {'CAN_TX': 'CTX', 'CAN_RX': 'CRX', 'DRIVE_EN': 'OE̅', 'STEER': 'servo sinyali', 'ESC': 'ESC sinyali', 'SDA': 'SDA', 'SCL': 'SCL', 'HALL': 'hall', 'GNSS_RX': 'GPS TX', 'GNSS_TX': 'GPS RX', 'CHG_PRESENT': 'boş', 'KILL': 'boş', 'NTC0': 'boş', 'NTC1': 'boş'}
+        p = A.pinler(); bek = {'CAN_TX': 'CTX', 'CAN_RX': 'CRX', 'DRIVE_EN': 'OE̅', 'STEER': 'servo sinyali', 'ESC': 'ESC sinyali', 'SDA': 'SDA', 'SCL': 'SCL', 'HALL': 'hall', 'GNSS_RX': 'GPS TX', 'GNSS_TX': 'GPS RX', 'CHG_PRESENT': 'boş', 'KILL': 'boş', 'NTC0': 'boş', 'NTC1': 'boş', 'ESTOP': 'boş'}
         t = {g: n for g, n, _ in A.DENEME if isinstance(g, int)}
         self.assertEqual(set(t), {p[k] for k in bek})
         for k, metin in bek.items(): self.assertIn(metin, t[p[k]], k)

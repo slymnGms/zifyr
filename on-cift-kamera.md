@@ -2,6 +2,8 @@
 
 26 Aralık 2026. Aracı içinden bakar gibi sürmek (FPV) için öne iki kamera koymaya değer mi? Bu bir incelemedir: tasarım değişmedi, hiçbir şey alınmadı, gerçek araçta denenmedi. **(T)** tahmindir.
 
+**28 Aralık 2026:** bu inceleme eski düzene göredir (iki USB, iki şerit kablolu kamera). Artık dört kamera da USB’dir ve [kamera modülüne](kamera-modulu.md) takılır; Pi’nin iki şerit girişi boştur. Öneri değişmedi: önde tek kamera.
+
 ## Öneri
 
 **Önde çift kamera koyma. Tek ön kamerayla sür, önce gecikmeyi ölç.**

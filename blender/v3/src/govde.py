@@ -108,18 +108,19 @@ _CF = o.MECH['charge_flap']
 CF0, CF1, CFW = _CF['s'][0], _CF['s'][1], _CF['hw']
 MIZ = o.TAIL_MI_Z
 VF_UP, VF_DN, VT_UP, VT_DN = ('F', 1), ('F', -1), ('T', 1), ('T', -1)
+KAPAK_PAY = .035   # acilan kapaklarin derz payi, yan basina (cm). Hedef en dar yerde 0,25 mm: et yonu her yamada biraz egik, derz 0,1 mm dalgalanir. Iki kapagin ortak derzinde her biri yarisini verir
 # Hucre: plan gorunusunde x / s araligi; 'band': isik bandi orta cizgisinin ustu (+1) / alti (-1); 'z': yukseklik araligi.
 # 2026-12-21: on ve arkada isik hatlari ayrim cizgisidir (V far bandi burnu, stop bandi kuyrugu ust / alt parcalara boler).
 CELLS = {
     'body_bumper_F': [dict(s=(-99, S_NH), x=(-XN, XN), band=VF_DN)],                 # on tampon: kamera + sensor bandi + etek
     'body_bumper_FL': [dict(s=(-99, S_NH), x=(XN, 99), band=VF_DN)],
     'body_bumper_FR': [dict(s=(-99, S_NH), x=(-99, -XN), band=VF_DN)],
-    'body_hood_nose': [dict(s=(-99, S_NH), x=(-XN + .02, XN - .02), band=VF_UP)],    # burun on kaputu (acilir); yan derz 0,2 mm: acilirken camurluga surtmez
+    'body_hood_nose': [dict(s=(-99, S_NH - KAPAK_PAY / 2), x=(-XN + KAPAK_PAY, XN - KAPAK_PAY), band=VF_UP)],    # burun on kaputu (acilir); yan derz payi: acilirken camurluga surtmez
     'body_nose_L': [dict(s=(-99, S_NH), x=(XN, 99), band=VF_UP), dict(s=(S_NH, S_NS), x=(XS, 99))],    # on camurluk
     'body_nose_R': [dict(s=(-99, S_NH), x=(-99, -XN), band=VF_UP), dict(s=(S_NH, S_NS), x=(-99, -XS))],
-    'body_hood': [dict(s=(S_NH, S_HD), x=(-XS, XS))],                                 # govde orta kaputu (acilir)
-    'body_deck': [dict(s=(S_HD, _AB['s'][0]), x=(-XS, XS))],                          # guverte kapagi (acilir)
-    'body_airbrake': [dict(s=(_AB['s'][0], S_T), x=(-XS, XS))],   # A2 hava freni paneli (on kenarindan menteseli)
+    'body_hood': [dict(s=(S_NH + KAPAK_PAY / 2, S_HD - KAPAK_PAY / 2), x=(-XS + KAPAK_PAY, XS - KAPAK_PAY))],                                 # govde orta kaputu (acilir)
+    'body_deck': [dict(s=(S_HD + KAPAK_PAY / 2, _AB['s'][0] - KAPAK_PAY / 2), x=(-XS + KAPAK_PAY, XS - KAPAK_PAY))],                          # guverte kapagi (acilir)
+    'body_airbrake': [dict(s=(_AB['s'][0] + KAPAK_PAY / 2, S_T - KAPAK_PAY), x=(-XS + KAPAK_PAY, XS - KAPAK_PAY))],   # A2 hava freni paneli (on kenarindan menteseli)
     'body_side_L': [dict(s=(S_NS, S_SH), x=(XS, 99))],
     'body_side_R': [dict(s=(S_NS, S_SH), x=(-99, -XS))],
     'body_haunch_L': [dict(s=(S_SH, S_T), x=(XS, 99))],
@@ -190,6 +191,10 @@ def part_of(p):
     for name, cells in CELLS.items():
         if any(in_cell(c, p.x, o.s_of(p), p.z) for c in cells):
             return name
+    for dx, ds in ((.04, 0), (-.04, 0), (0, .04), (0, -.04)):       # derz payinin icine dusen nokta: komsu kapak
+        for name, cells in CELLS.items():
+            if any(in_cell(c, p.x + dx, o.s_of(p) + ds, p.z) for c in cells):
+                return name
     return 'body_hood_nose'
 
 

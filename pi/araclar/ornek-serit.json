@@ -69,7 +69,7 @@
   "camera": "auto",
   "usb_device": "",
   "usb_copy": false,
-  "_rear": "Park kamerası: auto = ikinci USB kamera. Sabit olsun diye ls /dev/v4l/by-path ile yolu yaz.",
+  "_rear": "Park kamerası: auto = kamera kartının arka portu, kart yoksa ikinci USB kamera. Sabit olsun diye ls /dev/v4l/by-path ile yolu yaz.",
   "rear_camera": "auto",
   "park": {"auto": true, "reverse_limit": 0.12, "forward_limit": 0.15, "cam_height_m": 0.096, "cam_tilt_deg": 15, "cam_hfov_deg": 110, "beep": true},
   "_power": "INA226 GÜÇ KARTI'nda, şönt 0,5 mΩ (± 164 A), pil ile bütün hatlar arasında: şarj akımını da görür. IN+ pil tarafında: çekilen +, şarj − (can.charge.current_sign −1). Eski 20 A modül: shunt_ohm 0.002; eski INA219: power_sensor ina219.",

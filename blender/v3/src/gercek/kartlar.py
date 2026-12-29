@@ -11,7 +11,7 @@ from .kart import levha
 from .malzeme import DOKU
 from .yazilar import CIP, PARCA_YAZI, direnc
 
-DOSYA = {'ana_kart': 'ana', 'zone_F': 'zone_f', 'zone_R': 'zone_r', 'yan_karti_L': 'yan_l', 'yan_karti_R': 'yan_r', 'port_karti': 'port', 'pi_serit': 'serit'}
+DOSYA = {'ana_kart': 'ana', 'zone_F': 'zone_f', 'zone_R': 'zone_r', 'yan_karti_L': 'yan_l', 'yan_karti_R': 'yan_r', 'port_karti': 'port', 'pi_serit': 'serit', 'motor_karti': 'motor', 'kamera_karti': 'kamera'}
 IKI_KOD = {'0603', '0805', '1206', '1210', '1812', '2410', '0402'}
 
 
@@ -99,7 +99,23 @@ def govde(t, d):
         return y
     if t in ('SMA', 'SMB'):
         return K.sma(t, PARCA_YAZI.get(d, ''))
-    if t in ('SOT-23', 'SOT-23-6', 'SOIC-8', 'TSSOP-14', 'SSOP-8'):
+    if t in ('SOD-323', 'SOD-523'):
+        L, W, H, U = (1.7, 1.25, .95, 2.5) if t == 'SOD-323' else (1.2, .8, .6, 1.6)
+        y = Y()
+        y.prizma(dort(L, W, .06, 2), .06, H, 'epoksi', .05, .05)
+        for s in (-1, 1):
+            y.kutu((s * (L / 2 + U / 2) / 2, 0, .1), ((U - L) / 2 + .1, .3, .14), 'kalay', .02)
+        y.kutu((-L / 2 + .25, 0, H + .003), (.18, W * .86, .006), 'baski_gri', .001)      # katot cizgisi: 1. ped
+        return y
+    if t == 'PH-5':                                                  # dik JST PH: ustu acik kutu, bes igne
+        y = Y()
+        y.kutu((0, -.55, .45), (11.9, 4.5, .8), 'pbt_fildisi', .1)
+        for a, b, e, u in ((0, -2.55, 11.9, .5), (0, 1.45, 11.9, .5), (-5.7, -.55, .5, 4.5), (5.7, -.55, .5, 4.5)):
+            y.kutu((a, b, 3.0), (e, u, 5.9), 'pbt_fildisi', .08)
+        for i in range(5):
+            y.kutu((-4 + 2.0 * i, 0, 1.6), (.5, .5, 6.6), 'kalay', .04)
+        return y
+    if t in ('SOT-23', 'SOT-23-5', 'SC-70-5', 'VSSOP-10', 'SOT-23-6', 'SOIC-8', 'TSSOP-14', 'SSOP-8'):
         return K.marti(t, yz)
     if t == 'DSG':
         return K.qfn(2, 2, .75, yz, .42, [(s * .92, .75 - .5 * i, .2, .24) for s in (-1, 1) for i in range(4)])
@@ -107,6 +123,21 @@ def govde(t, d):
         return K.qfn(3.5, 4.0, 1.0, yz, .55, [(s * 1.68, 1.5 - .5 * i, .2, .26) for s in (-1, 1) for i in range(7)])
     if t == 'XAL7070':
         return K.xal()
+    if t == 'SRP6060':                                               # 6,6 x 6,4 x 6,0 mm
+        y = Y()
+        y.prizma(dort(6.6, 6.4, .35, 3), .12, 6.0, 'demir_tozu', .12, .22)
+        for s in (-1, 1):
+            y.kutu((s * 2.02, 0, .1), (1.6, 5.4, .2), 'kalay', .03)
+        y.yazi('5R6', 1.5, 'baski_beyaz', tasi(0, 0, 6.0), en=4.2)
+        return y
+    if t == 'QFN36':
+        return K.qfn(6, 6, .9, yz or ['USB2514B'], .7, [(s * 2.92, 2 - .5 * i, .2, .24) for s in (-1, 1) for i in range(9)] + [(2 - .5 * i, s * 2.92, .24, .2) for s in (-1, 1) for i in range(9)])
+    if t == 'XTAL':
+        y = Y()
+        y.prizma(dort(3.2, 2.5, .2, 2), .02, .5, 'seramik_bej', .02, .03)
+        y.prizma(dort(2.8, 2.1, .25, 3), .5, .8, 'nikel', .03, .06)
+        y.yazi('24.000', .5, 'lazer', tasi(0, 0, .8), en=2.2)
+        return y
     if t == 'BOBIN4':
         y = Y()
         y.prizma(dort(4, 4, .4, 3), .08, 2.0, 'demir_tozu', .06, .15)
@@ -152,12 +183,12 @@ def govde(t, d):
     return None
 
 
-def _lehim(y, t):
-    """SMD lehim yakalari."""
-    if t in ('TP', 'POL', 'GY521', 'BICAK', 'TELLI', 'MINI1', 'ELKO_TH', 'DSG', 'HR16', 'SOK2X6'):
+def _lehim(y, t, ped=None):
+    """SMD lehim yakalari. ped: cizilmis karttan pedler (parca yereli)."""
+    if t in ('TP', 'POL', 'GY521', 'BICAK', 'TELLI', 'MINI1', 'ELKO_TH', 'DSG', 'HR16', 'SOK2X6', 'PH-5'):
         return
     kod = t if t in K.CHIP else None
-    for x, q, w, h in _ped(t):
+    for x, q, w, h in ped or _ped(t):
         if kod:
             L, W, H, e = K.CHIP[kod]
             s = 1 if x > 0 else -1
@@ -197,7 +228,7 @@ def soket_koy(y, V, dik_kart=1.6, ayaklar=None):
             yan = abs(X.z) > .7
             yer = [F.inverted() @ Vector((a, b, 0)) for a, b in ayaklar[ad]] if ayaklar and ad in ayaklar else None
             yer = yer and [(q.x, q.z) if dik else (q.x, q.y) for q in yer]
-            y.kat(soketler.baslik_soket([v / 10 for v in s['sok']], t, 'Y' if dik and not yan else '' if yan or yer else 'Z', yer=yer), F)
+            y.kat(soketler.baslik_soket([v / 10 for v in s['sok']], t, '' if t[:2] == 'gh' else 'Y' if dik and not yan else '' if yan or yer else 'Z', yer=yer), F)
 
 
 def kart(ob, V, ad, maske='siyah'):
@@ -212,13 +243,13 @@ def kart(ob, V, ad, maske='siyah'):
         with y.it(tasi(0, H, 0)):
             levha(y, W, H, [(x, H - q, c, k) for x, q, c, k in dl], ('kart:%s_ust:%s:altin' % (ad, maske), 'kart:%s_alt:%s:altin' % (ad, maske)), t=T, dis=[(a, H - b) for a, b in J['dis']] if J.get('dis') else None)
         for p in J['parca']:
-            an = (p['tur'], p['deger'])
+            an = (p['tur'], p['deger'], json.dumps(p.get('ped')))
             if an not in hz:
                 z = Y()
-                g = govde(*an)
+                g = govde(*an[:2])
                 if g is not None:
                     z.kat(g)
-                _lehim(z, p['tur'])
+                _lehim(z, p['tur'], p.get('ped'))
                 hz[an] = z
             M = tasi(p['x'], p['y'], 0) if p['yuz'] == 'ust' else tasi(p['x'], p['y'], -T) @ dondur(180, 'Y')
             y.kat(hz[an], M @ dondur(p['aci']))

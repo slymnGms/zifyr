@@ -6,6 +6,8 @@ import random
 import tempfile
 import unittest
 
+import asistan
+
 try:
     import cv2  # noqa: F401
 except ImportError:
@@ -387,6 +389,41 @@ class Kurallar(Taban):
         json.dumps(d.a.telemetri())
 
 
+GECIT = [("d", *a, *b) for q in [((0, 0), (3.0, 0), (3.0, 2.0), (4.0, 2.0), (4.0, 5.0), (0.5, 5.0), (0.5, 2.0), (2.1, 2.0), (2.1, 0.9), (0, 0.9))] for a, b in zip(q, q[1:] + q[:1])]
+
+
+class DarYol(Taban):
+    """Hamle araması (dar_yol.py) duvarları tam bilinen geçitte: yol yazılımın gördüğüne değil, yalnız geometriye bağlı."""
+
+    def ara(self, en, yer=(2.13, 0.45, 0.0), geri=True, kor=()):
+        import dar_yol
+        D, P = [((0, 0), (3.0, 0)), ((3.0, 0), (3.0, 5.0)), ((0, en), (3.0 - en, en)), ((3.0 - en, en), (3.0 - en, 5.0))], set()
+        for (x0, y0), (x1, y1) in D:
+            n = int(math.dist((x0, y0), (x1, y1)) / 0.03)
+            P |= {(round((x0 + (x1 - x0) * i / n) / 0.05) * 0.05, round((y0 + (y1 - y0) * i / n) / 0.05) * 0.05) for i in range(n + 1)}
+        d = self.kur(yer, duvar=ODA)
+        g = d.p.cfg["geometry"]
+        A = dar_yol.Arama(d.p.pa, list(d.p.sonar.units.values()), g, math.radians(g["max_steer_deg"]), sorted(P), [(x / 10, en / 2, 0.0, 0.0) for x in range(6, 22)], yer, geri, kor)
+        while not A.bitti:
+            A.adim(500)
+        return A
+
+    def test_90_cm_donulur_55_cm_donulmez(self):
+        A = self.ara(0.90)
+        self.assertTrue(A.yol)
+        self.assertEqual(A.yol[-1][0], 1)                    # son hamle hep ileri, açık yola
+        self.assertIsNone(self.ara(0.55, (2.13, 0.275, 0.0)).yol)
+
+    def test_geri_yasaksa_geri_hamle_yazmaz(self):
+        for yer in ((2.13, 0.45, 0.0), (1.2, 0.45, 0.0)):
+            self.assertTrue(all(q[0] > 0 for q in self.ara(0.90, yer, geri=False).yol or ()))
+
+    def test_olmayan_hamle_yeniden_onerilmez(self):
+        a = self.ara(0.90).yol
+        b = self.ara(0.90, kor=[(2.13, 0.45, 0.0, a[0][0], a[0][1])]).yol
+        self.assertNotEqual(a[0][:2], b[0][:2] if b else None)
+
+
 class Gezinti(Taban):
     def test_bos_odada_dolasir_carpmaz(self):
         yol = []
@@ -421,6 +458,139 @@ class Gezinti(Taban):
                 self.assertTrue(K.acik, K.neden)
                 self.assertGreater(d.hiz.yol, 5.0)
                 self.assertGreater(pay, 0.2)
+
+    def takili(self, d, coz=lambda ham: ("zemin", 0.07)):
+        """Arka düşme sensörü takılı ve ölçüyor."""
+        d.p.dusme.acik, d.p.dusme._coz = True, coz
+        d.sur(0.3)
+        return d.a.kipler["gezinti"]
+
+    CIKMAZ = [("d", 3.0, -0.9, 3.0, 0.9), ("d", 0, -0.9, 3.0, -0.9), ("d", 0, 0.9, 3.0, 0.9)]
+
+    def test_sikisinca_kisa_geri_cikar(self):
+        """Arkayı gören sensörler ölçüyorsa sıkıştığı yerden geri çıkar, hiçbir yere değmez, sonra yine ileri gider."""
+        d = self.kur((1.9, 0.0, 0.0), duvar=self.CIKMAZ)
+        K = self.takili(d)
+        self.assertIsNone(K.geri_neden(d.p))
+        self.assertTrue(d.bas("gezinti")["tamam"])
+        v, geri = [], []
+        pay, _ = en_az_pay(d, 25, lambda: v.append(d.v) or geri.append(bool(K.geri or K.plan)) or not K.acik)
+        self.assertTrue(any(geri), K.neden)
+        self.assertLess(min(v), -0.1)
+        self.assertGreater(min(v), -0.35)                    # geride hız en az ileri kadar kısık
+        self.assertGreater(pay, 0.04)
+
+    def test_sensor_yoksa_geri_cikmaz(self):
+        """Düşme sensörü takılı değil, ölçmüyor ya da arka park sensörü sustu: bugünkü gibi durur ve nedenini söyler."""
+        for ad, hazirla, soz in (("takili degil", lambda d: None, "arka düşme sensörü takılı değil"),
+                                 ("olcmuyor", lambda d: self.takili(d, lambda ham: ("yok", None)), "düşme sensörü"),):
+            with self.subTest(ad):
+                d = self.kur((1.9, 0.0, 0.0), duvar=self.CIKMAZ)
+                hazirla(d)
+                K = d.a.kipler["gezinti"]
+                y, v = d.bas("gezinti"), []
+                if y["tamam"]:
+                    en_az_pay(d, 20, lambda: v.append(d.v) or not K.acik)
+                    self.assertFalse(K.acik)
+                    self.assertGreater(min(v), -0.03)
+                    self.assertIn(soz, K.neden)
+                self.assertIn(soz, K.geri_neden(d.p))
+
+    def test_geri_cikarken_zemin_bitince_durur(self):
+        d = self.kur((1.9, 0.0, 0.0), duvar=self.CIKMAZ)
+        K = self.takili(d)
+        self.assertTrue(d.bas("gezinti")["tamam"])
+        for _ in range(1000):
+            d.adim()
+            if d.v < -0.1:
+                break
+        self.assertLess(d.v, -0.1)
+        d.p.dusme._coz = lambda ham: ("bosluk", None)
+        yol = d.x
+        d.sur(1.5)
+        self.assertFalse(K.acik)
+        self.assertAlmostEqual(d.v, 0.0, delta=0.03)
+        self.assertLess(yol - d.x, 0.15)
+
+    def test_dar_l_gecidini_hamlelerle_doner(self):
+        """90 cm'lik L geçit: önce 16 başlangıcın hiçbiri dönemiyordu. Araç ileri-geri hamleleri hesaplar; her denemede pay korunur, dördünden
+        en az ikisi köşeyi döner (ölçüm: kendi-surus.md)."""
+        import gezinti
+        donen = 0
+        for tohum, bas in ((1, (0.78, 0.36, 0.09)), (2, (0.61, 0.43, -0.10)), (3, (0.60, 0.42, 0.08)), (4, (0.55, 0.55, 0.04))):
+            with self.subTest(bas=bas):
+                d = self.kur(bas, duvar=GECIT, tohum=tohum)
+                K = self.takili(d)
+                self.assertTrue(d.bas("gezinti")["tamam"])
+                self.assertEqual(d.p.pa.a["stop_m"], 0.25)
+                hiz, geri = [], []
+                pay, v = en_az_pay(d, 60, lambda: hiz.append(d.v) or geri.append(K.geri_say) or not K.acik or d.y > 1.7)
+                self.assertGreater(pay, 0.04)
+                self.assertLess(v, 0.45)
+                self.assertGreater(min(hiz), -0.35)
+                self.assertLessEqual(max(geri), gezinti.GERI_SAY)
+                donen += d.y > 1.7
+        self.assertGreaterEqual(donen, 2)
+
+    def test_kapali_ucta_capraz_duran_arac_kalkar(self):
+        """Eskiden bu iki duruşta düğme hiç açılmazdı: çok hamleli dönüş araç dururken aranır, hiçbir yere değmeden çıkar."""
+        for tohum, bas in ((9, (0.41, 0.45, -0.15)), (15, (0.36, 0.41, 0.15))):
+            with self.subTest(bas=bas):
+                d = self.kur(bas, duvar=GECIT, tohum=tohum)
+                K = self.takili(d)
+                self.assertTrue(d.bas("gezinti")["tamam"])
+                pay, v = en_az_pay(d, 30, lambda: not K.acik)
+                self.assertGreater(d.hiz.yol, 1.0, K.neden)
+                self.assertGreater(pay, 0.04)
+                self.assertLess(v, 0.45)
+
+    def test_gecitte_kapaninca_ne_yapilacagini_soyler(self):
+        """70 cm'lik kapalı uçta dönecek yer yoktur: değmeden durur, sahibine ne yapacağını söyler."""
+        d = self.kur((1.0, 0.0, 0.0), duvar=[("d", 3.0, -0.35, 3.0, 0.35), ("d", 0, -0.35, 3.0, -0.35), ("d", 0, 0.35, 3.0, 0.35), ("d", 0, -0.35, 0, 0.35)])
+        K = self.takili(d)
+        self.assertTrue(d.bas("gezinti")["tamam"])
+        pay, _ = en_az_pay(d, 170, lambda: not K.acik)
+        self.assertFalse(K.acik)
+        self.assertIn("elle açık yöne çevir", K.neden)
+        self.assertGreater(pay, 0.02)
+
+    def test_bicimler_siniri_asmaz(self):
+        """Dört biçim de yalnız yön ve yavaşlık seçer: hiçbiri tavanı aşmaz, hepsi gezer."""
+        import gezinti
+        for b, v in gezinti.BICIM.items():
+            with self.subTest(b):
+                self.assertLessEqual(v[2], gezinti.Gezinti.HIZ)
+                d = self.kur((0.7, 1.5, 0.2), duvar=ODA)
+                K = self.takili(d)
+                self.assertTrue(d.a.mesaj({"is": "gezintiBicim", "bicim": b}, KIM)["tamam"])
+                self.assertTrue(d.bas("gezinti")["tamam"])
+                pay, hiz = en_az_pay(d, 25, lambda: not K.acik)
+                self.assertGreater(pay, 0.04)
+                self.assertLess(hiz, 0.30 if b == "sakin" else 0.45)
+                self.assertGreater(d.hiz.yol, 2.5, K.neden)
+
+    def test_bicim_saklanir_ve_anlatilir(self):
+        d = self.kur((0.7, 1.5, 0.2), duvar=ODA)
+        self.assertEqual(d.a.kipler["gezinti"].bicim, "kasif")
+        self.assertTrue(d.a.mesaj({"is": "gezintiBicim", "bicim": "sakin"}, KIM)["tamam"])
+        for x in ("hizli", None, [], 3):
+            self.assertFalse(d.a.mesaj({"is": "gezintiBicim", "bicim": x}, KIM)["tamam"])
+        self.assertEqual(asistan.denetle({"gezinti": d.a.v["gezinti"]})["gezinti"], "sakin")
+        self.assertEqual(asistan.denetle({"gezinti": ["x"]})["gezinti"], "kasif")
+        d.a.mesaj({"is": "izle", "ne": "gezinti"}, KIM)
+        d.sur(0.1)
+        o = d.a.telemetri()["asistan"]["gezinti"]
+        self.assertEqual((o["bicim"], len(o["bicimler"])), ("sakin", 4))
+        self.assertIn("düşme", o["geriNeden"])
+
+    def test_oyuncu_isiklari(self):
+        import isik_anlam
+        px = [("sill", 0, 0, i / 9, 0.0) for i in range(10)] + [("v", 0, 0, 0.0, i / 5 - 1) for i in range(11)] + [("tail", 0, 0, 0.0, 0.0)]
+        once = [(0.0, 0.5, 0.5)] * 21 + [(1.0, 0.0, 0.0)]
+        a, b = (isik_anlam.oyun(once, px, f, 1.0) for f in (0.0, 1.5))
+        self.assertNotEqual(a, b)
+        self.assertEqual(a[-1], once[-1])                    # stop bandına dokunmaz
+        self.assertTrue(all(0.0 <= k <= 1.0 for q in a + b for k in q))
 
     def test_hafiza_yalniz_yan_secer(self):
         """Aklında kalan yüzey aracı ne hızlandırır ne durdurur: hız ve sıkışma o anki sensörlerdendir."""

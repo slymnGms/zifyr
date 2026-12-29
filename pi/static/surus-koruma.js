@@ -1,7 +1,7 @@
 /* Zifyr koruma ekranı: bağlantı ve sıcaklık şeridi, unutulan araç uyarısı, kapandı ekranı. Belge: koruma.md.
    Sürüş ekranının şablonuna karışmaz; #uyg üstüne kendi katmanını koyar. Kararı araç verir, burası gösterir. */
 const CSS = `
-.krm-serit{position:absolute;left:0;right:0;top:92px;z-index:6;display:flex;justify-content:center;pointer-events:none;padding:0 16px}
+.krm-serit{position:absolute;left:var(--krm-sol,0);right:0;top:var(--krm-ust,92px);z-index:6;display:flex;justify-content:center;pointer-events:none;padding:0 16px}
 .krm-serit span{display:flex;align-items:center;gap:8px;padding:6px 18px;background:#20242a;color:#eef1f5;font-size:15px;line-height:20px;font-weight:600;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);animation:krm-gir .2s ease-out}
 .krm-serit[data-tur=hiz] span{background:#8f1d16}
 .krm-serit svg{flex:none}
@@ -16,8 +16,9 @@ const CSS = `
 .krm-kutu button:focus-visible,.krm-kutu a:focus-visible{outline-offset:-5px}
 .krm-perde[data-son]{align-items:center;background:#060708}
 .krm-perde[data-son] .krm-kutu{background:none}
+[data-dortlu] .krm-serit,[data-stop] .krm-serit{display:none}
 [hidden].krm-serit,[hidden].krm-perde{display:none}
-@media (orientation:landscape) and (max-height:500px){.krm-serit{top:56px}.krm-perde{align-items:center}}
+@media (orientation:landscape) and (max-height:500px){.krm-serit{top:56px}body:has(.is-sayfa:not(.ot-sayfa):not([hidden])) .krm-serit{right:400px}.krm-perde{align-items:center}}
 @keyframes krm-gir{from{opacity:0;transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){.krm-serit span,.krm-kutu{animation:none}.krm-kutu button,.krm-kutu a{transition:none}}`;
 const CUBUK = (n) => `<svg aria-hidden="true" width="18" height="14" viewBox="0 0 18 14">${[0, 1, 2].map((i) => `<path d="M${1 + i * 6} ${10 - i * 4}h4V14h-4z" fill="${i < n ? '#fff' : 'rgb(255 255 255 / .3)'}"/>`).join('')}</svg>`;
@@ -31,6 +32,7 @@ const eksi = (c) => `${c} °C`.replace('-', '−');
 export function seritSec(k, izle = false) {
   if (!k) return null;
   for (const x of ['motor', 'esc']) if (k.isi[x].durum === 'durdu') return { tur: 'hiz', ik: ISI, yazi: `${AD[x]} çok sıcak${k.isi[x].c == null ? '' : `, ${k.isi[x].c} °C`}. Soğuyunca sürersin` };
+  if (k.goruntu?.donuk && !izle) return { tur: 'hiz', ik: ISI, yazi: 'Görüntü dondu, gaz kesildi' };
   const b = k.bag;
   if (!b.kol && (b.kademe === 'kotu' || b.kademe === 'zayif')) return { tur: 'hiz', ik: CUBUK(b.kademe === 'kotu' ? 0 : 1), yazi: izle ? `Bağlantı ${b.kademe === 'kotu' ? 'çok zayıf' : 'zayıf'}` : `Bağlantı ${b.kademe === 'kotu' ? 'çok zayıf' : 'zayıf'}, hız sınırlı` };
   for (const x of ['motor', 'esc']) {
@@ -113,6 +115,7 @@ export class KorumaEkrani {
   }
   /* Bağlantı gitti: araç kendini kapattıysa "bağlantı yok" yerine ne yapılacağı görünür */
   /* Bağlantı şeridi görünürken gecikme uyarısı (surus-gecikme.js) aynı şeyi ikinci kez söylemez */
+  get seritYazi() { return this.serit.hidden ? '' : this.serit.textContent.trim(); }
   get baglantiSeridi() { return !this.serit.hidden && /^(hiz|uyari)Bağlantı/.test(this.im || ''); }
   koptu() { if (this.kapaniyor) this.son(); else { this.oncelik = false; this.goster(this.ek); this.serit.hidden = true; this.im = null; } }
 }

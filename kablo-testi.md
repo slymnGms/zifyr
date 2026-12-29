@@ -72,7 +72,7 @@ Kablonun ucu parçaya lehimlenecekse (LED şeridi, sensör; kaputun `X7` kablosu
 
 ## Multimetreyle
 
-[`elle-denetim.html`](kablo-testi/elle-denetim.html): 43 kablo, yazdırılabilir, 7 sayfa. 17 kablo **yalnız** böyle denetlenir (USB, XT60, motor fazları, servo, fanın kendi teli `X6`, lehimliler).
+[`elle-denetim.html`](kablo-testi/elle-denetim.html): 43 kablo, yazdırılabilir, 7 sayfa. 21 kablo **yalnız** böyle denetlenir (USB, XT60, motor fazları, servo, fanın kendi teli `X6`, lehimliler).
 
 Pi’nin yazılımı hazır olana kadar veri için `K_USB` takılırsa 1. telinin (VBUS) kesik olduğunu ölç: iki uçta da ses gelmemeli. Eski kurulumun bütün listesi: `python3 kablo-testi/uret.py --yapi eski` (dosyaların üstüne yazar; sonra `--yapi` olmadan yeniden çalıştır). Pil uçlarında bip değil, gerilim kademesi kullanılır.
 

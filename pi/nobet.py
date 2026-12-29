@@ -19,6 +19,7 @@ import threading
 import time
 from pathlib import Path
 
+import disk
 import goruntu
 from olaylar import OLAYLAR
 
@@ -102,7 +103,7 @@ class Depo:
                 shutil.rmtree(gec, ignore_errors=True)
                 gec.mkdir()
                 for ad, veri in fotolar:
-                    (gec / ad).write_bytes(veri)
+                    disk.yaz(gec / ad, veri)
                 with open(gec / "olay.json", "w", encoding="utf-8") as f:
                     json.dump({"zaman": zaman, "neden": neden, "fotosuz": fotosuz}, f, ensure_ascii=False)
                     f.flush()
@@ -140,12 +141,7 @@ class Depo:
             if no <= self.gorulen:
                 return
             self.gorulen = no
-            try:
-                gec = self.kok / ".gorulen"
-                gec.write_text(str(no))
-                os.replace(gec, self.kok / "gorulen")
-            except OSError as exc:
-                log.warning("Nöbet: görüldü bilgisi yazılamadı (%s)", exc)
+            disk.arkada(self.kok / "gorulen", str(no), lambda exc: log.warning("Nöbet: görüldü bilgisi yazılamadı (%s)", exc))
 
     def foto(self, no, ad):
         if not FOTO.match(ad) or not any(o["no"] == no and ad in o["foto"] for o in list(self.olaylar)):

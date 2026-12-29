@@ -16,7 +16,8 @@ KOK = os.path.dirname(os.path.dirname(BURASI))
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 # nesne: (kart X, kart Y, ust yuz normali) - src/tasiyici.py ve elektronik.py'deki cerceveler
 EKSEN = {'ana_kart': (X, Y, Z), 'zone_F': (X, Y, Z), 'zone_R': (X, Z, -Y), 'yan_karti_L': (-Y, Z, -X), 'yan_karti_R': (Y, Z, X),
-         'pi_serit': (X, Y, Z), 'port_karti': (X, Y, Z), 'gnss_modul': (X, Y, Z), 'pi_5v': (X, Y, Z), 'ses_modul': (X, Y, Z)}
+         'pi_serit': (X, Y, Z), 'port_karti': (X, Y, Z), 'gnss_modul': (X, Y, Z), 'pi_5v': (X, Y, Z), 'ses_modul': (X, Y, Z),
+         'kamera_karti': (X, Y, Z), 'motor_karti': (Y, Z, X)}
 
 
 def levha_kutusu(ob, R, hepsi=False):

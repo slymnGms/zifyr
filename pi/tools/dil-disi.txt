@@ -17,8 +17,8 @@ arıza kodu biçimi .*|bilinmeyen bölge: \{\}|segmentler .*|\{\}: \{\} kartınd
 yalnız tek kartlı araçta ve donanim\.isik.*|serit üç kartlı yerleşim ister.*|yalnız|tek kartta mesafe sensörü ile lamba.*|\{\} için donanim\.isik.*|\{\}: pin .*|\{\} ve \{\} aynı pinde.*
 
 # Komut satırı: --check, --olc ve açılış günlüğü
-bu sistemde SocketCAN yok|gpiochip bulunamadı|ICM-42688-P .*|ne CSI ne USB .*|ffmpeg (yok|kurulu).*
-kartın en uzun döngü .*|GÜÇ KARTI yok: .*|hücreler:|hücre gerilimi yok .*|pil NTC.*|ANA KART sensörlerinden .*
+bu sistemde SocketCAN yok|gpiochip bulunamadı|ICM-42688-P .*|ne CSI ne USB .*|ffmpeg (yok|kurulu).*|timed out
+kartın en uzun döngü .*|kartın I2C hattında .*|: sensör kablolarını kontrol et|okunmuyor: GÜÇ KARTI kablosunu.*|GÜÇ KARTI yok: .*|hücreler:|hücre gerilimi yok .*|pil NTC.*|ANA KART sensörlerinden .*
 · park kamerası için .*|USB kamera \{\}|, MJPEG destekli|: MJPEG yok.*|Ses kartı .*|Park sensörü \{\} \(.*|sürüş kilidi:
 En az 15 m boş.*|Araç en az 1 m/sn.*|Önce tekerler havada .*|Zifyr kumanda sunucusu
 
@@ -121,3 +121,13 @@ Num|Id
 (\{\}px,? ?)+0 0
 # Zifyr Tanı: ölçüm anahtarı, soket adı, sınıf adı, akış adresi
 kart\.\{\}\.\w+|\{\}://\{\}/ws/tani|(J|YL|YR|R|K)_\w+(, \w+)+|soluk kucuk|metin olay|dugme ana
+fpv_kamera: {} tanınmıyor
+fpv_kamera: en 320–1920, boy 180–1080, fps 10–60, kalite 20–90, odak_m 0,1–20 olmalı
+fpv_kamera.yer: y, z, egim ya da fov aralık dışında
+kare gelmiyor
+{} girişinde kamera yok, kablonun yönünü ve kilidini kontrol et
+benzetim: kamera sökük
+ws://{}:{}/ws
+{}, işaretsiz yol {} m, art arda ret {}, son ret sapması {} cm, son karede {}
+başlangıç yok
+işaret yok

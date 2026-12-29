@@ -14,9 +14,9 @@ KUT = {
     'WSON-8 2x2': ('Package_SON', 'Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm'), 'XAL7070': ('Inductor_SMD', 'L_Coilcraft_XAL7070-XXX'), '4x4 bobin': ('Inductor_SMD', 'L_Coilcraft_XxL4020'), 'D6,3 SMD': ('Capacitor_SMD', 'CP_Elec_6.3x7.7'), 'D8 SMD': ('Capacitor_SMD', 'CP_Elec_8x10'), 'D10 SMD': ('Capacitor_SMD', 'CP_Elec_10x10'),
     'VQFN-HR-16': (GUC, 'VQFN-HR-16_RPH'),
     '43045-0812': ('Connector_Molex', MF + '43045-0812_2x04_P3.00mm_Vertical'), '43045-0800': ('Connector_Molex', MF + '43045-0800_2x04_P3.00mm_Horizontal'), 'NF 1x5': ('Connector_Molex', NF + '105309-xx05_1x05_P2.50mm_Vertical'), 'NF 2x4 L': ('Connector_Molex', NF + '105310-xx08_2x04_P2.50mm_Vertical'),
-    'NF 1x5 yatık': ('Connector_Molex', NF + '105313-xx05_1x05_P2.50mm_Horizontal'), 'NF 2x3 L yatık': ('Connector_Molex', NF + '105314-xx06_2x03_P2.50mm_Horizontal'), 'NF 2x3 R yatık': ('Connector_Molex', NF + '105314-xx06_2x03_P2.50mm_Horizontal'),
-    'B3B-XH-A': ('Connector_JST', JST + 'XH_B3B-XH-A_1x03_P2.50mm_Vertical'), 'B4B-XH-A': ('Connector_JST', JST + 'XH_B4B-XH-A_1x04_P2.50mm_Vertical'), 'S3B-XH-A': ('Connector_JST', JST + 'XH_S3B-XH-A_1x03_P2.50mm_Horizontal'), 'S4B-XH-A': ('Connector_JST', JST + 'XH_S4B-XH-A_1x04_P2.50mm_Horizontal'), 'SSW 2x6': ('Connector_PinSocket_2.54mm', 'PinSocket_2x06_P2.54mm_Vertical'),
-    'B2B-PH-K-S': ('Connector_JST', JST + 'PH_B2B-PH-K_1x02_P2.00mm_Vertical'), 'B3B-PH-K-S': ('Connector_JST', JST + 'PH_B3B-PH-K_1x03_P2.00mm_Vertical'), 'B4B-PH-K-S': ('Connector_JST', JST + 'PH_B4B-PH-K_1x04_P2.00mm_Vertical'), 'B6B-PH-K-S': ('Connector_JST', JST + 'PH_B6B-PH-K_1x06_P2.00mm_Vertical'),
+    'NF 1x2': ('Connector_Molex', NF + '105309-xx02_1x02_P2.50mm_Vertical'), 'NF 1x3': ('Connector_Molex', NF + '105309-xx03_1x03_P2.50mm_Vertical'), 'NF 2x2 L': ('Connector_Molex', NF + '105310-xx04_2x02_P2.50mm_Vertical'), 'NF 1x4 yatık': ('Connector_Molex', NF + '105313-xx04_1x04_P2.50mm_Horizontal'),
+    'NF 1x5 yatık': ('Connector_Molex', NF + '105313-xx05_1x05_P2.50mm_Horizontal'), 'NF 2x4 L yatık': ('Connector_Molex', NF + '105314-xx08_2x04_P2.50mm_Horizontal'), 'NF 2x3 L yatık': ('Connector_Molex', NF + '105314-xx06_2x03_P2.50mm_Horizontal'), 'NF 2x3 R yatık': ('Connector_Molex', NF + '105314-xx06_2x03_P2.50mm_Horizontal'),
+    'SSW 2x6': ('Connector_PinSocket_2.54mm', 'PinSocket_2x06_P2.54mm_Vertical'),
     'servo 1x3': ('Connector_PinHeader_2.54mm', 'PinHeader_1x03_P2.54mm_Vertical')}
 FIS = {k for k, v in KUT.items() if v[0].startswith('Connector')}            # kütüphanede çevre payı 0,5 mm; burada gövde ve ped + 0,25
 
@@ -65,9 +65,9 @@ def main(kaynak):
         lib, ad, es = (*v, {})[:3]; T = govde = None
         if lib:
             f = pn.FootprintLoad(lib if os.sep in lib else os.path.join(kaynak, lib + '.pretty'), ad); assert f, ad
-            if k == 'NF 1x5':                                               # KiCad pedi 2,2 × 1,7: kılavuz pimin deliğine 0,16 mm kalıyor → 1,7 yuvarlak (2 sıralı Nano-Fit'inki gibi), 0,33 mm
+            if k in ('NF 1x2', 'NF 1x3', 'NF 1x4', 'NF 1x5'):                                               # KiCad pedi 2,2 × 1,7: kılavuz pimin deliğine 0,16 mm kalıyor → 1,7 yuvarlak (2 sıralı Nano-Fit'inki gibi), 0,33 mm
                 for p in f.Pads():
-                    if p.GetNumber(): p.SetSize(pn.VECTOR2I(mm(1.7), mm(1.7)))
+                    if p.GetNumber(): p.SetSize(pn.VECTOR2I(mm(1.7), mm(1.7))); k == 'NF 1x5' or p.SetShape(pn.PAD_SHAPE_CIRCLE)      # 1×2 ve 1×3'te kılavuz pim iki pedin arasında: köşesi olmasın
             if k in FIS:
                 xs, ys, px, py = [], [], [], []
                 for q in list(f.GraphicalItems()):

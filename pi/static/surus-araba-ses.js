@@ -23,7 +23,7 @@ const tus = (e) => !e.metaKey && !e.ctrlKey && !e.altKey && (e.code === 'KeyH' &
 addEventListener('keydown', (e) => { if (!tus(e)) return; if (kornaMi(e)) e.preventDefault(); if (!e.repeat) korna.bas(); }, true);
 addEventListener('keyup', (e) => { if (e.code === 'KeyH' || e.code === 'Enter') korna.birak(); }, true);
 addEventListener('contextmenu', (e) => { if (kornaMi(e)) e.preventDefault(); });
-uyg.kornaKisa = () => { if (!oz().korna) return; korna.bas(); setTimeout(() => korna.birak(), 400); };      // telefona bağlı kolun tuşu
+uyg.korna = korna;                                            // telefona bağlı kolun tuşu da basılı tutulur
 
 /* ---------- Benzetim: aracın sesi bu telefonda ---------- */
 const dinle = {

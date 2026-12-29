@@ -713,6 +713,7 @@ class Sarj(unittest.TestCase):
             m = bm.ChargeMonitor(dict(self.C, state_file=yol))
             self.assertEqual(m.limit, 80)
             m.set_limit(55)
+            self.assertTrue(bm.disk.bosalt())                # yazma sürüş çevrimini bekletmesin diye arkada
             self.assertEqual(bm.ChargeMonitor(dict(self.C, state_file=yol)).limit, 55)
         finally:
             if os.path.exists(yol):

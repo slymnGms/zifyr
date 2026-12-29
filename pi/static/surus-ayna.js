@@ -76,18 +76,24 @@ export function bildirim(A) {
     yanda: q.ayna === 'sol' || q.ayna === 'sag' ? q.ayna : null, ad: `${q.ayna === 'sol' || q.ayna === 'sag' ? (q.hizli ? 'Yandan hızla yaklaşıyor' : 'Yandan yaklaşıyor') : q.hizli ? 'Arkadan hızla yaklaşıyor' : 'Arkadan yaklaşıyor'}: ${TUR[q.tur] || TUR.cisim}, ${YER[q.yer]}` };
 }
 
+/* Kör nokta (pi/kor_nokta.py): sinyal verilen yanda bir şey var. Yaklaşanla aynı kutuda, o yanın aynasının altında; önceliklidir */
+export function korKutusu(k) {
+  const y = k.yon < 0 ? 'sol' : 'sag', ad = k.yon < 0 ? 'Solda bir şey var' : 'Sağda bir şey var';
+  return { q: [], yer: y, hizli: true, simge: SIMGE.cisim, ok: OK[y], sira: y === 'sag' ? 9 : 0, d: k.d == null ? '' : `${Math.round(k.d * 100)} cm`, soz: k.yon < 0 ? 'Solda' : 'Sağda', daha: '', yanda: y, ad };
+}
+
 export class Ayna {
   constructor() { this.donus = new Donus(); this.yanT = { sol: -99, sag: -99 }; this.secim = 'buyur'; try { const v = localStorage.getItem(AD); if (SECIM.some(([k]) => k === v)) this.secim = v; } catch { /* saklama kapalı */ } }
   sec(v) { this.secim = v; try { localStorage.setItem(AD, v); return true; } catch { return false; } }
   get acik() { return this.secim !== 'kapali'; }
-  /* Şablonun değerleri (dy.*). cam: ayna görünüyor, duz: ön görüntü büyük ve ileri gidiliyor, d: direksiyon, kare: görüntünün en / boyu, mercek: camdaki kamera.
+  /* Şablonun değerleri (dy.*). cam: ayna görünüyor, duz: ön görüntü büyük ve ileri gidiliyor, d: direksiyon, sinyal: −1, 0, 1, elle verilen (o yanı dönmeden açar), kare: görüntünün en / boyu, mercek: camdaki kamera.
      yanlar: { sol, sag } yan kameranın yayını (deneme sayfasında true), H: ekranın boyu */
-  deger({ yatay, W, H, cam, arkada, duz, d, A, az, kare, mercek, an, sec, yanlar }) {
+  deger({ yatay, W, H, cam, arkada, duz, d, sinyal = 0, kor = null, A, az, kare, mercek, an, sec, yanlar }) {
     const yv = this.acik && yanlar ? yanlar : {}, yanVar = !!(yv.sol || yv.sag);
-    const yan = this.donus.adim(d, duz && ((cam && this.secim === 'buyur') || yanVar), an), Y = camYeri(yatay, W, cam && this.secim === 'buyur' && !yv[yan] ? yan : null), py = kesim(mercek, kare, Y.w / Y.h), b = this.acik ? bildirim(A) : null;
+    const iste = duz && sinyal ? (sinyal < 0 ? 'sol' : 'sag') : null, izin = duz && ((cam && this.secim === 'buyur') || yanVar), yan = (this.donus.adim(d, izin, an), izin && iste) || this.donus.yan, Y = camYeri(yatay, W, cam && this.secim === 'buyur' && !yv[yan] ? yan : null), py = kesim(mercek, kare, Y.w / Y.h), b = kor ? korKutusu(kor) : this.acik ? bildirim(A) : null;
     this.yer = Y; const G = az ? 'none' : 'transform .24s cubic-bezier(.2,.8,.2,1)', yy = {}, L = A?.n || [];
     for (const y of ['sol', 'sag']) {
-      const gelen = this.acik ? L.filter((q) => q.yak && q.ayna === y) : [], a = acilma(d, y), P = yanYeri(yatay, W, H, y, this.secim === 'buyur' ? a : 0, gelen.length ? 1 : a), v = !!yv[y], acik = v && duz;
+      const gelen = this.acik ? L.filter((q) => q.yak && q.ayna === y) : [], a = iste === y ? 1 : acilma(d, y), P = yanYeri(yatay, W, H, y, this.secim === 'buyur' ? a : 0, gelen.length ? 1 : a), v = !!yv[y], acik = v && duz;
       if (acik) this.yanT[y] = an;
       const ak = v && an - this.yanT[y] < YANC.kal;
       yy[y] = { v, acik, gizli: acik ? 'false' : 'true', ak, src: ak && typeof yv[y] === 'string' ? yv[y] : '', ust: P.Y, yer: P, G, T: `translateX(${((y === 'sol' ? -1 : 1) * (acik ? (1 - P.gor) * P.s * 100 : 102 * P.s)).toFixed(1)}%) scale(${P.s.toFixed(3)})`,

@@ -30,7 +30,7 @@
 
 | | Ek | | |
 |---|---|---|---|
-| | [Yan aynaların iki kamerası](#yan-aynaların-kameraları) | Olursa iyi olur | ≈ 6.104 TL |
+| | [Yan aynaların iki kamerası](#yan-aynaların-kameraları) | Olursa iyi olur | model seçilmedi |
 
 Listede olmayan küçük parçalar [aşağıda](#sipariş-listesinde-olmayan-küçük-şeyler).
 
@@ -44,7 +44,7 @@ Hepsi modelde ve `elektrik/netlist.json` içinde. Dördü birden takılınca ele
 |---|---|---|---|
 | 2 × VL53L0X zemin sensörü | Ön ve arka taşıyıcıda, yerden 34 mm, 30° dışa eğik. Ön: ortadan 55 mm sağda. Arka: 20 mm solda. Alt panelde ve arka tamponda yalnız bakış ağzı var | `F_EK` / `R_EK`: 1 (5 V), 2 (GND), 3 (SDA), 4 (SCL) | `opsiyon.dusme` |
 | 2 × TSOP38238 kızılötesi alıcı | Ön ve arka kamera camının arkasında, mercekten 10 mm yanda (önde sağda, arkada solda); kamera braketinin kolunda | 5 V ve GND zemin sensörünün pedinden, sinyal `F_EK` / `R_EK` 6. uçtan. Sinyale Schottky diyot (BAT54 ya da 1N5819): katot alıcıda, anot kartta | `kapisma.ir_alici` + `zone_f_oyun`, `zone_r_oyun` yazılımı |
-| ADS1115 + 2 halkalı NTC | Modül katın sol şeridinde. Uçlar motorun arka kapağında ve ESC’nin üstünde | Modül `X6`’nın 3, 5, 6, 7. gözlerine. Motor ucu 2’li, ESC ucu 3’lü PH: karışmaz, kat kalkınca çekilir | `koruma.isi.motor.takili`, `esc.takili` |
+| 2 halkalı NTC | Uçlar motorun arka kapağında ve ESC’nin üstünde | [Motor bölge kartının](elektrik/motor-karti-sema.md) `J_ISIM` fişine; ölçen ADS1115 kartın üstündedir | `koruma.isi.motor.takili`, `esc.takili` |
 | MAX98357A amfi + 30 × 40 mm hoparlör | Katın sağ şeridinde, yedek modül yerinin arkasında; o yer boş kalır. Amfi Pi’nin yanında | `K_SES`: Pi şeridinin üstüne çıkan pim uçlarına lehim (2, 6, 12, 35, 38, 40). `K_SPK`: amfiden hoparlöre | `opsiyon.ses` |
 
 Alınacaklar:
@@ -54,7 +54,6 @@ Alınacaklar:
 | VL53L0X modülü, 13 × 18 mm | 2 | [Motorobit 405,00 TL](https://www.motorobit.com/tof0200c-vl53l0x-2m-distance-sensor-module), stokta olmayabilir · [Robotistan 638,83 TL](https://robotistan.com/vl53l0x-time-of-flight-distance-sensor-carrier-with-voltage-regulator-200cm-max-pl2490) |
 | TSOP38238 | 2 (+ 1 yedek) | [TME 0,76 USD](https://www.tme.com/il/en/details/tsop38238/ir-receiver-modules/vishay/) · [Adafruit 1,95 USD](https://www.adafruit.com/product/157); TL fiyatı bulunamadı |
 | Schottky diyot, BAT54 ya da 1N5819 | 2 | bilinmiyor, kuruşluk parça (T) |
-| ADS1115 modülü | 1 | [126,53 TL](https://www.robotistan.com/ads1115-16-bit-4-kanal-adc) ya da [79,39 TL](https://www.direnc.net/ads1115-16-bit-i2c-4-kanal-modul) |
 | Halkalı uçlu 10 kΩ NTC, B 3950 | 2 | [≈ 139 TL](https://www.cimri.com/ntc-sensor) |
 | MAX98357A modülü | 1 | [Samm 203,78 TL](https://market.samm.com/sparkfun-i2s-audio-breakout-max98357a-en) (SparkFun kartı, **stokta yok**, boyu 19 × 18 mm’den farklı olabilir) · [Ubuy, 4’lü paket ≈ 451 TL](https://www.ubuy.com.tr/tr/product/TAUTJBZD8-4pcs-max98357a-i2s-3w-class-d-amplifier-breakout-interface-i2s-dac-decoder-module-for-rasp-berry-p-i-esp-32-ar-duino-audio-projects), yurt dışından |
 | Hoparlör 30 × 40 mm, 4 Ω, 2–3 W | 1 | [Soberton SPM-3040L, ≈ 2,60 USD](https://www.digikey.in/en/products/detail/soberton-inc/SPM-3040L/10638217): 30 × 40 mm, 4 Ω, 2 W; TL fiyatı bulunamadı |
@@ -73,7 +72,6 @@ Alınacaklar:
 | LiDAR’lı telefon, Apple Watch | Pahalı; araca takılmaz |
 | İkinci araç, yarış sunucusu | Ayrı bir araç ya da bilgisayar |
 | İkinci pil, CSI kamera, gövde servoları, römork | Pahalı ya da büyük |
-| Direksiyon akımı (INA180A1 + 20 mΩ) | Ucuz, ama basılacak GÜÇ KARTI’nın çizimini değiştirir |
 | Acil durdurma düğmesi | Ucuz sayılmaz (25–50 USD); yeri ve devresi zaten hazır ([fiziki-ekler.md](fiziki-ekler.md)) |
 | Hedef kutusu, bitiş kapısı, trafik ışığı, cep düğmesi | Araçta durmaz. Kablosuz STOP kapalı kalır |
 | Kapak, su ve nem algılayıcıları | Kart yerleri hazır, başlangıçta takılmaz; ıslak zemine çıkmadan önce karar ver |
@@ -181,11 +179,11 @@ Alınacaklar:
 |---|---|
 | Ne işe yarar | Motor 80, ESC 70 °C’de gücü kısar |
 | Olmazsa | Ekranda “Ölçülmüyor” yazar, güç kısılmaz. **Alt ön bölmeyi takma:** fan bozulursa motor ve ESC hızla ısınır ([havalandirma.md](havalandirma.md) § 9) |
-| Yeri | Halkalı uç motorun arka kapak vidasına ve ESC’nin üstüne. Ölçüm modülü katın sol şeridinde; hepsi modelde. Görselde modül eski yerinde, pilin yanında |
-| Bağlantı | İkinci ADS1115, aynı I2C hattı, adres 0x49. A0 motor, A1 ESC; her birine 3,3 V’a 10 kΩ. ANA KART’ın `X6` fan fişinde dört uç boş (3,3 V, GND, SDA, SCL): kart değişmeden oraya takılır, modül üst katta kalır ([adımlar](koruma.md#parça-ve-bağlantı)) |
+| Yeri | Halkalı uç motorun arka kapak vidasına ve ESC’nin üstüne. Hepsi modelde |
+| Bağlantı | Ölçen ADS1115 (0x49) [motor bölge kartının](elektrik/motor-karti-sema.md) üstünde, uçlar `J_ISIM`’e. **Ayrı ADS1115 modülü takma:** aynı adreste iki yonga ölçümü bozar |
 | Güç payı | Var: 1 mA’in altında (T) |
-| Fiyat | ADS1115 [126,53 TL](https://www.robotistan.com/ads1115-16-bit-4-kanal-adc) ya da [79,39 TL](https://www.direnc.net/ads1115-16-bit-i2c-4-kanal-modul), stok belirsiz · delikli uçlu 10 kΩ NTC [≈ 139 TL](https://www.cimri.com/ntc-sensor), 125 °C dayanımı doğrulanmadı |
-| **Öneri** | **Al.** GÜÇ KARTI henüz basılmadığı için ikinci ADS1115’i ayrı modül yerine karta çizdirmek daha temiz. Pi ve ESP32 yazılımı hazır, yalnız benzetimde denendi ([koruma.md](koruma.md)) |
+| Fiyat | delikli uçlu 10 kΩ NTC [≈ 139 TL](https://www.cimri.com/ntc-sensor), 125 °C dayanımı doğrulanmadı |
+| **Öneri** | **Al.** Ölçüm yongası motor bölge kartında. Pi ve ESP32 yazılımı hazır, yalnız benzetimde denendi ([koruma.md](koruma.md)) |
 
 ### 8. Direksiyon akımı
 
@@ -193,11 +191,11 @@ Alınacaklar:
 |---|---|
 | Ne işe yarar | Teker sıkışınca servonun zorlandığını anlar |
 | Olmazsa | Servo sıkışık kalır, ısınır, bozulabilir. Sigorta (4 A) yalnız kısa devrede atar |
-| Yeri | GÜÇ KARTI, `J_STEER` fişinin 6 V hattı; ölçümü 7. maddedeki modül yapar |
-| Bağlantı | 20 mΩ direnç + INA180A1 → ikinci ADS1115 A2. 2,35 A’de ≈ 0,94 V |
-| Güç payı | Var: 0,26 mA |
-| Fiyat | [INA180A1 ≈ 0,61–0,99 USD](https://www.digikey.com/en/products/detail/texas-instruments/INA180A1QDBVRQ1/10434701); direnç bilinmiyor |
-| **Öneri** | GÜÇ KARTI basılmadan önce şemaya ekle; sonradan eklemek zordur. İlk hazır modüllü araçta atla |
+| Yeri | GÜÇ KARTI, `J_STEER` fişinin dibi |
+| Bağlantı | 10 mΩ şönt (`RS2`) + INA226 (`U11`, I2C 0x40) |
+| Güç payı | Var: 1 mA’in altında (T) |
+| Fiyat | [INA226 0,67 USD](https://www.lcsc.com/search?q=C49851) (LCSC, 23 Aralık 2026); şönt bakılmadı |
+| **Karar** | 28 Aralık 2026’da GÜÇ KARTI’na eklendi. İlk hazır modüllü araçta atla |
 
 ### 9. Geniş açılı ön kamera
 
@@ -227,19 +225,12 @@ Kamera 84° × 54° görüyor (üreticinin 92° çapraz değerinden hesap). Burn
 | Ne işe yarar | Dönerken arkadan-yandan geleni gösterir; ortadaki ayna kuyruğun yanını görmez ([dikiz-ayna.md](dikiz-ayna.md#yan-aynalar)) |
 | Olmazsa | Yan aynalar ve ayarı görünmez, ortadaki ayna eskisi gibi dönülen yana büyür. Sürüşü engellemez |
 | Yeri | Solungacın üstünde, M-YAN taşıyıcısına bağlı küçük yuva; gövde panelinde elektrik yok, yalnız pencere |
-| Bağlantı | USB yuvaları dolu, bu yüzden Pi’nin iki boş kamera girişi: sol CAM/DISP 0, sağ CAM/DISP 1 |
-| Güç payı | İkisi ≈ 1,7 W (T), Pi’nin 4 A’lık 5 V hattından; USB’nin 1,6 A sınırına girmez |
+| Bağlantı | [Kamera modülü](kamera-modulu.md): dört kamera da USB ile küçük bir Linux modülüne, modülden Pi’ye tek ağ kablosu |
+| Güç payı | İkisi ≈ 1,7 W (T), modülün besleme kartından; Pi’nin USB’sinin 1,6 A sınırına girmez |
 
-| Parça | Adet | Birim | Toplam |
-|---|---|---|---|
-| [Raspberry Pi Camera 3 Wide, tam kart](https://www.robotistan.com/raspberry-pi-3-wide-camera) (102° × 67°, 25 × 24 × 12,4 mm) | 2 | 2.819,13 TL | 5.638,26 TL |
-| [Pi 5 kamera kablosu, standart–mini, 500 mm](https://www.robotistan.com/raspberry-pi-kamera-kablosu-standard-mini-500mm) | 2 | 232,94 TL | 465,88 TL |
-| M2 × 5 ve M2 × 10 vida, M2 insert, baskı parçası (yuva + kapak) | 4 + 4 + 8 + 4 | bilinmiyor | kuruşluk (T) |
-| **Toplam** | | | **≈ 6.104 TL**, kargo hariç |
+**Kamera modeli daha seçilmedi.** Aranan: USB (UVC), MJPEG çıkışlı, yatayda ≈ 100°, kartı en çok 25 × 24 mm. Yuva bu ölçüye göre çizildi. Önce tek tane al ve kamera modülünde dene ([masada denenecekler](kamera-modulu.md#masada-denenecekler)). USB çoklayıcı artık gerekmiyor.
 
-Fiyatlar 27 Aralık’ta KDV dahil okundu; ikisi de o gün stokta yoktu. Önceki ≈ 3.761 TL, adı [“Sensör”](https://www.robotistan.com/raspberrypicameramodule3-sensorwideaf-en) olan ilandandı. Raspberry Pi aynı adla [destek kartı olmayan bir parça](https://www.raspberrypi.com/news/available-now-from-15-raspberry-pi-camera-module-3-sensor-assemblies/) satıyor; ilan kartın dahil olduğunu yazmıyor. Satıcı “kart dahil, şerit kabloyla Pi’ye takılır” derse o da olur.
-
-**Daha ucuzu:** [Waveshare RPi Camera (G), 160°](https://market.samm.com/raspberry-pi-camera-fish-eye-lens-g-en), 1.454,43 TL. Görüntüsü balıkgözü gibi eğridir, merceği iri; modeldeki yuvaya sığmaz. **Satın almadan önce:** picamera2’nin aynı süreçte iki kamerayı açması ve kamera adresleri gerçek kartta denenmedi. Önce birini al, `zifyr.py --check` görürse ikincisini.
+Önceki seçim (iki Raspberry Pi Camera 3 Wide ve iki şerit kablo, ≈ 6.104 TL) kalktı; **alma**.
 
 ### 10. USB bellek
 

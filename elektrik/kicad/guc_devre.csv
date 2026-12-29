@@ -6,15 +6,14 @@ NT4,bağ,NetTie,yalnız J_BAT-2 dibinde
 J_BAT,XT60PW-M,XT60PW,
 J_BAL,S4B-XH-A,XH-4,
 J_ESC,XT60PW-F,XT60PW,
-J_ESCS,S3B-PH-K-S,PH-3,
-J_HALL,S4B-PH-K-S,PH-4,
-J_NTC,S2B-PH-K-S,PH-2,
-J_STEER,servo 1x3,Pin1x3,
-J_ESC_SW,S2B-PH-K-S,PH-2,
+K_MOTOR,SM08B-GHS-TB,GH-8,motor bölge kartına tek kablo; 9 = gövde tutma pedi
+J_NTC,SM02B-GHS-TB,GH-2,3 = gövde tutma pedi
+J_STEER,servo 1x3,Pin1x3,"2 = V6_S, RS2 şöntünden sonra"
+J_ESC_SW,SM03B-GHS-TB,GH-3,3 gözlü: 2 gözlü J_NTC ile karışmasın; 4 = gövde tutma pedi
 X0,15-24-7240,MiniFitBMI-24,
 R101,10,0603,
 R102,100,0603,
-R103,10k,0603,
+R103,2k2,0603,acil durdurma düğmesinin kontağından ≈ 2 mA geçirir (en az 1 mA ister)
 R104,100,0603,
 R105,10k,0603,
 F0,0498060.M 60 A,MIDI,
@@ -141,7 +140,7 @@ C141,1n,0603,
 D7,PESD15VL1BA,SOD-323,"çift yönlü, 15 V, ≤ 50 nA"
 Q7,DMG2305UX-7,SOT-23,
 R150,1M,0603,
-D8,BAT54,SOT-23,
+D8,BAS116,SOT-23,"Schottky OLMAZ: sıcakta sızar, 1 MΩ’luk hattı düşürür, sürerken ESC kesilir"
 Q15,BSS138,SOT-23,
 R151,100k,0603,
 R152,100k,0603,
@@ -192,18 +191,39 @@ U9,TCA9534PWR,TSSOP-16,
 C154,100n,0603,
 R173,100k,0603,
 R174,100k,0603,
-R175,33k,0603,
+R175,39k,0603,
 R176,100k,0603,
-R177,33k,0603,
+R177,39k,0603,
 R178,100k,0603,
 R179,100k,0603,
-R180,100k,0603,
-R181,75k,0603,
+R181,75k,0603,boş giriş; ESC’nin uyanık olduğu motor bölge kartında ölçülür
 R182,330,0603,LED ≈ 6 mA (T); AQY212S en çok 3 mA ister
 K1,AQY212S,SOP-4,ESC kendiliğinden açılıyorsa dizilmez
 U10,TPS70933DBVR,SOT-23-5,
 C155,1u 50V,0805,
 C156,4u7,0805,
+RS2,10m 1% 0805,0805,"direksiyon şöntü; 2,35 A’de 24 mV ve 55 mW"
+U11,INA226AIDGSR,VSSOP-10,
+C157,100n,0603,
+R183,100,0603,
+C158,220n,0603,
+D9,BAV99,SOT-23,"1 = alt diyotun anodu, 2 = üst diyotun katodu, 3 = orta; Schottky OLMAZ: sıcakta sızar"
+C159,100n,0603,X7R; büyütme: kesme süresi uzar
+R184,1M,0603,kesme süresini belirler; açık kalırsa kart yazılımı “ESC gücü kesilmedi” der
+Q17,BSS138,SOT-23,
+U12,TPS22945DCKR,SC-70-5,"K_MOTOR-1 toprağa değerse yalnız bu dal kesilir, 80 ms’de bir yeniden dener"
+C160,1u,0603,
+C161,100n,0603,
+R185,100,0603,
+R186,100,0603,
+D10,PESD5V0S2BT,SOT-23,
+R187,47k,0603,
+D11,BAS116,SOT-23,Schottky OLMAZ: araç kapalıyken 1 MΩ’luk hattı boşaltır
+C162,DNP,0603,boş yer: gerekirse düşük gerilim kesmesini süzer
+R188,1k,0603,yalnız ölçüm pedi için: uç kayarsa kapı kısa devre olmaz
+R189,1k,0603,yalnız ölçüm pedi için: uç kayarsa kapı kısa devre olmaz
+R190,1k,0603,yalnız ölçüm pedi için: uç kayarsa kapı kısa devre olmaz
+R191,1k,0603,yalnız ölçüm pedi için: uç kayarsa kapı kısa devre olmaz
 TP1,TP_ALERT,TestPad,
 TP2,TP_INT,TestPad,
 TP3,TP_RDY,TestPad,
@@ -216,5 +236,14 @@ TP9,V33C,TestPad,
 TP10,GATE_OK,TestPad,
 TP11,OV_OK,TestPad,
 TP12,GND,TestPad,
+TP13,Q1B_GT,TestPad,
+TP14,Q2_GT,TestPad,
+TP15,Q3AB_GT,TestPad,
+TP16,Q3C_GT,TestPad,
+TP17,KILL_N,TestPad,
+TP18,V6_S,TestPad,
+TP19,CHG_PRESENT_N,TestPad,
+TP20,U4_EN,TestPad,
+TP21,PULS_OK,TestPad,
 W1,12 AWG köprü teli ucu,TelDelik,
 W2,12 AWG köprü teli ucu,TelDelik,

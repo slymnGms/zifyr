@@ -36,7 +36,8 @@ KIP = {"gezinti": "gezinti", "rota": "rota", "yerPark": "yer_park", "sallan": "s
 
 
 def denetle(v):
-    return {"mesafe": v.get("mesafe") is True}
+    b = v.get("gezinti")
+    return {"mesafe": v.get("mesafe") is True, "gezinti": b if isinstance(b, str) and b in gezinti.BICIM else "kasif"}
 
 
 class Asistan:
@@ -60,12 +61,14 @@ class Asistan:
         self.pist = pist_mimari.PistMimari(cfg, merkez.ayar["kamera"])
         self.kipler = {"gezinti": gezinti.Gezinti(cfg, self), "rota": rota.Rota(cfg, self, dizin), "yerPark": yer_park.YerPark(cfg, self),
                        "sallan": sallan.Sallan(cfg, self), "gel": gel.Gel(cfg, self)}
+        self.kipler["gezinti"].sec(self.v["gezinti"])
         self.zemin, self.yokus = zemin_tani.ZeminTani(dizin, pilot.yardim.h.ts), yokus_birak.YokusBirak()
         dinle = pilot.yardim.imu_dinle
         if self.var["zemin_tani"]:
             pilot.yardim.imu_dinle = lambda t, o: (dinle(t, o), self._koru("zemin", self.zemin.ornek, t, o, kipler=False))
         merkez.kipler.update(self.kipler)
         self.izle_ne, self.izle_t, self._yer = None, -1e9, None
+        self.son_yol = 0.0, 0.0                              # bu turda gidilen yol ve dönüş; garaj_hat.py de okur
         gaz, dir_ = pilot.yardim.gaz, pilot.yardim.direksiyon
         self.kacis = kacis.Kacis(cfg, self)
         pilot.yardim.gaz = lambda out, p: self.kacis.gaz(self._gaz(gaz(out, p), p), p)
@@ -129,6 +132,7 @@ class Asistan:
         """otonom.adim'den sonra, isaret_kip.adim'den önce, 50 Hz."""
         p = self.p
         ds_dth = self._koru("olcer", self.olcer.adim, now, dt, p)
+        self.son_yol = ds_dth or (0.0, 0.0)
         if ds_dth is None:
             return
         self._koru("yer", self._yer_adim, now, p)
@@ -205,6 +209,12 @@ class Asistan:
         elif istek in ("gezintiBas", "rotaBas", "yerParkBas", "sallanBas", "gelBas"):
             if var[KIP[istek[:-3]]]:
                 return self._bas(istek[:-3], d, kim, now, yanit)
+        elif istek == "gezintiBicim" and var["gezinti"]:
+            K = self.kipler["gezinti"]
+            if (n := K.sec(d.get("bicim"))) is None:
+                self.v["gezinti"] = K.bicim
+                self.kayit.yaz(self.v)
+            return yanit(n)
         elif istek == "tut":
             K = self.m.aktif
             if kim == self.m.sahip and K in self.kipler.values():

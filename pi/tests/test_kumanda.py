@@ -256,6 +256,7 @@ class Kol(Taban):
         far, asistan = self.p.head, self.p.assist
         self.bas(E.BTN_SOUTH)
         self.bas(E.BTN_SOUTH, 2)                                   # tuş yinelemesi ikinci basış değildir
+        self.bas(E.BTN_SOUTH, 0)                                   # far bırakınca değişir: basılı tutmak selektördür
         self.bas(E.BTN_NORTH)
         self.assertEqual((self.p.head, self.p.assist), (not far, not asistan))
         self.bas(E.BTN_EAST)
@@ -294,13 +295,16 @@ class Kol(Taban):
         self.assertTrue(self.p.locked)
         self.saat.t += km.YAKALA_SN + 0.1                          # telefon koptu: tuşlar kendiliğinden döner
         self.bas(E.BTN_SOUTH, 0)
+        self.assertEqual(self.p.head, far)                         # atama ekranında basılan tuşun bırakılması da iş yapmaz
         self.bas(E.BTN_SOUTH)
+        self.bas(E.BTN_SOUTH, 0)
         self.assertEqual(self.p.head, not far)
 
     def test_atama_ekrani_giden_aracta_tuslari_kesmez(self):
         self.k.isle({"ne": "yakala", "on": True})
         self.p.v, far = 1.0, self.p.head
         self.bas(E.BTN_SOUTH)
+        self.bas(E.BTN_SOUTH, 0)
         self.assertEqual(self.p.head, not far)
 
     def test_xbox_surucusunde_x_y_yer_degistirir(self):
@@ -327,6 +331,19 @@ class GoruntuGecikmesi(unittest.TestCase):
         self.s.t += 0.05
         self.a.adim()
         self.assertEqual(sorted(round(x, 3) for _, x in self.a.ornek), [0.05, 0.3])
+
+    def test_telefonun_aldigi_son_kare(self):
+        g = gecikme.Gecikme()
+        g.akislar.append(self.a)
+        t0 = self.s.t
+        self.a.yazildi(1000, t0)
+        self.kalan = 1000
+        self.a.adim()
+        self.assertIsNone(g.son_kare("1.2.3.4", "on"))       # yazıldı ama telefona varmadı
+        self.kalan = 0
+        self.s.t += 0.1
+        self.a.adim()
+        self.assertEqual([g.son_kare("1.2.3.4", "on"), g.son_kare("1.2.3.4", "arka"), g.son_kare("9.9.9.9", "on")], [t0, None, None])
 
     def test_takilan_kamera_ve_okunamayan_kuyruk(self):
         self.assertIsNone(self.a.ozet())

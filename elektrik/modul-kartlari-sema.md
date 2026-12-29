@@ -1,6 +1,6 @@
 # Modül kartları: şema ve kart çizimi
 
-Durum (27 Aralık 2026): **üretilmedi, uzman gözü bekliyor.** Altı kartın KiCad çizimi var ve kural denetimi 0 hata. IR kartının yalnız şeması var. Hiçbir şey ölçülmedi.
+Durum (29 Aralık 2026): **üretilmedi, uzman gözü bekliyor.** On kartın KiCad çizimi var ve kural denetimi 0 hata. IR kartının yalnız şeması var. Hiçbir şey ölçülmedi.
 
 (T) = tahmin ya da hesap. [?] = doğrulanamadı.
 
@@ -12,13 +12,15 @@ Durum (27 Aralık 2026): **üretilmedi, uzman gözü bekliyor.** Altı kartın K
 | YAN_R | 45 × 18 × 1,6 | 2 kat, 1 oz | [yan_r](modul/kicad/yan_r.kicad_pcb) | [ön](modul/kicad/yan_r_on.png), [arka](modul/kicad/yan_r_arka.png) |
 | PARK, 12 adet | Ø 15 × 0,8 | **4 kat**, dış 1 oz | [park](modul/kicad/park.kicad_pcb) | [ön](modul/kicad/park_on.png), [arka](modul/kicad/park_arka.png) |
 | MODUL, takılan modülün tabanı | 34 × 22 × 1,6 | 2 kat, 1 oz | [modul](modul/kicad/modul.kicad_pcb) | [ön](modul/kicad/modul_on.png), [arka](modul/kicad/modul_arka.png) |
+| MOTOR, motor bölge kartı | 48 × 26 × 1,6 | 2 kat, 1 oz | [motor](modul/kicad/motor.kicad_pcb), [belge](motor-karti-sema.md) | [ön](modul/kicad/motor_on.png), [arka](modul/kicad/motor_arka.png) |
+| KAM_FIS, KAM_YUVA, KAM_UST | 34 × 36 · 28,7 × 27 · 14,8 × 11,8, hepsi 1,6 | 4 kat, dış 1 oz | [belge](kam-kartlari-sema.md) | belgede |
 | IR_TABANCA | 17 × 13 × 1,2 (T) | – | çizilmedi | – |
 
 ![Altı kart: BURUN, PORT, YAN_L, YAN_R, MODUL, PARK (arka)](modul/kartlar.png)
 
 HAVA, KAPUT ve KEMER tasarımdan çıktı, çizilmedi.
 
-Bacak bacak devre: PARK, YAN, BURUN ve PORT [`bolge/bolge_devre.py`](bolge/bolge_devre.py) içinde; MODUL ve IR [`modul/modul_devre.py`](modul/modul_devre.py) içinde. Yedi kartın üretilen ağ listesi [`modul_devre.net.json`](modul/modul_devre.net.json), **malzeme listesi** [`modul_devre.csv`](modul/modul_devre.csv). Fiyatı bulunamayan satırda `[?]` yazar.
+Bacak bacak devre: PARK, YAN, BURUN ve PORT [`bolge/bolge_devre.py`](bolge/bolge_devre.py) içinde; MODUL ve IR [`modul/modul_devre.py`](modul/modul_devre.py) içinde. KAM kartları [`modul/kam_devre.py`](modul/kam_devre.py) içinde. On kartın üretilen ağ listesi [`modul_devre.net.json`](modul/modul_devre.net.json), **malzeme listesi** [`modul_devre.csv`](modul/modul_devre.csv). Fiyatı bulunamayan satırda `[?]` yazar.
 
 ```bash
 cd elektrik && python3 -B modul/modul_devre.py --yaz                 # denetim, ağ ve malzeme listesi
@@ -62,12 +64,12 @@ python3 modul_hepsi.py /…/KiCad.app/Contents                         # kart, K
 | Parça | Bağlantı |
 |---|---|
 | `X3`, Nano-Fit 2×4 yatık | 1 V5, 2 GND, 3 LED, 4 park, 5 V5, 6 GND, 7 VPARK_M, 8 park |
-| `P1`, `P2`, XH 1×3 | 1 VPARK_M, 2 GND, 3 park hattı. L: SFL, SRL. **R: SRR, SFR** |
+| `P1`, Nano-Fit 1×4 dik | 1 VPARK_M, 2 GND, 3 ve 4 park hatları. L: SFL, SRL. **R: SRR, SFR**. `P2` 29 Aralık 2026’da kalktı |
 | LED pedleri | V5, GND, veri (330 Ω sonrası). 2 × 2,6 mm ped |
 
-220 µF ve 100 nF 5 V’ta, 10 µF VPARK_M’de. LED yolunda 2,16 A için hesap (T): gidiş ve dönüş toplamı L’de 10 mV, R’de 5 mV; delik başına en çok 1,55 A.
+220 µF ve 100 nF 5 V’ta, 10 µF VPARK_M’de. LED yolunda 2,16 A için hesap (T): gidiş ve dönüş toplamı L’de 9 mV, R’de 5 mV; delik başına en çok 0,6 A.
 
-XH fişleri **dik**: kablo yukarıdan takılır. Modeldeki yan yatan gövde, dik parçayla (B3B-XH-A) olmaz.
+Park fişi **dik**: kablo yukarıdan takılır, mandallıdır; ikinci sensörün kolu kabloda ayrılır.
 
 ## PARK
 
@@ -88,6 +90,7 @@ flowchart LR
 - Sığması için 100 nF, 10 nF, 15 nF, 330 pF, 10 kΩ ve 100 Ω 0402 oldu. Değerler değişmedi.
 - **UTR-1440K-TT-R’nin bacak aralığı bulunamadı [?].** Delik yerine 3,6 × 2,4 mm iki yüzey pedi var; 6–12,5 mm arası bacak bükülerek lehimlenir. Parça eline geçince ölç.
 - Parça adlarına yer yok; baskıda yalnız V+ pedinin yanında `+` var. Dizgi için `park_yerles.json` ya da KiCad dosyası gerekir.
+- **Adres köprüsü `R6`** (0 Ω 0402, boş gelir): F2, F4, R2 ve R4’te lehimlenir. Hat ve pinler: [park-hatti.md](park-hatti.md).
 - Pedler: `J1` 1 V+, 2 GND, 3 HAT. `TP_SWD` 1 SWDIO, 2 SWCLK, 3 NRST.
 
 ## MODUL
@@ -96,14 +99,14 @@ Ek bir algılayıcıyı `F_EK` ya da `R_EK` fişine bağlayan küçük taban ([g
 
 ```mermaid
 flowchart LR
-  EK[J_EK, PH 6<br/>5V GND SDA SCL TX RX] --> LDO[AP2112K 3,3 V] --> MOD[J_MOD, 1×7 delik<br/>3V3 GND SDA SCL TX RX 5V]
+  EK[J_EK, Nano-Fit 2×4<br/>5V GND SDA – – – SCL RX] --> LDO[AP2112K 3,3 V] --> MOD[J_MOD, 1×7 delik<br/>3V3 GND SDA SCL TX RX 5V]
   EK <-->|I2C, UART + ESD| MOD
   LDO --> ID[M24C02 kimlik<br/>I2C 0x50]
   EK <--> ID
   IR[TSOP38238, istenirse] -->|BAT54| EK
 ```
 
-- `J_EK` pim pim `F_EK` ve `R_EK` ile aynı. Bugünkü kabloda 5. göz (TX) telsizdir: seri hatla konuşan modül için o tel eklenmeli.
+- `J_EK`’nin gözleri `F_EK` ve `R_EK` ile aynı sıradadır; **4, 5 ve 6. göz (12 V ve park hatları) bu kartta boştur**. Eski çizimde 4. göz topraktı: yeni fişe takılsaydı 12 V’u kısa devre ederdi, kart bu yüzden yeniden çizildi. TX artık yok; karttan veri bekleyen seri modül kullanılamaz.
 - Sınır fişinkidir: 5 V’ta sürekli 0,35 A. 3,3 V’tan en çok 0,15 A al (ısı, T).
 - Kimlik belleği yazmaya kapalıdır. Yazarken `TP_WP` 1 ile 2’yi köprüle.
 - I2C yukarı çekmeleri bölge kartında (4,7 kΩ); burada yok.

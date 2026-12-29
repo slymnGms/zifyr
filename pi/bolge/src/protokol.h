@@ -9,7 +9,7 @@
 namespace bm {
 
 constexpr uint8_t PROTO_MAJOR = 1, PROTO_MINOR = 1;
-constexpr uint8_t FW_MAJOR = 0, FW_MINOR = 4, FW_PATCH = 0;   // paket eklenince artır; pi/surum.json → kart_en_az, tests/test_koruma.py denetler
+constexpr uint8_t FW_MAJOR = 0, FW_MINOR = 6, FW_PATCH = 0;   // paket eklenince artır; pi/surum.json → kart_en_az, tests/test_koruma.py denetler
 
 // Düğümler: kimliğin son 3 biti. Pi → bölge mesajlarında hedef (0 = hepsi), bölge → Pi mesajlarında kaynak.
 enum Node : uint8_t { N_PI = 0, N_F = 1, N_M = 2, N_R = 3, N_TOOL = 7 };

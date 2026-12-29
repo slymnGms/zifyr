@@ -170,9 +170,9 @@ def build(coll):
     piv = o.airbrake_pivot()
     g = G("airbrake_hinge", coll)
     hp_ = piv - Z * (o.SKIN + .2)                                            # gizli mentese (2026-12-22): pim ve yuvalar kabugun ALTINDA,
-    g.rod(hp_ + X * -5.2, hp_ + X * 5.2, .06, 'body_in', seg=8)             # panel ic yuzundeki kaz boynu kollarla doner; dis yuzde hicbir parca yok
+    g.rod(hp_ + X * -5.2, hp_ + X * 5.2, .06, 'steel', seg=8)               # O1,2 x 104 mm celik tel + dort pirinc boru: satin alinir, basilmaz. Panel ic yuzundeki kaz boynu kollarla doner; dis yuzde hicbir parca yok
     for sx in (-4.6, -1.6, 1.6, 4.6):
-        g.cyl(hp_ + X * sx, .13, 1.2, 'body_in', d=X, seg=10)
+        g.cyl(hp_ + X * sx, .13, 1.2, 'brass', d=X, seg=10)
     g.done()
     sh, hp, cl = ab_points()
     if OPS['hava_freni']:

@@ -487,5 +487,41 @@ class OlayYolu(unittest.TestCase):
             y.yayinla("yok", 1)
 
 
+
+class EgimSifiri(unittest.TestCase):
+    """Jiroskopun açılış sıfırı araç kıpırdarken alınmış: yunuslamada 3°/sn kalıyor."""
+    def pist(self, kalan=3.0):
+        p = Pist()
+        ham = p.s.imu
+        p.s.imu = lambda *a: (lambda q: {**q, "gy": q["gy"] - kalan})(ham(*a))
+        return p
+
+    def test_dururken_duzelir(self):
+        p = self.pist()
+        p.git(5)
+        self.assertGreater(abs(p.h.yokus), 2.0, "sınama hatayı kurmuyor")
+        p.git(15)
+        self.assertLess(abs(p.h.yokus), 0.7)
+        self.assertLess(abs(p.h.yan), 0.7)
+
+    def test_gercek_yokus_silinmez(self):
+        p = self.pist(0.0)
+        p.git(25, yokus=math.radians(10))
+        self.assertAlmostEqual(abs(p.h.yokus), 10, delta=1)
+
+    def test_elle_yavasca_egilen_arac_ogretmez(self):
+        p = self.pist(0.0)
+        p.git(5)
+        p.git(8, yokus=lambda t: math.radians(3.0 * t))
+        self.assertLess(abs(math.degrees(p.h.by)), 0.5)
+        self.assertGreater(abs(p.h.yokus), 20)
+
+    def test_gaz_verilince_ogrenmez(self):
+        p = self.pist()
+        p.gaz = 0.1
+        p.git(10)
+        self.assertEqual(p.h.by, 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()

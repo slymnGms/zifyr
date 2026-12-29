@@ -4,7 +4,7 @@ Sürüm 2 (2026-12-22, akşam). Eski 4 HC-SR04 sonarın (ön FC / FL / FR + arka
 **4 ön (F1…F4, soldan sağa), 4 arka (R1…R4, soldan sağa), 4 köşe (SFL, SFR, SRL, SRR)**.
 
 > **Başlangıç sürümünde (3. tur) farklı olanlar.** Sensörler panelde değil, iskeletteki ışık modüllerindedir; panelde yalnız delik kalır, sökerken fiş çıkmaz.
-> Yan sensörler yan modül kartından **X3L / X3R** ile ANA KART’a gider (`K_L3L` / `K_L3R` yaylı kontağı kalktı); ön dördü `F_P1…4`, arka dördü `R_P1…4`.
+> Yan sensörler yan modül kartından **X3L / X3R** ile ANA KART’a gider (`K_L3L` / `K_L3R` yaylı kontağı kalktı); ön dördü `F_EK`, arka dördü `R_EK` demetinden ayrılan kollarla (`F_PL`, `F_PR`, `R_PL`, `R_PR` soketleri kalktı).
 > Bu fişler birbirinin aynısıdır: etiket metinleri [`elektrik/fisler.md`](elektrik/fisler.md) “Etiketler” tablosunda. IR alıcı kaldırıldı, LiDAR ve yan ToF takılmaz;
 > aşağıda geçtikleri yerler eski düzendir.
 
@@ -72,19 +72,28 @@ Gerekçe:
   sınıfı; yine de ölçekte gerçek bir park sensörünün 6–7 katı (gerçek Ø15–18 mm → 1:8’de ≈ 2 mm olurdu).
 - **Kapalı tip.** Açık tip (HC-SR04) dönüştürücü ızgaralı ve su alır, tampon yüzeyine gömülemez. Kapalı tipin zarı
   boyanabilir, yüzeyle aynı hizada durur.
-- **Tek hat.** Tetik + yankı aynı hatta (açık kollektör, bölge kartında 4,7 kΩ çekme). Sensör başına 3 tel, bölge
-  kartında sensör başına 1 zamanlayıcı yakalama girişi. HC-SR04’ün 4 teline göre 12 sensörde 12 tel az.
+- **Tek hat.** Çağrı ve yanıt aynı hatta (açık kollektör, bölge kartında 4,7 kΩ çekme). Sensör başına 3 tel; ön ve arkada
+  iki sensör bir teli paylaşır. HC-SR04’ün 4 teline göre 12 sensörde 12 tel az.
 - **Analog ön uç sensörde.** Yankı µV düzeyinde; 3–25 cm’lik ince tellerde LED ve servo gürültüsünün yanından
   analog taşımak yerine sayısal hat taşınır.
 
-Arayüz zamanlaması (öneri; kart yazılımıyla birlikte kesinleşir):
+**Veri teli (29 Aralık 2026).** Ön ve arkada iki sensör tek teli paylaşır: `F1` + `F2`, `F3` + `F4`, `R1` + `R2`, `R3` + `R4`. Yanda her sensör kendi
+telindedir. Kart tek sensörü çağırır, o ölçer ve sonucu aynı telden sayı olarak yollar; öbürü susar. Teli herkes yalnız düşüğe çeker.
 
-| Adım | Hat | Süre |
+| Adım | Tel | Süre (T) |
 |---|---|---|
-| Tetik | bölge kartı hattı 0’a çeker | 200 µs = uzun darbe (8 periyot), 50 µs = kısa darbe (2 periyot) |
-| Çınlama | sensör hattı 0’da tutar | ateşlemeden zarın sönümüne kadar (≈ 0,7–1 ms). Süre teşhistir: kısa ise zar kopuk, uzun ise zara çamur / su / parmak değiyor |
-| Yankı | sensör her yankıda 0 darbesi verir | darbe başı = varış zamanı, darbe eni = yankı gücü (4 basamak). En çok 3 yankı |
-| Zaman aşımı | hat 1’de kalır | 9,5 ms içinde darbe yoksa “yankı yok” |
+| Çağrı | kart teli düşüğe çeker; darbenin eni adresi ve darbe türünü söyler | uzun darbe: A 200, B 300 µs · kısa darbe: A 50, B 100 µs |
+| Ölçüm | tel boşta | tel bırakıldıktan sonra uzun 9500, kısa 3800 µs |
+| Yanıt | sensör 29 düşen kenar üretir (28 bit); iki kenar arası 20 µs = 0, 34 µs = 1; her düşük ≈ 8 µs | en çok ≈ 0,95 ms |
+
+Yanıtın bitleri, yüksek bit önce: adres 1 · kısa darbe 1 · ölçüm sayacı 2 (her ölçümde artar) · çınlama 7 (20 µs’lik adım, 0 = zar çınlamadı) · yankı 10
+(10 µs’lik adım, 0 = yankı yok) · CRC 7 (x⁷ + x³ + 1, başlangıç 0x7F, ilk 21 bit üzerinden). Adres sensör kartındaki pedle verilir: boş = A (`F1 F3 R1 R3` ve
+dört yan sensör), dizili = B (`F2 F4 R2 R4`).
+
+Yanıt gelmezse, bozuksa, iki sensör birden konuştuysa, yanlış sensör yanıtladıysa ya da sayaç ilerlemediyse o ölçüm yok sayılır: yön o çevrimde “bilinmiyor”
+(`1020`) olur, eski mesafe gösterilmez ve “yol açık” denmez. Art arda 8 kayıpta (≈ 0,3 sn) arıza kodu yazılır. Tek istisna, kartın kendisi
+geciktiği için **hiç çağrılmayan** sensördür: değeri yalnız bir çevrim kalır, sonra o da “bilinmiyor” olur. Kaynak: `pi/bolge/src/park.h` “Ortak veri teli”.
+Kart tarafı masaüstünde sınandı; **sensör kartının kendi yazılımı henüz yok** ve süreler gerçek telde denenmedi.
 
 Doğrulanması gerekenler (tahmin, ölçülmedi):
 
@@ -203,6 +212,8 @@ Süzgeçten sonra geçerli veri gecikmesi ≈ 75 ms; dönüşümlü darbede (§ 
 | üç geçerli yankı var, uyuşmuyor | en yakını |
 | iki geçerli yankı uyuşmuyor, üçüncüsü boş | `1020` “bilinmiyor”: asistan o yönde Hız 1 sınırına iner |
 | en çok bir yankı | `1022` yankı yok |
+| bu çevrimin yanıtı gelmedi ya da bozuk | `1020` “bilinmiyor” |
+| tek yankı var, öbür yanıtlar kayıp | `1020` “bilinmiyor” |
 
 İki geçerli yankı varken çıkış hiçbir zaman “yankı yok” olmaz. Eski kural yalnız ± 3 cm’ye bakıyordu; araç 1 m/sn’de çevrim
 başına 3,75 cm yol aldığı için yaklaşan duvar “yol açık” okunuyordu. Tek sahte yankı boş yolda engel saymaz, yaklaşırken de duvarı

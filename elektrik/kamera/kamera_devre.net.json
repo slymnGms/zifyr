@@ -1,0 +1,1123 @@
+{
+ "olcu_mm": [
+  53,
+  29,
+  1.6
+ ],
+ "parca": {
+  "J_GUC": {
+   "deger": "MF 1x2 dik",
+   "bacak": {
+    "1": "VBAT_PI",
+    "2": "GND"
+   },
+   "not_": "ANA KART’taki K_PI fişinden; sigortası F8",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "D1": {
+   "deger": "SMBJ18A",
+   "bacak": {
+    "1": "VBAT_PI",
+    "2": "GND"
+   },
+   "not_": "1 katot; ters bağlantıda iletir, F8 atar",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "U2": {
+   "deger": "AP64350",
+   "bacak": {
+    "1": "BOOT",
+    "2": "VBAT_PI",
+    "3": "NC",
+    "4": "RT",
+    "5": "FB",
+    "6": "COMP",
+    "7": "GND",
+    "8": "SW",
+    "9": "GND"
+   },
+   "not_": "3 (EN) boş = açık; 9 = alt pad, ısıyı toprak katlarına verir",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C1": {
+   "deger": "10u 50V",
+   "bacak": {
+    "1": "VBAT_PI",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C2": {
+   "deger": "100n 50V",
+   "bacak": {
+    "1": "VBAT_PI",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C3": {
+   "deger": "100n 50V",
+   "bacak": {
+    "1": "BOOT",
+    "2": "SW"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "L1": {
+   "deger": "5.6uH",
+   "bacak": {
+    "1": "SW",
+    "2": "V5_KAM"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C4": {
+   "deger": "22u 10V",
+   "bacak": {
+    "1": "V5_KAM",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C5": {
+   "deger": "22u 10V",
+   "bacak": {
+    "1": "V5_KAM",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C6": {
+   "deger": "22u 10V",
+   "bacak": {
+    "1": "V5_KAM",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R1": {
+   "deger": "118k 1% 0402",
+   "bacak": {
+    "1": "V5_KAM",
+    "2": "FB"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R2": {
+   "deger": "21k5 1% 0402",
+   "bacak": {
+    "1": "FB",
+    "2": "GND"
+   },
+   "not_": "0,8 V × (1 + 118 / 21,5) = 5,19 V",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C7": {
+   "deger": "3n3 0402",
+   "bacak": {
+    "1": "COMP_R",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "D2": {
+   "deger": "SMBJ5.0A",
+   "bacak": {
+    "1": "V5_KAM",
+    "2": "GND"
+   },
+   "not_": "1 katot; düşürücü kısa devre olursa kameraları korur",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "LD1": {
+   "deger": "LED yeşil",
+   "bacak": {
+    "1": "LD1_A",
+    "2": "GND"
+   },
+   "not_": "kameraların 5 V’u var",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R3": {
+   "deger": "2k2 0402",
+   "bacak": {
+    "1": "V5_KAM",
+    "2": "LD1_A"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "U3": {
+   "deger": "AP2112K-3.3",
+   "bacak": {
+    "1": "V5_KAM",
+    "2": "GND",
+    "3": "V5_KAM",
+    "4": "NC",
+    "5": "V33"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C8": {
+   "deger": "1u 0402",
+   "bacak": {
+    "1": "V5_KAM",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C9": {
+   "deger": "4u7 0603",
+   "bacak": {
+    "1": "V33",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "U1": {
+   "deger": "USB2514B",
+   "bacak": {
+    "5": "V33",
+    "10": "V33",
+    "15": "V33",
+    "23": "V33",
+    "29": "V33",
+    "36": "V33",
+    "1": "D1_N",
+    "2": "D1_P",
+    "3": "D2_N",
+    "4": "D2_P",
+    "6": "D3_N",
+    "7": "D3_P",
+    "8": "DIS4",
+    "9": "DIS4",
+    "11": "GND",
+    "12": "PWR1",
+    "13": "OC1",
+    "14": "CRFILT",
+    "16": "PWR2",
+    "17": "OC2",
+    "18": "PWR3",
+    "19": "OC3",
+    "20": "NC",
+    "21": "NC",
+    "22": "KUR",
+    "24": "KUR",
+    "25": "HS_IND",
+    "26": "RST",
+    "27": "VBUS_DET",
+    "28": "SUSP",
+    "30": "UP_N",
+    "31": "UP_P",
+    "32": "XO",
+    "33": "XI",
+    "34": "PLLFILT",
+    "35": "RBIAS",
+    "37": "GND"
+   },
+   "not_": "4. port kapalı: 8 ve 9 yukarı çekili",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C10": {
+   "deger": "100n 0402",
+   "bacak": {
+    "1": "V33",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C11": {
+   "deger": "100n 0402",
+   "bacak": {
+    "1": "V33",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C12": {
+   "deger": "100n 0402",
+   "bacak": {
+    "1": "V33",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C13": {
+   "deger": "100n 0402",
+   "bacak": {
+    "1": "V33",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C14": {
+   "deger": "100n 0402",
+   "bacak": {
+    "1": "V33",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C15": {
+   "deger": "100n 0402",
+   "bacak": {
+    "1": "V33",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C16": {
+   "deger": "100n 0402",
+   "bacak": {
+    "1": "CRFILT",
+    "2": "GND"
+   },
+   "not_": "en çok 100 nF (DS00001692C s. 14)",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C17": {
+   "deger": "100n 0402",
+   "bacak": {
+    "1": "PLLFILT",
+    "2": "GND"
+   },
+   "not_": "en çok 100 nF",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R4": {
+   "deger": "12k 1% 0402",
+   "bacak": {
+    "1": "RBIAS",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R5": {
+   "deger": "10k 0402",
+   "bacak": {
+    "1": "V33",
+    "2": "RST"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C18": {
+   "deger": "1u 0402",
+   "bacak": {
+    "1": "RST",
+    "2": "GND"
+   },
+   "not_": "≈ 10 ms; en az 3 ms gerekir",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R6": {
+   "deger": "10k 0402",
+   "bacak": {
+    "1": "KUR",
+    "2": "GND"
+   },
+   "not_": "CFG_SEL0 ve NON_REM1 = 0",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R7": {
+   "deger": "100k 0402",
+   "bacak": {
+    "1": "HS_IND",
+    "2": "GND"
+   },
+   "not_": "CFG_SEL1 = 0",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R8": {
+   "deger": "100k 0402",
+   "bacak": {
+    "1": "SUSP",
+    "2": "GND"
+   },
+   "not_": "NON_REM0 = 0",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R9": {
+   "deger": "10k 0402",
+   "bacak": {
+    "1": "V33",
+    "2": "DIS4"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "Y1": {
+   "deger": "24 MHz",
+   "bacak": {
+    "1": "XI",
+    "2": "GND",
+    "3": "XO",
+    "4": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C19": {
+   "deger": "15p 0402",
+   "bacak": {
+    "1": "XI",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C20": {
+   "deger": "15p 0402",
+   "bacak": {
+    "1": "XO",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R10": {
+   "deger": "1M 0402",
+   "bacak": {
+    "1": "XI",
+    "2": "XO"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "J_PI": {
+   "deger": "GH-10 dik",
+   "bacak": {
+    "1": "ON_N",
+    "2": "ON_P",
+    "3": "GND",
+    "4": "UP_P",
+    "5": "UP_N",
+    "6": "GND",
+    "7": "GND",
+    "8": "PI1_5V",
+    "9": "GND",
+    "10": "PI2_5V"
+   },
+   "not_": "tek fişte iki hat: ön kameranınki 1, 2, 3, 6, 8; çoklayıcınınki 4, 5, 7, 9, 10",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R11": {
+   "deger": "100k 0402",
+   "bacak": {
+    "1": "PI2_5V",
+    "2": "VBUS_DET"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R12": {
+   "deger": "100k 0402",
+   "bacak": {
+    "1": "VBUS_DET",
+    "2": "GND"
+   },
+   "not_": "2,5 V: çoklayıcı ancak Pi açıkken bağlanır",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R13": {
+   "deger": "10k 0402",
+   "bacak": {
+    "1": "PI1_5V",
+    "2": "EN_ON"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R14": {
+   "deger": "100k 0402",
+   "bacak": {
+    "1": "EN_ON",
+    "2": "GND"
+   },
+   "not_": "ön kamera Pi’nin portuyla açılır",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "J_KAM": {
+   "deger": "GH-15 dik",
+   "bacak": {
+    "1": "GND",
+    "2": "GND",
+    "3": "D2_P",
+    "4": "D2_N",
+    "5": "V5_SOL",
+    "6": "GND",
+    "7": "GND",
+    "8": "D1_P",
+    "9": "D1_N",
+    "10": "V5_SAG",
+    "11": "GND",
+    "12": "GND",
+    "13": "ON_P",
+    "14": "ON_N",
+    "15": "V5_ON"
+   },
+   "not_": "ortak fiş: 1–5 sol, 6–10 sağ, 11–15 ön; her beşlide 1 = ekran, 2 = GND, 3 = D+, 4 = D−, 5 = 5 V",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "U4": {
+   "deger": "AP2171W",
+   "bacak": {
+    "1": "V5_SAG",
+    "2": "GND",
+    "3": "OC1",
+    "4": "PWR1",
+    "5": "V5_KAM"
+   },
+   "not_": "akım sınırı ve yazılımdan kapatıp açma",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "D3": {
+   "deger": "USBLC6-2SC6",
+   "bacak": {
+    "1": "D1_N",
+    "2": "GND",
+    "3": "D1_P",
+    "4": "D1_P",
+    "5": "V5_SAG",
+    "6": "D1_N"
+   },
+   "not_": "ESD; hatlar içinden düz geçer",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C21": {
+   "deger": "22u 10V",
+   "bacak": {
+    "1": "V5_SAG",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R15": {
+   "deger": "100k 0402",
+   "bacak": {
+    "1": "PWR1",
+    "2": "GND"
+   },
+   "not_": "sıfırlamada kamera kapalı",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "U5": {
+   "deger": "AP2171W",
+   "bacak": {
+    "1": "V5_SOL",
+    "2": "GND",
+    "3": "OC2",
+    "4": "PWR2",
+    "5": "V5_KAM"
+   },
+   "not_": "akım sınırı ve yazılımdan kapatıp açma",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "D4": {
+   "deger": "USBLC6-2SC6",
+   "bacak": {
+    "1": "D2_N",
+    "2": "GND",
+    "3": "D2_P",
+    "4": "D2_P",
+    "5": "V5_SOL",
+    "6": "D2_N"
+   },
+   "not_": "ESD; hatlar içinden düz geçer",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C22": {
+   "deger": "22u 10V",
+   "bacak": {
+    "1": "V5_SOL",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R16": {
+   "deger": "100k 0402",
+   "bacak": {
+    "1": "PWR2",
+    "2": "GND"
+   },
+   "not_": "sıfırlamada kamera kapalı",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "J_ARKA": {
+   "deger": "GH-5 dik",
+   "bacak": {
+    "1": "GND",
+    "2": "GND",
+    "3": "D3_P",
+    "4": "D3_N",
+    "5": "V5_ARKA"
+   },
+   "not_": "1 = ekran, 2 = GND, 3 = D+, 4 = D−, 5 = 5 V",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "U6": {
+   "deger": "AP2171W",
+   "bacak": {
+    "1": "V5_ARKA",
+    "2": "GND",
+    "3": "OC3",
+    "4": "PWR3",
+    "5": "V5_KAM"
+   },
+   "not_": "akım sınırı ve yazılımdan kapatıp açma",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "D5": {
+   "deger": "USBLC6-2SC6",
+   "bacak": {
+    "1": "D3_N",
+    "2": "GND",
+    "3": "D3_P",
+    "4": "D3_P",
+    "5": "V5_ARKA",
+    "6": "D3_N"
+   },
+   "not_": "ESD; hatlar içinden düz geçer",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C23": {
+   "deger": "22u 10V",
+   "bacak": {
+    "1": "V5_ARKA",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R17": {
+   "deger": "100k 0402",
+   "bacak": {
+    "1": "PWR3",
+    "2": "GND"
+   },
+   "not_": "sıfırlamada kamera kapalı",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "U7": {
+   "deger": "TPS2069D",
+   "bacak": {
+    "1": "V5_ON",
+    "2": "GND",
+    "3": "NC",
+    "4": "EN_ON",
+    "5": "V5_KAM"
+   },
+   "not_": "akım sınırı; uzun kablo buradan çıkar, direnci düşük olan yonga",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "D6": {
+   "deger": "USBLC6-2SC6",
+   "bacak": {
+    "1": "ON_N",
+    "2": "GND",
+    "3": "ON_P",
+    "4": "ON_P",
+    "5": "V5_ON",
+    "6": "ON_N"
+   },
+   "not_": "ESD; hatlar içinden düz geçer",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C24": {
+   "deger": "22u 10V",
+   "bacak": {
+    "1": "V5_ON",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R18": {
+   "deger": "200k 1% 0402",
+   "bacak": {
+    "1": "RT",
+    "2": "GND"
+   },
+   "not_": "500 kHz; boş kalmaz",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "R19": {
+   "deger": "15k 1% 0402",
+   "bacak": {
+    "1": "COMP",
+    "2": "COMP_R"
+   },
+   "not_": "30–36 µF etkin çıkış için; yük adımı masada denenir",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C25": {
+   "deger": "47p 0402",
+   "bacak": {
+    "1": "COMP",
+    "2": "GND"
+   },
+   "not_": "",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C26": {
+   "deger": "1u 0402",
+   "bacak": {
+    "1": "V5_KAM",
+    "2": "GND"
+   },
+   "not_": "U4 girişinin dibinde: kısa devre kesilirken gerilim sıçramasın",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C27": {
+   "deger": "1u 0402",
+   "bacak": {
+    "1": "V5_KAM",
+    "2": "GND"
+   },
+   "not_": "U5 girişinin dibinde: kısa devre kesilirken gerilim sıçramasın",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C28": {
+   "deger": "1u 0402",
+   "bacak": {
+    "1": "V5_KAM",
+    "2": "GND"
+   },
+   "not_": "U6 girişinin dibinde: kısa devre kesilirken gerilim sıçramasın",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "C29": {
+   "deger": "1u 0402",
+   "bacak": {
+    "1": "V5_KAM",
+    "2": "GND"
+   },
+   "not_": "U7 girişinin dibinde: kısa devre kesilirken gerilim sıçramasın",
+   "dnp": false,
+   "yuz": "on"
+  },
+  "D7": {
+   "deger": "BAT54 tek",
+   "bacak": {
+    "1": "RST",
+    "2": "NC",
+    "3": "V33"
+   },
+   "not_": "3,3 V düşünce RST de düşer: kısa kesintide çoklayıcı yeniden sıfırlanır",
+   "dnp": false,
+   "yuz": "on"
+  }
+ },
+ "ag": {
+  "BOOT": [
+   "U2-1",
+   "C3-1"
+  ],
+  "COMP": [
+   "U2-6",
+   "R19-1",
+   "C25-1"
+  ],
+  "COMP_R": [
+   "C7-1",
+   "R19-2"
+  ],
+  "CRFILT": [
+   "U1-14",
+   "C16-1"
+  ],
+  "D1_N": [
+   "U1-1",
+   "J_KAM-9",
+   "D3-1",
+   "D3-6"
+  ],
+  "D1_P": [
+   "U1-2",
+   "J_KAM-8",
+   "D3-3",
+   "D3-4"
+  ],
+  "D2_N": [
+   "U1-3",
+   "J_KAM-4",
+   "D4-1",
+   "D4-6"
+  ],
+  "D2_P": [
+   "U1-4",
+   "J_KAM-3",
+   "D4-3",
+   "D4-4"
+  ],
+  "D3_N": [
+   "U1-6",
+   "J_ARKA-4",
+   "D5-1",
+   "D5-6"
+  ],
+  "D3_P": [
+   "U1-7",
+   "J_ARKA-3",
+   "D5-3",
+   "D5-4"
+  ],
+  "DIS4": [
+   "U1-8",
+   "U1-9",
+   "R9-2"
+  ],
+  "EN_ON": [
+   "R13-2",
+   "R14-1",
+   "U7-4"
+  ],
+  "FB": [
+   "U2-5",
+   "R1-2",
+   "R2-1"
+  ],
+  "GND": [
+   "J_GUC-2",
+   "D1-2",
+   "U2-7",
+   "U2-9",
+   "C1-2",
+   "C2-2",
+   "C4-2",
+   "C5-2",
+   "C6-2",
+   "R2-2",
+   "C7-2",
+   "D2-2",
+   "LD1-2",
+   "U3-2",
+   "C8-2",
+   "C9-2",
+   "U1-11",
+   "U1-37",
+   "C10-2",
+   "C11-2",
+   "C12-2",
+   "C13-2",
+   "C14-2",
+   "C15-2",
+   "C16-2",
+   "C17-2",
+   "R4-2",
+   "C18-2",
+   "R6-2",
+   "R7-2",
+   "R8-2",
+   "Y1-2",
+   "Y1-4",
+   "C19-2",
+   "C20-2",
+   "J_PI-3",
+   "J_PI-6",
+   "J_PI-7",
+   "J_PI-9",
+   "R12-2",
+   "R14-2",
+   "J_KAM-1",
+   "J_KAM-2",
+   "J_KAM-6",
+   "J_KAM-7",
+   "J_KAM-11",
+   "J_KAM-12",
+   "U4-2",
+   "D3-2",
+   "C21-2",
+   "R15-2",
+   "U5-2",
+   "D4-2",
+   "C22-2",
+   "R16-2",
+   "J_ARKA-1",
+   "J_ARKA-2",
+   "U6-2",
+   "D5-2",
+   "C23-2",
+   "R17-2",
+   "U7-2",
+   "D6-2",
+   "C24-2",
+   "R18-2",
+   "C25-2",
+   "C26-2",
+   "C27-2",
+   "C28-2",
+   "C29-2"
+  ],
+  "HS_IND": [
+   "U1-25",
+   "R7-1"
+  ],
+  "KUR": [
+   "U1-22",
+   "U1-24",
+   "R6-1"
+  ],
+  "LD1_A": [
+   "LD1-1",
+   "R3-2"
+  ],
+  "OC1": [
+   "U1-13",
+   "U4-3"
+  ],
+  "OC2": [
+   "U1-17",
+   "U5-3"
+  ],
+  "OC3": [
+   "U1-19",
+   "U6-3"
+  ],
+  "ON_N": [
+   "J_PI-1",
+   "J_KAM-14",
+   "D6-1",
+   "D6-6"
+  ],
+  "ON_P": [
+   "J_PI-2",
+   "J_KAM-13",
+   "D6-3",
+   "D6-4"
+  ],
+  "PI1_5V": [
+   "J_PI-8",
+   "R13-1"
+  ],
+  "PI2_5V": [
+   "J_PI-10",
+   "R11-1"
+  ],
+  "PLLFILT": [
+   "U1-34",
+   "C17-1"
+  ],
+  "PWR1": [
+   "U1-12",
+   "U4-4",
+   "R15-1"
+  ],
+  "PWR2": [
+   "U1-16",
+   "U5-4",
+   "R16-1"
+  ],
+  "PWR3": [
+   "U1-18",
+   "U6-4",
+   "R17-1"
+  ],
+  "RBIAS": [
+   "U1-35",
+   "R4-1"
+  ],
+  "RST": [
+   "U1-26",
+   "R5-2",
+   "C18-1",
+   "D7-1"
+  ],
+  "RT": [
+   "U2-4",
+   "R18-1"
+  ],
+  "SUSP": [
+   "U1-28",
+   "R8-1"
+  ],
+  "SW": [
+   "U2-8",
+   "C3-2",
+   "L1-1"
+  ],
+  "UP_N": [
+   "U1-30",
+   "J_PI-5"
+  ],
+  "UP_P": [
+   "U1-31",
+   "J_PI-4"
+  ],
+  "V33": [
+   "U3-5",
+   "C9-1",
+   "U1-5",
+   "U1-10",
+   "U1-15",
+   "U1-23",
+   "U1-29",
+   "U1-36",
+   "C10-1",
+   "C11-1",
+   "C12-1",
+   "C13-1",
+   "C14-1",
+   "C15-1",
+   "R5-1",
+   "R9-1",
+   "D7-3"
+  ],
+  "V5_ARKA": [
+   "J_ARKA-5",
+   "U6-1",
+   "D5-5",
+   "C23-1"
+  ],
+  "V5_KAM": [
+   "L1-2",
+   "C4-1",
+   "C5-1",
+   "C6-1",
+   "R1-1",
+   "D2-1",
+   "R3-1",
+   "U3-1",
+   "U3-3",
+   "C8-1",
+   "U4-5",
+   "U5-5",
+   "U6-5",
+   "U7-5",
+   "C26-1",
+   "C27-1",
+   "C28-1",
+   "C29-1"
+  ],
+  "V5_ON": [
+   "J_KAM-15",
+   "U7-1",
+   "D6-5",
+   "C24-1"
+  ],
+  "V5_SAG": [
+   "J_KAM-10",
+   "U4-1",
+   "D3-5",
+   "C21-1"
+  ],
+  "V5_SOL": [
+   "J_KAM-5",
+   "U5-1",
+   "D4-5",
+   "C22-1"
+  ],
+  "VBAT_PI": [
+   "J_GUC-1",
+   "D1-1",
+   "U2-2",
+   "C1-1",
+   "C2-1"
+  ],
+  "VBUS_DET": [
+   "U1-27",
+   "R11-2",
+   "R12-1"
+  ],
+  "XI": [
+   "U1-33",
+   "Y1-1",
+   "C19-1",
+   "R10-1"
+  ],
+  "XO": [
+   "U1-32",
+   "Y1-3",
+   "C20-1",
+   "R10-2"
+  ]
+ }
+}

@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """siralama.py - modullerin tam listesi ve sirasi (o.LAYERS, o.ORDER). build.py ve kesim yardimcilari (onbellek.py) ayni sirayi buradan alir:
 liste ayri olsaydi yardimci eksik engelle hesaplar, sonucu hic kullanilmazdi."""
+import os
+
 import ortak as o
 
 # alt taban + havalandirma modulleri (kablolardan once: kablo denetimi bunlari engel olarak gorebilsin)
@@ -23,7 +25,13 @@ o.LAYERS.update(kaplama="12_Kaplama")
 if 'kaplama' not in o.ORDER:
     o.ORDER.insert(o.ORDER.index('kablolar'), 'kaplama')
 
-# yan aynalarin kameralari (dikiz-ayna.md): isiklardan (tasiyici) sonra; bosalt.py yuvanin penceresini yan panele acar
+# yan aynalarin kameralari (dikiz-ayna.md): isiklardan (tasiyici) sonra, kablolardan once (K_SOL / K_SAG kameranin soketinden cikar); bosalt.py yuvanin penceresini yan panele acar
 o.LAYERS.update(yan_kamera="13_YanKamera")
 if 'yan_kamera' not in o.ORDER:
-    o.ORDER.append('yan_kamera')
+    o.ORDER.insert(o.ORDER.index('kablolar'), 'yan_kamera')
+
+# FPV kaput modulu (fpv.md): KIT, olagan modelde yok. tools/fpv_kit.sh ayri klasore uretir
+if os.environ.get('BAT_FPV'):
+    o.LAYERS.update(fpv="14_FPV")
+    if 'fpv' not in o.ORDER:
+        o.ORDER.append('fpv')

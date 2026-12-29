@@ -172,7 +172,7 @@
         <tfoot><tr><td>Hepsi</td><td></td><td class="price num" id="opsTotal"></td></tr></tfoot>
       </table>
     </div>
-    <p class="note" style="margin-top: var(--s5)">Kamera: ucuz bir USB web kamerası yeter (UVC, MJPEG çıkışlı; Pi 5’e doğrudan takılır). Daha net görüntü için Camera Module 3 Wide + Pi 5 kamera kablosu kullan; <code>config.json</code> içinde <code>"camera"</code> değerini <code>"csi"</code> yap. Varsayılan <code>"auto"</code>: önce CSI kamerayı, yoksa USB kamerayı arar.</p>
+    <p class="note" style="margin-top: var(--s5)">Kamera: dört kamera da USB’dir (UVC, MJPEG çıkışlı) ve Pi’nin yanındaki kamera kartına takılır. Kart daha üretilmedi; masada denerken kamerayı doğrudan Pi’ye tak. <code>config.json</code> içindeki <code>"camera"</code> için varsayılan <code>"auto"</code> yeter.</p>
   </section>
 
   <section class="block" id="baglanti">
@@ -391,9 +391,9 @@
         <thead><tr><th>Grup</th><th>Kablolar</th><th>Sökerken</th></tr></thead>
         <tbody>
           <tr><td>Modül içi</td><td>LED, sensör ve kamera telleri; tezgâhta takılır, modülden çıkmaz</td><td>modülle birlikte çıkar</td></tr>
-          <tr><td>Saha</td><td>X1–X9, U1 ve U2: başlangıçta 11 kablo, toplam 215 cm. X1, X2, X5 ve U1 iskeletteki kapaklı kanalda</td><td>modülün kendi fişi çekilir, sonra vidaları sökülür</td></tr>
-          <tr><td>Kat içi</td><td>Pi ile ana kart arasındaki USB, Pi beslemesi, GPS</td><td>elektronik katıyla birlikte kalkar</td></tr>
-          <tr><td>Şasi</td><td>pil, denge, ESC, motor fazları, direksiyon, hall, pil sıcaklığı: 10 kablo (üç faz tek sayılırsa 8)</td><td>şaside kalır; gövde kalkınca X0 ayrılır</td></tr>
+          <tr><td>Saha</td><td>X1–X9 ve dört kamera kablosu: 13 kablo, toplam 267 cm (modelden). X1, X2 ve X5 iskeletteki kapaklı kanalda</td><td>modülün kendi fişi çekilir, sonra vidaları sökülür</td></tr>
+          <tr><td>Kat içi</td><td>ana kart ile Pi şeridi, kamera kartı ile Pi arasındaki kablolar, GPS</td><td>elektronik katıyla birlikte kalkar</td></tr>
+          <tr><td>Şasi</td><td>pil, denge, ESC, motor fazları, direksiyon, motor kartının kablosu, hız ve sıcaklık sensörleri: 13 kablo (üç faz tek sayılırsa 11)</td><td>şaside kalır; gövde kalkınca X0 ayrılır</td></tr>
         </tbody>
       </table>
     </div>

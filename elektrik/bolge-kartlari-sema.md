@@ -15,7 +15,7 @@ python3 -B bolge/bolge_devre.py --yaz                      # özet, csv ve ağ l
 |---|---|---|
 | 1 | Park sensörünün V+ hattı `netlist.json`’da 5 V | Sigortalı pil hattı (§ 4). Yama hazır: `bolge/vpark_onerisi.py` |
 | 2 | V+ 12 V olunca `R_RING` ile `R_P1…4` aynı fiş kalamaz | Konu kapandı: `R_RING` kalktı, halka stop bandından lehimli beslenir (§ 9). 12 V’luk XH fişin takılabileceği 5 V’luk XH yuva ZONE_R’de yok |
-| 3 | `bolge.ino` park zamanlaması sensörle uyuşmaz | İki satırlık değişiklik (§ 4) |
+| 3 | Park zamanlaması sensörle uyuşmuyordu | Konu kapandı: sensör artık sayısal yanıt verir ([park-sensorleri.md](../park-sensorleri.md) § 2) |
 | 4 | Kart `BURUN`: X9 | **Kablosu kalktı** (25 Aralık 2026): kart ZONE_F’nin üstüne 2×6 pim başlığıyla oturur ([burun-istif.md](burun-istif.md)) |
 | 5 | 3,3 V düşürücü netlist’te 2 A; yük 0,41 A | TPS62162, 1 A |
 
@@ -24,17 +24,17 @@ python3 -B bolge/bolge_devre.py --yaz                      # özet, csv ve ağ l
 | Blok | ZONE_F (70 × 45, 4 kat 1 oz) | ZONE_R (80 × 47, 4 kat, dış 2 oz) |
 |---|---|---|
 | Beyin | ESP32-S3-MINI-1-N8. EN: 10 kΩ + 1 µF. IO0: 10 kΩ | aynı |
-| Yükleme | USB, X9 kart-kart başlığından burun paneline; yedek 1×6 delik `J_PROG` | USB pedleri + `J_PROG` (fiş yok) |
+| Yükleme | USB, X9 kart-kart başlığından burun paneline; yedek 1×6 delik `J_PROG`. **1. deliğe (3,3 V) tel takma:** kart pilden beslenir; dışarıdan verilen 3,3 V düşürücüden geriye kaçar | USB pedleri + `J_PROG` (fiş yok) |
 | 5,1 V | LM61480, 8 A; en çok yük 6,0 A | LM61495, 10 A; en çok yük 6,7 A (ikisi de dolu genişleme fişiyle) |
 | 3,3 V | TPS62162, 5 V’tan | aynı |
 | 6 V | yok | LM62460: **boş yer** |
 | CAN | SN65HVD230 + 120 Ω + PESD2CAN | aynı |
 | LED tamponu | 74AHCT125: LED + kalkan servosu, 2 kapı boş | üç kapı LED (stop + halka, iki yüzgeç), 1 kapı boş |
 | Servolar | kalkan: 5 V darbe | dört servo: 3,3 V darbe, 220 Ω (T); DS sınıfı servoda dene |
-| Park | 4 hat: 4,7 kΩ yukarı + 220 Ω seri | aynı |
+| Park | 2 hat, hat başına iki sensör: 4,7 kΩ yukarı + 220 Ω seri ([park hattı](park-hatti.md)) | aynı |
 | Sıcaklık | NTC 10 kΩ **B3950** (Abracon), GPIO 9 | aynı |
 | Tanı ışıkları | 12 V, 5 V, 3,3 V yeşil; GPIO 42 veri sarı; GPIO 47 arıza kırmızı | aynı |
-| Genişleme | `F_EK`, 6 uçlu PH (§ 10) | `R_EK`, aynı |
+| Genişleme | `F_EK`, Nano-Fit 2×4 (§ 10) | `R_EK`, aynı |
 | Kit tanıma | yok | `R_KIT`, üç lehim pedi; GPIO 33, 34 (§ 10) |
 
 - LED girişlerinde 100 kΩ aşağı direnç var: ESP32 sıfırlanırken pinler boşta kalır, LED’ler rastgele yanmasın.
@@ -97,24 +97,15 @@ Kaba hesap: her parçanın avlusu + delikli fişin öbür yüzdeki lehim payı, 
 
 | Yer | Önce | Şimdi |
 |---|---|---|
-| `F_P1…4` pim 1 | `V5_F` | `VPARK_F` = VBAT_F → PTC `F_PKF` |
-| `R_P1…4` pim 1 | `V5_R` | `VPARK_R` = VBAT_R → PTC `F_PKR` |
-| `YL_P1/2`, `YR_P1/2` pim 1 | `V5_X3L/R` | `VPARK_M` |
+| `F_EK` göz 4 (önce `F_PL`, `F_PR` pim 1) | `V5_F` | `VPARK_F` = VBAT_F → PTC `F_PKF` |
+| `R_EK` göz 4 (önce `R_PL`, `R_PR` pim 1) | `V5_R` | `VPARK_R` = VBAT_R → PTC `F_PKR` |
+| `YL_P1`, `YR_P1` göz 1 | `V5_X3L/R` | `VPARK_M` |
 | `X3L`, `X3R` pim 7 | boş | `VPARK_M` (ANA KART’ta VBAT → PTC `F_PKM`), birer tel |
 | `R_RING` | XH 1×3 | PH 1×3; 25 Aralık’ta kalktı (§ 9) |
 
 PTC: Bourns MF-MSMF050-2, 0,5 A tutma, 15 V. `denetim.py` 0 hata. X4’e dokunmaz. Değişikliği yapan betik `bolge/vpark_onerisi.py`; yeniden çalıştırılırsa bir şey değiştirmez.
 
-**Hat protokolü: uyuşmuyor.** Kart hattı 50 ya da 200 µs çeker, bırakır ve ilk yükselmeyi “çınlama bitti” sayar. Sensör darbenin uzunluğunu ancak hat bırakılınca bilir; hattı 5–20 µs sonra tutar. O kısacık yükselme çınlama yerine geçer, `ring < 80` olur ve **sağlam sensör “yanıt yok” arızası verir**. `pi/bolge/bolge.ino` için öneri:
-
-```cpp
-// parkEdge(): t satırından sonra
-if (c.st == 1 && t - c.t0 < 80) return;      // sensör hattı devralana kadar kör
-// parkPoll(): "if (st == 1) ring = parkListen;" yerine
-if (st == 1) ring = digitalRead(PARK_PIN[c]) ? 0 : parkListen;   // hat yüksek: sensör yok; düşük: hiç bırakılmadı
-```
-
-Sensör yazılımının sözü: bırakıldıktan sonra ≤ 20 µs içinde hattı tut, en az 100 µs ve çınlama bitene kadar bırakma, sonra yankıda yeniden çek. Patlama, bırakılmadan sabit süre sonra başlasın.
+**Hat protokolü (29 Aralık 2026’da değişti).** Ön ve arkada iki sensör bir teli paylaşır. Kart adresli bir darbeyle çağırır, sensör ölçer ve sonucu sağlama toplamlı bir sayı olarak yollar. Süreler ve bitler tek yerde: [park-sensorleri.md](../park-sensorleri.md) § 2 ve `pi/bolge/src/park.h`. Göz sırası, pinler, dirençler ve adres köprüsü [park-hatti.md](park-hatti.md) sayfasındadır.
 
 - Süreler: çınlama ≈ 1,4 ms (sınır 1,8), dinleme 9,5 + 1 ms (dilim 12,5): sığar (T).
 - Zarf süzgeci yankıyı ≈ 0,1–0,2 ms geciktirir; mesafe **1,7–3,4 cm fazla** okunur (T), yani tehlikeli yönde. Kalibre edilen bir düzeltme sabiti gerekir.
@@ -200,10 +191,10 @@ Dosyalar [`bolge/kicad/`](bolge/kicad/README.md). **Sipariş izni değildir**: k
 
 | Denetim | ZONE_F (70 × 45) | ZONE_R (80 × 47) |
 |---|---|---|
-| KiCad 10.0.9 kural denetimi | 0 hata, 0 bağlanmamış, 13 uyarı (kenara dayalı yatık fişlerin baskı çizgisi) | 0 hata, 0 bağlanmamış, 12 uyarı (kenardan taşan R_L4, R_P1, X4R ve R_EK gövdelerinin baskı çizgisi) |
+| KiCad 10.0.9 kural denetimi | 0 hata, 0 bağlanmamış, 7 uyarı (baskı çizgisi) | 0 hata, 0 bağlanmamış, 5 uyarı (baskı çizgisi) |
 | Netlist | 103 parçanın her bacağı `bolge_devre.net.json` ile aynı ağda | 140 parça, aynı |
 | Dizilmeyen | 2 | 27 (6 V bölümü ve seçenek fişleri) |
-| Dizgi | SMD ve X9 soketi üst yüzde; altta 10 delikli fiş (ikisi dizilmez) | SMD yalnız ön yüzde; arkada 6 delikli fiş |
+| Dizgi | SMD ve X9 soketi üst yüzde; altta 8 delikli fiş | SMD yalnız ön yüzde; arkada 5 delikli fiş |
 
 ### Katlar
 
@@ -224,8 +215,8 @@ Akımlar netlist bütçesi. Direnç karttaki gerçek bakırdan çözüldü (`zon
 
 | Kart | Ağ | Akım | En çok düşüm | Bakır kaybı | Dış katta en yoğun |
 |---|---|---|---|---|---|
-| F | `VBAT_F` | 3,5 A | 13 mV | 0,04 W | 1,5 A/mm |
-| F | `V5_F` | 5,95 A | LED fişi 7 mV; kalkan servosu 10 mV | 0,05 W | 1,4 A/mm |
+| F | `VBAT_F` | 3,5 A | 15 mV | 0,04 W | 1,6 A/mm |
+| F | `V5_F` | 5,95 A | LED fişi 9 mV; genişleme fişi 16 mV | 0,05 W | 1,6 A/mm |
 | F | GND dönüşü | 6,0 A | 10 mV | 0,05 W | 1,9 A/mm |
 | R | `VBAT_R` | 6,9 A | 14 mV | 0,06 W | 2,6 A/mm |
 | R | `V5_R` | 6,7 A | 7 mV | 0,04 W | 2,4 A/mm |
@@ -249,22 +240,17 @@ Akımlar netlist bütçesi. Direnç karttaki gerçek bakırdan çözüldü (`zon
 
 3D model fişleri, vidaları, dış hattı ve gövdeleri bu iki karttan okur (`blender/v3/src/bolge_pcb.py`). ZONE_F’nin bütün fişleri 25 Aralık 2026’da alt yüze, kablosunun geldiği kenara alındı ([burun-istif.md](burun-istif.md)).
 
-ZONE_R’nin fişleri 25 Aralık 2026’da montaj ve bakıma göre yeniden dizildi. Kural: **araçta takılıp sökülen fiş arka yüzde**, arka servis ağzının önünde; ön yüzde yalnız modül tezgâhtayken takılan iki fiş. Ağız ortası, mm (u: kartın önünden bakınca soldan sağa, yani aracın sağından soluna; v: alttan yukarı):
+ZONE_R’nin fişleri 25 Aralık 2026’da montaj ve bakıma göre yeniden dizildi. Kural: **araçta takılıp sökülen fiş arka yüzde**, arka servis ağzının önünde; ön yüzde yalnız modül tezgâhtayken takılan fiş. Ağız ortası, mm (u: kartın önünden bakınca soldan sağa, yani aracın sağından soluna; v: alttan yukarı):
 
-| Fiş | Önce (yüz; u; v) | Şimdi (yüz; u; v) | Neden |
-|---|---|---|---|
-| X2 | ön; 57,6; 35,5 | **arka; 58,5; 35,5** | Önde mandalı amortisör kulesine bakıyordu, arada 5 mm vardı; oysa fiş modül araca takıldıktan sonra takılır |
-| X4L | arka; 61,35; 12,1 | arka; 61,35; **22,4** | Yüzgece yukarı gider; R_P1’in kablosuyla artık kesişmiyor |
-| R_P1 | arka; 74,0; 34,1 | **ön; 80,0; 11,0** | Sensörü altta: kablo dolanmadan iner. Tezgâh fişi |
-| R_P2 | arka; 58,0; 23,4 | arka; 59,0; **12,5** | Sensörünün hizası; üstünden kablo geçmiyor |
-| R_L4 | ön; 80,0; 22,8 | ön; 80,0; **33,0** | R_P1’e yer açtı, şeride yakın köşe |
-| X4R, R_P3, R_P4 | arka; −0,5; 36,5 · 0,8; 23,2 · 0,8; 12,5 | aynı | Zaten en iyi yer: kablo düz çıkar, önü boş |
-| R_RING | arka, dik; 48,2; 4,7 | **yok** | Halka stop bandının ucundan beslenir (aşağıda) |
-| R_E2, R_E8 (dizilmez) | ön; 77,8 / 74,3; 13,9 | ön; 77,8 / 74,3; 23,8 | R_L4 ile R_P1’in arası; dik servo fişi ≈ 20 mm ister (T) |
+| Fiş | Yer (yüz; u; v) | Neden |
+|---|---|---|
+| X2 | arka; 53,5; 35,5 | Modül araca takıldıktan sonra takılır; önünde servis ağzı var |
+| X4L, X4R | arka; 54,8; 22,4 · arka; 6,1; 36,5 | Yüzgece yukarı gider, önü boş |
+| R_L4 | ön; 74,7; 33,0 | Stop bandına yakın köşe |
+| R_EK | arka; 6,0; 24,7 | Zemin sensörü, kızılötesi alıcı ve dört arka park sensörü (`R_PL`, `R_PR` 29 Aralık 2026’da kalktı) |
+| R_LID, R_TC, R_E2, R_E8 | ön | İsteğe bağlı fişler |
 
-![Arka modül, önce ve şimdi](arka-soket.jpg)
-
-R_LID0, R_LID1, R_TC, F_E1 ve F_LID için `*_yerles.json`’a bak. `MODEL` artık bu yerleri taşır, `SAPMA` boştur.
+Kalan ölçüler `*_yerles.json` içinde.
 
 ### Şarj halkası: stop zincirinin sonu
 
@@ -287,7 +273,7 @@ PORT’taki 8 piksel ZONE_R’den ayrı kabloyla değil, **arka stop bandının 
 
 ANA KART’taki `fis_alti` kuralı aynen kullanıldı, iki yüze uygulandı: fişin gövdesi, takma yolu, lastik ucu ve düz kablosu altındaki parça, boşluktan alçak olmalı. Öbür yüzden gelen lehim ucu 1,0 mm sayılır.
 
-- ZONE_F’de yatık fişler alt yüzde kenara dayalı, takma yolu kartın dışında. Dik fişin 3 mm çevresinde 3 mm’den yüksek parça yok (`CE_V6` R_LID1’in dibindeydi, taşındı).
+- ZONE_F’de yatık fişler alt yüzde kenara dayalı, takma yolu kartın dışında. Dik fişin 3 mm çevresinde 3 mm’den yüksek parça yok (`CE_V6` bir kez taşındı).
 - ZONE_F’nin burun panelinin altında kalan yerinde parça en çok 8 mm; tanı ışıkları panelin gölgesinin dışında.
 - **ZONE_R’de elle lehimlenen fişlerin ucu 1,0 mm’den uzun kalmamalı:** arkadaki fişlerin altında kesilecek.
 - Fiş ölçüleri 3D modelden (T).
@@ -296,7 +282,7 @@ ANA KART’taki `fis_alti` kuralı aynen kullanıldı, iki yüze uygulandı: fi�
 
 - [x] ZONE_R’nin fiş yerleri 3D modele işlendi: kablo yolu, komşu parça, takma payı (25 Aralık 2026). Gerçek parçayla denenmedi.
 - [x] Nano-Fit numaraları doğrulandı (25 Aralık): [fisler.md](fisler.md#nano-fit-numaraları).
-- [x] JST fişler: PH delik Ø 0,75 (çizim 0,7 +0,1), XH Ø 0,95 (0,9 +0,1), aralar 2,0 ve 2,5 mm: uygun ([PH](https://cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf), [XH](https://pcb.mit.edu/labs/lab_01_KiCAD/eXH.pdf)).
+- [x] Eski JST fişler (artık kartlarda yok): PH delik Ø 0,75 (çizim 0,7 +0,1), XH Ø 0,95 (0,9 +0,1), aralar 2,0 ve 2,5 mm: uygun ([PH](https://cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf), [XH](https://pcb.mit.edu/labs/lab_01_KiCAD/eXH.pdf)).
 - [ ] Micro-Fit (X1, X2) ve Nano-Fit: Molex çizimi açılamadı. Kılıflar KiCad’in Molex çizimine dayanan kütüphanesinden. Kâğıt denemesinde her numaradan bir fiş, bacakları ve plastik pimiyle denenecek.
 - [ ] Düşürücülerin çevresindeki küçük parçalar 0,64–0,8 mm uzakta; JLCPCB bu yonga türü için 1,0 mm öneriyor. TI kondansatörü bacağın dibinde istediği için bilerek böyle: dizgiciye sorulacak.
 - [ ] İki kart 1:1 kâğıda basılıp gerçek fişler üstüne konsun; fiş altı boşluğu ölçülsün.
@@ -304,7 +290,8 @@ ANA KART’taki `fis_alti` kuralı aynen kullanıldı, iki yüze uygulandı: fi�
 - [x] ESP32-S3-MINI-1 pedleri Espressif’in v1.7 çizimiyle (şekil 11-1) karşılaştırıldı: 60 ped, köşeler, alt ped ve anten payı aynı; 65 bacağın görevi de tablo 3-1 ile aynı. Tek fark alt pedin 1. bacak köşesindeki 0,6 mm pah. Anten alanında hiçbir katta bakır, yol ya da delik yok.
 - [x] ZONE_R: 2 oz’da 0,2 mm yapılıyor, yukarıda “Katlar”.
 - [x] TI’ın örnek yerleşimiyle karşılaştırıldı: [aşağıda](#ti-yerleşimiyle-karşılaştırma). Siparişi durduran sapma yok.
-- [ ] İkinci göz: kart uzmanı.
+- [ ] 6 A’de 10 dakika ısı denemesi: ZONE_F’nin düşürücüsü hesapta havadan ≈ 60 °C sıcak (T).
+- [ ] İkinci göz: kart uzmanı. (28 Aralık 2026’da ayrı bir yapay zekâ incelemesi yapıldı, insan uzman değil.)
 - [ ] ZONE_F siparişinden önce ZONE_R’nin ilk örneği ısı ve dalgalanma için ölçülsün.
 
 ### Seçilen güç parçaları
@@ -342,27 +329,31 @@ Dört sapma da ısı ya da gürültü payını azaltır, devreyi bozmaz. Düzelt
 
 ## 10. Genişleme fişi: F_EK ve R_EK
 
-Sonradan takılacak modüller için her kartta aynı fiş: JST PH, dik, 6 uç (`B6B-PH-K-S`); ZONE_F’de alt yüzde. Araçta 6 uçlu başka PH yok, yanlış yere takılamaz. **Yeri ayrılan iki modül:** zemin sensörü VL53L0X (uç 1–4, `opsiyon.dusme`) ve kızılötesi alıcı TSOP38238 (uç 1, 2, 6). İkisinin yazılımı, kablosu ve yeri hazır; parçalar takılmadı.
+Sonradan takılacak modüller için her kartta aynı fiş: kilitli Nano-Fit 2×4 (28 Aralık 2026; önceki kilitsiz JST PH idi), iki kartta da arka yüzde. Bölge kartlarında 8 gözlü başka Nano-Fit yok, yanlış yere takılamaz. **Yeri ayrılan iki modül:** zemin sensörü VL53L0X (uç 1–3 ve 7, `opsiyon.dusme`) ve kızılötesi alıcı TSOP38238 (uç 1, 2, 8). İkisinin yazılımı, kablosu ve yeri hazır; parçalar takılmadı.
 
 | Uç | Hat | F_EK | R_EK |
 |---|---|---|---|
 | 1 | 5 V, 0,5 A sigortalı (`PTC2`, kendini toparlar; sıcakta 0,35 A) | `V5_EKF` | `V5_EKR` |
 | 2 | Toprak | GND | GND |
 | 3 | SDA | GPIO 35 | GPIO 35 |
-| 4 | SCL | GPIO 36 | GPIO 36 |
-| 5 | TX (karttan modüle) | GPIO 37 | GPIO 37 |
-| 6 | RX (modülden karta) | GPIO 38 | GPIO 14, analog da okur |
+| 4 | 12 V park beslemesi, 0,5 A sigortalı (`PTC1`) | `VPARK_F` | `VPARK_R` |
+| 5 | Park hattı 1 ([ayrıntı](park-hatti.md)) | GPIO 7 | GPIO 38 |
+| 6 | Park hattı 2 | GPIO 10 | GPIO 40 |
+| 7 | SCL | GPIO 36 | GPIO 36 |
+| 8 | RX (modülden karta) | GPIO 38 | GPIO 14, analog da okur |
 
-- **5. uçta bugün tel yok.** Kartta hat GPIO 37’ye gider, zemin sensörü ve alıcı kullanmaz. `netlist.json` bunu “hat BOS, `kartta`: `F_EKTX` / `R_EKTX`” diye yazar; `bolge_devre.py` kart ucunu, kablo testi telin yokluğunu denetler.
+- **TX’in gözü kalmadı** (29 Aralık 2026): 4, 5 ve 6. göz park sensörlerinin. GPIO 37 kartta boş; karttan veri bekleyen seri modül bu fişe takılamaz, I2C kalır.
+- **4. gözde 12 V var ve 3. gözün (SDA, 3,3 V) yanındadır.** Yanlış krimplenen kablo ESP32’yi bozabilir; takılmadan önce kablo testinden geçer.
 - **Açılış pimi değiller** (0, 3, 45, 46), 19 / 20 (USB) de değil. Yalnız hazır kartta (DevKitC-1) dikkat: v1.1’de kart üstü renkli LED de GPIO 38’dedir, ön alıcıyla çakışır; 8 MB’lık sekizli PSRAM’li modüllerde (N8R8, N16R8) 35, 36 ve 37 doludur.
 - **Sinyaller 3,3 V.** 5 V sinyal veren modül seviye çevirici ister. Modül 3,3 V istiyorsa kendi düşürücüsünü taşır.
-- **Dört uç da başka işe verilebilir:** hattın görevini ESP32’de yazılım seçer. 3 ve 4’te 4,7 kΩ yukarı çekme takılıdır. Örnek: iki teker hız sensörü (3, 4) ile bir radar (5, 6) aynı fişten çıkar.
+- **Üç uç (3, 7, 8) başka işe verilebilir:** hattın görevini ESP32’de yazılım seçer. 3 ve 7’de 4,7 kΩ yukarı çekme takılıdır. Örnek: iki teker hız sensörü (3, 7) aynı fişten çıkar.
 - **I2C ekranın ya da SHT40’ın hattı değildir**, ESP32’nin ikinci denetleyicisidir. Bozuk modül kartın öbür işlerini tutamaz; bu yüzden sıcak takma tamponu konmadı. Yine de modül araç kapalıyken takılır.
 - Her sinyalde 100 Ω seri direnç, 5 V’ta 10 µF var. **ESD diyotu yok:** uzun ya da dışarı çıkan kabloda modülün kendi kartında olmalı.
 - Uçlar hem ESP32-S3-MINI-1’de hem ilk denemedeki DevKitC-1’de vardır. GPIO 26, 33 ve 34 yalnız MINI-1’de; 33 ve 34 arka kartta kit tanıma pedlerine bağlandı (aşağıda), 26 boş.
 - **Kimlik:** kartın kimliği ESP32’nin değişmez MAC adresidir, ayrı yonga gerekmez. Modülün kimliği modülde durur: I2C EEPROM, adres 0x50. Yalnız kural, kod yazılmadı.
 - **Bütçe:** iki fiş de dolu (2 × 0,5 A) iken `denetim.py` 0 hata verir; elektronik hattının en kötüsü 15,4 A’dan 15,9 A’ya çıkar. Bugünkü iki modül 0,042 A çeker ve `netlist.json` yük listesindedir.
 - **Yer (modelden):** F_EK aşağı bakar, ağzının altında ≈ 40 mm boş (T). R_EK’te **≈ 11 mm** (amortisör kulesi): teller gövdenin hemen arkasında tek tek aşağı kırılır, makaronla bağlanır; modelde kuleye 2,2 mm kalır. R_EK’in gövdesi kart kenarından 0,7 mm taşar.
+- **`PTC3`** (yalnız ZONE_F, `PTC2` ile aynı parça) tabanca fişi `F_E5`’in 5 V’unu korur. Düşürücü 8–10 A verebildiği için telde kısa devre ince kabloyu ısıtabilirdi.
 - **`PTC2` = Bourns MF-NSMF050-2** (25 Aralık 2026): 1206, 0,5 A tutar, 1 A’de atar, 13,2 V, 0,15–0,70 Ω, 3,2 × 1,6 × 0,85 mm ([LCSC C75464](https://www.lcsc.com/product-detail/C75464.html), [DigiKey](https://www.digikey.com/en/product-highlight/b/bourns/multifuse-polymer-ptc-resettable-fuses-mf-nsmf-series)). Hat 5,1 V; araya yanlışlıkla pil gerilimi (12,6 V) gelse de sınırın altında. Kılıf karttakiyle aynı; üreticinin önerdiği ped çizimi okunmadı [?].
 - **Sıcakta daha az tutar:** 40 °C’de 0,44, 60 °C’de 0,35, 85 °C’de 0,26 A ([Bourns tablosu, arama alıntısından](https://www.farnell.com/datasheets/3273781.pdf) [?]). Modülün sürekli akımı **0,35 A’i geçmemeli**; daha çok isteyen modül kendi beslemesini taşır. Stok sayısı okunamadı; sipariş günü bakılır.
 

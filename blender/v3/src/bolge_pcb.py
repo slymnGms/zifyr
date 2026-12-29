@@ -10,11 +10,14 @@ sys.path.insert(0, os.path.normpath(_K))
 import bolge_yer as T   # noqa: E402
 
 # modeldeki soket adi -> karttaki parca; ikinci deger demet.FIS tipi
-FIS = {'F': {'ZF_X1': ('X1', 'mf8'), 'ZF_FL1': ('F_L1', 'nf5'), 'ZF_FP1': ('F_P1', 'xh3'), 'ZF_FP2': ('F_P2', 'xh3'), 'ZF_FE5': ('F_E5', 'xh4'), 'ZF_FP3': ('F_P3', 'xh3'), 'ZF_FP4': ('F_P4', 'xh3'), 'ZF_FEK': ('F_EK', 'ph6')},
-       'R': {'ZR_X2': ('X2', 'mf8'), 'ZR_RL4': ('R_L4', 'nf5'), 'ZR_X4L': ('X4L', 'nf6d'), 'ZR_RP1': ('R_P1', 'xh3'), 'ZR_RP2': ('R_P2', 'xh3'), 'ZR_X4R': ('X4R', 'nf6e'), 'ZR_RP3': ('R_P3', 'xh3'), 'ZR_RP4': ('R_P4', 'xh3'), 'ZR_REK': ('R_EK', 'ph6')}}
+FIS = {'F': {'ZF_X1': ('X1', 'mf8'), 'ZF_FL1': ('F_L1', 'nf5'), 'ZF_FPL': ('F_PL', 'nf4'), 'ZF_FE5': ('F_E5', 'nf6d'), 'ZF_FPR': ('F_PR', 'nf4'), 'ZF_FEK': ('F_EK', 'nf8d')},
+       'R': {'ZR_X2': ('X2', 'mf8'), 'ZR_RL4': ('R_L4', 'nf5'), 'ZR_X4L': ('X4L', 'nf6d'), 'ZR_RPL': ('R_PL', 'nf4'), 'ZR_X4R': ('X4R', 'nf6e'), 'ZR_RPR': ('R_PR', 'nf4'), 'ZR_REK': ('R_EK', 'nf8d')}}
 # dizilmeyen secenek fisleri: (parca, tip, moduller.OPSIYON anahtari). Fis yalniz secenek acikken takilir; yeri kartta hep ayrili
-EK = {'F': {'ZF_FE1': ('F_E1', 'servo', 'kalkan'), 'ZF_FLID': ('F_LID', 'ph2', 'kapak_algi')},
-      'R': {'ZR_RE2': ('R_E2', 'servo', 'hava_freni'), 'ZR_RE8': ('R_E8', 'servo', 'sarj_kapak_servo'), 'ZR_RTC': ('R_TC', 'ph4', 'sht40'), 'ZR_RLID0': ('R_LID0', 'ph2', 'kapak_algi'), 'ZR_RLID1': ('R_LID1', 'ph2', 'kapak_algi')}}
+EK = {'F': {'ZF_FE1': ('F_E1', 'servo', 'kalkan'), 'ZF_FLID': ('F_LID', 'nf2', 'kapak_algi')},
+      'R': {'ZR_RE2': ('R_E2', 'servo', 'hava_freni'), 'ZR_RE8': ('R_E8', 'servo', 'sarj_kapak_servo'), 'ZR_RTC': ('R_TC', 'nf4d', 'sht40'), 'ZR_RLID': ('R_LID', 'nf3', 'kapak_algi')}}
+import kablo_duzeni as kd   # noqa: E402
+if kd.YENI:                                                    # park sensorleri 8'li EK fisinde: eski dort yuva cizilmez (KiCad karti ayni)
+    FIS = {z: {ad: q for ad, q in f.items() if q[0] not in kd.ESKI_ZONE} for z, f in FIS.items()}
 PAY = .25                                                      # kilif.json'daki cevre kutusu govdeden (ve pedden) bu kadar genis
 RENK = {'2410': 'fuse', '1812': 'fuse', 'D8 SMD': 'cap', 'D6,3 SMD': 'cap', 'D10 SMD': 'cap', 'ESP32-S3-MINI-1': 'silver'}
 GOVDESIZ = ('delik 1x6', 'ped-mini')
@@ -57,7 +60,7 @@ class Kart:
         out = []
         for ref, (x, y, a, alt) in s.yer.items():
             kl = s.T.kl(ref)
-            if ref in s.fis.values() or alt and s.T.P[ref]['dnp'] or kl in GOVDESIZ or s.T.P[ref]['dnp']:
+            if ref in s.fis.values() or kd.YENI and ref in kd.ESKI_ZONE or alt and s.T.P[ref]['dnp'] or kl in GOVDESIZ or s.T.P[ref]['dnp']:
                 continue
             assert not alt, ref + ' arka yuzde'
             for k in s.T.geo(ref, a, alt)[2]:
@@ -66,7 +69,7 @@ class Kart:
 
     def kuyruk(s):
         """Delikli bacaklarin yeri: (u, v, parca arka yuzde mi). Yalniz takili parcalar."""
-        return [(x + p[1], s.boy - y - p[2], alt) for ref, (x, y, a, alt) in s.yer.items() if not s.T.P[ref]['dnp'] and s.T.kl(ref) not in GOVDESIZ
+        return [(x + p[1], s.boy - y - p[2], alt) for ref, (x, y, a, alt) in s.yer.items() if not s.T.P[ref]['dnp'] and not (kd.YENI and ref in kd.ESKI_ZONE) and s.T.kl(ref) not in GOVDESIZ
                 for p in s.T.geo(ref, a, alt)[1] if p[5] and p[6]]
 
 

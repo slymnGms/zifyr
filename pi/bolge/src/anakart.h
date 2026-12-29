@@ -1,8 +1,11 @@
 // ANA KART (ZONE_M) birleştirici: bölge çekirdeği + USB köprüsü + sürüş bekçisi + şarj vetosu + kapanış zamanlayıcısı.
 // Saf C++: bolge.ino yalnız bayt, pin ve I2C taşır. Masaüstünde masaustu/kopru_sim.cpp ile sınanır.
 #pragma once
+#include "acil.h"
+#include "direksiyon.h"
 #include "escac.h"
 #include "isi.h"
+#include "kacak.h"
 #include "kopru.h"
 #include "savrulma.h"
 #include "surus.h"
@@ -21,6 +24,9 @@ class AnaKart {
   Surus surus;
   EscAc esc;
   Savrulma sav;
+  DirBekci dir;
+  Kacak kacak;
+  Acil acil;
 
   void begin(uint32_t now, uint8_t neden) { neden_ = neden; acilis_ = now; zone.begin(now, neden); next_durum_ = now; }
   // Beyin kartı: bağlantı USB değil UART. USB'de kart sıfırlanınca kapı kaybolur, Pi kopmayı görür; UART'ta kapı hep durur.
@@ -28,6 +34,7 @@ class AnaKart {
   void uartHat() { uart_ = true; }
   void usbBayt(uint8_t b, uint32_t now) { if (oku_.feed(b)) paket(oku_.tip(), oku_.yuk(), oku_.boy(), now); }
   void sarjFisi(bool takili) { fis_ = takili; }
+  void acilDugme(bool basili) { acil.dugme(basili); }
   // Motor ve ESC sıcaklığı (isi.h), ham. Yalnız sıradaki güç paketine girer: yeniden verilmezse eski değer yinelenmez.
   void isi(bool var, int16_t motor, int16_t esc_ham, int16_t servo = ISI_YOK) { isi_var_ = var; isi_[0] = motor; isi_[1] = esc_ham; isi_[2] = servo; }
   // Güç ölçümü (≈ 10 Hz): şarj vetosu burada güncellenir. ADS1115: B1 ÷2, B2 ÷4, B+ ÷5, pil NTC'si (kartlar.md)
@@ -46,6 +53,7 @@ class AnaKart {
       ntc = ntcDeciC((uint16_t)(a < 0 ? 0 : a > 4095 ? 4095 : a));
     }
     kes_ = veto_.update(fis_, ntc, mv);
+    kacak.ornek(g.ina, g.sont);
     uint8_t d[19];
     d[0] = (uint8_t)((g.ina ? GB_INA : 0) | (g.ads ? GB_ADS : 0) | (fis_ ? GB_SARJ_FIS : 0) | (kes_ ? GB_SARJ_KES : 0) | (isi_var_ ? GB_ISI : 0));
     wr16(d + 1, (uint16_t)g.sont);
@@ -57,9 +65,14 @@ class AnaKart {
   }
   // GÜÇ KARTI'nın TCA9534 girişleri (≈ 40 Hz): P2 6 V hazır, P3 ESC_P, P4 CHG_P, P6 ESC açık mı
   void gucGiris(bool var, uint8_t giris, uint32_t now) { esc.giris(var, giris, now); }
+  void gucGiris(bool var, uint8_t giris, uint32_t now, int8_t bec) { esc.giris(var, giris, now, bec); }      // bec: isi.h
   // TCA9534 çıkış yazmacı: P0 şarjı kes, P1 ölçüm bölücülerini aç, P5 ESC düğme rölesi
   uint8_t tcaCikis() const { return (uint8_t)(0x02 | (kes_ ? 0x01 : 0) | (esc.bas() ? 0x20 : 0)); }
+  // Direksiyon servosunun akımı (25 ms'de bir, ham). var false: yonga yok ya da okunamadı
+  void servoAkim(bool var, int16_t ham, uint32_t now) { dir.ornek(var, ham, now); }
+  void i2cHata(uint16_t n) { i2c_hata_ = n; }
   void nav(const ImuHam& i, const HallHam& h) {
+    teker(h);
     uint8_t d[25];
     d[0] = (uint8_t)((i.var ? NB_IMU : 0) | NB_HALL);
     for (int k = 0; k < 6; k++) wr16(d + 1 + 2 * k, (uint16_t)i.v[k]);
@@ -69,35 +82,48 @@ class AnaKart {
   }
   // Jiroskop hızlı okunur (≥ 200 Hz), NAV yine 100 Hz gider: savrulma düzeltmesi Pi'yi beklemez
   void imuHizli(const ImuHam& i, const HallHam& h, uint32_t now, uint32_t us) {
+    teker(h);
     sav.step(i.var, i.v, h.aralik_us, h.yas_us, surus.durum() == SD_ACIK && surus.taze(), surus.direksiyonUs(), now, us);
   }
   // Pinlere giden darbeler: bekçinin kararı + savrulma düzeltmesi. Bekçi kapalıysa (0) ikisi de 0
   uint16_t direksiyonUs() const { return surus.durum() == SD_ACIK && surus.taze() ? sav.direksiyon(surus.direksiyonUs()) : surus.direksiyonUs(); }
-  uint16_t gazUs() const { return surus.durum() == SD_ACIK && surus.taze() ? sav.gaz(surus.gazUs(), surus.notrUs()) : surus.gazUs(); }
+  // Direksiyon arızalıyken yalnız fren geçer: gaz nötrdedir. DRIVE_EN açık kalır, yoksa STOP'un freni de giderdi.
+  uint16_t gazUs() const {
+    if (dir.ariza() && surus.acik() && !surus.bayrak(SB_FREN)) return surus.notrUs();
+    return surusGazi();
+  }
+  uint16_t surusGazi() const { return surus.durum() == SD_ACIK && surus.taze() ? sav.gaz(surus.gazUs(), surus.notrUs()) : surus.gazUs(); }
   void nmea(const char* s, int n) { if (n > 0 && n <= KP_MAX) gonder(KP_NMEA, (const uint8_t*)s, n); }
 
   void step(uint32_t now) {
+    now_ = now;
     zone.step(now);
-    surus.step(now, zone.live(), fis_, esc.hazir());
+    const uint8_t gg = esc.girisler();
+    acil.step(now, surus.acik(), esc.okunuyor(), gg & TG_ESC_P, gg & TG_ESC_ACIK, donuyor());
+    surus.step(now, zone.live() && !acil.tutuyor(), fis_, esc.hazir());
     const bool dene = surus.bayrak(SB_ESC_DENE);
     esc.step(now, surus.bayrak(SB_ESC_AC), surus.acik(), fis_, dene && !dene_);   // "yeniden dene" kenarda işler
     dene_ = dene;
     zone.setDriveGate(surus.acik());
+    dir.step(now, direksiyonUs(), suruluyor());
+    kacak.step(now, surus.acik(), fis_, hall_ara_, donuyor());
+    if (kapat_ && surus.acik()) { kapat_ = false; red_ = true; }     // Pi kapanmadı, sürüş yeniden açıldı: güç kesilmez
     CanFrame f;
     while (zone.popTx(f)) kopru.bolgeden(f);
     uint8_t y[KP_MAX];
     while (int n = kopru.yukariYuk(y)) gonder(KP_CAN_UP, y, n);
-    if (surus.durum() != son_surus_ || esc.durum() != son_esc_ || (int32_t)(now - next_durum_) >= 0) durumYolla(now);
+    if (surus.durum() != son_surus_ || esc.durum() != son_esc_ || dir.durum() != son_dir_ || kacak.kesti() != son_kacak_ || acil.bayrak() != son_acil_ || (int32_t)(now - next_durum_) >= 0) durumYolla(now);
     if (sav.ayarli() && now - sav_at_ >= 100) {
       sav_at_ = now;
       const uint8_t d[3] = {(uint8_t)sav.durum(), (uint8_t)(int8_t)(sav.ek() * 100), sav.say()};
       gonder(KP_SAV_DURUM, d, sizeof d);
     }
   }
-  // En uzun ana döngü turu (ms): dış bekçi 0,22 sn'de keser. Rapor DURUM paketinde, her gönderimde sıfırlanır.
+  // En uzun ana döngü turu (ms). Dış bekçi (0,22 sn) yalnız yükselen kenarda yenilenir, kenar iki turda bir gelir: bir turun payı ≈ 0,11 sn.
+  // Rapor DURUM paketinde, her gönderimde sıfırlanır.
   void tur(uint32_t ms) { if (ms > tur_en_) tur_en_ = ms > 255 ? 255 : (uint8_t)ms; }
   bool sarjKes() const { return kes_; }
-  bool gucKes(uint32_t now) const { return kapat_ && (int32_t)(now - kapat_at_) >= 0; }   // PWR_KILL_N çekilsin mi
+  bool gucKes(uint32_t now) const { return kacak.kesti() || (kapat_ && (int32_t)(now - kapat_at_) >= 0); }   // PWR_KILL_N çekilsin mi
 
   // USB'ye gidecek baytlar. Pi okumuyorsa tampon dolar, yeni paket atılır.
   int usbOku(uint8_t* out, int en_cok) {
@@ -107,16 +133,37 @@ class AnaKart {
   }
 
  private:
+  // Teker darbesi: son 1 sn'de sayaç değiştiyse dönüyor. Sensör yoksa hiç değişmez: "dönmüyor" sayılır, kapanışı engellemez.
+  void teker(const HallHam& h) {
+    if (hall_var_ && h.n != hall_n_) { dondu_ = true; hall_at_ = now_; }
+    hall_var_ = true; hall_n_ = h.n; hall_ara_ = h.aralik_us;
+  }
+  bool donuyor() { if (dondu_ && now_ - hall_at_ >= 1000) dondu_ = false; return dondu_; }
+  bool suruluyor() { const int d = (int)gazUs() - (int)surus.notrUs(); return surus.acik() && (d > SURUS_NOTR_PAY_US || d < -(int)SURUS_NOTR_PAY_US || donuyor()); }
   static constexpr int USB_N = 4096;
   void paket(uint8_t tip, const uint8_t* y, int n, uint32_t now) {
     if (tip == KP_CAN) {
       CanFrame f;
       while (int k = kareOku(y, n, f)) { kopru.piden(f, now); y += k; n -= k; }
     } else if (tip == KP_SURUS && n >= 8) {
+      if (!(y[1] & SB_IZIN)) acil.izinYok();
       surus.komut(y[0], y[1], rd16(y + 2), rd16(y + 4), rd16(y + 6), now);
     } else if (tip == KP_KAPAT && n >= 3 && y[0] == 0xB7 && y[1] == 0x4D) {
-      kapat_ = true;
-      kapat_at_ = now + 1000u * y[2];
+      now_ = now;
+      if (surus.acik() || donuyor()) {                                // sürerken güç kesilmez: Pi yanılmış ya da paket yanlış yerden gelmiştir
+        red_ = true;
+      } else {
+        kapat_ = true;
+        red_ = false;
+        kapat_at_ = now + 1000u * y[2];
+      }
+      durumYolla(now);                                                // kapanan Pi cevabı bekler (zifyr.py --guc-kes)
+    } else if (tip == KP_KORUMA && n >= 15) {
+      const DirAyar a = {(y[0] & 1) != 0, (int16_t)rd16(y + 1), rd16(y + 3), (int16_t)rd16(y + 5), rd16(y + 7), rd16(y + 9)};
+      dir.ayar(a);
+      const int d = (int)surus.gazUs() - (int)surus.notrUs();          // basılı gazla silinirse araç fırlar
+      if (y[0] & 2) dir.sil(donuyor() || (surus.acik() && (d > SURUS_NOTR_PAY_US || d < -(int)SURUS_NOTR_PAY_US)));
+      kacak.ayar(y[0] & 4, (int16_t)rd16(y + 11), (int16_t)rd16(y + 13));
     } else if (tip == KP_SAVRULMA && n >= SAV_PAKET) {
       sav.ayar(y, now);
     } else if (tip == KP_KIM) {
@@ -127,11 +174,15 @@ class AnaKart {
     next_durum_ = now + 200;
     son_surus_ = surus.durum();
     son_esc_ = esc.durum();
-    uint8_t d[15] = {KP_PROTO, FW_MAJOR, FW_MINOR, FW_PATCH, (uint8_t)surus.durum(), surus.sira(), neden_, 0, 0, 0, 0, (uint8_t)((kapat_ ? 1 : 0) | (uart_ && now - acilis_ < KP_YENI_MS ? 2 : 0)),
-                     (uint8_t)(esc.durum() | (esc.deneme() << 4)), (uint8_t)(esc.girisler() | (esc.okunuyor() ? 0x80 : 0)), tur_en_};
+    son_dir_ = dir.durum();
+    son_kacak_ = kacak.kesti();
+    son_acil_ = acil.bayrak();
+    uint8_t d[18] = {KP_PROTO, FW_MAJOR, FW_MINOR, FW_PATCH, (uint8_t)surus.durum(), surus.sira(), neden_, 0, 0, 0, 0, (uint8_t)((kapat_ ? 1 : 0) | (uart_ && now - acilis_ < KP_YENI_MS ? 2 : 0) | (red_ ? 4 : 0) | (son_kacak_ ? 8 : 0) | son_acil_),
+                     (uint8_t)(esc.durum() | (esc.deneme() << 4)), (uint8_t)(esc.girisler() | (esc.okunuyor() ? 0x80 : 0)), tur_en_, (uint8_t)son_dir_, 0, 0};
     tur_en_ = 0;
     wr16(d + 7, kopru.dusen());
     wr16(d + 9, oku_.bozuk());
+    wr16(d + 16, i2c_hata_);
     gonder(KP_DURUM, d, sizeof d);
   }
   void gonder(uint8_t tip, const uint8_t* y, int n) {
@@ -147,9 +198,13 @@ class AnaKart {
   uint8_t usb_[USB_N];
   int h_ = 0, t_ = 0;
   uint32_t next_durum_ = 0, kapat_at_ = 0, acilis_ = 0, sav_at_ = 0;
-  uint8_t neden_ = 0, tur_en_ = 0;
+  uint8_t neden_ = 0, tur_en_ = 0, son_acil_ = 0;
   SurusDurum son_surus_ = SD_KAPALI;
   EscDurum son_esc_ = ED_OKUNMUYOR;
+  DirDurum son_dir_ = DD_KAPALI;
+  uint32_t now_ = 0, hall_n_ = 0, hall_ara_ = 0, hall_at_ = 0;
+  uint16_t i2c_hata_ = 0;
+  bool hall_var_ = false, dondu_ = false, red_ = false, son_kacak_ = false;
   bool dene_ = false, fis_ = false, kes_ = false, kapat_ = false, uart_ = false;
 };
 

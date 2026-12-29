@@ -232,7 +232,7 @@ olup olmadığını söyler.
 | P-050 / P-051 | LED hattı A / B akım sınırına takıldı | B | yazılım hesabı (ölçüm değil) |
 | P-053 | Motor güç anahtarı kapanmıyor: pili ayır | K | güç kartı |
 | P-052 | Servo hattı 6 V yok | K | şimdilik yok: gerilim bölücü gerekir |
-| C-010 | Direksiyon servosu yanıt vermiyor | K | şimdilik yok: geri beslemeli servo gerekir |
+| C-010 | Direksiyon servosu yanıt vermiyor | K | direksiyon komutu değişince servo akımı görülmez (GÜÇ KARTI U11; ölçüm takılıysa, koruma.md § 5) |
 | C-021…C-024 | Sonar yanıt vermiyor (ön sol, ön orta, ön sağ, arka) | U | yankı zaman aşımı |
 | C-031 / C-032 | Yan mesafe sensörü yok (sol / sağ) | U | I2C yanıtı |
 | C-040 | LiDAR verisi yok | U | veri akışı |

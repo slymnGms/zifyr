@@ -1,7 +1,9 @@
 /* Zifyr sürüş uygulaması: sürücü profilleri ve oyun kolu tuş atama (kumanda-ve-ekran.md). Kural ve kayıt araçtadır (pi/kumanda.py);
    burada yalnız ekranlar ve telefona bağlı kolun tuşları var. surus.js: yer(), mesaj(), deger(), tuslar() ve kolAc() kullanır. */
 import { islevVar } from './surus-ozellik.js';
-import { DUZENLER, yaz as duzenKaydet } from './surus-duzen.js';
+import * as GS from './surus-gercek.js';
+import { etkin, satirlar, temel } from './surus-kol.js';
+import { DUZENLER, yaz as duzenKaydet, yerler } from './surus-duzen.js';
 const AYAR = window.ZIFYR || {}, KOL = AYAR.kol || { tuslar: {}, islevler: {}, varsayilan: {} }, KR = AYAR.karakter || [];
 const TEPKI = [['yumusak', 'Yumuşak'], ['orta', 'Orta'], ['tam', 'Tam']], TIT_AD = ['kapalı', 'hafif', 'orta', 'güçlü'], DUZEN_AD = { iki: 'iki el', solak: 'solak', sag: 'yalnız sağ el', sol: 'yalnız sol el' };
 const kucuk = (x) => x.toLocaleLowerCase('tr'), tepkiAd = (k) => kucuk(TEPKI.find(([i]) => i === k)?.[1] || '');
@@ -34,6 +36,7 @@ dialog.kmk::backdrop{background:rgb(4 5 6/.72)}dialog.kmk h1{margin:0 0 14px;fon
 .kmk label{display:block;font-size:14px;line-height:18px;color:var(--soluk)}.kmk input{display:block;box-sizing:border-box;width:100%;height:48px;margin:6px 0 4px;padding:0 14px;border:1px solid var(--orta5);border-radius:0;background:var(--zemin);color:var(--yazi);font:inherit;font-size:17px;user-select:text;-webkit-user-select:text}
 .kmk input[aria-invalid=true]{border-color:var(--uyari)}.kmk .hata{min-height:20px;margin:0 0 10px;font-size:14px;line-height:20px;color:var(--uyari)}
 .kmk .alt{display:flex;align-items:center;gap:8px}.kmk .alt .sil{margin-right:auto;min-height:44px;padding:0 8px 0 0;color:var(--uyari);text-decoration:underline;text-underline-offset:.2em}
+.kmk .kmt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.kmt li{display:flex;align-items:center;gap:10px;min-height:32px}.kmt b{min-width:30px;box-sizing:border-box;padding:0 6px;font-size:14px;line-height:22px;font-weight:600;text-align:center;box-shadow:inset 0 0 0 1px var(--orta)}.kmk .kmt-not{margin:14px 0;font-size:14px;line-height:18px;color:var(--soluk)}
 dialog.kma{margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--zemin);overflow:hidden}
 .kma .cer{height:100%;box-sizing:border-box;max-width:760px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
 .kma header{display:flex;align-items:center;gap:8px;min-height:60px;margin-left:-12px}.kma header button{width:44px;height:44px;display:grid;place-items:center}.kma h1{margin:0;font-size:24px;line-height:28px;font-weight:600;text-wrap:balance}
@@ -48,7 +51,10 @@ dialog.kma{margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:n
 const imi = () => { const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('class', 'imi'); s.setAttribute('viewBox', '0 0 22 18'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', 'M6 1H21L16 17H1Z'); s.append(p); return s; };
 
 /* Telefona bağlı kolda işlev → klavye kısayolu (surus.js kisayol); kalanlar aşağıda */
+const SINYAL = { sinyal_sol: -1, sinyal_sag: 1 };
 const ISLEV = { far: 'KeyL', stop: 'Space', kamera: 'KeyC', asistan: 'KeyY', park: 'KeyP', baslat: 'Enter', sakla: 'KeyR', sabitle: 'KeyK' };
+
+const REHBER_MS = 6000;
 
 export class Kumanda {
   constructor(uyg, demo) { this.uyg = uyg; this.demo = demo; this.d = null; this.atama = { ...KOL.varsayilan }; this.once = {}; this.pencere = null; this.sira = []; }
@@ -134,22 +140,51 @@ export class Kumanda {
   ac(d) { if (!this.stil) document.head.append(this.stil = h('style', {}, CSS)); d.addEventListener('keydown', (e) => e.stopPropagation()); d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); }
 
   /* ---------- Oyun kolu ---------- */
-  get yakaliyor() { return !!this.pencere; }
+  get yakaliyor() { return !!(this.pencere || this.liste); }
   /* Tarayıcıdaki kolun tuşları: basışta işlevi çalıştırır. Dönüş: turbo basılı mı. Atama ekranı açıkken yalnız STOP çalışır. */
   tuslar(p, kisayol) {
-    let turbo = false; const u = this.uyg;
+    let turbo = false; const u = this.uyg, T = this.tablo();
     for (const [tus, { i }] of Object.entries(KOL.tuslar)) {
-      const v = (p.buttons[i]?.value ?? 0) > 0.5, yeni = v && !this.once[tus], is = this.atama[tus]; this.once[tus] = v;
+      const v = (p.buttons[i]?.value ?? 0) > 0.5, yeni = v && !this.once[tus], is = T[tus]; if (!v && this.once[tus]) this.birakildi(this.once[tus], u); this.once[tus] = v && (this.once[tus] || is);      // basıldığı andaki işlev bırakılır
       if (v && is === 'turbo' && !this.yakaliyor) turbo = true; if (!yeni) continue;
       if (this.yakaliyor) { this.basildi(tus); if (is !== 'stop') continue; }
       this.calistir(is, kisayol, u);
     }
     return turbo;
   }
+  tablo() { const g = GS.kip(this.uyg.konfor.k, this.uyg.arka.g.oz); return etkin(this.atama, g.v); }
+  /* Kol bağlandı ya da ayrıldı: ekrandaki parmak bırakılmış sayılır, yoksa gizlenen kumanda gazda takılı kalırdı */
+  kolDegisti(v) {
+    const u = this.uyg; this.kolda = v; this.rehberT = performance.now(); u.birak();
+    u.soyle(v ? 'Oyun kolu bağlandı, ekran kumandaları gizlendi' : 'Oyun kolu ayrıldı, ekrandan sür', 3200); u.setState({});
+  }
+  /* Gaz ve direksiyonun yerinde temel tuşlar ve hepsini gösteren düğme. Yazılar START'tan önce hep, sürerken 6 sn durur; düğme kalır */
+  rehberDeger(yatay, duzen, dur) {
+    if (!this.kolda) return { v: false };
+    const Y = yerler(yatay, duzen), c = Y.cift, yer = ([kenar, x, ust, en, boy]) => `${kenar === 'sol' ? 'left' : 'right'}: ${x}px; top: ${ust}px; width: ${en}px; height: ${boy}px`;
+    const l = temel(this.tablo(), (i) => islevVar(this.uyg.arka.g, i)), acik = dur || performance.now() - (this.rehberT || 0) < REHBER_MS;
+    const o = { v: true, s: yer(c ? [c[0], c[1] + 62, c[2], c[3] - 62, c[4]] : Y.gaz), d: yer(c ? [c[0], c[1], c[2] + c[4] / 2 - 32, 56, 64] : [Y.dir[0], Y.dir[1] + Y.dir[3] / 2 - 28, Y.gaz[2] + Y.gaz[4] / 2 - 32, 56, 64]), o: acik ? 1 : 0, ac: () => this.listeAc() };
+    for (let i = 0; i < 5; i++) o[`r${i}`] = { v: !!l[i], t: l[i]?.[0] || '', a: l[i]?.[1] || '' };
+    return o;
+  }
+  /* Bütün tuşlar. Açıkken gaz kesilir, koldan yalnız STOP çalışır */
+  listeAc() {
+    if (this.liste) return; const u = this.uyg; u.birak();
+    const kapat = () => d.close(), d = h('dialog', { class: 'kmk', 'aria-labelledby': 'kmk-b', 'data-baglam': 'kol' }, h('h1', { id: 'kmk-b' }, 'Kol tuşları'),
+      h('ul', { class: 'kmt' }, satirlar(this.tablo(), (i) => islevVar(u.arka.g, i)).map(([t, a]) => h('li', {}, h('b', {}, t), h('span', {}, a)))),
+      h('p', { class: 'kmt-not' }, 'Bu pencere açıkken gaz kesilir, koldan yalnız STOP çalışır.'),
+      h('div', { class: 'alt' }, !this.demo && h('button', { class: 'duz', onclick: () => { d.close(); this.kolAc(); } }, 'Tuşları değiştir'), h('button', { class: 'kmd', style: 'margin-left:auto', onclick: kapat }, 'Kapat')));
+    d.addEventListener('click', (e) => { if (e.target === d) kapat(); }); d.addEventListener('close', () => { this.liste = null; this.rehberT = performance.now(); u.setState({}); });
+    this.liste = d; this.ac(d);
+  }
+  /* Kol tuş basılıyken koptu: basılı kalmış sayılmaz */
+  kolYok() { for (const t in this.once) if (this.once[t]) { this.birakildi(this.once[t], this.uyg); this.once[t] = false; } }
+  birakildi(is, u) { if (SINYAL[is]) GS.birak(SINYAL[is]); else if (is === 'korna') u.korna?.birak(); else if (is === 'far') this.farTusu?.birak(); }
   calistir(is, kisayol, u = this.uyg) {
     if (u.kayit.pencere && is !== 'stop') return;               // kayıt izlenirken yalnız STOP; hangi tuşa atandıysa o
     if (!islevVar(u.arka.g, is)) return;                         // araçta olmayan özellik
-    if (is === 'korna') u.kornaKisa?.();
+    if (is === 'korna') u.korna?.bas(); if (SINYAL[is]) GS.bas(SINYAL[is]); if (is === 'dortlu') u.konfor.dortluCevir();
+    if (is === 'far') { this.farTusu ||= new GS.FarTusu((on) => u.konfor.gonder({ ne: 'selektor', on }), () => kisayol(u, ISLEV.far)); this.farTusu.bas(); return; }
     if (ISLEV[is]) kisayol(u, ISLEV[is]);
     else if (is === 'mod_ust') u.ayar('mode', Math.min(2, u.state.mode + 1)); else if (is === 'mod_alt') u.ayar('mode', Math.max(0, u.state.mode - 1));
     else if (is === 'karakter_sonraki') u.karakterKaydir(1); else if (is === 'karakter_onceki') u.karakterKaydir(-1);

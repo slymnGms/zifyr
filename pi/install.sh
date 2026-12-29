@@ -5,12 +5,13 @@
 #   ./install.sh --kart   ANA KART (ESP32-S3; USB ya da Pi şeridi): kapanınca gücü kesme betiği
 #   ./install.sh --iki-surum  ~/zifyr altında iki sürüm yan yana; telefondan imzalı güncelleme (koruma.md § 4)
 # Beyin kartı ya da Pi şeridi (araç profilinde can.hat "uart"; bolge/beyin-bagi.md): seri hat ve besleme ayarı kendiliğinden yapılır, başka araçta yapılmaz.
+#   ./install.sh --goz    yalnız kamera (MN-78 denemesi, ../goz-denemesi.md): kart, I2C ve ses kurulmaz; evdeki Wi-Fi yoksa Pi kendi ağını açar
 #   ./install.sh --kart-b yedek yol B: MCP2515 + PCA9685 Pi'nin 40 pininde (can_protokol.md § 13)
 set -euo pipefail
 cd "$(dirname "$0")"
 DIR="$(pwd)"
 USER_NAME="$(id -un)"
-HTTPS=0; KART=0; KARTB=0; IKI=0; DISARI=0
+HTTPS=0; KART=0; KARTB=0; IKI=0; DISARI=0; GOZ=0
 for a in "$@"; do
   case "$a" in
     --https) HTTPS=1 ;;
@@ -18,9 +19,17 @@ for a in "$@"; do
     --kart-b) KARTB=1 ;;
     --iki-surum) IKI=1 ;;
     --disari) DISARI=1 ;;
+    --goz) GOZ=1 ;;
     *) echo "Bilinmeyen seçenek: $a" >&2; exit 2 ;;
   esac
 done
+
+if [[ $GOZ == 1 ]]; then
+  if [[ $KART == 1 || $KARTB == 1 ]]; then echo "--goz ile --kart ya da --kart-b birlikte olmaz: Göz adımında kart yok." >&2; exit 2; fi
+  echo "→ Araç: MN-78, yalnız kamera (config.json → arac)"
+  sed -i 's/^\( *"arac": *\)"[^"]*"/\1"mn-78"/' config.json
+  [[ "$(python3 -B -c 'import arac; print(arac.deger("drive"))')" == yok ]] || { echo "Araç seçilemedi: config.json içinde \"arac\": \"mn-78\" olmalı" >&2; exit 1; }
+fi
 
 HAT=$(python3 -B -c 'import arac; print(arac.deger("can.hat") or "usb")')
 if [[ $HAT == uart && $KARTB == 1 ]]; then
@@ -29,11 +38,18 @@ fi
 
 echo "→ Paketler"
 sudo apt-get update -y
+if [[ $GOZ == 1 ]]; then   # kart, ses ve oyun kolu paketleri yok: kurulum kısalır
+sudo apt-get install -y python3-aiohttp python3-numpy python3-opencv python3-pil openssl ffmpeg v4l-utils avahi-utils \
+  network-manager dnsmasq-base nftables iw
+else
 sudo apt-get install -y python3-aiohttp python3-gpiozero python3-lgpio python3-evdev python3-picamera2 \
   python3-smbus python3-serial python3-numpy python3-opencv python3-pil alsa-utils i2c-tools bluetooth bluez openssl ffmpeg v4l-utils avahi-utils
+fi
 
+if [[ $GOZ == 0 ]]; then
 echo "→ I2C (yalnız yol B ve eski kurulum kullanır; zararsız)"
 sudo raspi-config nonint do_i2c 0
+fi
 
 CFG=/boot/firmware/config.txt
 [[ -f $CFG ]] || CFG=/boot/config.txt
@@ -48,8 +64,10 @@ fi
 sudo sed -i 's/^dtoverlay=max98357a$/dtoverlay=max98357a,sdmode-pin=20/' "$CFG"
 fi
 
+if [[ $GOZ == 0 ]]; then   # powerbank 5 A vermez: USB sınırı 600 mA'de kalır, kamera onun altında çalışır
 echo "→ 5 A besleme (düşürücü PD konuşmaz; Pi 5 USB çıkışlarını 600 mA'de tutmasın)"
 grep -q "^usb_max_current_enable=1" "$CFG" || echo "usb_max_current_enable=1" | sudo tee -a "$CFG" >/dev/null
+fi
 
 if [[ $HAT == uart ]]; then
   TUR=$(python3 -B beyin_bagi.py --tur)
@@ -126,14 +144,41 @@ if [[ "$(tr -d '\0' </proc/device-tree/model 2>/dev/null)" != *"Pi 5"* ]]; then
 fi
 
 echo "→ Erişim grupları (oyun kolu, GPIO, I2C, kamera, ses)"
-sudo usermod -aG input,gpio,i2c,video,audio,dialout "$USER_NAME"   # dialout: ESP32 seri portu
+GRUP=input,gpio,i2c,video,audio,dialout   # dialout: ESP32 seri portu
+[[ $GOZ == 1 ]] && GRUP=video
+sudo usermod -aG "$GRUP" "$USER_NAME"
 
+if [[ $GOZ == 0 ]]; then
 echo "→ Kara kutu: ZIFYR adlı USB bellek (exFAT ya da FAT32)"
 # user: servis kullanıcısı parola istemeden bağlar ve çıkarır; nofail + noauto: bellek yokken açılış beklemez
 sudo mkdir -p /mnt/zifyr-kayit
 if ! grep -q "/mnt/zifyr-kayit" /etc/fstab; then
   echo "LABEL=ZIFYR /mnt/zifyr-kayit exfat,vfat noauto,user,nofail,noatime,uid=$(id -u),gid=$(id -g),umask=0077 0 0" | sudo tee -a /etc/fstab >/dev/null
   sudo systemctl daemon-reload
+fi
+fi
+
+if [[ $GOZ == 1 ]]; then
+  echo "→ Aracın kendi Wi-Fi ağı: bilinen ağ bulunmazsa Pi kendisi açar"
+  sudo raspi-config nonint do_wifi_country TR   # ülke seçilmeden Wi-Fi yayını kapalıdır
+  sudo install -o root -g root -m 755 "$DIR/zifyr-ag.sh" /usr/local/sbin/zifyr-ag
+  sudo /usr/local/sbin/zifyr-ag kur
+  sudo tee /etc/systemd/system/zifyr-ag.service >/dev/null <<UNIT
+[Unit]
+Description=Zifyr: bilinen Wi-Fi yoksa aracın kendi ağı
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+ExecStart=/usr/local/sbin/zifyr-ag izle
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  sudo systemctl daemon-reload
+  sudo systemctl enable zifyr-ag
 fi
 
 ARGS="--port 8080"
@@ -169,6 +214,16 @@ sudo systemctl enable zifyr
 PORT=8080; SCHEME=http
 [[ $HTTPS == 1 ]] && PORT=8443 && SCHEME=https
 echo
+if [[ $GOZ == 1 ]]; then
+  echo "Hazır. Şunu bir yere yaz:"
+  sudo /usr/local/sbin/zifyr-ag parola
+  echo "Evde:      $SCHEME://$(hostname).local:$PORT"
+  echo "Dışarıda:  $SCHEME://10.42.0.1:$PORT   (telefon Zifyr ağındayken)"
+  echo "Şimdi: sudo reboot"
+  echo "Sonra denetim:   python3 goz_denetim.py"
+  echo "Giriş kodu:      python3 zifyr.py --eslestir"
+  exit 0
+fi
 echo "Hazır. Şimdi: sudo reboot  (I2C, I2S ve grup izinleri açılışta devreye girer)"
 echo "Sonra:  python3 zifyr.py --check   (önce: sudo systemctl stop zifyr)"
 echo "Sürüş ekranı: $SCHEME://$(hostname).local:$PORT"

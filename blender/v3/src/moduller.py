@@ -20,9 +20,11 @@ if os.environ.get('BAT_OPSIYON'):                                  # deneme derl
 # `acik` alanidir; eski uc kablolu kurulum icin deneme derlemesi: BAT_YAPI=eski (BAT_OUT ile birlikte)
 if os.environ.get('BAT_YAPI'):
     SERIT = 'pi_seridi' in os.environ['BAT_YAPI'].split(',')
+    KAMERA = 'kamera_karti' in os.environ['BAT_YAPI'].split(',')      # kamera karti (kamera-karti-sema.md): dort USB kamera tek kartta
 else:
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'elektrik', 'netlist.json'), encoding='utf-8') as _f:
-        SERIT = json.load(_f)['yapilar']['pi_seridi']['acik']
+        _y = json.load(_f)['yapilar']
+        SERIT, KAMERA = _y['pi_seridi']['acik'], _y['kamera_karti']['acik']
 
 # ad, taban dugum, baglandigi modul, asama (modulun kendi kuruldugu yer), dugum kaliplari
 MODULLER = [
@@ -30,29 +32,25 @@ MODULLER = [
         r"^chassis_plate$", r"^side_guards$", r"^diff_(front|rear)$", r"^shock_tower_[FR]$", r"^center_(diff|shafts)$",
         r"^motor_4074$", r"^steering$", r"^bumper_front$", r"^body_post_[0-3]$", r"^battery_tray$", r"^esc$", r"^esc_uclar$",
         r"^hall_sensor$", r"^wheel_[FR][LR]$", r"^(arm|dogbone|knuckle|upright|shockb|shockr|spring|tierod|ulink)_[FR][LR]$",
-        r"^ntc_(motor|esc)$", r"^kizak_somun_(on|arka)$", r"^guc_karti$", r"^kapak_f0$", r"^dif_logo$", r"^motor_bant$", r"^guc_braket$", r"^x0_sasi$", r"^sasi_kanal$", r"^vida_(guc|gucb|sasikanal)_\d+$",
+        r"^ntc_(motor|esc)$", r"^burun_dayama$", r"^vida_dayama_\d+$", r"^kizak_somun_(on|arka)$", r"^guc_karti$", r"^kapak_f0$", r"^dif_logo$", r"^motor_bant$", r"^guc_braket$", r"^motor_karti$", r"^x0_sasi$", r"^sasi_kanal$", r"^sasi_kablo_yolu$", r"^spiral_sasi_", r"^vida_(guc|gucb|motork|sasikanal)_\d+$",
         r"^kb_sasi_", r"^fis_sasi_", r"^klips_sasi_\d+$"]),
     ("PIL", "Pil (3S LiPo, kendi uçlarıyla)", "battery_lipo", "M-SASI", [r"^battery_lipo$", r"^kb_pil_", r"^fis_pil_", r"^pil_(kayis|besik|mandal|kilif)$", r"^klips_pil_\d+$"]),
     ("M-ISKELET", "İskelet", "frame_tubes", "M-SASI", [
-        r"^frame_(tubes|nodes|hoops|hinges|sills|nose_cradle)$", r"^frame_tubes_(on|arka)$", r"^frame_nodes_(T0|T2|T3|K)$", r"^frame_(hinges_T1|dayama)$", r"^frame_kulak_[A-Za-z0-9_]+$", r"^kanal_(govde|kapak)$",
-        r"^insert_iskelet$", r"^park_klips_", r"^yan_serit_(klips|tepsi|bag)_[LR]$", r"^vida_yanserit_[LR]_\d+$", r"^vida_iskelet_\d+$", r"^vida_kanal_\d+$", r"^estop_(braket|dugme)$", r"^vida_estop_\d+$", r"^klips_iskelet_\d+$"]),
+        r"^frame_(tubes|nodes|hoops|hinges|sills|nose_cradle)$", r"^frame_tubes_(on|arka)$", r"^frame_nodes_(T0|T2|T3|K)$", r"^frame_(hinges_T1|dayama)$", r"^frame_kulak_[A-Za-z0-9_]+$", r"^kanal_(govde|kapak|sag_ust)$",
+        r"^insert_iskelet$", r"^park_klips_", r"^vida_iskelet_\d+$", r"^vida_kanal_\d+$", r"^estop_(braket|dugme)$", r"^vida_estop_\d+$", r"^kb_iskelet_", r"^fis_iskelet_", r"^klips_(iskelet_\d+|ek_[1-3])$"]),
     ("M-KAT", "Elektronik katı", "deck_plate", "M-ISKELET", [
-        r"^deck_plate$", r"^on_bolme(_yan_[LR])?$", r"^pi5$", r"^ana_kart$", r"^x0_kat$", r"^speaker_5w$", r"^gnss_modul$", r"^pi_5v$", r"^ses_modul$", r"^ek_modul$", r"^isi_modul$", r"^pi_ayak$",
-        r"^vida_(kat|katon|ana|sokum|pi|hoparlor|gps|pi5v|ses|isi|ek)_\d+$", r"^sokum_(yatak|itici|mil)_[LR]$", r"^sokum_kolu$", r"^kb_kat_", r"^fis_kat_", r"^klips_kat_\d+$"] + ([r"^pi_serit$", r"^vida_serit_\d+$"] if SERIT else [])),
+        r"^deck_plate$", r"^on_bolme(_yan_[LR])?$", r"^pi5$", r"^ana_kart$", r"^x0_kat$", r"^speaker_5w$", r"^gnss_modul$", r"^pi_5v$", r"^ses_modul$", r"^ek_modul$", r"^kamera_(karti|modulu|fis_karti|yuva_karti)$", r"^kanal_sag_kapak$", r"^pi_ayak$",
+        r"^vida_(kat|katon|ana|sokum|pi|hoparlor|gps|pi5v|ses|kamk|ek)_\d+$", r"^sokum_(yatak|itici|mil)_[LR]$", r"^sokum_kolu$", r"^(kb|spiral)_kat_", r"^fis_kat_", r"^klips_(kat_\d+|ek_4)$"] + ([r"^pi_serit$", r"^vida_serit_\d+$"] if SERIT else [])),
     ("M-ON", "Ön modül", "carrier_front", "M-ISKELET", [
         r"^carrier_front$", r"^cob_front$", r"^led_(v|intake)$", r"^camera_front$", r"^kam_braket_on$", r"^ir_gun$", r"^zemin_on$", r"^ir_alici_on$",
         r"^shield_(plate|rails|arm|servo)$", r"^park_F[1-4]$", r"^zone_F$", r"^burun_dikme$",
-        r"^vida_(on|zonef|kamon|kalkan|irtabanca|zemin_on|park_F\d)_\d+$", r"^kb_on_", r"^fis_on_", r"^klips_on_\d+$"]),
+        r"^vida_(on|zonef|kamon|kalkan|irtabanca|zemin_on|park_F\d)_\d+$", r"^kb_on_", r"^fis_on_", r"^klips_on_\d+$", r"^kanal_on$"]),
     ("M-BURUN", "Burun paneli (teşhis)", "nose_panel", "M-ON", [
         r"^nose_panel$", r"^nose_panel_port$", r"^burun_karti$", r"^vida_burun_\d+$"]),
     ("M-YAN_L", "Yan modül L", "carrier_side_L", "M-ISKELET", [
-        r"^carrier_side_L$", r"^cob_side_L$", r"^led_(gill|sill)_L$", r"^park_S[FR]L$", r"^yan_karti_L$", r"^vida_(yan_L|park_S[FR]L)_\d+$", r"^kb_yan_L_Y", r"^fis_yan_L_", r"^klips_yan_L_\d+$"]),
-    ("M-YANKAM_L", "Yan kamera birimi L (isteğe bağlı)", "yan_yuva_L", "M-YAN_L", [      # tezgahta kurulur, yan panelden SONRA distan takilir
-        r"^yan_(kamera|yuva|kapak)_L$", r"^vida_yankam_L_\d+$", r"^kb_yan_L_kamera$"]),
+        r"^carrier_side_L$", r"^cob_side_L$", r"^led_(gill|sill)_L$", r"^park_S[FR]L$", r"^yan_karti_L$", r"^vida_(yan_L|park_S[FR]L)_\d+$", r"^kb_yan_L_Y", r"^fis_yan_L_", r"^klips_yan_L_\d+$", r"^yan_(kamera|yuva|kapak)_L$", r"^vida_yankam_L_\d+$"]),      # kamera (istege bagli) yan tasiyicinin yuvasina icten takilir; panel sonra ustune gelir
     ("M-YAN_R", "Yan modül R", "carrier_side_R", "M-ISKELET", [
-        r"^carrier_side_R$", r"^cob_side_R$", r"^led_(gill|sill)_R$", r"^park_S[FR]R$", r"^yan_karti_R$", r"^vida_(yan_R|park_S[FR]R)_\d+$", r"^kb_yan_R_Y", r"^fis_yan_R_", r"^klips_yan_R_\d+$"]),
-    ("M-YANKAM_R", "Yan kamera birimi R (isteğe bağlı)", "yan_yuva_R", "M-YAN_R", [      # tezgahta kurulur, yan panelden SONRA distan takilir
-        r"^yan_(kamera|yuva|kapak)_R$", r"^vida_yankam_R_\d+$", r"^kb_yan_R_kamera$"]),
+        r"^carrier_side_R$", r"^cob_side_R$", r"^led_(gill|sill)_R$", r"^park_S[FR]R$", r"^yan_karti_R$", r"^vida_(yan_R|park_S[FR]R)_\d+$", r"^kb_yan_R_Y", r"^fis_yan_R_", r"^klips_yan_R_\d+$", r"^yan_(kamera|yuva|kapak)_R$", r"^vida_yankam_R_\d+$"]),      # kamera (istege bagli) yan tasiyicinin yuvasina icten takilir; panel sonra ustune gelir
     ("M-YUZGEC_L", "Yüzgeç modülü L", "carrier_fin_L", "M-ISKELET", [
         r"^carrier_fin_L$", r"^fin_(servo|horn|rod)_L$",
         r"^vida_yuzgec_L_\d+$", r"^kb_yuzgec_L_", r"^fis_yuzgec_L_", r"^klips_yuzgec_L_\d+$"]),
@@ -79,7 +77,7 @@ MODULLER = [
 ]
 # sabit paneller: her biri kendi modulu (tek tek takilir / sokulur). (dugum, ad, ek dugum kaliplari)
 PANELLER = [
-    ("side_L", "Yan panel L", [r"^yan_tipa_L$"]), ("side_R", "Yan panel R", [r"^yan_tipa_R$"]),
+    ("side_L", "Yan panel L", [r"^yan_kaplama_L$"]), ("side_R", "Yan panel R", [r"^yan_kaplama_R$"]),
     ("haunch_L", "Omuz L", [r"^liner_RL$", r"^pacalik_RL$"]), ("haunch_R", "Omuz R", [r"^liner_RR$", r"^pacalik_RR$"]),
     ("nose_L", "Burun köşesi L", [r"^liner_FL$", r"^pacalik_FL$"]), ("nose_R", "Burun köşesi R", [r"^liner_FR$", r"^pacalik_FR$"]),
     ("bumper_F", "Ön tampon", [r"^cam_glass_front$", r"^win_gun$", r"^tampon_yumusak$", r"^cam_mandal_on_", r"^vida_cam_on_"]),
@@ -96,6 +94,11 @@ for _n, _ad, _ek in PANELLER:
     MODULLER.append(("P-" + _n, _ad, "body_" + _n, "M-ISKELET", [r"^body_%s$" % _n, r"^vida_%s_\d+$" % _n] + _ek))
 for _n, _ad, _ek in KAPAKLAR:
     MODULLER.append(("K-" + _n, _ad, "body_" + _n, "M-ISKELET", [r"^body_%s$" % _n, r"^vida_%s_\d+$" % _n, r"^miknatis_%s$" % _n] + _ek))
+
+if os.environ.get('BAT_FPV'):                                       # FPV kaput modulu (kit): cam kaputla kalkar, gerisi iskelette kalir
+    [m for m in MODULLER if m[0] == 'K-hood_nose'][0][4].append(r"^fpv_cam$")
+    MODULLER.append(("M-FPV", "FPV modülü (kit)", "fpv_yatak", "M-ISKELET", [
+        r"^fpv_(?!cam$)", r"^vida_fpv_\d+$", r"^kb_fpv_", r"^fis_fpv_"]))
 
 _RX = [(m[0], [re.compile(p) for p in m[4]]) for m in MODULLER]
 
@@ -279,7 +282,7 @@ def son_gecis(nesneler, anchors, yakin=None, mesafe=None):
                 bekleyen[ad] = ("gecme", "siki gecme / tirnak", "tezgah")
             else:
                 rapor["zincirsiz"].append((mk, ad))
-        takili = [a for a in adlar if a not in bekleyen and not a.startswith(HAFIF)]
+        takili = [a for a in adlar if a not in bekleyen and not a.startswith(HAFIF) and a != "burun_dayama"]      # dayama kite sonradan takilir: kit parcasi ona baglanmaz
         if tb in nesneler and tb not in takili:
             takili.insert(0, tb)
         while bekleyen:

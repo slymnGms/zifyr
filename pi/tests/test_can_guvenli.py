@@ -34,7 +34,7 @@ class Eslesme(unittest.TestCase):
             self.assertTrue(z.paired)
             self.assertEqual(z.session, k.link.session)
             self.assertTrue(k.link.z[zl]["online"] and k.link.z[zl]["paired"])
-            self.assertEqual(k.link.z[zl]["fw"], "0.4.0")
+            self.assertEqual(k.link.z[zl]["fw"], "0.6.0")
             self.assertEqual(k.link.z[zl]["caps"]["px"], {"F": 70, "M": 128, "R": 90}[zl])
         self.assertEqual(k.link.drive_lock(), [])
         self.assertTrue(k.link.drive_enabled())

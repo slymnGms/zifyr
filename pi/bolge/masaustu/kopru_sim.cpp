@@ -5,6 +5,8 @@
 //   E <okunuyor> <girişler hex> GÜÇ KARTI'nın TCA9534 girişleri; röle basılıysa benzetilen düğme değil, test karar verir
 //   I <var> <motor ham> <esc ham> [donuk] : ikinci ADS1115 (isi.h). İlk I'dan sonra güç paketi bolge.ino gibi 0,1 sn'de bir kendiliğinden gider;
 //     var 0: yonga susar · donuk 1: yonga cevap verir ama çevrim yapmaz
+//   D <var> <akım mA> direksiyon servosu akımı (25 ms'de bir örnek); verilmedikçe kart akımı ölçmez
+//   H <0|1> acil durdurma düğmesi (1 basılı)
 //   L <0|1> sade ışık çıkışı (zone_m_tek) aç / oku: L <pin> <görev> × 5
 //   A : beyin kartı gibi UART bağlantısı · Y : Pi şeridi gibi UART (üç kart, sade ışık yok) · R : kart sıfırlandı (saat sürer)
 //   (ANA KART'ın kendi NTC'leri: açılışta 30 °C)
@@ -24,11 +26,13 @@ static bool uart = false, serit = false;
 static int tca_var = 0, tca_g = 0;
 
 static GucHam son_guc = {};
+static bool servo_var = false;
+static int servo_ma = 0;
 static IsiOlcer isi;
 static bool isi_acik = false;
 struct SahteAds {                                         // ikinci ADS1115: yazılan ayarın kanalını çevirir
   bool var = false, donuk = false;
-  int16_t ham[3] = {0, 0, 1600};
+  int16_t ham[3] = {0, 0, 25398};                          // A2: BEC 7,4 V
   uint16_t ayar = 0x8583, sonuc = 0;                      // açılış değerleri (veri sayfası)
   bool yaz16(uint8_t adr, uint8_t reg, uint16_t v) {
     if (!var || adr != ISI_ADRES || reg != 1) return false;
@@ -47,7 +51,7 @@ static void isiAdim() {                                   // bolge.ino gucYolla 
   isi.tik(now_ms, ads2);
   if (!isi_acik || now_ms - son < 100) return;
   son = now_ms;
-  k.isi(isi.var(now_ms), isi.ham(0, now_ms), isi.ham(1, now_ms), isi.ham(2, now_ms));
+  k.isi(isi.var(now_ms), isi.ham(0, now_ms), isi.ham(1, now_ms), ads2.var ? 1600 : ISI_YOK);      // servo akımı: araçta ölçen parça yok, paketin yeri sınanır
   k.guc(son_guc);
 }
 
@@ -79,7 +83,7 @@ int main() {
     } else if (c == "T") {
       uint32_t son = 0;
       in >> son;
-      while (now_ms < son) { now_ms += son - now_ms < 5 ? son - now_ms : 5; k.gucGiris(tca_var != 0, (uint8_t)tca_g, now_ms); if (isi_acik) isiAdim(); k.step(now_ms); bosalt(); }
+      while (now_ms < son) { now_ms += son - now_ms < 5 ? son - now_ms : 5; k.gucGiris(tca_var != 0, (uint8_t)tca_g, now_ms); if (now_ms % 25 == 0) k.servoAkim(servo_var, (int16_t)(servo_ma * 4), now_ms); if (isi_acik) isiAdim(); k.step(now_ms); bosalt(); }
     } else if (c == "C") {
       std::string id;
       in >> id >> h;
@@ -93,6 +97,10 @@ int main() {
       int v = 0;
       in >> v;
       k.sarjFisi(v != 0);
+    } else if (c == "H") {
+      int v = 0;
+      in >> v;
+      k.acilDugme(v != 0);
     } else if (c == "G") {
       int i = 0, a = 0, s = 0, v = 0, d[4] = {};
       in >> i >> a >> s >> v >> d[0] >> d[1] >> d[2] >> d[3];
@@ -125,6 +133,10 @@ int main() {
       k.imuHizli(m, hh, now_ms, now_ms * 1000u);
     } else if (c == "E") {
       in >> tca_var >> std::hex >> tca_g >> std::dec;
+    } else if (c == "D") {
+      int v = 0;
+      in >> v >> servo_ma;
+      servo_var = v != 0;
     } else if (c == "L") {                                 // sade ışık çıkışı: "L 1" kartı zone_m_tek gibi açar; cevap beş kez pin görev
       int ac = 0;
       in >> ac;

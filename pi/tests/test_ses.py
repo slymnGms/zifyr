@@ -69,6 +69,15 @@ class Uyari(unittest.TestCase):
         self.assertEqual(node("ver(0, 5, (d) => { d.frontDist = .2; d.speed = 0; d.throttle = 0; })"), [], "duran araçta söylenmez")
         self.assertEqual(node("ver(0, 5, (d) => { d.frontDist = null; })"), [], "ölçmeyen sensör engel sayılmaz")
 
+    def test_garaj_modu(self):
+        """Mod açılınca adını söyler; gözün duvarları engel diye okunmaz; bir şey yüzünden durursa söyler, sürücü durdurduysa susar."""
+        g = "(d) => { d.gear = 'R'; d.speed = -.2; d.rearDist = .1; d.garaj = { mod: true, durum: 'yanasiyor', kod: null }; }"
+        self.assertEqual(self.adlar(f"ver(0, 8, {g})"), ["garaj"])
+        bitti = "(d) => {{ d.speed = 0; d.throttle = 0; d.garaj = {{ mod: false, durum: '{}', kod: '{}' }}; }}"
+        self.assertEqual(self.adlar(f"ver(0, 8, {g}); ver(8, 12, {bitti.format('durdu', 'engel')})"), ["garaj", "garaj_durdu"])
+        for a in (("durdu", "surucu"), ("iceride", "iceride")):
+            self.assertEqual(self.adlar(f"ver(0, 8, {g}); ver(8, 12, {bitti.format(*a)})"), ["garaj"])
+
     def test_surulmeyen_arac_susar(self):
         for f in ("d.locked = true", "d.service = true", "d.nobet = { acik: true }", "d.power.state = 'off'"):
             self.assertEqual(node(f"ver(0, 5, (d) => {{ d.battery.kademe = 'dur'; {f}; }})"), [], f)

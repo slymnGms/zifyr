@@ -73,7 +73,7 @@ F8 5 A (ANA KART) → K_BEYIN → D1 (darbe) → U1 LM61480 → Q1 + U2 (ideal d
 | Kısa devre | F8 atar; yeri değişmedi |
 | 12 V ters gelirse | D1 iletir, F8 atar. İki uçtaki soket anahtarlı: yalnız kablo yanlış sıkılırsa olur |
 | Pi’ye USB-C de takılırsa | Q1 kapanır, akım düşürücüye geri gitmez |
-| Düşürücü kısa devre olur, 12 V çıkışa geçerse | D2 iletir, F8 atar (T). Bugünkü modülde de tek koruma buydu |
+| Düşürücü kısa devre olur, 12 V çıkışa geçerse | D2 iletir, F8 atar (T). **Pi’nin kurtulacağına güvenme:** F8 atana kadar hat ≈ 7 V’ta kalır, D2 de sürekli akım için yapılmamıştır |
 | `K_BEYIN` koparsa | Pi hem gücünü hem hattı yitirir; ESP32 gazı nötre alır, sonra çıkışı kapatır. Süreler yazılımdaki sınırlardır, değişmedi |
 
 **USB-C kuralı: takma.** Şerit korunur ama Pi’nin kendi girişi doğrulanmadı [?]. Pi’nin güç ayarı da beyin kartındakiyle aynıdır: [Pi 5’in güç ayarı](beyin-karti-sema.md#pi-5in-güç-ayarı). Yapılmazsa USB toplam 600 mA’de kalır ve iki kamera yetmez.

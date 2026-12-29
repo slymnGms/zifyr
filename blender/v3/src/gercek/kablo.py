@@ -3,6 +3,7 @@
 kablo.py - kablo, fis, makaron ve etiketler. Yol var olan kb_* aginin halka merkezlerinden okunur: guzergah ve dis cap DEGISMEZ.
 Tel sayisi, kesiti ve hatti elektrik/netlist.json'dan gelir. Tel renkleri netlist'te yok; gorunum kurali asagidaki RENK (bkz. gercek.md).
 """
+import copy
 import json
 import math
 import os
@@ -227,6 +228,9 @@ def fis_agi(uc, FIS, y):
     return [M @ Vector((x, L - .8, z)) for x, z in ck]
 
 
+KAMERA_KABLO = ('K_ON', 'K_ARKA', 'K_SAG', 'K_SOL')      # kilifli USB kablosu: iki ucu da kucuk kilitli fis olabilir
+
+
 # ---------------------------------------------------------------- bir kablo
 def kablo(obs, fa, fb, uclar, kod, bilgi, FIS, sakin=.35):
     """obs: kb_ parcalari sirayla. fa, fb: fis nesneleri (ya da None). uclar: (Uc, Uc). Aglari degistirir."""
@@ -274,7 +278,7 @@ def kablo(obs, fa, fb, uclar, kod, bilgi, FIS, sakin=.35):
             e = pr[0][0][-1]
             sinir.append(min(range(len(F)), key=lambda i: (F[i][0] - e).length))
         sinir.append(len(F) - 1)
-        usb = any(u.tip.startswith('usb') for u in uclar)
+        usb = any(u.tip.startswith('usb') for u in uclar) or kod in KAMERA_KABLO
         if len(hatlar) == 1:
             _silikon(yk[0], F, r, hatlar[0][0], hatlar[0][1], 1, None)
         elif usb and kod != 'K_USBC' or r < .055:
@@ -282,7 +286,7 @@ def kablo(obs, fa, fb, uclar, kod, bilgi, FIS, sakin=.35):
                 y.tel([q[0] for q in F[sinir[k_]:sinir[k_ + 1] + 1]], r, 'kablo:pvc:' + SIYAH, 16)
             s = 1.6
             while s < L - 1:                                           # kesitler netlist'ten
-                s += (yuz_yazi(yk[0], F, s, r, 'USB 2.0  28AWG/1P + 24AWG/2C' if kod != 'K_USB' else 'USB 2.0  28AWG', .085, 'baski_beyaz', 1.2) or 9) + 2.5
+                s += (yuz_yazi(yk[0], F, s, r, 'USB 2.0  28AWG/1P + 26AWG/3C' if kod != 'K_USB' else 'USB 2.0  28AWG', .085, 'baski_beyaz', 1.2) or 9) + 2.5
         else:
             ucgen += _demet(yk, F, r, hatlar, ck, uclar, bot, sinir, kb, kod)
         for w, (u, f_) in enumerate(zip(uclar, (fa, fb))):
@@ -409,11 +413,18 @@ def hepsi(anc, yaz):
     nl = json.load(open(NET, encoding='utf-8'))
     if __import__('moduller').SERIT:                              # olagan kurulum: K_BEYIN gelir, eski uc Pi kablosu duser
         __import__('sys').path.insert(0, os.path.dirname(NET))
-        __import__('denetim').yapi_kur(nl, nl['yapilar']['pi_seridi'])
+        for y_ in nl['yapilar'].values():                         # Pi seridi ve kamera karti: olagan kurulumun kablolari
+            if y_['acik']:
+                __import__('denetim').yapi_kur(nl, y_)
     for f in nl['fisler']:                                        # kapali opsiyonun teli cizilmez (X6'da SHT40'in dort teli): fisin o gozu bos kalir
         for u in 'ab':
             f[u]['pimler'] = [q for q in f[u]['pimler'] if 'opsiyon' not in q or any(nl['opsiyon'].get(k_) for k_ in ([q['opsiyon']] if isinstance(q['opsiyon'], str) else q['opsiyon']) if k_ != 'isi')]
     net = {f['ad']: f for f in nl['fisler']}
+    for dal, (ana_, goz) in {'F_P1': ('F_PL', (1, 2, 3)), 'F_P4': ('F_PR', (1, 2, 4)), 'R_P1': ('R_PL', (1, 2, 3)), 'R_P4': ('R_PR', (1, 2, 4))}.items():      # park kablosunun dis sensore giden kolu: uc tel
+        kol_ = copy.deepcopy(net[ana_])
+        for u in 'ab':
+            kol_[u]['pimler'] = [dict(q, no=i + 1) for i, q in enumerate(q for q in kol_[u]['pimler'] if q['no'] in goz)]
+        net[dal] = dict(kol_, ad=dal, pim=3)
     sok = []
     for m in anc.values():
         if isinstance(m, dict):

@@ -12,7 +12,7 @@ KLIPS = lambda r: r in ('F5', 'F6', 'F7', 'F8', 'F10')                       # s
 PADYAZI = [('U_5K', -13.2, 0, 'VIN'), ('U_5K', 13.0, 0, 'VOUT'), ('U_5K', -13.2, 7.6, 'GND'), ('U_5K', 13.0, 7.6, 'GND'), ('U_5M', -13.2, 0, 'VIN'), ('U_5M', 13.0, 0, 'VOUT'), ('U_5M', -13.2, 7.6, 'GND'), ('U_5M', 13.0, 7.6, 'GND')]
 
 # Büyük baskı (../../kicad/tarz.py, büyük kip): üst yüzde sağ kenarda çizgi demeti ve arka kenarda ad, alt yüzde kart boyunca ZIFYR. Mm, o yüze bakanın ekseninde.
-PLAN = dict(ust=dict(logo=(53.4, 3.9, 3.2, False), demet=[(74.1, 25.6, 42.2, (2.6, 1.9, 1.3, .8, .4), 1.0)], ad=('ANA KART', 36.0, 36.4, 0)),
+PLAN = dict(ust=dict(logo=(53.4, 3.9, 3.2, False), demet=[(74.1, 25.6, 42.2, (2.6, 1.9, 1.3, .8, .4), 1.0)], ad=('ANA KART', 41.0, 36.4, 0)),
             alt=dict(logo=(8.0, 68.6, 11.4, True), demet=[(-9.0, 92.5, 119.5, (2.8, 2.3, 1.8, 1.3, .9, .6, .35), 1.6)], ad=None))
 
 

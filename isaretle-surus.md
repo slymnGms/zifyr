@@ -1,9 +1,12 @@
 # İşaretle sürüş
 
+Duvara astığın basılı işareti araç kamerasıyla tanır. Karşısına kendi park eder, levhaya uyar ve odadaki yerini bilir.
+
 Basılı işaretlerle altı özellik: işarete park, pist levhaları, odada konum, aracın gördüğü ekranı, kamera ayarı ve çıkış oku.
 **Yalnız benzetimde ve yapay kamera görüntüsüyle denendi. Gerçek araçta hiç çalışmadı.** Aşağıdaki doğruluk sayıları benzetimden gelir, araçta ölçülmedi.
 
 Ekran: kamera ekranındaki işaret düğmesi (**İşaretle sürüş**). Çıkış oku ve levha bilgisi sürüş ve kamera ekranında kendiliğinden görünür.
+iPhone uygulamasında da aynı yerde, aynı adla: `IsaretleSurus.swift`. Kararı yine araç verir. iPhone ekranları benzetimdeki araca bağlanarak simülatörde denendi, **gerçek telefonda ve gerçek araçla denenmedi**. Araçsız demoda yalnız ne olduğu anlatılır.
 İşaretlerin temeli ve takip: [`isaret-ve-takip.md`](isaret-ve-takip.md).
 
 | Özellik | Kod | Aracı yürütür mü? |
@@ -15,7 +18,7 @@ Ekran: kamera ekranındaki işaret düğmesi (**İşaretle sürüş**). Çıkı�
 | Çıkış oku | [`pi/cikis_oku.py`](pi/cikis_oku.py) | Hayır |
 | Aracın gördüğü | [`pi/otonom.py`](pi/otonom.py), [`pi/static/surus-otonom.js`](pi/static/surus-otonom.js) | Hayır |
 
-Hepsini araca `pi/otonom.py` bağlar. Testler [`pi/tests/test_otonom.py`](pi/tests/test_otonom.py).
+Hepsini araca `pi/otonom.py` bağlar. Testler [`pi/tests/test_otonom.py`](pi/tests/test_otonom.py), iPhone ile anlaşması [`pi/tests/test_otonom_iphone.py`](pi/tests/test_otonom_iphone.py).
 
 ## Basılacak işaretler
 

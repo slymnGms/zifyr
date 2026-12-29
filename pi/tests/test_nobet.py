@@ -14,6 +14,7 @@ from tests.ortak import zifyr
 from tests.test_guvenlik import Temel
 
 bm = zifyr()
+import disk
 import nobet  # noqa: E402
 from olaylar import OLAYLAR  # noqa: E402
 
@@ -293,7 +294,7 @@ class Depo(unittest.TestCase):
     def test_yeniden_acilinca_durur_gorulen_hatirlanir(self):
         d = self.depo()
         a, b = d.yaz(1.8e9, "x", [("on-1.jpg", b"q")]), d.yaz(None, "y", [])
-        d.goruldu(a)
+        d.goruldu(a); self.assertTrue(disk.bosalt())                         # arkada yazılır
         (self.kok / ".9.yeni").mkdir(); (self.kok / "7").mkdir()              # elektrik kesilmiş: yarım klasör
         d = self.depo()
         self.assertEqual([o["no"] for o in d.olaylar], [a, b]); self.assertEqual(d.yeni(), 1)

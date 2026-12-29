@@ -3,6 +3,7 @@
    Araçtaki kurallar (ne zaman bırakır, ne zaman ölçer) pi/konfor.py'dedir: burası yalnız ister ve gösterir. */
 import { DUZENLER, oku as duzenOku, yaz as duzenYaz, yerler } from './surus-duzen.js';
 import { modAdi } from './surus-mod.js';
+import { gercekBolumu } from './surus-gercek.js';
 const RED = '#ff3b2f', AYAR = window.ZIFYR || {}, DEMO = !!AYAR.demo;
 const tr = (n, k = 1) => (n == null ? '—' : n.toFixed(k).replace('.', ','));
 const kis = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -74,6 +75,7 @@ export class Konfor {
   }
   /* Uygulama.birak: ekran değişti, pencere arkada kaldı, telefon döndü. Sürüş görünümleri arasında geçerken sabitleme sürer. */
   birakildi() { if (this.k?.sabit.acik && !this.gecis) { this.k.sabit.acik = false; this.gonder({ ne: 'sabit', on: false }); } }
+  dortluCevir() { const e = this.u.arka.veri.dortluElle; this.gonder({ ne: 'dortlu', on: !e }); }
   sabitle() { if (!this.k || !this.u.arka.g.oz.hiz_sabitleme) return; this.gonder({ ne: 'sabit', on: !this.k.sabit.acik }); }
   fotoCek() { if (!this.u.arka.g.oz.foto || !this.k?.foto.var || this.k.foto.cekiyor || this.cekim) return; this.cekim = true; clearTimeout(this.cz); this.cz = setTimeout(() => { this.cekim = false; this.u.setState({}); }, 6000); this.u.setState({}); this.gonder({ ne: 'foto', is: 'cek' }); }
 
@@ -127,7 +129,7 @@ function kucukYer(id) {
 
 class Sayfa {
   constructor(k) {
-    const { oz, izle } = k.u.arka.g, var_ = { egim: oz.surus, olcum: oz.performans, foto: oz.foto, ayar: oz.surus || oz.karsilama_isigi };
+    const { oz, izle } = k.u.arka.g, var_ = { egim: oz.surus, olcum: oz.performans, foto: oz.foto, ayar: oz.surus || oz.karsilama_isigi || oz.elle_sinyal };
     this.k = k; this.tur = 'hizlanma'; this.F = this.O = this.bak = this.silinen = null;
     document.head.append(el('link', { rel: 'stylesheet', href: `${AYAR.taban}konfor.css` }));
     this.govde = el('div', { class: 'kf-govde' });
@@ -180,7 +182,7 @@ class Sayfa {
     const { oz } = K.u.arka.g;
     return [...(oz.surus ? [el('h2', { id: 'kf-dz' }, 'Kumandaların yeri'), el('div', { class: 'kf-duzen', role: 'group', 'aria-labelledby': 'kf-dz' }, DUZENLER.map(([id, ad, alt]) => el('button', { type: 'button', 'data-o': id, 'aria-pressed': id === K.duzen, onclick: () => sec(id) }, kucukYer(id), el('span', {}, ad, el('small', {}, alt))))),
       el('p', { class: 'kf-gri' }, 'STOP her düzende ekranda kalır. Seçim bu telefonda saklanır.')] : []),
-      !DEMO && oz.karsilama_isigi && el('button', { type: 'button', role: 'switch', class: 'kf-satir', 'data-o': 'selam', 'aria-checked': !!sel, disabled: sel === undefined, onclick: () => { K.k.selam = !sel; K.gonder({ ne: 'selam', on: !sel }); this.ciz(); } }, el('span', {}, 'Karşılama ve uğurlama ışığı', el('small', {}, 'Telefon bağlanınca önden arkaya uyanır, kapanınca yavaşça söner. Sürüşte ve uyarı varken yanmaz.')), el('b', {}, sel ? 'Açık' : 'Kapalı'))].filter(Boolean);
+      !DEMO && oz.karsilama_isigi && el('button', { type: 'button', role: 'switch', class: 'kf-satir', 'data-o': 'selam', 'aria-checked': !!sel, disabled: sel === undefined, onclick: () => { K.k.selam = !sel; K.gonder({ ne: 'selam', on: !sel }); this.ciz(); } }, el('span', {}, 'Karşılama ve uğurlama ışığı', el('small', {}, 'Telefon bağlanınca önden arkaya uyanır, kapanınca yavaşça söner. Sürüşte ve uyarı varken yanmaz.')), el('b', {}, sel ? 'Açık' : 'Kapalı')), ...(DEMO ? [] : gercekBolumu(K, () => this.ciz()))].filter(Boolean);
   }
 
   olcumCiz() {

@@ -65,26 +65,43 @@ class Tablo(unittest.TestCase):
         self.assertEqual(eski["K_USB"]["esle"][0], -1)                    # VBUS kesik
         self.assertEqual(eski["K_USB"]["yontem"], "el")
         self.assertNotIn("K_BEYIN", eski)
-        # X6'nın 3, 5, 6, 7. gözleri ısı modülünün (isi) ve SHT40'ın telleridir: ikisi de kapalıyken boş, biri açıkken telli
-        for ac, bek in (([], [0, 1, -1, 3, -1, -1, -1]), (["isi"], [0, 1, 2, 3, 4, 5, 6]), (["sht40"], [0, 1, 2, 3, 4, 5, 6])):
+        # X6'nın 3, 5, 6, 7. gözleri SHT40'ın telleridir; motor ve ESC sıcaklığı motor kartına gider, X6'ya dokunmaz
+        for ac, bek in (([], [0, 1, -1, 3, -1, -1, -1]), (["isi"], [0, 1, -1, 3, -1, -1, -1]), (["sht40"], [0, 1, 2, 3, 4, 5, 6])):
             self.assertEqual({x["ad"]: x for x in uret.oku(ac)[0]}["X6"]["esle"], bek, ac)
-        self.assertTrue(HAM["opsiyon"]["isi"])                            # ısı modülünün yeri ve kablosu artık hesapta: varsayılan tabloda dördü de telli
-        self.assertEqual(self.k["X6"]["esle"], [0, 1, 2, 3, 4, 5, 6])
+        self.assertTrue(HAM["opsiyon"]["isi"])
+        self.assertEqual(self.k["X6"]["esle"], [0, 1, -1, 3, -1, -1, -1])
 
     def test_ucuz_parca_kablolari(self):
-        for ad in ("F_EK", "R_EK"):                                       # 5. göz: kartta TX hattı var, kabloda tel yok
-            self.assertEqual((self.k[ad]["esle"], self.k[ad]["yontem"]), ([0, 1, 2, 3, -1, 5], "kutu"))
-        for ad in ("J_ISIM", "J_ISIE", "X6_ISI"):                         # öbür ucu NTC ya da X6 kabuğu: kutuya girmez
+        kart = {x["ad"]: x for x in uret.oku(yapi=["pi_seridi", "kamera_karti"])[0]}      # KiCad kartlarındaki düzen
+        for ad in ("F_EK", "R_EK"):                                       # sade düzende sekiz göz de dolu; kart düzeninde 5 ve 6’da tel yok (6: kartta TX hattı)
+            self.assertEqual((self.k[ad]["esle"], self.k[ad]["yontem"]), (list(range(8)), "kutu"))
+            self.assertEqual((kart[ad]["esle"], kart[ad]["yontem"]), ([0, 1, 2, 3, -1, -1, 6, 7], "kutu"))
+        for ad in ("F_PL", "F_PR", "R_PL", "R_PR", "YL_P2", "YR_P2"):     # ana kablodan ayrılan kol: kendi fişi yok
+            self.assertEqual(self.k[ad]["yontem"], "el", ad)
+        for ad in ("J_ISIM", "J_ISIE"):                         # öbür ucu NTC: kutuya girmez
             self.assertEqual(self.k[ad]["yontem"], "el", ad)
         h = (HERE / "elle-denetim.html").read_text(encoding="utf-8")
-        for ad in ("F_EK", "R_EK", "J_ISIM", "J_ISIE", "X6_ISI"):
+        for ad in ("F_EK", "R_EK", "J_ISIM", "J_ISIE"):
             self.assertIn(uret.OZEL[ad], h)
 
     def test_kart_kalkan_iki_kablo(self):
         self.assertEqual(self.k["X6"]["yontem"], "el")                   # fanın kendi teli: motor ölçülür, kutuya girmez
         self.assertEqual(self.k["X7"]["yontem"], "kutu")                 # lehimden önce
         self.assertEqual(self.k["K_BEYIN"]["esle"], [0, 1, 2, 3, 4, 5])
-        self.assertFalse({"KP_LED", "H_FAN", "K_PI", "K_USB", "K_USBC", "J_PI"} & set(self.k))
+        self.assertFalse({"KP_LED", "H_FAN", "K_USB", "K_USBC", "J_PI", "U1", "U2"} & set(self.k))
+        self.assertEqual((self.k["K_PI"]["b"], self.k["K_PI"]["esle"]), ("KAM_FIS", [0, 1]))   # soket yerinde durur, artık kamera modülünü besler
+
+    def test_kamera_ve_motor_karti(self):
+        for ad in ("K_ON", "K_SOL", "K_SAG", "K_ARKA"):                   # dört kamera aynı 4’lü fişte, aynı dizilişte
+            self.assertEqual((self.k[ad]["yontem"], self.k[ad]["esle"]), ("kutu", [0, 1, 2, 3]), ad)
+        self.assertEqual((self.k["K_KAM"]["yontem"], self.k["K_ETH"]["yontem"]), ("kutu", "el"))
+        self.assertFalse({"K_USB1", "K_USB2"} & set(self.k))              # Pi’de kamera için USB kablosu yok
+        kart = {x["ad"]: x for x in uret.oku(yapi=["pi_seridi", "kamera_karti"])[0]}
+        # Kart ucu ortak fişte (15’li, 10’lu): kutuya girmez; elle listede o fişin göz numarası ve komşu kabloların telleri yazar
+        for ad, goz in (("K_SOL", [1, 2, 3, 4, 5]), ("K_SAG", [6, 7, 8, 9, 10]), ("K_ON", [11, 12, 13, 14, 15]), ("K_USB1", [3, 6, 2, 1, 8]), ("K_USB2", [7, 9, 4, 5, 10])):
+            self.assertEqual((kart[ad]["yontem"], kart[ad]["esle"], kart[ad]["goz"]), ("el", [0, 1, 2, 3, 4], goz), ad)
+        self.assertEqual((self.k["K_MOTOR"]["yontem"], self.k["K_MOTOR"]["baslik"]), ("kutu", "GH 1×8"))
+        self.assertEqual(self.k["J_ESCS"]["yontem"], "el")               # öbür ucu ESC’nin kendisi
         for ad in ("X6", "X7", "K_BEYIN"):
             self.assertIn(uret.OZEL[ad], (HERE / "elle-denetim.html").read_text(encoding="utf-8"))
 
@@ -123,7 +140,7 @@ class Tablo(unittest.TestCase):
 
     def test_ayni_duzen(self):
         self.assertEqual(self.k["X1"]["ayni"], ["X2"])
-        self.assertIn("F_P2", self.k["F_P1"]["ayni"])
+        self.assertIn("YR_P1", self.k["YL_P1"]["ayni"])
 
     def test_dusum(self):
         g = {x["no"]: x for x in self.k["X1"]["guc"]}

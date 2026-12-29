@@ -24,10 +24,15 @@
 .izle footer { position: fixed; inset: auto 0 0; display: grid; justify-items: center; padding: 28px 20px calc(env(safe-area-inset-bottom) + 14px); background: linear-gradient(in oklch, transparent, var(--zemin) 34%); pointer-events: none; }
 .izle #motor { pointer-events: auto; touch-action: none; width: 92px; height: 92px; border-radius: 50%; background: var(--dolu); color: #fff; font-size: 1.35rem; font-weight: 700; box-shadow: 0 0 0 4px var(--zemin), 0 0 0 7px var(--kirmizi); }
 .izle [aria-busy=true] .iri { color: var(--yazi2); }
-.izle .kopuk .iri, .izle .kopuk output, .izle .kopuk dd { opacity: .45; }
+.izle .kopuk .iri, .izle .kopuk output, .izle .kopuk dd { opacity: .7; }
 #bitti { position: fixed; inset: 0; z-index: 2; display: grid; align-content: center; gap: 10px; padding: 24px; background: var(--zemin); text-align: center; }
 @media (min-width: 720px) {
   .izle main { grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 48px; }
   .izle header { grid-column: 1 / -1; } .cizgiler { grid-area: 2 / 2 / 4 / 3; } .yer { grid-area: 3 / 1; align-content: start; }
   .iri { font-size: clamp(3.8rem, 11vw, 7.5rem); }
+}
+/* Yatık telefon: STOP sağ alt köşede durur, içeriğin üstüne perde inmez */
+@media (orientation: landscape) and (max-height: 500px) {
+  .izle main { padding-right: calc(env(safe-area-inset-right) + 140px); padding-bottom: calc(env(safe-area-inset-bottom) + 20px); }
+  .izle footer { left: auto; padding: 0 calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 20px); background: none; }
 }

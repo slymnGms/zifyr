@@ -10,13 +10,14 @@ XT = {'1': '2', '2': '1'}                                                   # D�
 KUT = {
     'XT60PW-M': ('Connector_AMASS', 'AMASS_XT60PW-M_1x02_P7.20mm_Horizontal', XT), 'XT60PW-F': ('Connector_AMASS', 'AMASS_XT60PW-F_1x02_P7.20mm_Horizontal', XT),
     'XH-4': ('Connector_JST', 'JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal'), 'XH-3': ('Connector_JST', 'JST_XH_S3B-XH-A_1x03_P2.50mm_Horizontal'),
-    'PH-3': ('Connector_JST', 'JST_PH_S3B-PH-K_1x03_P2.00mm_Horizontal'), 'PH-2': ('Connector_JST', 'JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal'),
-    'Pin1x3': ('Connector_PinHeader_2.54mm', 'PinHeader_1x03_P2.54mm_Horizontal'), 'PH-4': ('Connector_JST', 'JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal'),
+    'GH-8': ('Connector_JST', 'JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal', {'9': 'MP'}), 'GH-2': ('Connector_JST', 'JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal', {'3': 'MP'}),
+    'GH-3': ('Connector_JST', 'JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal', {'4': 'MP'}),
+    'Pin1x3': ('Connector_PinHeader_2.54mm', 'PinHeader_1x03_P2.54mm_Horizontal'),
     'R0603': ('Resistor_SMD', 'R_0603_1608Metric'), 'C0603': ('Capacitor_SMD', 'C_0603_1608Metric'), 'R0805': ('Resistor_SMD', 'R_0805_2012Metric'), 'C0805': ('Capacitor_SMD', 'C_0805_2012Metric'),
     '1210': ('Capacitor_SMD', 'C_1210_3225Metric'), '2512': ('Resistor_SMD', 'R_2512_6332Metric'), '1812': ('Fuse', 'Fuse_1812_4532Metric'), '2410': ('Fuse', 'Fuse_Littelfuse-NANO2-451_453'),
     '4026': ('Resistor_SMD', 'R_Shunt_Isabellenhuette_BVR4026'),  # Bourns CSS4J (s. 2: 5,6 / 0,8 / 7,3 / 10,4 mm) ve Isabellenhütte BVR (s. 2) önerilen padiyle ≤ 0,2 mm fark; gövde ALTA 3,2 mm sarkar
     'SMC': ('Diode_SMD', 'D_SMC'), 'SMB': ('Diode_SMD', 'D_SMB'), 'SMA': ('Diode_SMD', 'D_SMA'), 'SOD-323': ('Diode_SMD', 'D_SOD-323'),
-    'SOT-23': ('Package_TO_SOT_SMD', 'SOT-23'), 'SOT-23-5': ('Package_TO_SOT_SMD', 'SOT-23-5'), 'SOT-23-8': ('Package_TO_SOT_SMD', 'SOT-23-8'), 'TSOT-23-8': ('Package_TO_SOT_SMD', 'TSOT-23-8'), 'SOT-363': ('Package_TO_SOT_SMD', 'SOT-363_SC-70-6'),
+    'SOT-23': ('Package_TO_SOT_SMD', 'SOT-23'), 'SOT-23-5': ('Package_TO_SOT_SMD', 'SOT-23-5'), 'SOT-23-8': ('Package_TO_SOT_SMD', 'SOT-23-8'), 'TSOT-23-8': ('Package_TO_SOT_SMD', 'TSOT-23-8'), 'SC-70-5': ('Package_TO_SOT_SMD', 'SOT-353_SC-70-5'), 'SOT-363': ('Package_TO_SOT_SMD', 'SOT-363_SC-70-6'),
     'VSSOP-8': ('Package_SO', 'VSSOP-8_3x3mm_P0.65mm'), 'VSSOP-10': ('Package_SO', 'MSOP-10_3x3mm_P0.5mm'), 'TSSOP-16': ('Package_SO', 'TSSOP-16_4.4x5mm_P0.65mm'), 
     'WSON-12': ('Package_SON', 'WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm'),  # pad ölçüleri duzelt() içinde: TI DRR0012E
     'WSON-8': ('Package_SON', 'Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm'),

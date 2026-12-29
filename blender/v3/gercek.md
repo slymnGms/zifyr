@@ -4,7 +4,7 @@ Elektronik parçaların yakın çizimlik hâli. Var olan modeli değiştirmez: d
 
 ## Üretim
 
-Sıra önemlidir. `BL` = `/Applications/Blender.app/Contents/MacOS/Blender`, klasör `blender/v3`.
+Sıra önemlidir. `BL` = `/Applications/Blender.app/Contents/MacOS/Blender`, klasör `blender/v3`. Zincir halinde koşarken `BL` sonuna `--python-exit-code 7` ekle: Blender, betik çökse de 0 döner ve sonraki adım eski dosyayla sürer.
 
 | Adım | Komut | Ne zaman |
 |---|---|---|
@@ -71,7 +71,7 @@ Küçük kartlarda: pahlı köşeler ve kenarda sığ girintiler (dış ölçün
 
 - Yonga üstü yazılar: üreticinin veri sayfasındaki işaretleme tablosu (`src/gercek/yazilar.py`). Direnç kodları değerden hesaplanır.
 - Elektrolitik üstündeki değer (ör. 220u 16V) parça listesinden türetildi; üreticinin gerçek baskı düzeni değildir.
-- Kablo üstündeki “12 AWG” ve “USB 2.0 28AWG/1P + 24AWG/2C” netlist kesitlerinden yazıldı; satın alınan kablonun baskısı farklı olacaktır. Kablo etiketleri basılacak gerçek etiketlerdir (aşağıda).
+- Kablo üstündeki “12 AWG” ve “USB 2.0 28AWG/1P + 26AWG/3C” netlist kesitlerinden yazıldı; satın alınan kablonun baskısı farklı olacaktır. Kablo etiketleri basılacak gerçek etiketlerdir (aşağıda).
 
 **Bilinmeyen, boş bırakılan ya da genel çizilen:**
 
@@ -85,7 +85,7 @@ Küçük kartlarda: pahlı köşeler ve kenarda sığ girintiler (dış ölçün
 
 ## Parça ve kablo etiketleri
 
-Kaynak `zifyr/etiketler.md` ve `etiket/etiketler.pdf`. Doku baskı sayfasının kendisidir; etiket yeniden çizilmez, `etiket/` klasörüne yazılmaz. Ölçü gerçek boydur (kart ve modül 41,4 × 17 mm, küçük etiket 17 × 17 mm), kalınlık 0,15 mm (kâğıt ve şeffaf bant).
+Kaynak `zifyr/etiketler.md` ve `etiket/etiketler.pdf`. Doku baskı sayfasının kendisidir; etiket yeniden çizilmez, `etiket/` klasörüne yazılmaz. Kare kod yalnız ana parçalardadır; kablolar ve küçük parçalar kısa kod taşır (K45, E21, M37). Ölçü gerçek boydur (kart ve modül 41,4 × 17 mm, yalnız kare kod 17 × 17 mm, kısa kod 14 × 7 mm), kalınlık 0,15 mm (kâğıt ve şeffaf bant).
 
 | Adım | Komut |
 |---|---|
@@ -98,53 +98,18 @@ Kaynak `zifyr/etiketler.md` ve `etiket/etiketler.pdf`. Doku baskı sayfasının 
 
 `etiketler.md` yer için kural verir, parça parça yer yazmaz. Yer bu yüzden ölçülerek seçilir: düz yüzey, delik ve bileşen yok, üstünde en az 0,8 mm boşluk, kapalı araçta dışarıdan görünmez. **Seçilen yerler öneridir.**
 
-**Kablo etiketinin yeri:** kablo boyunca ve çevresinde her yer denenir. Başka parçaya girmek, soğutucunun, ESC’nin ya da motorun üstüne sarkmak, fişe 2 cm’den yakın durmak, kıvrım ve eğik bakış pahalıdır; en ucuz yer seçilir. Kare kodlu etiket a ucunda görünmüyorsa b ucuna geçer, yazılı küçük etiket a ucunda kalır.
+**Kablo etiketinin yeri:** kablo boyunca ve çevresinde her yer denenir. Başka parçaya girmek, soğutucunun, ESC’nin ya da motorun üstüne sarkmak, fişe 2 cm’den yakın durmak, kıvrım ve eğik bakış pahalıdır; en ucuz yer seçilir. İki uç da aynı kısa kodu taşır; görünürlük iki uç için ayrı ölçülür.
 
 **Önü kapanan etiket:** düz etiketin telefon yeri, kablo etiketleri takılmadan önce seçilir. Sonradan önü kapanırsa bakış yeniden seçilir; hiç açı bırakmayan kablo etiketi başka yere asılır (`etiket.py` → `yeniden_bak`, `baska_bakis`). Günlükte “önüne başka etiket gelen kodlar: yok” yazmalı.
 
-**Sonuç (25 Aralık 2026):** 93 koddan 76’sı modelde (5’i yalnız kare kod), 16’sına yer yok, biri (K60, şarj kablosu) araç dışında. 76 kodun **76’sı**, 20 cm’den 12 MP telefon çözünürlüğündeki çizimden doğru okundu. Bu bir benzetimdir, gerçek yazıcı ve telefonla denenmedi. Okuma çiziminde etiket dışındaki her şey düz gridir.
+**Sonuç (28 Aralık 2026):** 154 etiketin 141’i modelde. Kalan 13’ün 11’i, 6 cm’den kısa kabloların ikinci ucu (belgeye göre tek etiket yeter), ikisi araç dışında duran şarj kablosu (K60). 32 kare kodun **32’si**, 20 cm’den 12 MP telefon çözünürlüğündeki çizimden doğru okundu; başka parçaya giren ya da önü başka etiketle kapanan etiket yok. Bu bir benzetimdir, gerçek yazıcı ve telefonla denenmedi. Okuma çiziminde etiket dışındaki her şey düz gridir.
 
-**Son görsel turu (26 Aralık 2026, gece):** yan kameralar ve ucuz parçalarla modelde 80 kod var, **80’i** aynı çizimden doğru okundu; yanlış okunan, görünmeyen ya da başka parçaya giren etiket yok. Bir önceki sayım 75’ti.
+**Yeri dolaylı olanlar:** yüzgeç takımı (M11) ile yan kamera birimlerinin (M37, M38) kendi üstünde 14 × 7 mm düz yer yok. Etiketleri bağlandıkları taşıyıcıda durur (`etiket.py` → `EK`).
 
-| Kod | Ne yapıldı | Nerede okunur |
-|---|---|---|
-| K05 `X4L` | `R_P2`’den önce yerleşir, tek görünür yeri boş kalır | kapaklar açılınca |
-| K65 `X6_ISI` | klipsi 3,2–5,4 cm aralığından çekildi (`src/kablolar.py` → `ETIKET_BOS`) | kapaklar açılınca |
-| K53, K55 `M_A`, `M_C` | üç motor teli birlikte tarandı, açıları sabit (`etiket.py` → `ACI_B`) | gövde panelleri sökülünce |
-| K54 `M_B` | aynı tarama; ortadaki tel | **modül çıkarılınca** |
-| K52 `J_ESC`, K58 `J_HALL` | eski yerleri karanlıktı; ışık alan yere alındı (`KARANLIK`) | **modül çıkarılınca** |
-| E19 Pi şeridi | katın altına, Pi’nin etiketinin (E13) yanına geçti; yazısı artık örtülmüyor | **modül çıkarılınca** |
-| K16 `R_L4`, K44 `K_GPS` | komşuya 0,8 ve 3 mm uzak, kesişim yok | paneller sökülünce; kapaklar açılınca |
+**Dikkat isteyenler:**
 
-K55 en dar yerde: komşu parçaya 0,5 mm. Elle yapıştırırken değebilir.
-
-| Kod nerede okunur (80) | Sayı |
-|---|---|
-| Kapaklar açılınca | 31 |
-| Gövde panelleri sökülünce | 16 |
-| Parça ya da modül çıkarılınca (panellerin iç yüzü burada) | 33 |
-
-**Zor okunanlar:** M05 (ön modül), M10 (sağ yüzgeç) ve K29 (`F_E5`) ancak 45° yandan görünüyor. K53, K54 ve K55 (motor kabloları) ESC yanında elektronik katının altında kalıyordu; kare kodları motor ucuna alındı.
-
-**41,4 × 17 mm etikete yer olmayan 21 parça:**
-
-- **5’i yalnız kare kod alır (17 × 17 mm):** M06 burun paneli, M09 ve M10 yüzgeç modülleri, M24 ve M25 ön tampon köşeleri. Hepsi modele yapıştırıldı.
-- **16’sı etiketsiz:** E04 arka bölge, E05 burun, E06 şarj portu, E17 ön kamera, E18 park kamerası; M03 iskelet, M07 ve M08 yan modüller, M11 ve M12 yüzgeç takımları, M13 arka modül, M23 ön tampon ortası, M26, M27 ve M28 kuyruk, M36 şarj kapağı.
-- E05 tek başına bakılınca M06 ile aynı yere sığar; yer tektir, panele verildi. M03 için bulunan tek yer acil durdurma düğmesinin üstüydü; düğmeye etiket yapışmaz (`estop_` aramadan çıkarıldı).
-- M06 burun panelinin iç yüzünde durur. Burun kartının yerleşimi çizilmediği için kart çizilince yer yeniden ölçülmeli.
-- Yerleştirici etiketsizlere her koşuda yeniden bakar; yer açıldıysa `listede YERSIZ ama … sığıyor` yazar.
-
-**Belgeyle çelişen ya da dikkat isteyenler:**
-
-- `J_BAT` ve `J_ESC` iki ayrı 12 AWG teldir. Teller modelde 6 mm aralıklı, ikisinin birlikte çevresi 26,1 mm. Sarma payı 23,9’dan 27,1 mm’ye çıkarıldı (`etiket/uret.py` → `TEL_ARA`); etiket artık ikisini birden sarıyor. Teller montajda daha açık durursa önce yan yana sık.
-- Belge fişten 2–3 cm der; kare kodlu 17 etiket 3,4–8,8 cm’ye kaydı, çünkü yakını dolu ya da sıcak. En uzağı `U1` (8,8 cm). 15 etiket ise 2 cm’den yakın.
-- Kare kodu b ucunda olanlar: `X3L`, `M_A`, `M_B`, `M_C`.
-- Pi soğutucusunun üstünde kablo etiketi kalmadı. ESC’ye az taşanlar: `J_STEER` (%16) ve `J_ESCS` (%12, önce iki ucu da üstündeydi).
-- Başka parçanın üstünü örtenler: `X5` → `U1` fişi (%17), `X4L` ve `X4R` b → birer yüzgeç vidası (%16). `F_P4` sağ hava girişinin üstünden geçer.
-- Hiçbir etiket komşu parçanın içinden geçmiyor (önce 8, sonra 2, sonra 1). `R_L4`’ün klipsi ≈ 7 mm kaydı, boşalan 3,3–5,4 cm aralığı etikete ayrıldı (`src/kablolar.py` → `ETIKET_BOS`); klipsler arası en uzun boşluk 4,6 cm. Etiket artık kapaklar açıkken değil, arka modül çıkarılınca okunur. `K_GPS` etiketinin teması, ana kart çizilen yerlere geçince kalkmıştı.
-- E01 ve E16’nın önünden M17 etiketi geçiyor, ikisi de yine okunuyor. Söküm kolu 64° kalkarken hiçbir etikete değmiyor (`tools/sokum_test.py`, `montaj_gercek.blend` ile).
-- Kart etiketlerinin hiçbiri kartın kendisine sığmadı; hepsi yanındaki taşıyıcıda ya da panelde. Yanlış karta ait sanılabilir: E07 ve E08 (yan kartlar) elektronik katında duruyor.
-- Kablo 6 cm’den kısaysa belgeye göre yalnız a ucu etiketlidir (10 kablo).
+- `J_BAT` ve `J_ESC` iki ayrı 12 AWG teldir; etiket ikisini birden sarar (sarma payı 27,1 mm, `etiket/uret.py` → `TEL_ARA`). Teller montajda daha açık durursa önce yan yana sık.
+- Kart etiketlerinin çoğu kartın kendisine sığmadı, yanındaki taşıyıcıda ya da panelde durur. Kod karışmaz, ama yapıştırırken listedeki yere bak.
 
 **Dış görünüm:** `dis_kapali.jpg` ve `dis_arka.jpg`. Gövde belgedeki gibi mat siyah PETG. 0,2 mm katman izi ve toz varsayımdır; yüzey işlemi (zımpara, astar) belgelerde karara bağlanmamış.
 

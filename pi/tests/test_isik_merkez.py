@@ -413,6 +413,7 @@ class Paket(Taban):
         super().setUp()
         import json
         self.show.user_path = __import__("pathlib").Path(self.d) / "leds.json"
+        self.addCleanup(bm.disk.bosalt)                       # yazma, klasör silinmeden bitsin
         self.json = json
 
     def ver(self, is_, **k):

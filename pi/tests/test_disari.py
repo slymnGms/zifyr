@@ -105,6 +105,13 @@ class Disari(Web):
         self.d.ayarla(False)                                 # izleme kapalıyken de ayar durdukça tünel kapısı kapalıdır
         self.assertEqual((await self.iste(s, "POST", "/api/dur", {}, kok=self.kok))[0], 403)
 
+    async def test_acik_tema_degerleri_ortak(self):
+        """Sayfa telefonun temasına uyar; açık renkler yetki.css'tekilerin aynısıdır."""
+        kok = Path(disari.HERE) / "static"
+        renk = re.search(r"\[data-tema=acik\]:root \{(.*?)\}", (kok / "yetki.css").read_text(encoding="utf-8")).group(1).strip()
+        self.assertIn(".dis:root { " + renk + " }", (kok / "disari.css").read_text(encoding="utf-8"))
+        self.assertIn('class="dis"', (kok / "disari.html").read_text(encoding="utf-8"))
+
     async def test_dis_sunucuda_surus_ucu_yok(self):
         s = await self.giren()
         app = self.d.uygulama()

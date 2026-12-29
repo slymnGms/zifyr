@@ -10,7 +10,9 @@ import math
 import sys
 import tempfile
 import time
+import types
 import unittest
+from unittest import mock
 from pathlib import Path
 
 try:
@@ -142,6 +144,32 @@ class Bag(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.y.ajan.kod)
         self.assertIn("şifreli", yaris_bag.Yaris(self.p, self.app["cfg"], True, 1, sifreli=True).eksik)
 
+    async def test_garaj_etkinlige_sokar_ama_surus_hakki_vermez(self):
+        """garaj-sozlesme.md § 9"""
+        await self.arac()
+        org = await Telefon().ac(self.herkes, self.url, tip="kur", ad="Garaj", etkinlik="Deneme")
+        kapi, ad = self.url.split(":")[2].split("/")[0], self.y.ajan.ad
+        for kotu in ({"kod": "12", "sunucu": f"127.0.0.1:{kapi}"}, {"kod": "4821", "sunucu": f"8.8.8.8:{kapi}"}, {"kod": "4821", "sunucu": "127.0.0.1:x"}, {"kod": "4821"}, {}):
+            self.p.yaris_garaj({"is": "katil", **kotu})
+            self.assertIsNone(self.y.ajan.kod)
+        self.p.yaris_garaj({"is": "katil", "kod": "4821", "sunucu": f"127.0.0.1:{kapi}", "ad": "Zifyr 1"})
+        await bekle(lambda: org.anlik and org.anlik["araclar"] and org.anlik["araclar"][0]["bagli"], ne="yarışa bağlandı")
+        self.assertEqual((self.y.ajan.ad, self.y.ajan.sabit), ("Zifyr 1", self.url))
+        self.assertEqual(org.anlik["araclar"][0]["ad"], "Zifyr 1")
+        once = dict(self.app["kapi"].y.oturumlar)
+        self.p.yaris_garaj({"is": "surucu", "kim": "s1"})
+        self.assertEqual(self.app["kapi"].y.oturumlar, once)             # yeni sürücü oturumu açılmadı
+        self.p.yaris_garaj({"is": "ayril"})
+        self.assertIsNone(self.y.ajan.kod)
+        self.assertEqual(self.y.ajan.ad, ad)
+
+    async def test_garaj_sahibin_girdigi_etkinlige_dokunmaz(self):
+        await self.arac()
+        self.y.ajan.katil("4821")
+        self.p.yaris_garaj({"is": "katil", "kod": "1111", "sunucu": "127.0.0.1:9"})
+        self.p.yaris_garaj({"is": "ayril"})
+        self.assertEqual(self.y.ajan.kod, "4821")
+
     async def test_kapaliysa_uc_yok(self):
         await self.arac(lambda c: c.update(yaris={"acik": False}))
         self.assertIsNone(self.y)
@@ -156,6 +184,25 @@ class Bag(unittest.IsolatedAsyncioTestCase):
         self.p.tavan = None
         self.assertEqual(self.p._limit(False), self.p.cfg["modes"][self.p.mode_i]["limit"])
         self.assertFalse(self.y.ajan.bagli)
+
+    async def test_benzetimde_araci_yerine_koy(self):
+        await self.arac()
+        y = {"x": 1.0, "y": 2.0, "yon": 0.5}
+        await bekle(lambda: self.y.konumcu.duruyor, ne="araç duruyor")
+
+        async def koy(g):
+            async with self.sahip.post(self.kok + "/benzetim/koy", json=g, headers=self.bas) as r:
+                return r.status
+        self.assertEqual(await koy(y), 400)                  # pist yok
+        self.y.ajan.pist = hazir_pist("oval", 1.0)
+        self.assertEqual(await koy({"x": "a"}), 400)
+        self.assertEqual(await koy(y), 200)
+        q = self.app["kapi"].y
+        for yarisci in (True, False):                        # yarış sürücüsü koyabilir, davetle gelen misafir koyamaz
+            with mock.patch.object(q, "gecerli", return_value=True):
+                self.assertEqual(q.uc_izinli(types.SimpleNamespace(rol="misafir", kamera=True, yaris=yarisci), "POST", "/benzetim/koy"), yarisci)
+        k = self.y.konumcu
+        self.assertEqual((round(k.x, 2), round(k.y, 2), round(k.yon, 2), k.guvenilir), (1.0, 2.0, 0.5, True))
 
     async def test_konum_hatasi_surusu_durdurmaz(self):
         await self.arac()

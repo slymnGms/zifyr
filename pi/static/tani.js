@@ -22,7 +22,7 @@ function haber(t) { yazi($('haber'), t); clearTimeout(haberZ); haberZ = setTimeo
 
 /* ---------- STOP: tek komut ---------- */
 $('dur').addEventListener('click', async () => {
-  if (!canli) { haber('Bu bir örnek kayıt. Bağlı araç yok, durdurulacak bir şey de yok.'); return; }      // bağlantı kopuk görünse de istek gönderilir
+  if (!canli) { const o = D.oynuyor; D.oynuyor = false; if (o) ciz(true); haber(o ? 'Araçta bu düğme motoru durdurur. Burada bağlı araç yok, örnek kayıt duraklatıldı.' : 'Araçta bu düğme motoru durdurur. Burada bağlı araç yok.'); return; }      // bağlantı kopuk görünse de istek gönderilir
   try { await canli.dur(); $('dur').classList.add('tamam'); setTimeout(() => $('dur').classList.remove('tamam'), 900); haber('Motor durduruldu.'); } catch { haber('STOP araca ulaşmadı. Bir daha bas ya da kumandadan durdur.'); }
 });
 
@@ -62,6 +62,8 @@ const canIste = () => canli?.canIste(D.acik.has('can'), D.suz === '' ? null : Nu
 /* ---------- Seçim: 3B, etiket, satır ve grafik aynı parçayı gösterir ---------- */
 function sec(id) { D.secili = id && D.secili !== id ? id : null; if (D.secili && !PARCA[id].katman.some((k) => D.acik.has(k))) { D.acik.add(PARCA[id].katman[0]); D.sira.unshift(PARCA[id].katman[0]); sahne?.katmanYaz(new Set(D.acik)); canIste(); } sahne?.sectir(D.secili); yanKur(); ciz(); $('yan').scrollTop = 0; }
 function ustunde(id) { if (D.ust === id) return; D.ust = id; sahne?.uste(id); document.querySelectorAll('.sat[data-p]').forEach((s) => s.classList.toggle('ust', s.dataset.p === id)); }
+/* Aracın üstüne sığmayan ölçümler: listede ilk gizli satıra gider */
+function listeye(id) { if (D.secili) sec(null); const s = document.querySelector(`.sat[data-p="${id}"]`) || $('yan'); s.scrollIntoView({ block: 'start', behavior: AZ.matches ? 'auto' : 'smooth' }); s.focus({ preventScroll: true }); }
 document.addEventListener('keydown', (x) => { if (x.key === 'Escape' && D.secili) { sec(null); sahne?.tuval.focus(); } });
 
 /* ---------- Grafik ---------- */
@@ -198,7 +200,7 @@ let yavasT = 0, istek = 0, zorla = false, isaretIm = '';
 function etiketler(o) {
   const L = []; for (const p of PARCALAR) {
     const K = p.katman.filter((k) => D.acik.has(k)); if (!K.length && p.id !== D.secili) continue; const M = [...new Set((K.length ? K : [p.katman[0]]).map((k) => anaOlcum(p, k)))], Y = M.map((m) => yaz(m, o, D.selam)), var_ = Y.filter((y) => !y.yok);
-    const d = enKotu(M.map((m) => durum(m, o))); L.push({ id: p.id, kisa: p.kisa, ad: p.ad, deger: var_.length ? var_.map((y) => (p.id.startsWith('park.') ? y.v : birim(y))).join(' · ') : p.id.startsWith('park.') ? { 'engel yok': 'boş', 'çok yakın': '<3', 'yanıt vermiyor': 'arıza' }[Y[0].yok] || 'yok' : M[0].olcumsuz ? 'ölçülmüyor' : Y[0].yok.startsWith('sıcaklık sensörü') ? 'sensör yok' : Y[0].yok.length > 18 ? 'veri yok' : Y[0].yok, durum: d === 'iyi' && !var_.length && !p.id.startsWith('park.') ? 'yok' : d, durumYazi: DURUM_YAZI[d] });
+    const d = enKotu(M.map((m) => durum(m, o))); L.push({ id: p.id, oncelik: Math.min(...K.map((k) => D.sira.indexOf(k)), 99), kisa: p.kisa, ad: p.ad, deger: var_.length ? var_.map((y) => (p.id.startsWith('park.') ? y.v : birim(y))).join(' · ') : p.id.startsWith('park.') ? { 'engel yok': 'boş', 'çok yakın': '<3', 'yanıt vermiyor': 'arıza' }[Y[0].yok] || 'yok' : M[0].olcumsuz ? 'ölçülmüyor' : Y[0].yok.startsWith('sıcaklık sensörü') ? 'sensör yok' : Y[0].yok.length > 18 ? 'veri yok' : Y[0].yok, durum: d === 'iyi' && !var_.length && !p.id.startsWith('park.') ? 'yok' : d, durumYazi: DURUM_YAZI[d] });
   }
   return D.kare ? L : [];
 }
@@ -226,9 +228,9 @@ function yenile() { KIPLER.forEach(([k]) => { const b = $('kip-' + k), s = k ===
 let onceki = 0; setInterval(() => { const t = performance.now(), dt = Math.min(0.3, (t - onceki) / 1000); onceki = t; if (!D.oynuyor || !kaynakKayit() || document.hidden) return; const K = D.kayit, s = D.an + dt * D.hiz; if (s >= K.bas + K.sure) { if (DEMO) git(K.bas); else { git(s); D.oynuyor = false; } } else git(s); ciz(); }, 66);
 
 /* ---------- Açılış ---------- */
-if (DEMO) { $('geri').hidden = true; }
+if (DEMO) { $('geri').hidden = $('geri').getAttribute('href').startsWith('/bakim'); }      // sitedeki kopyada bağlantı Zifyr sayfasına gider
 import('./surus-cozum.js').then((m) => m.tabloOku()).then((t) => { D.kodlar = t; ciz(true); }).catch(() => { /* adımlar olmadan da kod ve metni görünür */ });
-import('./tani-sahne.js').then(async ({ Sahne }) => { sahne = new Sahne($('sahne'), { sec, ustunde }); sahne.donduruldu = () => { if (bakis) { bakis = null; bakYaz(); } }; aracDugme(); await sahne.yukle(); sahne.katmanYaz(new Set(D.acik)); ciz(true); }).catch((h) => { console.error(h); sahneHata = true; $('arac-dugme').hidden = true; ciz(); });
+import('./tani-sahne.js').then(async ({ Sahne }) => { sahne = new Sahne($('sahne'), { sec, ustunde, listeye }); sahne.donduruldu = () => { if (bakis) { bakis = null; bakYaz(); } }; aracDugme(); await sahne.yukle(); sahne.katmanYaz(new Set(D.acik)); ciz(true); }).catch((h) => { console.error(h); sahneHata = true; $('arac-dugme').hidden = true; ciz(); });
 if (!DEMO) canli = new Canli({ selam: (d) => { D.selam = d; D.hal = 'acik'; canIste(); ciz(); }, kare: (k) => { tampon.ekle(k); if (!kaynakKayit() && D.kip !== 'kayit') D.kare = k; if (!kaynakKayit()) ciz(); }, hal: (h) => { D.hal = h; if (!kaynakKayit() && D.kip !== 'kayit') D.kare = null; ciz(true); } });
 yenile(); if (DEMO) kipSec('kayit');
 if (soru.has('katman')) { D.sira = soru.get('katman').split(',').filter((k) => KATMAN[k]); D.acik = new Set(D.sira); yanKur(); ciz(true); }

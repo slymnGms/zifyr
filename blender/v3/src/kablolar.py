@@ -11,6 +11,7 @@ Yol: uclar gercek soketlerden (anchors.json -> soketler) eksenel cikar; aradaki 
 BVH) izgara uzerinde A* ile bulunur, sonra dogru parcalara indirgenir. Denetim (demet.Demet.denetle): parcadan gecis,
 kablo-kablo, kablo-fis, fis carpismasi, bukulme >= 5 x cap, fis arkasi duz kuyruk >= 1.5 cm.
 """
+import hashlib
 import heapq
 import json
 import math
@@ -18,13 +19,19 @@ import os
 import random
 import sys
 
+import bmesh
+import bpy
 from mathutils.bvhtree import BVHTree
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
 import demet
+import ek_klips
+import kablo_duzeni as kd
+import elektronik
 import moduller
 import ortak as o
+import tasiyici
 import tutucu as tt
 from iskelet_olcu import LON, TR, XL
 from demet import Demet, Engel
@@ -32,16 +39,16 @@ from ortak import Q
 
 Xv, Yv, Zv = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 HARIC = ('wheel', 'kb_', 'fis_', 'klips_', 'spiral_', 'park_klips_', 'kit_')      # kit_: kit tanima yuvasi kablolarin altinda kalir; engel sayilinca U2 baska yol bulup R_P2'nin kuyrugunu kisaltiyordu. Kablolara degmedigini tools/kit_yuva_test.py olcer
-MODS = ['sasi', 'elektronik', 'isiklar', 'govde', 'eklentiler', 'iskelet', 'alt_taban', 'havalandirma', 'park', 'ekler', 'kaplama']
+MODS = ['sasi', 'elektronik', 'isiklar', 'govde', 'eklentiler', 'iskelet', 'alt_taban', 'havalandirma', 'park', 'ekler', 'kaplama', 'yan_kamera']
 SOKULUR = ('body_deck', 'body_airbrake', 'body_hood', 'body_hood_nose', 'body_service_R', 'body_charge_flap', 'kanal_kapak', 'filtre_kaseti')
 PIL_HACIM = dict(x=(-6.9, -2.2), s=(19.6, 33.7), z=(5.5, 11.0))        # pil (y -9.2..4.9) + ustu: kaput agzina kadar
 NETLIST = os.path.join(o.V3_DIR, "..", "..", "elektrik", "netlist.json")
-# kanal seritleri (x, z): alt sira X1 / X2 + U1, ust sira U2 + X5
+# kanal seritleri (x, z)
 # fis arkasi duz kuyrugu 1,5 cm'den kisa olan uclar (cm). Tek istisna: on kameranin SH1.0 fisi asagi bakar, fisten burun alt paneline 25 mm var;
-# 15 mm kuyruk + 11,5 mm yay sigmiyor. SH1.0 ucunda dort ayri ince tel vardir (kilif daha geride baslar), 10 mm yeter. Kamera kablosu gelince olc.
-KISA_KUYRUK = {'cam_front_usb': 1.0}
+# 15 mm kuyruk + 15 mm yay sigmiyor. Kamera kablolarinin ucunda dort ayri ince tel vardir (kilif 8 mm geride baslar). Kamera kablosu gelince olc.
+KISA_KUYRUK = {'ZF_X1': 1.35, 'pi_usb0': 1.3, 'cam_front_usb': .8, 'KAM_ARKA': .8, 'KAM_ORTAK_ON': .8, 'cam_sol_usb': 1.0, 'cam_sag_usb': 1.0}      # KAM_ARKA: tavana 34 mm var
 X7_KLIPS = (.55, 33.05, 12.86)                           # X7'nin kaputtaki klipsi (x, s, z): esneyen bolum burada baslar
-SERIT = {'X1': (7.47, 9.33), 'X2': (7.92, 9.36), 'U1': (7.92, 9.24), 'X5': (7.42, 9.32)}
+SERIT = {'X1': (7.47, 9.33), 'X2': (7.92, 9.36), 'X5': (7.42, 9.32)}
 TUR = {'X': 'bus', 'U': 'usb', 'K_USB': 'usb', 'P': 'sonar', 'L': 'led', 'J_BAT': 'power', 'J_ESC': 'power', 'K_PI': 'power', 'K_USBC': 'power', 'K_BEYIN': 'power',
        'M_': 'motor', 'SRV': 'pwm', 'STEER': 'pwm', 'ESCS': 'pwm', 'E1': 'pwm', 'E2': 'pwm'}
 
@@ -54,8 +61,10 @@ def tur_of(ad):
         return 'motor'
     if ad[0] in 'XU':
         return TUR[ad[0]]
+    if ad in ('K_ON', 'K_ARKA', 'K_SAG', 'K_SOL', 'K_USB1', 'K_USB2', 'K_KAM', 'K_ETH'):
+        return 'usb'
     son = ad.split('_')[-1]
-    if son.startswith('P') and son[1:].isdigit():
+    if son in ('PL', 'PR') or son.startswith('P') and son[1:].isdigit():
         return 'sonar'
     if 'L' in son and ('LED' in son or son[0] == 'L'):
         return 'led'
@@ -74,6 +83,10 @@ class Rota:
         self.rmax = .1
         self.kpts, self.kd = [], None
         self.fpts, self.fkd, self.kendi = [], None, ()
+        self.kardes = {}                                  # ayni kilif ucundan ayrilan oteki kollar: kod -> nokta
+        self.kol = None                                   # (kablo, nokta): cekilen kol o kablonun o noktasindan ayrilir, 1,1 cm boyunca ust uste binebilir
+        self.kat = [Vector()]                             # demet govdesi: ust uste dizili uyelerin eksenden kaymalari da olculur
+        self.gizli = set()                                # demet kolu cekilirken kendi seridi ve demetin zarfi engel sayilmaz
         self.delik = []                                   # (merkez, yaricap, parca adi on eki): cozucunun gectigi, acilmasi istenen delikler
 
     def cell(self, p):
@@ -98,17 +111,21 @@ class Rota:
         for dx in range(-k, k + 1):
             for dy in range(-k, k + 1):
                 for dz in range(-k, k + 1):
-                    for q, r2 in self.hash.get((c[0] + dx, c[1] + dy, c[2] + dz), ()):
-                        en = min(en, (q - p).length - r - r2)
+                    for q, r2, kd_ in self.hash.get((c[0] + dx, c[1] + dy, c[2] + dz), ()):
+                        if not self.kolda(q, kd_):
+                            en = min(en, (q - p).length - r - r2)
         return en
 
-    def ekle(self, pts, r):
+    def kolda(self, q, kod):
+        return kod in self.gizli or kod in self.kardes and (q - self.kardes[kod]).length < 1.1 or self.kol is not None and kod == self.kol[0] and (q - self.kol[1]).length < 1.1
+
+    def ekle(self, pts, r, kod=None):
         self.rmax = max(self.rmax, r)
         for p in demet.ornekle(pts, .08):
-            self.hash.setdefault(self.cell(p), []).append((p.copy(), r))
-            self.kpts.append((p.copy(), r))
+            self.hash.setdefault(self.cell(p), []).append((p.copy(), r, kod))
+            self.kpts.append((p.copy(), r, kod))
         self.kd = KDTree(len(self.kpts))
-        for i, (q, _r) in enumerate(self.kpts):
+        for i, (q, _r, _k) in enumerate(self.kpts):
             self.kd.insert(q, i)
         self.kd.balance()
 
@@ -116,7 +133,7 @@ class Rota:
         """Butun soketlere takili duz fis govdelerinin (govde + makaron) ornek noktalari: baska kablonun fisi de engeldir."""
         for ad, s_ in S.items():
             sp = demet.FIS.get(s_['tip'])
-            if not sp or 'kes' not in sp or s_['tip'].startswith('usb'):
+            if ad in demet.ORTAK or not sp or 'kes' not in sp or s_['tip'].startswith('usb'):
                 continue
             Rm = demet.cerceve(Vector(s_['a']), Vector(s_['u']))
             w, h = sp['kes']
@@ -127,6 +144,9 @@ class Rota:
                     for k in range(nz + 1):
                         self.fpts.append((Vector(s_['p']) + Rm @ Vector((w * (i / nx - .5), L * j / ny, h * (k / nz - .5))), ad))
             y_ = L                                        # fisin arkasindaki duz kuyruk (15 mm) o fisin kendi kablosuna ayrilir: baska kablo icinden gecemez
+            if kd.YENI and ad in kd.YUKARI:               # kablosu fisten yukari cikar (acili arka kapak): pay da yukarida
+                self.fpts += [(Vector(s_['p']) + Rm @ Vector((dx_, sp['L'] * .5 + dy_, h / 2 + .15 * n_)), ad) for n_ in range(int((demet.KUYRUK_MIN + .5) / .15)) for dx_, dy_ in ((0, 0), (.12, 0), (-.12, 0), (0, .12), (0, -.12))]
+                continue
             while y_ <= sp['L'] + demet.KUYRUK_MIN + .05:
                 for dx_, dz_ in ((0, 0), (.12, 0), (-.12, 0), (0, .12), (0, -.12)):
                     self.fpts.append((Vector(s_['p']) + Rm @ Vector((dx_, y_, dz_)), ad))
@@ -142,8 +162,19 @@ class Rota:
             return 9.0
         en = 9.0
         for co, i, d in self.kd.find_range(p, r + self.rmax + .12):
-            en = min(en, d - r - self.kpts[i][1])
+            if not self.kolda(self.kpts[i][0], self.kpts[i][2]):
+                en = min(en, d - r - self.kpts[i][1])
         return en
+
+    def neye(self, P, R, r, cp):
+        """Cozulemeyen yolda neye degdigini yazar."""
+        ad = {}
+        for p in demet.ornekle(demet.yuvarla(P, R)[0], .06)[5:-5] if cp > 1e-6 else ():
+            hh = self.e.bvh.find_nearest(p, r - .005)
+            for a_ in ([self.e.adlar[hh[2]]] if hh[0] is not None else []) + [self.kpts[i][2] for _c, i, d_ in (self.kd.find_range(p, r + self.rmax) if self.kd else ()) if d_ < r + self.kpts[i][1] and not self.kolda(self.kpts[i][0], self.kpts[i][2])]                     + [self.fpts[i][1] for _c, i, _d in (self.fkd.find_range(p, r + .03) if self.fkd else ()) if self.fpts[i][1] not in self.kendi]:
+                ad.setdefault(str(a_), p)
+        for a_, p in ad.items():
+            print("    DEGEN %s (%.1f,%.1f,%.1f)" % (a_, p.x, o.s_of(p), p.z))
 
     def olcum(self, P, R, r, ka, kb):
         """Yol olcumu: (yaricap/kuyruk acigi cm, carpisma, maliyet). Carpisma denetimle ayni olcute gore (yuvarlatilmis
@@ -158,7 +189,7 @@ class Rota:
             ger = t[i] + t[i + 1] + (ka if i == 0 else 0.0) + (kb if i == n - 2 else 0.0)
             acik += max(0.0, ger - (P[i + 1] - P[i]).length)
         dense, _rm = demet.yuvarla(P, R)
-        smp = demet.ornekle(dense, .06)                    # denetim .08 ile ornekler: ince duvar kenari arada kalmasin
+        smp = [q + k_ for k_ in self.kat for q in demet.ornekle(dense, .06)]                    # denetim .08 ile ornekler: ince duvar kenari arada kalmasin
         carp, yum = 0.0, 0.0
         for p in smp[5:len(smp) - 5]:
             hh = self.e.bvh.find_nearest(p, r + .12)
@@ -399,9 +430,19 @@ def build(coll):
     # pil cikis hacmi: pil kaput agzindan one egik cikar; ustundeki hacim (pil ust yuzunden kaputa) bos kalir: kart, kablo, klips yok
     pl, ph = Q(PIL_HACIM['x'][0], PIL_HACIM['s'][0], PIL_HACIM['z'][0]), Q(PIL_HACIM['x'][1], PIL_HACIM['s'][1], PIL_HACIM['z'][1])
     eng.hacim('PIL_CIKIS_HACMI', pl, ph)
+    def eng_kutu(ad):                                     # engel agacindaki parcanin kutusu (sahnede olmayabilir: moduller ayri dosyadan yuklenir)
+        vs_ = [eng._vs[i_] for f_, a_ in zip(eng._fs, eng.adlar) if a_ == ad for i_ in f_]
+        assert vs_, ad + ' engel agacinda yok'
+        return [f(v[i] for v in vs_) for f in (min, max) for i in range(3)]
+    kf_ = eng_kutu('kapak_f0')                            # sigorta kapagi parmakla acilir: ustunden gecen kablo 2 mm acikta kalir (tools/kaplama_test.py)
+    if kf_:
+        k0_, k1_ = kf_[:3], kf_[3:]
+        eng.hacim('ALET_YOLU_SIGORTA', Vector((k0_[0] - .22, k0_[1] - .22, k1_[2] - .35)), Vector((k1_[0], k1_[1] + .22, k1_[2] + .23)))
     if not moduller.OPSIYON['hava_freni']:                # sabit hava freni vidasinin arkadan gelen tornavida yolu: kablo ve klips girmez
         fx_, fs_, fz_ = tt.FREN_VIDA
         eng.hacim('ALET_YOLU_FREN', Q(fx_ - .34, fs_ + .1, fz_ - .34), Q(fx_ + .34, 53.0, fz_ + .34))
+    for ad_, lo_, hi_ in kd.BOS if kd.YENI else ():       # pilin egik cikarken supurdugu ust on hacim; sag arka aksin suspansiyon payi
+        eng.hacim(ad_, Q(*lo_), Q(*hi_))
     # arka yaylar tam sikismada (susp = 1) disa ve yukari tasar: olculen zarf (z >= 8,4'te |x| <= 7,30; z >= 8,7'de <= 7,07; tepe 9,35) + 1 mm
     for sg_ in (1, -1):
         # yay s 46,7 eksenli, yaricapi 11 mm: uc dilimlerde (eksenden 7..12 mm) disa tasma 4,5 mm daha az
@@ -409,6 +450,9 @@ def build(coll):
             for (xa, xb), (za, zb) in (((6.0, 7.40), (7.5, 8.75)), ((6.0, 7.17), (8.75, 9.5))):
                 x0_, x1_ = sorted((sg_ * xa, sg_ * (xb + dx_)))
                 eng.hacim('YAY_SIKISMA_' + ('RL' if sg_ > 0 else 'RR'), Q(x0_, sa, za), Q(x1_, sb, zb))
+    if kd.YENI:
+        kd.kanallar(coll, eng)
+
     def pede(p_):
         """Lehimli / serbest ucu en yakin gercek parca yuzeyine oturtur (4 mm icindeyse): tel havada bitmez, pedin ustunde biter."""
         p_ = Vector(p_)
@@ -451,6 +495,14 @@ def build(coll):
         sys.path.insert(0, os.path.dirname(NETLIST))
         import denetim
         denetim.yapi_kur(NL, NL['yapilar']['pi_seridi'])
+    if moduller.KAMERA:
+        sys.path.insert(0, os.path.dirname(NETLIST))
+        import denetim
+        denetim.yapi_kur(NL, NL['yapilar']['kamera_karti'])
+    if kd.YENI:
+        if NL['yapilar']['kablo_sade']['acik']:
+            denetim.yapi_kur(NL, NL['yapilar']['kablo_sade'])
+        kd.netlist(NL)
     OPS = moduller.OPSIYON
     FIS = {f['ad']: f for f in NL['fisler'] if 'opsiyon' not in f or any(OPS.get(k_) for k_ in ([f['opsiyon']] if isinstance(f['opsiyon'], str) else f['opsiyon']))}
     D = {}
@@ -462,6 +514,35 @@ def build(coll):
     A_ = anch
     hata_yol = []
     KAYIT = []
+    # Cozulmus yollar kayitlidir (blender/v3/kablo_yol.json, depoda). Ucu, kesiti ve kose tarifi ayni kalan kablo oradan sabit cizilir;
+    # kayitli yol gercek agla bir kez olculur, engel degisip yolu kapattiysa yalniz o kablo yeniden cozulur. BAT_KABLO=K_ON,X3L ya da hepsi: zorla yeniden coz
+    YOL_J = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'kablo_yol.json')
+    TEK = set(filter(None, os.environ.get('BAT_KABLO', '').split(',')))
+    YOLLAR = json.load(open(YOL_J)) if os.path.exists(YOL_J) else {}
+    ARA_J = os.path.join(o.OUT_DIR, 'kablo_yol_ara.json')     # ara kayit: yarida kesilen derleme cozdugu yollari yitirmez; derleme bitince silinir
+    if os.path.exists(ARA_J):
+        YOLLAR.update(json.load(open(ARA_J)))
+    ARA = {}
+    DONUK, COZULEN = [], []
+
+    def ozet(*v):
+        """Yolun girdilerinin ozeti (soket yeri, kesit, yaricap, tohum): degisirse yol yeniden cozulur."""
+        def duz(q):
+            if isinstance(q, dict):
+                return [[k_, duz(q[k_])] for k_ in sorted(q)]
+            if isinstance(q, str) or q is None or isinstance(q, (bool, int)):
+                return q
+            if isinstance(q, float):
+                return round(q, 3) + 0.0
+            return [duz(w_) for w_ in q]
+        return hashlib.md5(json.dumps(duz(v)).encode()).hexdigest()[:12]
+
+    def kayitli(ad, oz, *kodlar):
+        y_ = YOLLAR.get(ad)
+        return y_ if y_ and y_['oz'] == oz and not TEK & ({'hepsi'} | set(kodlar)) else None
+
+    def ayni_olcu(ol, y_):
+        return ol[0] <= y_['ol'][0] + 1e-4 and ol[1] <= y_['ol'][1] + 1e-6
 
     KUY = {}
 
@@ -487,12 +568,25 @@ def build(coll):
         p, a = Vector(uc[0]), Vector(uc[1]).normalized()
         return p, a, p + a * (.4 + R * 1.05)
 
-    def cek(grup, kod, A, B, via=(), sinif='modul', kanalda=False, r=None, etiket=None, bol=(), ad=None, kuy=(None, None), muaf=None, ser=(1.1, 1.1), sabit=None, tohum=None, cikis_yolu=None, cikis_don=0, ped=True, cift=None, duz_b=.45, Rk=None, Rs=None):
+    def cek(grup, kod, A, B, via=(), sinif='modul', kanalda=False, r=None, etiket=None, bol=(), ad=None, kuy=(None, None), muaf=None, ser=(1.1, 1.1), sabit=None, tohum=None, cikis_yolu=None, cikis_don=0, ped=True, cift=None, duz_b=.45, Rk=None, Rs=None, son=None, yeni_coz=False):
+        ilk_ = {k_: v_ for k_, v_ in locals().items() if k_ in cek.__code__.co_varnames[:cek.__code__.co_argcount]}
         if grup == 'saha':                               # saha kablosu, kat ucundan (yoksa sahibi modulden) cikar: dugum kb_<modul>_<ad>. X6 fanin, X7 kaput seridinin kendi teli: modulle birlikte sokulur
-            grup = {'X4L': 'arka', 'X4R': 'arka', 'X6': 'hava', 'X7': 'kaput'}.get(kod, 'kat')
+            grup = {'X4L': 'arka', 'X4R': 'arka', 'X6': 'hava', 'X7': 'kaput', 'X10': 'iskelet'}.get(kod, 'kat')
         f = FIS.get(kod)
         if f is None and kod in NL_AD:
             return None                                  # opsiyonu kapali
+        elde_, kanal_ = sabit is not None, kanalda
+        uc_oz = lambda u_: [list(u_), {k_: v_ for k_, v_ in S[u_[0]].items() if k_ in ('p', 'a', 'u', 'tip')}, KISA_KUYRUK.get(u_[0])] if isinstance(u_[0], str) and u_[0] in S else list(u_)
+        oz_ = ozet(uc_oz(A), uc_oz(B), (f or {}).get('kablo') or {}, r, via, tohum, son, cikis_yolu, cikis_don, cift, duz_b, Rk, Rs, ped, kanalda, SERITLER.get(kod) or kd.KSER.get(kod))
+        don_ = None if elde_ or yeni_coz else kayitli(kod, oz_, kod)
+        if don_:
+            sabit = [Vector(q) for q in don_['ara']]
+            A, B = [(Vector(u_[0]), Vector(u_[1])) if len(u_) == 2 else v_ for u_, v_ in zip(don_['uc'], (A, B))]
+            ped, kanalda, tohum = False, False, None
+        dm_ = (SERITLER.get(kod) or kd.KSER.get(kod)) if not elde_ else None      # kablo bir demetin uyesi: seridin koseleri yerinde kalir, tohum onceki, son sonraki yoldur
+        rota.gizli = {dm_[0], (dm_[0], kod)} if dm_ else set()
+        if dm_:
+            tohum = list(tohum or []) + dm_[1] + list(son or [])
         kb = (f or {}).get('kablo') or {}
         r = r or (kb.get('demet_cap_mm', 2.5) / 20.0)
         kind = tur_of(kod)
@@ -555,9 +649,15 @@ def build(coll):
         tam = [Ea] + ara + [Eb]
         rota.kendi = tuple(u[0] for u in (A, B) if isinstance(u[0], str))
         ol = rota.olcum(tam, R, r, ka_, kb_)
+        if don_ and not ayni_olcu(ol, don_):             # kayitli yolun onune bir sey gelmis: yalniz bu kablo yeniden cozulur
+            print("  YOL %s kapandi: acik %.2f -> %.2f cm, carpisma %.3f -> %.3f" % (kod, don_['ol'][0], ol[0], don_['ol'][1], ol[1]))
+            rota.neye(tam, R, r, ol[1])
+            rota.gizli = set()
+            return cek(**dict(ilk_, yeni_coz=True))
         if sabit is None and (ol[0] > 1e-4 or ol[1] > 1e-6):
             don = list(via[-3:-1]) if kanalda else []          # kanal seridinin iki ucu yerinde kalir; giris / cikis serbest
             don += list(cikis_yolu[:cikis_don]) if cikis_yolu else []
+            don += dm_[1] if dm_ else []
             yeni, ac_, cp_ = rota.gevset(tam, Da, Db, ka_, kb_, R, r, don=don, tohum=kod)
             for dn in (1, 2, 3, 4, 5):
                 if ac_ < 1e-4 and cp_ < 1e-6:
@@ -566,20 +666,109 @@ def build(coll):
                 if 60 * a2 + 60 * c2 < 60 * ac_ + 60 * cp_:
                     yeni, ac_, cp_ = y2, a2, c2
             print("  GEVSET %-7s acik %.2f -> %.2f cm, carpisma %.2f -> %.2f, kose %d -> %d" % (kod, ol[0], ac_, ol[1], cp_, len(tam) - 2, len(yeni) - 2))
+            rota.neye(yeni, R, r, cp_)
             ara = yeni[1:-1]
         elif sabit is not None and (ol[0] > 1e-4 or ol[1] > 1e-6):
             print("  SABIT  %-7s acik %.2f cm, carpisma %.2f" % (kod, ol[0], ol[1]))
+        rota_son = [list(rota.olcum([Ea] + ara + [Eb], R, r, ka_, kb_)[:2])] if not don_ else None
         kuy = tuple(KISA_KUYRUK.get(u[0]) if v is None and isinstance(u[0], str) else v for u, v in zip((A, B), kuy))
         d_ = dm(grup)
         d_.kablo(kod, kind, A, B, ara=ara, r=r_tel, R=Rk or R, Rlim=Rlim, cift=cift, etiket=etiket, bol=bol, ad=ad or (f or {}).get('not', kod), kuy=kuy, muaf=muaf)
         k = d_.kablolar[-1]
-        print("  KOSE %-7s %s" % (kod, " ".join("(%.1f,%.1f,%.1f)" % (q.x, o.s_of(q), q.z) for q in k['kose'])))
-        k['duzhat'] = sabit is not None and len(sabit) == 0
-        rota.ekle(k['pts'], r)
-        KAYIT.append((grup, kod, sinif, kanalda, k, A, B, f))
+        print("  KOSE %-7s %s" % (kod, " ".join("(%.1f,%.1f,%.1f)" % (q.x, o.s_of(q), q.z) for q in k['kose'])), flush=True)
+        k['duzhat'] = elde_ and len(sabit) == 0
+        rota.ekle(k['pts'], r, kod)
+        rota.gizli = set()
+        if not elde_:
+            (DONUK if don_ else COZULEN).append(kod)
+        if not elde_ and not don_:
+            YOLLAR[kod] = dict(oz=oz_, ol=rota_son[0], ara=[list(q) for q in ara], uc=[[0] if isinstance(u[0], str) else [list(u[0]), list(u[1])] for u in (A, B)])
+            ARA[kod] = YOLLAR[kod]
+            with open(ARA_J, 'w') as f_:
+                json.dump(ARA, f_)
+        KAYIT.append((grup, kod, sinif, kanal_, k, A, B, f))
         return k
     NL_AD = {f['ad'] for f in NL['fisler']}
-    KN = tt.KANAL
+    SERITLER, HATLAR = {}, []                             # kod -> (demet adi, serit koseleri); demetler
+    KILIF = .05                                           # demet zarfinin ustunde kilif ve pay
+
+    def tasi_(o_, u, v):
+        """Kesit vektorunu u yonunden v yonune kosenin ekseni cevresinde dondurur (burulma yok)."""
+        ek = u.cross(v)
+        return o_.copy() if ek.length < 1e-6 else Matrix.Rotation(u.angle(v), 3, ek.normalized()) @ o_
+
+    def demet_hatti(ad, grup, uyeler, bas, bit, tohum=(), kilif=True, r=None, sabit=False):
+        """Ayni yere giden kablolarin ortak govdesi. uyeler: {kod: ((yan, ust), (bas cm, bit cm | None))}, yan / ust: govde ekseninden kayma; ilk uye bastan sona gider.
+        bas, bit: (nokta, gidis yonu). Govde kilifiyla birlikte tek kalin kablo gibi cozulur; her uyenin seridi koselerde eksene paralel tasinir."""
+        kodlar = [q for q in uyeler if q in FIS]
+        r_ = r or max(FIS[q]['kablo']['demet_cap_mm'] / 20 for q in kodlar)
+        rb = max(math.hypot(*uyeler[q][0]) for q in kodlar) + r_ + KILIF
+        dizi = not kilif and all(not uyeler[q][0][0] for q in kodlar)      # ust uste dizili demet: zarf daire degil, dar ve yuksek; uyeler ayri ayri olculur
+        rz = r_ + .03 if dizi else rb
+        R_ = max((FIS[q]['kablo'].get('bukulme_mm') or 0) / 10 or 2 * demet.YARICAP_ORAN * r_ for q in kodlar) * 1.03
+        rota.kat = [Vector((0, 0, uyeler[q][0][1])) for q in kodlar] if dizi else [Vector()]
+        Rg = R_ + max(abs(uyeler[q][0][0]) if dizi else math.hypot(*uyeler[q][0]) for q in kodlar)                        # govde ekseni: kosenin icindeki uye de kendi yaricap sinirinda kalir
+        (A0, D0), (B0, D1) = [(Vector(p_), Vector(y_).normalized()) for p_, y_ in (bas, bit)]
+        rota.kendi = tuple(q for v_ in demet.ORTAK.values() for q in v_)
+        oz_ = ozet(uyeler, bas, bit, tohum, sabit, r_, rb, Rg)
+        don_ = kayitli('demet:' + ad, oz_, *kodlar)
+        P = [Vector(q) for q in don_['ara']] if don_ else None
+        if P and not ayni_olcu(rota.olcum(P, Rg, rz, .6, .6), don_):
+            P = None
+        (DONUK if P else COZULEN).append('demet:' + ad)
+        if P is None:
+            P, ac_, cp_ = [A0, A0 + D0 * .7] + [Vector(q) for q in tohum] + [B0 - D1 * .7, B0], 9.0, 9.0
+            for dn in range(5):
+                y2, a2, c2 = rota.gevset(P, D0, -D1, .6, .6, Rg, rz, don=tohum if sabit else (), tohum="%s/%d" % (ad, dn), tur=1200)
+                if a2 + c2 < ac_ + cp_:
+                    P, ac_, cp_ = y2, a2, c2
+                if ac_ < 1e-4 and cp_ < 1e-6:
+                    break
+            print("  HAT %-7s acik %.2f cm, carpisma %.2f, boy %.1f cm: %s" % (ad, ac_, cp_, demet.uzunluk(P), " ".join("(%.1f,%.1f,%.1f)" % (q.x, o.s_of(q), q.z) for q in P)), flush=True)
+            rota.neye(P, Rg, rz, cp_)
+            YOLLAR['demet:' + ad] = dict(oz=oz_, ol=list(rota.olcum(P, Rg, rz, .6, .6)[:2]), ara=[list(q) for q in P])
+        rota.kat = [Vector()]
+        P = [q for i, q in enumerate(P) if i in (0, len(P) - 1) or (P[i] - P[i - 1]).normalized().angle((P[i + 1] - P[i]).normalized(), 0) > 1e-3]
+        yon = [(b_ - a_).normalized() for a_, b_ in zip(P, P[1:])]
+        yer = [0.0]
+        for a_, b_ in zip(P, P[1:]):
+            yer.append(yer[-1] + (b_ - a_).length)
+        sag = yon[0].cross(Zv).normalized()
+        ust = sag.cross(yon[0]).normalized()
+
+        def paralel_(kay, t0, t1):
+            """Eksenden `kay` kadar kaymis serit, t0..t1 arasi."""
+            of, ser_ = sag * kay[0] + ust * kay[1], []
+            for i in range(1, len(P)):
+                if yer[i - 1] <= t0 < yer[i]:
+                    ser_.append(P[i - 1] + yon[i - 1] * (t0 - yer[i - 1]) + of)
+                if t1 <= yer[i] + 1e-6:
+                    return ser_ + [P[i - 1] + yon[i - 1] * (t1 - yer[i - 1]) + of]
+                of2 = tasi_(of, yon[i - 1], yon[i])      # kosede iki kaymis dogrunun kesisimi: eksen boyu bilesen kalir, duzlem ici bilesen gonye olur
+                ek = yon[i - 1].cross(yon[i]).normalized()
+                n0, n1 = of - ek * of.dot(ek), of2 - ek * of2.dot(ek)
+                if t0 < yer[i]:
+                    ser_.append(P[i] + ek * of.dot(ek) + ((n0 + n1) / (1 + n0.normalized().dot(n1.normalized())) if n0.length > 1e-6 else Vector()))
+                of = of2
+        ara_ = {q: (uyeler[q][1][0], min(uyeler[q][1][1] or 99, yer[-1])) for q in kodlar}
+        yv_ = lambda P_, R0: demet.yuvarla(P_, R0)[0] if len(P_) > 2 else P_
+        for kod in kodlar:
+            ser_ = paralel_(uyeler[kod][0], *ara_[kod])
+            SERITLER[kod] = (ad, ser_)
+            rota.ekle(yv_(ser_, R_), r_, (ad, kod))
+        if not dizi:
+            for i_ in range(8):                          # zarf ince cizgilerle: tek kalin engel butun komsu aramalarini yavaslatirdi
+                w_ = math.pi * i_ / 4
+                rota.ekle(yv_(paralel_(((rb - .1) * math.cos(w_), (rb - .1) * math.sin(w_)), 0, yer[-1]), .5), .1, ad)
+        bol_ = sorted({v for w_ in ara_.values() for v in w_})
+        parca = []                                        # (uyeler, orta cizgi, zarf yaricapi): her catal arasi
+        for t0, t1 in zip(bol_, bol_[1:]):
+            ic = [q for q in kodlar if ara_[q][0] <= t0 + 1e-6 and ara_[q][1] >= t1 - 1e-6]
+            if len(ic) > 1:
+                m_ = [(min(uyeler[q][0][i] for q in ic) + max(uyeler[q][0][i] for q in ic)) / 2 for i in (0, 1)] if len(ic) == 2 else (0, 0)
+                parca.append((ic, demet.ornekle(yv_(paralel_(m_, t0, t1), Rg), .1), max(math.dist(uyeler[q][0], m_) for q in ic) + r_))
+        HATLAR.append(dict(ad=ad, grup=grup, kod=kodlar, parca=parca, kilif=kilif, L=yer[-1]))
+    KN = dict(tt.KANAL, sag=kd.KANAL_SAG) if kd.YENI else tt.KANAL
     ks0, ks1 = KN['on']['s'][0], KN['arka']['s'][1]
 
     def serit(kod, s_gir, s_cik, agiz=True):
@@ -605,41 +794,130 @@ def build(coll):
     cek('pil', 'J_NTC', (Q(-3.2, 33.75, 5.0), Yv), ('GUC_JNTC',), sinif='sasi')
     je, ep = sp('GUC_JESC'), sp('esc_pwr')
     cek('sasi', 'J_ESC', ('esc_pwr',), ('GUC_JESC',), sinif='sasi', r=.225, sabit=[Q(ep[0], 18.0, ep[2]), Q(je[0], 18.0, je[2])], cift=CIFT)
+    mt_ = [Vector(S['motor_tab%d' % i]['p']) for i in range(3)]
+    demet_hatti('FAZ', 'sasi', {'M_B': ((0, 0), (0, None)), 'M_A': ((0, -.47), (0, None)), 'M_C': ((0, .47), (0, None))},      # yan yana degil ust uste: motor uclari da oyle dizili
+                (Q(4.5, 30.4, 3.75), Yv), (mt_[1] + Vector(S['motor_tab1']['a']) * 3.0, Yv), tohum=[Q(4.9, 32.0, 3.8), Q(6.3, 35.0, 3.9)], kilif=False, r=.225)
     for kod, a_, b_ in (('M_A', 'esc_motor0', 'motor_tab0'), ('M_B', 'esc_motor1', 'motor_tab1'), ('M_C', 'esc_motor2', 'motor_tab2')):
-        cek('sasi', kod, (a_,), (b_,), sinif='sasi', ser=(1.4, 1.4))
-    cek('sasi', 'J_ESCS', ('GUC_JESCS',), ('esc_signal',), sinif='sasi')
+        cek('sasi', kod, (a_,), (b_,), sinif='sasi', ser=(1.4, 1.4), tohum=[Q(4.4, 27.1, 3.1), Q(4.42, 28.9, 3.75)] if kod == 'M_B' else [Q(5.5, 26.95, 3.1), Q(5.25, 28.7, 4.15)] if kod == 'M_C' else None)
+    if kd.YENI:                                           # uc faz tek yassi kilifta, motor ucunda tek fis govdesi (3 x 4 mm mermi, ~22 x 9 mm, T)
+        g_ = o.G('fis_sasi_FAZ_B', coll)
+        g_.box((mt_[0] + mt_[2]) / 2 - Yv * 1.12, (.88, 1.90, 2.20), 'xt60')
+        g_.done()
+        bm_ = bmesh.new()
+        hat_ = demet.ornekle(next(h_ for h_ in HATLAR if h_['ad'] == 'FAZ')['parca'][0][1], .3)
+        hal_ = []
+        for i_, p_ in enumerate(hat_):
+            y_ = (hat_[min(i_ + 1, len(hat_) - 1)] - hat_[max(i_ - 1, 0)]).normalized()
+            n_ = y_.cross(Zv).normalized()
+            u_ = n_.cross(y_)
+            hal_.append([bm_.verts.new(p_ + n_ * (.245 * math.cos(a_)) + u_ * (.245 * math.sin(a_) + math.copysign(.47, math.sin(a_)))) for a_ in ((k_ + .5) * math.pi / 8 for k_ in range(16))])
+        for a_, b_ in zip(hal_, hal_[1:]):
+            for k_ in range(16):
+                bm_.faces.new((a_[k_], a_[(k_ + 1) % 16], b_[(k_ + 1) % 16], b_[k_]))
+        me_ = bpy.data.meshes.new('spiral_sasi_FAZ')
+        bm_.to_mesh(me_)
+        bm_.free()
+        me_.materials.append(o.mat('w_black'))
+        coll.objects.link(bpy.data.objects.new('spiral_sasi_FAZ', me_))
+        f_ = (mt_[0] + mt_[2]) / 2 - Yv * 1.12
+        moduller.tutucu('f_faz_govde', 'gecme', 'fis_sasi_FAZ_B', 'kb_sasi_M_A', (f_.x, o.s_of(f_), f_.z), (0, 1, 0), 'uc mermi fisi tutan tek govde', 'tezgah')
+        h_ = hat_[len(hat_) // 2]
+        moduller.tutucu('f_faz_kilif', 'gecme', 'spiral_sasi_FAZ', 'kb_sasi_M_A', (h_.x, o.s_of(h_), h_.z), (0, 1, 0), 'uc faz telinin ortak kilifi', 'tezgah')
+    # motor bolge karti (guc_braket'in sol duvarinda): ESC, hiz sensoru, sicakliklar; GUC KARTI'na tek kablo
+    cek('sasi', 'K_MOTOR', ('GUC_KMOTOR',), ('MOT_K', max(('x+', 'x-'), key=lambda v: (demet.cerceve(Vector(S['MOT_K']['a']), Vector(S['MOT_K']['u'])) @ Vector((1 if v == 'x+' else -1, 0, 0))).dot(-Yv))), sinif='sasi')
+    cek('sasi', 'J_ESCS', ('MOT_ESCS',), ('esc_signal',), sinif='sasi')
     cek('sasi', 'J_STEER', ('GUC_JSTEER',), ('servo_lead',), sinif='sasi')
-    cek('sasi', 'J_HALL', ('GUC_JHALL',), ('hall',), sinif='sasi', sabit=[Q(4.8, 24.78, 7.27), Q(3.0, 24.02, 6.87), Q(.68, 27.7, 6.86), Q(-.96, 35.89, 6.98), Q(-1.35, 35.95, 5.02)])      # kat levhasinin ALTINDAN, diferansiyelin sabit ust plakasina yatik (plaka donen disliyi orter), arkadan sensore iner
+    cek('sasi', 'J_HALL', ('MOT_HALL',), ('hall',), sinif='sasi')
     # ===================================================================== SAHA: kanal
     x1 = sp('ANA_X1')
     f1 = sp('ZF_X1')
     # cikis tohumu: klips U1'in park klipsinin takma yoluna girmesin (montaj_test)
     cek('saha', 'X1', ('ANA_X1',), ('ZF_X1',), via=serit('X1', 16.2, ks0 + 1.4, agiz=False), sinif='saha', kanalda=True,
-        cikis_yolu=[Q(7.47, 10.0, 9.62), Q(8.05, f1[1], f1[2])], cikis_don=2)      # kanaldan duz cikar, asagi inerken ZONE_F'nin sol kenarina doner
+        cikis_yolu=[Q(7.47, 10.25, 9.6), Q(8.0, f1[1], f1[2])], cikis_don=2)      # kanaldan duz cikar, asagi inerken ZONE_F'nin sol kenarina doner
     p2 = sp('ZR_X2')
     cek('saha', 'X2', ('ANA_X2',), ('ZR_X2',), via=serit('X2', KN['arka']['s'][0] + 3.9, ks1 + .1), sinif='saha', kanalda=True,
         cikis_yolu=[Q(7.72, p2[1], p2[2])], cikis_don=1)               # yayin disindan, kanal hizasinda inip tek 90 derece yayla fise
     p5 = sp('PORT_X5')
     cek('saha', 'X5', ('ANA_X5',), ('PORT_X5',), via=serit('X5', KN['arka']['s'][0] + 4.3, ks1 + .1), sinif='saha', kanalda=True,
         cikis_yolu=[Q(7.4, 47.3, 9.3), Q(7.9, 49.4, 8.8)], cikis_don=1)      # yay (sikisinca disa yatar) gecilene kadar kanal hizasinda; sonra arka kirisin ALTINDAN port fisine
-    pu = sp('pi_usb0')
-    cek('saha', 'U1', ('pi_usb0', usb_var('pi_usb0', -Yv)), ('cam_front_usb',), via=serit('U1', pu[1] - 4.2, ks0 - .1), sinif='saha', kanalda=True,
-        cikis_yolu=[Q(7.95, 9.35, 8.72), Q(4.3, 7.9, 2.3), Q(0, 2.3, 1.6), Q(0, 2.2, 2.9)], cikis_don=1)      # ZONE_F'nin ve fislerinin ALTINDAN kameraya: one bakan fislerin onu acik kalir
-    cek('saha', 'U2', ('pi_usb2', usb_var('pi_usb2', Yv)), ('cam_rear_usb',), sinif='saha')       # arka kanal parcasi kuleden once biter: U2 kanala girmez
+    KAM_CATAL = 7.6                                       # K_SAG'in ortak govdeden ayrildigi yer (govde basindan, cm)
+    # kameralar: dordu de Pi'nin onundeki kamera kartindan (kamera-karti-sema.md). Fisler dik; teller fisin arkasinda yana kirilir
+    def iyi_cikis(ad, uc_, kod):
+        """Dik fisin dort yaninin hangisinden cikan kablo en temiz ve en kisa yolu verir?"""
+        r_, R_ = FIS[kod]['kablo']['demet_cap_mm'] / 20, FIS[kod]['kablo']['bukulme_mm'] / 10 * 1.03
+        rota.kendi, en_ = (ad,), None
+        B2 = uc_ if isinstance(uc_[0], str) else pede_uc(uc_)
+        Eb, Db, _p = cikis(B2, r_, R_)
+        for v_ in ('x+', 'x-', 'z+', 'z-'):
+            Ea, Da, _p = cikis((ad, v_), r_, R_)
+            yy, a_, c_ = rota.gevset([Ea, Ea + Da * (KUY[ad] + .05), Eb + Db * .5, Eb], Da, Db, KUY[ad], .45, R_, r_, tohum=kod + v_, tur=900)
+            pu_ = 60 * a_ + 60 * c_ + demet.uzunluk(yy)
+            if en_ is None or pu_ < en_[0]:
+                en_ = (pu_, v_, yy[2:-2])
+        return en_[1], en_[2]
+    yv_u = lambda ad, yon: (ad, max(('x+', 'x-', 'z+', 'z-'), key=lambda v: (demet.cerceve(Vector(S[ad]['a']), Vector(S[ad]['u'])) @ Vector({'x': (1, 0, 0), 'z': (0, 0, 1)}[v[0]]) * (1 if v[1] == '+' else -1)).dot(yon)))
+    KARDES = {}
+    KOL = {}                                              # ortak demetten ayrilan kol -> a ucunun baglandigi ana kablo
+
+    def kol(grup, ana, kod, hedef, yer, r, tohum=None, sabit=None, son=None):
+        """`ana` kablosundan ayrilan kol. yer: ana kablonun basindan cm, ya da ona en yakin nokta."""
+        gr_, k_ = next((q[0], q[4]) for q in KAYIT if q[1] == ana)
+        pts = demet.ornekle(k_['pts'], .1)
+        if isinstance(yer, Vector):
+            i_ = min(range(8, len(pts) - 8), key=lambda j: (pts[j] - yer).length)
+        else:
+            i_ = min(int(yer / .1), len(pts) - 8)
+        q_, y_ = pts[i_], (pts[i_ + 1] - pts[i_ - 1]).normalized()
+        demet.CATAL[frozenset((ana, kod))] = q_.copy()
+        KOL[kod] = 'kb_%s_%s' % (gr_, ana)
+        for kr_, (an_, qk_) in KARDES.items():            # ayni kilif ucundan ayrilan kollar tek catal
+            if an_ == ana and (qk_ - q_).length < 1.0:
+                demet.CATAL[frozenset((kr_, kod))] = (q_ + qk_) / 2
+                rota.kardes[kr_] = (q_ + qk_) / 2
+        KARDES[kod] = (ana, q_.copy())
+        rota.kol = (ana, q_)
+        cek(grup, kod, (q_, y_), hedef, sinif='sasi' if grup == 'sasi' else 'modul', r=r, ped=False, **({'sabit': sabit} if sabit else {'tohum': tohum, 'son': son}))
+        rota.kol, rota.kardes = None, {}
+    cek('saha', 'X3L', ('ANA_X3L',), ('YL_X3',), sinif='saha',
+        **(dict(tohum=[Q(4.5, 18.0, 9.2), Q(9.0, 20.4, 8.8), Q(9.4, 20.5, 6.6)], son=[Q(10.5, 36.5, 6.2), Q(10.6, 38.6, 6.4), Q(11.4, 38.0, 8.3)]) if 'X3L' in kd.KSER else      # on kenardan katin altina iner, kanaldan arkaya gider, arka kenardan karta cikar
+           dict(tohum=[Q(4.5, 13.7, 9.2), Q(8.2, 19.9, 8.2), Q(10.1, 30.8, 10.8), Q(8.7, 32.9, 11.7), Q(11.4, 36.3, 8.3)] if kd.YENI else None)))
+    cek('saha', 'X3R', ('ANA_X3R',), ('YR_X3',), sinif='saha', **(dict(tohum=[Q(1.20, 18.00, 9.20), Q(-3.51, 18.80, 10.51), Q(-7.40, 19.23, 10.15), Q(-8.30, 21.86, 10.16)], son=[Q(-8.27, 34.87, 9.97), Q(-12.77, 38.11, 6.87)]) if 'X3R' in kd.KSER else dict(
+        tohum=None if tasiyici.YAN_KAM is None else [Q(1.2, 18.0, 9.2), Q(-2.9, 18.9, 10.2), Q(-7.7, 19.6, 10.2), Q(-8.4, 22.5, 10.6), Q(-10.0, 30.3, 11.0), Q(-9.4, 33.0, 11.2), Q(-11.4, 36.3, 8.3)])))
+    if moduller.KAMERA and kd.YENI:
+        # modul (kat levhasinin altinda) -> sag kanalin icinde dumduz tek 8'li kablo -> yuva karti; kameralar oradan 4'lu fislerle ayrilir
+        Zv_ = Vector((0, 0, 1))
+        cek('kat', 'K_KAM', ('KAMF_ORTAK',), ('KAMY_ORTAK',), sabit=[])
+        cek('saha', 'K_ON', yv_u('KAMY_ON', -Yv), ('cam_front_usb',), sinif='saha',      # yukseltilmis yuvadan on bolmenin yan duvarini duz asar
+            tohum=[Q(-8.1, 16.3, 9.45), Q(-8.0, 12.6, 9.2), Q(-7.9, 9.2, 9.0), Q(-6.3, 6.2, 4.2), Q(-3.7, 4.0, 2.7), Q(-1.2, 3.1, 1.3), Q(0, 2.3, 2.2)])
+        cek('saha', 'K_SOL', yv_u('KAMY_SOL', -Yv), ('cam_sol_usb',), sinif='saha',      # one cikar, pilin onunden karsiya
+            tohum=[Q(-7.6, 18.5, 9.5), Q(-7.1, 15.1, 8.2), Q(5.7, 20.4, 10.8), Q(8.4, 21.7, 10.1), Q(9.9, 22.5, 9.4)])
+        cek('saha', 'K_SAG', yv_u('KAMF_SAG', Zv_), ('cam_sag_usb',), sinif='saha',      # modulden yukari, bos modul yerinin ustunden one; kameraya arkadan gelir, geri donus halkasi yok
+            **(dict(tohum=[Q(-7.87, 37.0, 9.7)], son=[Q(-8.1, 21.7, 9.7)]) if 'K_SAG' in kd.KSER else dict(tohum=[Q(-7.8, 35.6, 9.4), Q(-7.9, 31.0, 9.5), Q(-8.0, 25.0, 9.5), Q(-8.9, 22.8, 9.5)])))
+        cek('saha', 'K_ARKA', yv_u('KAMF_ARKA', Zv_), ('cam_rear_usb',), sinif='saha',
+            tohum=[Q(-7.6, 37.4, 10.2), Q(-8.0, 40.5, 10.0), Q(-5.3, 44.3, 8.9), Q(-5.1, 46.5, 7.6), Q(-4.9, 48.6, 6.0), Q(-4.0, 50.9, 5.0), Q(-1.8, 51.7, 4.3), Q(-.5, 51.7, 3.6)])      # arka sag aksin ustunden
+    elif moduller.KAMERA:
+        yn_ = lambda ad, yon: (ad, max(('x+', 'x-', 'z+', 'z-'), key=lambda v: (demet.cerceve(Vector(S[ad]['a']), Vector(S[ad]['u'])) @ Vector({'x': (1, 0, 0), 'z': (0, 0, 1)}[v[0]]) * (1 if v[1] == '+' else -1)).dot(yon)))
+        ko_ = Vector(S['KAM_ORTAK_SAG']['p'])
+        demet_hatti('KAM', 'kat', {'K_ON': ((.16, -.09), (0, None)), 'K_SOL': ((-.16, -.09), (0, None)), 'K_SAG': ((0, .19), (0, KAM_CATAL))},
+                    (Q(-8.75, 32.5, 9.4), Vector((.4, -.92, 0))), (Q(-7.56, 20.9, 9.5), -Yv), tohum=[Q(-7.4, 29.6, 9.4)])      # uc kablo tek fisten tek kilifta one; sag kamera ayrilir, on ve sol birlikte surer
+        cek('saha', 'K_ON', yn_('KAM_ORTAK_ON', -Yv), ('cam_front_usb',), sinif='saha',
+            son=[Q(-7.8, 16.0, 9.2), Q(-7.7, 10.5, 7.9), Q(-3.7, 4.0, 2.4), Q(-1.2, 3.2, 1.4)])      # sagdan one: pil cikis hacminin disindan, ZONE_F'nin sagindan asagi, tamponun arkasindan kameraya
+        cek('saha', 'K_ARKA', ('KAM_ARKA',), ('cam_rear_usb',), sinif='saha',      # fisten dik yukari
+            tohum=[Q(-6.8, 36.2, 12.3), Q(-6.1, 38.7, 10.9), Q(-5.6, 43.5, 7.8), Q(-4.6, 47.6, 6.2), Q(-4.3, 50.9, 5.2), Q(-1.8, 51.7, 4.3), Q(-.5, 51.7, 3.6)])      # kit yuvasinin (s 50,2-51,2, z 4,1) ARKASINDAN iner; arka sag aksin USTUNDEN: aks suspansiyonla 1 cm yukselir
     # ===================================================================== SAHA: kanalsiz
-    cek('saha', 'X3L', ('ANA_X3L',), ('YL_X3',), sinif='saha')
-    cek('saha', 'X3R', ('ANA_X3R',), ('YR_X3',), sinif='saha')
     # X4: yuzgec fisi (eklentiler.py) davlumbazin ICINDE, ZONE_R disinda: kablo davlumbaz ic yan duvarini (|x| 9,75) gecmek zorunda.
     # Duvarda gecit yarigi ISTENIYOR (govde.py; merkez |x| 9,75, s 49,7, z 10,8; 17 x 8 mm, ust kenara acik U): cozucu oradan gecer,
     # denetim yarik acilana kadar 'GECIS X4L/X4R x liner' yazmaya devam eder.
     for sg_ in (1, -1):
         rota.delik.append((Q(sg_ * 9.75, 49.7, 10.8), .7, 'liner_R'))
     cek('saha', 'X4L', ('ZR_X4L',), ('ZL_X4',), sinif='saha',
-        tohum=[Q(5.6, 49.9, 6.6), Q(7.7, 50.5, 7.4), Q(7.7, 50.6, 10.7), Q(9.9, 49.7, 10.8)])        # ZONE_R -> kuyruk kesitinin ic yani -> panel agzi -> yuzgec cekirdegi alti
+        tohum=[Q(5.6, 49.9, 6.6), Q(7.9, 50.8, 6.7), Q(7.1, 49.3, 11.3), Q(10.1, 49.7, 10.8)])        # ZONE_R -> kuyruk kesitinin ic yani -> panel agzi -> yuzgec cekirdegi alti
     cek('saha', 'X4R', ('ZR_X4R',), ('ZR_X4_R',), sinif='saha')
     # X6: fanin kendi teli. On perdenin gecidinden (hava_tipa, O3,4 mm delik) dik gecer
     from havalandirma import GECIT
     cek('saha', 'X6', ('ANA_X6',), ('fan_emis',), sinif='saha', tohum=[Q(3.6, 19.0, 8.9), Q(GECIT['x'], 17.3, GECIT['z']), Q(GECIT['x'], 14.2, GECIT['z']), Q(4.6, 12.7, 9.6)])
+    # X10: acil durdurma dugmesinin iki kontagi. Dugmenin uclarina lehimli, iskeletle gelir; T2 kirisinin altindan gecip ana karta ustten takilir
+    cek('saha', 'X10', ('ANA_X10',), ('estop_uc',), sinif='sasi')
     # X7: orta kaput (acilir). Tek kablo: LED seridinin ucu (LED_KAPUT) -> kaputun ic yuzunde sabit U (yaricap >= 22 mm = 5 x cap) -> klips (mentese
     # ekseninin 7,5 mm onunde, eksene paralel) -> esneyen bolum (yaricap >= 44 mm = 10 x cap) -> ANA_X7. Kaput acilinca klipsteki yon degismez, ~12 mm yukselir.
     # Esneyen bolum (KOSE listesi: yaricap 44,2 mm): ANA_X7 -> tirmanirken sokum kolunun disina 0,8 mm acilir -> ESP32 modulunun ustunden
@@ -663,8 +941,41 @@ def build(coll):
     h0, h3 = nokta('isiklar', 'led_head0'), nokta('isiklar', 'led_head3')
     if h0 is not None:
         cek('on', 'F_L1', ('ZF_FL1',), (h0, Yv))
-    for i in (1, 2, 3, 4):
-        cek('on', 'F_P%d' % i, ('ZF_FP%d' % i,), ('park_F%d' % i,))
+
+    def park_cift(grup, kod, fis_, yakin_, uzak_, kol, pay=2.6):
+        """Iki park sensoru tek fis: ana kablo yakin sensore gider, kol fisten `pay` cm sonra ayrilir."""
+        k_ = cek(grup, kod, (fis_,), yakin_)
+        yol_, q_ = 0.0, k_['pts'][-1]
+        for a_, b_ in zip(k_['pts'], k_['pts'][1:]):
+            boy_ = (b_ - a_).length
+            if yol_ + boy_ >= pay:
+                yo_ = (b_ - a_).normalized()
+                q_ = a_ + yo_ * (pay - yol_)
+                break
+            yol_ += boy_
+        demet.CATAL[frozenset((kod, kol))] = q_.copy()
+        KOL[kol] = 'kb_%s_%s' % (grup, kod)
+        rota.kol = (kod, q_)
+        cek(grup, kol, (q_, yo_), uzak_, r=.11, ped=False)
+        rota.kol = None
+    if kd.YENI:                                           # uc on fis tek 8'lide: govde zemin sensorune gider, dort park sensoru kollardan
+        # tek gorunur ana hat: govde fisten burnun ortasina iner, sensor sirasinin arkasinda saga uzanir; F_P1 ve F_P4 ayni hattin sol ve sag devamidir.
+        # Yakindaki sensorler hattan yalniz kisa ucla ayrilir
+        if 'F_P1' in kd.KSER:                             # F_P1 kanalda; F_P4 sagda serbest: kanali K_ON'u yolundan itiyordu
+            cek('on', 'F_EK', ('ZF_FEK',), ('zemin_on',), tohum=[Q(.2, 9.1, 1.9), Q(-2.2, 7.7, 3.2), Q(-4.3, 6.6, 4.4), Q(-4.5, 4.9, 6.5), Q(-5.5, 2.7, 5.7)])
+            kol('on', 'F_EK', 'F_P1', ('park_F1',), Q(.2, 8.6, 3.0), .13, tohum=[Q(.2, 6.35, 4.2)], son=[Q(9.6, 6.4, 4.8), Q(10.8, 6.3, 3.7)])
+            kol('on', 'F_P1', 'F_PL', ('park_F2',), Q(3.0, 6.35, 5.1), .11, tohum=[Q(4.3, 6.3, 5.0), Q(4.4, 3.8, 3.7)])
+            kol('on', 'F_EK', 'F_P4', ('park_F4',), Q(-3.6, 7.8, 4.1), .13, tohum=[Q(-5.3, 7.2, 5.0), Q(-8.2, 7.0, 4.7), Q(-10.8, 6.4, 3.6)])
+            kol('on', 'F_EK', 'F_PR', ('park_F3',), Q(-3.4, 7.1, 3.9), .11, tohum=[Q(-4.4, 6.8, 4.6), Q(-5.3, 6.1, 4.7), Q(-4.4, 4.1, 4.4), Q(-4.3, 2.8, 3.4)])
+        else:
+            cek('on', 'F_EK', ('ZF_FEK',), ('zemin_on',), tohum=[Q(.2, 9.1, 1.4), Q(-2.5, 8.2, 3.3), Q(-4.9, 7.3, 5.0), Q(-4.8, 6.0, 5.6), Q(-4.9, 5.2, 6.1), Q(-5.5, 2.7, 6.3)])
+            kol('on', 'F_EK', 'F_P1', ('park_F1',), Q(.1, 9.0, 4.1), .13, tohum=[Q(.3, 9.0, 2.4), Q(2.9, 8.2, 3.4), Q(5.3, 7.2, 4.9), Q(8.2, 7.0, 4.7), Q(10.8, 6.4, 3.6)])
+            kol('on', 'F_P1', 'F_PL', ('park_F2',), Q(3.6, 7.8, 4.0), .11, tohum=[Q(5.0, 7.0, 4.6), Q(4.7, 5.0, 4.0), Q(4.4, 3.1, 3.4)])
+            kol('on', 'F_EK', 'F_P4', ('park_F4',), Q(-3.6, 7.8, 4.1), .13, tohum=[Q(-5.3, 7.2, 5.0), Q(-8.2, 7.0, 4.7), Q(-10.8, 6.4, 3.6)])
+            kol('on', 'F_EK', 'F_PR', ('park_F3',), Q(-3.4, 7.1, 3.9), .11, tohum=[Q(-4.4, 6.8, 4.6), Q(-5.3, 6.1, 4.7), Q(-4.4, 4.1, 4.4), Q(-4.3, 2.8, 3.4)])
+    else:
+        park_cift('on', 'F_PL', 'ZF_FPL', ('park_F2',), ('park_F1',), 'F_P1')
+        park_cift('on', 'F_PR', 'ZF_FPR', ('park_F3',), ('park_F4',), 'F_P4')
     cek('on', 'F_E5', ('ZF_FE5',), ('ir_gun',))
     if OPS['kalkan'] and 'srv_shield' in S:
         cek('on', 'F_E1', ('ZF_FE1',), ('srv_shield',))
@@ -680,10 +991,22 @@ def build(coll):
             if OPS['yuzgec_servo'] else                                      # servo ve itme teli olagan yolu kapatir: servonun altindan, tampon ile tel arasindan
             [Q(7.332, 48.99, 7.65), Q(8.268, 48.862, 7.391), Q(9.544, 49.756, 6.969), Q(9.486, 51.324, 7.231), Q(10.314, 52.717, 8.164), Q(11.536, 51.763, 9.49), uc4 + yn4 * .801], ped=False,
             kuy=(None, .17) if OPS['yuzgec_servo'] else (None, None))         # servoda lehim ucunun duz boyu 1,7 mm: son kivrim ancak boyle 5 x cap'ta kalir
-    for i in (1, 2, 3, 4):
-        pr_ = Vector(S['park_R%d' % i]['p'])
-        cek('arka', 'R_P%d' % i, ('ZR_RP%d' % i,), (pr_, Vector((-1 if pr_.x > 0 else 1, 0, 0))) if i in (1, 4) else ('park_R%d' % i,),
-            duz_b=2.2 if i == 1 else .45)      # R_P1 etiketinin tek gorunen yeri sensorun onu: orada kablo duz gelsin
+    if kd.YENI:
+        dis_ = lambda u_, sg_: (Vector(S['park_R%d' % u_]['p']), Vector((sg_, 0, 0)))
+        if 'R_EK' in kd.KSER:                             # kanal: ana hat ve R_P1 kuyrugun ortasindan sola; sagdaki iki kol fisin yaninda ayrilir
+            cek('arka', 'R_EK', ('ZR_REK',), ('zemin_arka',), tohum=[Q(-7.0, 49.9, 6.8), Q(-7.0, 51.0, 4.4), Q(-4.2, 51.85, 5.0)], son=[Q(2.0, 52.1, 6.4)])
+            kol('arka', 'R_EK', 'R_P4', dis_(4, 1), 1.9, .13, tohum=[Q(-8.3, 50.4, 6.1), Q(-10.0, 51.7, 6.1)])
+            kol('arka', 'R_EK', 'R_PR', ('park_R3',), Q(-6.3, 50.1, 6.6), .11, tohum=[Q(-6.8, 50.5, 6.4), Q(-6.8, 51.2, 6.1)])
+            kol('arka', 'R_EK', 'R_P1', dis_(1, -1), Q(-.4, 51.85, 6.4), .13, tohum=[], son=[Q(7.0, 51.0, 5.6), Q(8.6, 50.7, 5.8), Q(10.0, 51.7, 6.1)])
+            kol('arka', 'R_P1', 'R_PL', ('park_R2',), Q(3.0, 51.85, 6.4), .11, tohum=[Q(4.2, 51.2, 5.6), Q(5.4, 50.4, 5.8), Q(6.7, 50.3, 6.1)])
+        else:
+            cek('arka', 'R_EK', ('ZR_REK',), ('zemin_arka',))
+            kol('arka', 'R_EK', 'R_P4', dis_(4, 1), 1.9, .13, tohum=[Q(-8.3, 50.4, 6.1), Q(-10.0, 51.7, 6.1)])
+            kol('arka', 'R_EK', 'R_PR', ('park_R3',), Q(-6.3, 50.1, 6.6), .11, tohum=[Q(-6.8, 50.5, 6.4), Q(-6.8, 51.2, 6.1)])
+            kol('arka', 'R_EK', 'R_P1', dis_(1, -1), Q(-1.2, 51.5, 6.2), .13, sabit=[Q(3.5, 51.0, 6.0), Q(6.0, 50.5, 5.9), Q(8.2, 50.5, 5.9), Q(9.8, 51.7, 6.1)])
+            kol('arka', 'R_P1', 'R_PL', ('park_R2',), Q(3.6, 51.0, 6.0), .11, tohum=[Q(5.0, 50.4, 6.2), Q(6.8, 50.0, 6.3)])
+    for sg_, kod_, fis_, y_, u_, pay_ in () if kd.YENI else ((-1, 'R_PL', 'ZR_RPL', 2, 1, 2.0), (1, 'R_PR', 'ZR_RPR', 3, 4, 2.6)):
+        park_cift('arka', kod_, fis_, ('park_R%d' % y_,), (Vector(S['park_R%d' % u_]['p']), Vector((sg_, 0, 0))), 'R_P%d' % u_, pay=pay_)
     cp_ = nokta('elektronik', 'port_led')
     if cp_ is not None:
         cek('arka', 'R_HALKA', (nokta('isiklar', 'led_halka'), Vector((0, -1, -.8))), (cp_, Vector((-1, 0, .3))))      # stop bandindan halka kuyrugu: iki ucu lehimli
@@ -694,40 +1017,85 @@ def build(coll):
             if 'srv_fin_' + sd in S:
                 cek('yuzgec_' + sd, 'Z%s_SRV' % sd, ('srv_fin_' + sd,), (Q(sg_ * 10.9, 49.1, 10.75), Xv * -sg_), ped=False)
     for sd, p1, p2 in (('L', 'SFL', 'SRL'), ('R', 'SRR', 'SFR')):
-        for kd_, pn_ in (('Y%s_P1' % sd, p1), ('Y%s_P2' % sd, p2)):
+        if kd.YENI:                                       # iki sensor tek 4'lu fis: govde bir sensore, kol obur yone
+            ucu_ = []
+            for pn_ in (p1, p2):
+                ps_, as_ = Vector(S['park_' + pn_]['p']), Vector(S['park_' + pn_]['a'])
+                ucu_.append((ps_, (as_ + Vector((0, math.copysign(1, S['Y%s_P1' % sd]['p'][1] - ps_.y), 0)) * 1.2).normalized()))
+            v_, t_ = iyi_cikis('Y%s_P1' % sd, ucu_[0], 'Y%s_P1' % sd)
+            cek('yan_' + sd, 'Y%s_P1' % sd, ('Y%s_P1' % sd, v_), ucu_[0], tohum=t_)
+            kol('yan_' + sd, 'Y%s_P1' % sd, 'Y%s_P2' % sd, ucu_[1], 2.0, .11)
+        for kd_, pn_ in () if kd.YENI else (('Y%s_P1' % sd, p1), ('Y%s_P2' % sd, p2)):
             # sensor arkasindaki lehim ucu: tel pedden capraz cikar (yari iceri, yari karta dogru); dik cikis 90 derece donus ister, yer yok
             ps_, as_ = Vector(S['park_' + pn_]['p']), Vector(S['park_' + pn_]['a'])
             yk_ = Vector(S[kd_]['p']) - ps_
             yk_ = Vector((0, math.copysign(1, yk_.y), 0))
-            cek('yan_' + sd, kd_, (kd_, usb_var(kd_, -yk_)), (ps_, (as_ + yk_ * 1.2).normalized()))
+            uc_ = (ps_, (as_ + yk_ * 1.2).normalized())
+            if tasiyici.YAN_KAM is None:
+                cek('yan_' + sd, kd_, (kd_, usb_var(kd_, -yk_)), uc_)
+            elif kd_ in FIS:                              # kart 180 derece donuk: on sensorun fisi arkada, arkaninki onde; iki kablo caprazlasir
+                v_, t_ = iyi_cikis(kd_, uc_, kd_)
+                cek('yan_' + sd, kd_, (kd_, v_), uc_, tohum=t_)
         ly = nokta('isiklar', 'led_yan_' + sd)
         if ly is not None:
-            cek('yan_' + sd, 'Y%s_LED' % sd, ('Y%s_LED' % sd,), (ly - Vector((math.copysign(.3, ly.x), 0, 0)), Yv))
+            sl_ = S['Y%s_LED' % sd]
+            ic_ = -Xv * math.copysign(1, ly.x)
+            cek('yan_' + sd, 'Y%s_LED' % sd, ('Y%s_LED' % sd,) if tasiyici.YAN_KAM is None else (Vector(sl_['p']), [Vector(sl_['a']), ic_, ic_ - Zv * .7, ic_ + Zv * .7, ic_ - Yv * .7]), (ly - Vector((math.copysign(.3, ly.x), 0, 0)), Yv))
     cek('kat', 'K_GPS', ('ANA_KGPS',), ('GPS_K',), sabit=[])            # 4 cm duz hat: iki fis ayni eksende karsilikli
     if moduller.SERIT:
         cek('kat', 'K_BEYIN', ('ANA_KBEYIN',), ('SERIT_K',))
+    if moduller.KAMERA and kd.YENI:
+        cek('kat', 'K_PI', ('ANA_KPI',), ('KAM_GUC', 'z+'))
+        v_, t_ = iyi_cikis('pi_eth', ('KAM_ETH', 'z+'), 'K_ETH')
+        cek('kat', 'K_ETH', ('pi_eth', v_), ('KAM_ETH', 'z+'), tohum=t_)
+    elif moduller.KAMERA:
+        cek('kat', 'K_PI', ('ANA_KPI',), yn_('KAM_GUC', Xv))
+        ku_ = Vector(S['KAM_USB']['p'])
+        demet_hatti('USB', 'kat', {'K_USB2': ((.11, -.11), (0, None)), 'K_USB1': ((-.11, .11), (0, None))},
+                    (Q(-9.0, 41.5, 8.95), Vector((.35, .94, 0))), (Q(-6.05, 43.03, 9.6), Vector((.96, 0, .29))), tohum=[Q(-8.35, 43.25, 9.0)])
+        cek('kat', 'K_USB1', yn_('KAM_USB_1', Yv), ('pi_usb0', usb_var('pi_usb0', -Yv)), son=[Q(-4.9, 42.9, 9.8), Q(.6, 39.5, 10.0), Q(1.8, 38.75, 10.0), Q(3.71, 36.44, 13.1), Q(4.78, 37.5, 8.38)])
+        cek('kat', 'K_USB2', yn_('KAM_USB_2', Yv), ('pi_usb2', usb_var('pi_usb2', Yv)), son=[Q(-3.3, 45.0, 8.8), Q(1.6, 46.0, 8.6), Q(4.7, 47.0, 8.4)])
+        for kd_, sk_, sg_ in (('K_SAG', 'KAM_ORTAK_SAG', -1), ('K_SOL', 'KAM_ORTAK_SOL', 1)):
+            if 'cam_%s_usb' % kd_[2:].lower() in S:
+                cek('saha', kd_, yn_(sk_, -Yv), ('cam_%s_usb' % kd_[2:].lower(),), sinif='saha',      # sol: sag seritten one iner, GPS'in onunden karsiya gecer (ANA KART'in sigortalari acik kalir)
+                    son=[Q(-7.2, 19.0, 10.5), Q(-5.6, 18.6, 10.9), Q(6.1, 20.8, 10.9), Q(9.8, 22.6, 9.6)] if sg_ > 0 else [Q(-7.9, 25.2, 9.6), Q(-7.8, 21.6, 9.9)])      # kamera govdenin icinde, fisi iceri-arkaya bakar
     if not moduller.SERIT:
         cek('kat', 'K_PI', ('ANA_KPI',), ('P5_IN',))
         cek('kat', 'K_USBC', ('P5_OUT',), ('pi_usbc', usb_var('pi_usbc', Yv)))         # 90 derece USB-C fis, kablo Pi kenari boyunca arkaya, U ile klemense
         cek('kat', 'K_USB', ('pi_usb1', 'z+'), ('ANA_USB',))
     if OPS['ses']:
-        cek('kat', 'K_SPK', ('SES_SPK',), ('spk',))
+        cek('kat', 'K_SPK', ('SES_SPK',), ('spk',), tohum=[Q(-7.1, 39.6, 7.82), Q(-8.4, 36.3, 7.78)])      # kamera kartinin altindan
         cek('kat', 'K_SES', ('PI40',) if moduller.SERIT else (Q(-3.2, 43.18, 8.25), Vector((0, .5, .87))), ('SES_K',))
     # ucuz algilayicilar (algilayici.py). Genisleme fisinden once zemin moduludur; kizilotesi alicinin uc teli modulun pedlerinden devam eder
     if OPS['dusme']:
-        cek('on', 'F_EK', ('ZF_FEK',), ('zemin_on',))
-        cek('arka', 'R_EK', ('ZR_REK', 'z-'), ('zemin_arka',))
+        fek_ = next(q[4] for q in KAYIT if q[1] == 'F_EK') if kd.YENI else cek('on', 'F_EK', ('ZF_FEK',), ('zemin_on',))
+        if moduller.EK_MODUL and fek_ and 'EK_J' in S:    # MODUL taban karti (yalniz yer denemesi): ayni bes tel F_EK demetinin sag bukumunden catallanir (I2C ortak)
+            q1_ = min(fek_['pts'], key=lambda q: (q - Q(-4.0, 5.3, 6.1)).length)
+            demet.CATAL[frozenset(('EK_J', 'F_EK'))] = q1_.copy()
+            cek('on', 'EK_J', (q1_, Vector((-.8, .5, .3))), ('EK_J', 'x-'), r=.125, ped=False,       # sag ust borunun yani (soldaki X1'in aynasi), sonra X3R'nin ustunden modulun fisine onden. Yayin 6 mm disindan gecer; dort klips tutar: ucu gecme, biri vidali (ek_klips.py)
+                sabit=[Q(*v) for v in ((-4.8, 5.7, 6.3), (-6.1, 8.0, 7.3), (-7.45, 10.5, 9.35), (-7.5, 18.0, 9.35), (-7.75, 19.4, 9.6), (-9.7, 21.6, 8.97))])
+        if not kd.YENI:
+            cek('arka', 'R_EK', ('ZR_REK',), ('zemin_arka',))
         if OPS['ir_alici']:
             cek('on', 'F_IR', ('zemin_on_ir',), ('ir_alici_on',), r=.10)
             cek('arka', 'R_IR', ('zemin_arka_ir',), ('ir_alici_arka',), r=.10)
     elif OPS['ir_alici']:
         cek('on', 'F_EK', ('ZF_FEK',), ('ir_alici_on',))
-        cek('arka', 'R_EK', ('ZR_REK', 'z-'), ('ir_alici_arka',))
+        cek('arka', 'R_EK', ('ZR_REK',), ('ir_alici_arka',))
     if OPS['isi']:
-        cek('kat', 'X6_ISI', (Q(sp('ANA_X6')[0] + .235, sp('ANA_X6')[1] - 2.0, sp('ANA_X6')[2]), Vector((.6, -.8, 0))), ('ISI_K',), r=.115, ped=False)      # X6'nin 3, 5, 6, 7. gozlerindeki dort tel: fis arkasinda fan telinden ayrilir
-        cek('sasi', 'J_ISIE', ('ISI_E',), ('ntc_esc',), sinif='sasi')
-        # katin on yarigindan iner, levhanin ALTINDAN arkaya gider: kat kalkinca yalniz fis cekilir
-        cek('sasi', 'J_ISIM', ('ISI_M',), ('ntc_motor',), sinif='sasi', tohum=[Q(8.85, 28.3, 8.81), Q(7.9, 28.4, 7.5), Q(7.9, 30.2, 6.5), Q(7.9, 33.6, 5.3), Q(6.0, 36.6, 5.8), Q(4.7, 43.05, 6.1)])
+        # ESC'nin sicaklik uclari J_ESCS kabugunun 4 ve 5. gozunden: fisin arkasinda gaz kablosundan ayrilir
+        me_ = Vector(S['MOT_ESCS']['p'])
+        k_ = next(q[4] for q in KAYIT if q[1] == 'J_ESCS')
+        q_ = min(k_['pts'], key=lambda q: abs((q - me_).length - 2.4))
+        demet.CATAL[frozenset(('J_ESCS', 'J_ISIE'))] = q_.copy()
+        KOL['J_ISIE'] = 'kb_sasi_J_ESCS'
+        rota.kol = ('J_ESCS', q_)
+        cek('sasi', 'J_ISIE', (q_, Vector((-.2, -1, 0))), ('ntc_esc',), sinif='sasi', ped=False)
+        rota.kol = None
+        if kd.YENI:
+            kol('sasi', 'J_HALL', 'J_ISIM', ('ntc_motor',), 2.6, .095)
+        else:
+            cek('sasi', 'J_ISIM', ('MOT_ISIM',), ('ntc_motor',), sinif='sasi')
     # ===================================================================== klipsler
     # Kural: 6 cm'den uzun her serbest kablo parcasinda (kanal ici haric) en cok ~5 cm'de bir klips. Klips yalniz kablonun KENDI modulunun
     # sabit tasiyicisina (saha kablosunda iskelet / kanal / tasiyici) oturur; direk yuzeye dik iner ve ucunun (2 x 2 mm) dort kosesi ayni yuzeye
@@ -735,7 +1103,7 @@ def build(coll):
     KLIPS_ADIM = 5.0
     KLIPS_DIREK = 3.0                                     # klips govdesi + direk boyu en cok 30 mm (baski tasiyicida direkli eyer)
     EV = {'on': ('carrier_front',), 'arka': ('carrier_rear',), 'yan_L': ('carrier_side_L',), 'yan_R': ('carrier_side_R',), 'kaput': ('body_hood',),
-          'hava': ('fan_govdesi', 'kopru_kanali', 'on_perde'), 'kat': ('deck_plate',), 'yuzgec_L': ('carrier_fin_L',), 'yuzgec_R': ('carrier_fin_R',),      # hava modulunde eyer kanalin kendi baski parcasi
+          'hava': ('fan_govdesi', 'kopru_kanali', 'on_perde'), 'kat': ('deck_plate',), 'iskelet': ('estop_braket', 'frame_nodes'), 'yuzgec_L': ('carrier_fin_L',), 'yuzgec_R': ('carrier_fin_R',),      # hava modulunde eyer kanalin kendi baski parcasi
           'sasi': ('chassis_plate', 'battery_tray', 'guc_braket', 'side_guards', 'shock_tower'),      # sasi / pil kablosunun eyeri SASI parcasinda (deck_plate govdenin: govde kalkinca kablo kopardi)
           'pil': ('battery_tray', 'chassis_plate', 'guc_braket')}                                # pil kablosu: dudaksiz acik yuva (pil her gun cikar)
     KLIPS_EGIK = 4.5                                      # duz oturma yuzeyi yoksa: tasiyicidan egik cikan baskili direk (en cok 45 mm, ucu yuzeye gomulur)
@@ -820,7 +1188,52 @@ def build(coll):
         """Pi 5 kat levhasina arkadan 8 cm kayarak gelir (yol_payi.YOL): eyerin diregi bu hacimde olamaz, yoksa kesilir ve bas havada kalir."""
         return any(PI_T.ray_cast(p + Vector((dx, pay, dz)), Vector((0, -1, 0)), 8.0 + pay)[0] is not None for dx in (-pay, 0, pay) for dz in (-pay, 0, pay))
 
-    KLIPS_KOD = [None]                                    # NTC kablolarinda z 6,4'ten yukarida eyer yok: kat levhasi oraya ustten iner
+    # sonradan takilan parcanin girdigi hacim (x0, x1, s0, s1, z0, z1): eyer ve diregi orada olamaz, yoksa parca takilirken ona carpar (montaj_test, bos_yer_test)
+    YK = elektronik.YEDEK_KUTU
+    GIRME = [(YK['x'][0] - .25, YK['x'][1] + .25, YK['s'][0] - .25, YK['s'][1] + .25, YK['z'][0] - .05, YK['z'][1] + .1),      # bos modul yeri
+             (-1.8, 2.1, 49.6, 57.0, 1.5, 7.0)]                                                                       # park kamerasi braketiyle arkadan-alttan girer
+    AK_ = eng_kutu('ana_kart')                            # ana kart kata ustten iner
+    GIRME.append((AK_[0] - .2, AK_[3] + .2, AK_[1] + o.HL - .25, AK_[4] + o.HL + .25, 7.4, 11.0))
+    ZO_ = eng_kutu('zemin_on')                            # on zemin sensoru yerine alttan cikar
+    GIRME.append((ZO_[0] - .35, ZO_[3] + .35, ZO_[1] + o.HL - .35, ZO_[4] + o.HL + .35, ZO_[2] - 5.0, ZO_[5] + .35))
+    YAN_GIRME = []
+    for h_ in 'LR':                                       # yan kart, tezgahta tasiyicisina icten disa surulur: yalniz tasiyicinin kendi eyerlerini ilgilendirir
+        YK_ = eng_kutu('yan_karti_' + h_)
+        YAN_GIRME.append((YK_[0] - (3.0 if h_ == 'L' else .1), YK_[3] + (.1 if h_ == 'L' else 3.0), YK_[1] + o.HL - .3, YK_[4] + o.HL + .3, YK_[2] - .3, YK_[5] + .3))
+    SERIT_T = BVHTree.FromPolygons(eng._vs, [f_ for f_, a_ in zip(eng._fs, eng.adlar) if a_ == 'pi_serit']) if 'pi_serit' in eng.adlar else None
+
+    ISKELET_T = BVHTree.FromPolygons(eng._vs, [f_ for f_, a_ in zip(eng._fs, eng.adlar) if a_.startswith(('frame_tubes', 'frame_hoops', 'frame_nodes'))])
+    BORU_T = BVHTree.FromPolygons(eng._vs, [f_ for f_, a_ in zip(eng._fs, eng.adlar) if a_.startswith('frame_tubes')])
+
+    def iskelet_yolunda(p, ev, pay):
+        """Kat alttan kalkar (9 cm), cember ve kulaklar borulara ustten oturur (8 cm): eyer iki halde de alttan / ustten gelirken iskelete carpmamali."""
+        kat = ev == 'deck_plate'
+        if not kat and not ev.startswith(('frame_hoops', 'frame_kulak' if kd.YENI else 'frame_kulak_yan')):
+            return False
+        if kd.YENI and ev.startswith(('frame_kulak', 'frame_hoops')) and BORU_T.find_nearest(p, pay + .06)[0] is not None:      # kulak ve cember borunun cevresinde: eyer boruya degmesin
+            return True
+        agac, yon_, boy = (ISKELET_T, Vector((0, 0, -1)), 9.0) if kat else (BORU_T, Zv, 8.0)
+        return any(agac.ray_cast(p + Vector((dx, dy, 0)), yon_, boy)[0] is not None for dx in (-pay, 0, pay) for dy in (-pay, 0, pay))
+
+    def serit_yolunda(p, pay=.4):
+        """Pi seridi Pi'nin ustune 6 cm yukaridan dik iner: eyer onun ustundeki sutunda olamaz."""
+        return SERIT_T is not None and any(SERIT_T.ray_cast(p + Vector((dx, dy, .1)), Vector((0, 0, -1)), 6.0)[0] is not None for dx in (-pay, 0, pay) for dy in (-pay, 0, pay))
+
+    def girme_yolunda(p, ev=''):
+        s_ = o.s_of(p)
+        if kd.YENI and ev == 'carrier_side_R' and p.x > -9.2:      # sag yan modul iskeletten sonra takilir: iceri uzanan eyer boyuna boruya girer
+            return True
+        return any(a_ < p.x < b_ and c_ < s_ < d_ and e_ < p.z < f_ for a_, b_, c_, d_, e_, f_ in GIRME + (YAN_GIRME if ev.startswith('carrier_side') else []))
+
+    def gps_yolunda(q):
+        """GNSS modulu ustten iner: ayak izinin ustunde eyer durmaz (yol_payi eyeri keser, kopuk kirinti kalir)."""
+        if kd.YENI and 6.3 < q.x < 7.7 and 17.6 < o.s_of(q) < 18.8 and 8.2 < q.z < 10.3:      # kanal kapaginin surulme yolu
+            return True
+        return q.z > 8.9 and abs(q.x - elektronik.GPS_C[0]) < elektronik.GPS_D + .65 and abs(o.s_of(q) - elektronik.GPS_C[1]) < elektronik.GPS_D + .65
+    def KL_KOD(*kodlar):
+        """Eyeri aranan kablo (demette: uyelerden biri) bu kodlardan mi?"""
+        return any(q in kodlar for q in KLIPS_KOD[0])
+    KLIPS_KOD = [()]                                    # NTC kablolarinda z 6,4'ten yukarida eyer yok: kat levhasi oraya ustten iner
 
     def kart_yolunda(p):
         """GUC KARTI braketine ustten iner: kartin izinde ve cevresindeki 4 mm'de kart duzeyinden yukarida eyer olamaz."""
@@ -830,8 +1243,14 @@ def build(coll):
     def klips_yeri(p, yon, r, evler, egik=False):
         """p'de kabloya dik yonlerde en yakin uygun yuzey: (mesafe, yon vektoru, parca, en buyuk taban araligi) ya da None.
         egik: yuzey diregin eksenine dik olmak zorunda degil (direk tasiyiciyla tek baski, ucu yuzeye gomulur)."""
-        if pil_hacminde(p) or alet_yolunda(p, r + .12) or (evler == EV['sasi'] and KLIPS_KOD[0] in ('J_ISIE', 'J_ISIM') and (kart_yolunda(p) or p.z > 6.4)) or (KLIPS_KOD[0] == 'K_SES' and p.z > 9.0):      # K_SES: T3 kirisinin altinda eyer yok
+        if pil_hacminde(p) or alet_yolunda(p, r + .12) or (evler == EV['sasi'] and KL_KOD('J_ISIE', 'J_ISIM') and (kart_yolunda(p) or p.z > 6.4)) or (KL_KOD('K_SES') and p.z > 9.0):      # K_SES: T3 kirisinin altinda eyer yok
             NEDEN['alet'] = NEDEN.get('alet', 0) + 1
+            return None
+        if any(eng.adlar[i_].startswith(('spring_', 'shock_F', 'shock_R')) for _l, _n, i_, _d in eng.bvh.find_nearest_range(p, r + .65)):
+            NEDEN['yay'] = NEDEN.get('yay', 0) + 1        # amortisor calisirken yay yana yatar: eyer 6 mm uzakta durur (sozlesme_test)
+            return None
+        if KL_KOD('K_SOL') and (p - Q(7.6, 21.3, 10.35)).length < .9:      # eyer on halkanin borusuna giriyordu (montaj_test)
+            NEDEN['girme'] = NEDEN.get('girme', 0) + 1
             return None
         lim = KLIPS_EGIK if egik else KLIPS_DIREK
         kom = eng.bvh.find_nearest(p, r + .075)           # yatak duvarlari (r + 0,6 mm) icin yer
@@ -857,7 +1276,7 @@ def build(coll):
                 NEDEN['bos' if hh[0] is None else 'yakin'] = NEDEN.get('bos' if hh[0] is None else 'yakin', 0) + 1
                 continue
             ad_ = eng.adlar[hh[2]]
-            if ad_.startswith(SANAL) or not ad_.startswith(evler) or (ad_ == 'side_guards' and KLIPS_KOD[0] in ('J_ISIE', 'J_ISIM')) or pil_hacminde(hh[0]) or abs(hh[1].dot(d)) < (.3 if egik else .8):
+            if ad_.startswith(SANAL) or not ad_.startswith(evler) or (ad_ == 'side_guards' and KL_KOD('J_ISIE', 'J_ISIM')) or pil_hacminde(hh[0]) or abs(hh[1].dot(d)) < (.3 if egik else .8):
                 nd_ = 'egik' if ad_.startswith(evler) else 'baska:' + ad_
                 NEDEN[nd_] = NEDEN.get(nd_, 0) + 1
                 continue
@@ -884,10 +1303,14 @@ def build(coll):
             if ad_ == 'deck_plate' and not -4.4 < hh[0].x < 8.0 and min(o.s_of(p), o.s_of(hh[0])) - .45 < 37.27 < max(o.s_of(p), o.s_of(hh[0])) + .45:      # levhanin baski derzi (tools/baski.py BOL): eyer ikiye bolunur; pil agzinda derz eyerin cevresinden dolasir (DERZ_CEP)
                 NEDEN['derz'] = NEDEN.get('derz', 0) + 1
                 continue
-            if ad_ == 'deck_plate' and any(pi_yolunda(p + d * (hh[3] * i_ / 8)) for i_ in range(9)):
+            if (ad_.startswith('frame_kulak_') and not kd.YENI or ad_ == 'carrier_side_R') and KL_KOD('K_SAG', 'K_ON', 'K_SOL') or any(gps_yolunda(p + d * (hh[3] * i_ / 12)) for i_ in range(13)) or (KL_KOD('K_ON') and ad_ == 'carrier_front' and p.z < 2.4) or (egik and hh[3] > 2.6 and KL_KOD('K_ARKA', 'R_EK')) or any(
+                    girme_yolunda(p + d * (hh[3] * i_ / 12), ad_) for i_ in range(12)):      # kulak boruya gecerken eyeri boruya, on tasiyicinin alcak eyeri alt panele, uzun egik direk arka tasiyicinin kesigine geliyor
+                NEDEN['girme'] = NEDEN.get('girme', 0) + 1
+                continue
+            if serit_yolunda(p) or ad_ == 'deck_plate' and any(pi_yolunda(p + d * (hh[3] * i_ / 8)) for i_ in range(9)):
                 NEDEN['pi'] = NEDEN.get('pi', 0) + 1
                 continue
-            if any(takma_yolunda(p + d * (hh[3] * i_ / 2), r + .2, ad_) for i_ in range(3)):
+            if any(takma_yolunda(p + d * (hh[3] * i_ / 2), r + .2, ad_) for i_ in range(3)) or any(iskelet_yolunda(p + d * (hh[3] * i_ / 4), ad_, r + .2 if not i_ else .15) for i_ in range(5 if kd.YENI and ad_.startswith(('frame_kulak', 'frame_hoops')) else 4)) or kd.YENI and ad_.startswith(('frame_kulak', 'frame_hoops')) and BORU_T.find_nearest(hh[0] + d * (fark + .05), .18)[0] is not None:
                 NEDEN['takma'] = NEDEN.get('takma', 0) + 1
                 continue
             if en is None or hh[3] < en[0]:
@@ -898,24 +1321,71 @@ def build(coll):
         h = eng.bvh.ray_cast(q, Vector((0, 0, -1)), r + .08)
         return h[0] is not None and eng.adlar[h[2]] == 'center_diff' and h[0].z > 6.6 and h[1].z > .9
     # kablo etiketinin tek bos yeri (a fisinden cm): klips buraya konmaz. R_L4'te kablonun baska her yerinde etiket vidaya, davlumbaza ya da komsu eyere giriyor
-    # X6_ISI: klips ortada durunca 8 cm'lik kabloda gorunur tek yer kapaniyordu
     # X3R: eyer GPS modulunun inis yolunda, X4L: arka tasiyicinin ve kulagin icinde kaliyordu
-    ETIKET_BOS = {'R_L4': (3.3, 5.4), 'X6_ISI': (3.2, 5.4), 'X3R': (1.6, 3.8), 'X4L': (4.4, 6.8)}
+    ETIKET_BOS = {'R_L4': (3.3, 5.4), 'X3R': (1.6, 3.8), 'X4L': (4.4, 6.8)}
+    # elle yer: dar yuzeye (4 mm) ceyrek santimlik adimla rastlanmiyor. X4L: yuzgec tasiyicisinin duz ust kenari (x 8,2-8,4, z 10,05), kablo 5 mm ustunden gecer; (x, s, z), parca
+    ELLE = {'X4L': ((8.00, 49.64, 10.41), 'carrier_fin_L')}
     klips_rapor, klips_max, klips_egik = [], 0.0, []
-    EYER_P = []
+    EYER_P, DIREK_P, ORTAK_K = [], [], []
+    EYERLER, IKIZ = [], []                                # konan eyerler (dugum, yatak merkezi, diregin yonu, tasiyici, yatak yaricapi, kod); ortak kelepceye giren kablolar
+    KABLO_NOK = [(q[1], q[4]['r'], demet.ornekle(q[4]['pts'], .25)) for q in KAYIT] if kd.YENI else []
+
+    def ikiz_yeri(p, yon, r, evler, kod):
+        """Yakindaki bir eyerin diregine ikinci yatak: (eyer, kol vektoru) ya da None. Yeni direk gerekmez; kol en cok 30 mm (KLIPS_DIREK), komsu yatagin agzini kapatmaz."""
+        en = None
+        for ey_ in EYERLER:
+            nm_, pe_, ae_, ad_, re_, ke_ = ey_
+            v_ = pe_ - p
+            L_ = v_.length
+            if ke_ == kod or not ad_.startswith(evler) or not r + re_ + .16 < L_ < r + re_ + 2.6 or abs(v_.dot(yon)) > .13 or (-v_ / L_).dot(-ae_) > .35 or en and L_ > en[2]:
+                continue
+            v_ = v_ - yon * v_.dot(yon)
+            kol_ = v_ * ((v_.length - re_ - .035) / v_.length)
+            d_ = v_.normalized()
+            if kod in ('K_SAG', 'K_ON', 'K_SOL') and ad_ == 'carrier_side_R':      # klips_yeri ile ayni kural: kol, parca takilirken boruya geliyor
+                continue
+            if pil_hacminde(p) or alet_yolunda(p, r + .12) or gps_yolunda(p) or serit_yolunda(p) or boru_yolunda(p) or girme_yolunda(p, ad_) or takma_yolunda(p, r + .2, ad_) or iskelet_yolunda(p, ad_, r + .2):
+                continue
+            yakin_ = eng.bvh.find_nearest(p, r + .14)
+            if yakin_[0] is not None or any(eng.bvh.find_nearest(p + kol_ * (i_ / 6), .15)[0] is not None for i_ in range(1, 6)):
+                continue
+            if any(k_ not in (kod, ke_) and any((p + kol_ * (i_ / 6) - q_).length < rk_ + (.18 if i_ else r + .10) for i_ in range(7) for q_ in nk_ if (q_ - p).length < 3) for k_, rk_, nk_ in KABLO_NOK):
+                continue
+            if any((p - q_).length < r + .3 for q_ in EYER_P if (q_ - pe_).length > .6):
+                continue
+            en = (ey_, kol_, L_)
+        return en
+    YOLDA = []
     NEDEN = {}
     KIT_YUZEY = ('chassis_plate', 'side_guards')
-    for grup, kod, sinif, kanalda, k, A, B, f in KAYIT:
+    ONDER = {h_['kod'][0]: h_ for h_ in HATLAR}           # demetin bastan sona giden uyesi: ortak eyerler onun boyunca konur, oteki uyelere destek sayilir
+    DESTEK = {}                                           # kod -> ortak eyerlerin kendi uzerindeki noktalari
+
+    def demette(kod, p):
+        """Kablo bu noktada bir demetin icinde mi? -> (uyeler, eksen noktasi, zarf yaricapi) ya da None."""
+        for h_ in HATLAR:
+            for ic_, hat_, rz_ in h_['parca'] if kod in h_['kod'] else ():
+                if kod in ic_:
+                    q_ = min(hat_, key=lambda q: (q - p).length)
+                    if (q_ - p).length < rz_ and q_ not in (hat_[0], hat_[-1]):
+                        uy_ = [min(kp_[4]['pts'], key=lambda q: (q - q_).length) - q_ for kp_ in KAYIT if kp_[1] in ic_]
+                        return ic_, q_, rz_ + (KILIF if h_['kilif'] else 0.0), uy_, KILIF if h_['kilif'] else 0.0
+        return None
+    for grup, kod, sinif, kanalda, k, A, B, f in sorted(KAYIT, key=lambda q: q[1] not in ONDER):
         if k['L'] < 6.0:
             continue
-        # X3L'nin eyeri cemberden sarkarsa cember borulara inerken boruya carpiyor (montaj_test): kat levhasina kurulur
-        evler = ('body_hood',) if kod in ESNEK else (tuple(e_ for e_ in SAHA_EV if (e_ != 'carrier_fin' or kod.startswith('X4')) and (kod, e_) != ('X3L', 'frame_hoops')) + (('fan_govdesi', 'on_perde') if kod == 'X6' else ()) if sinif == 'saha' else EV.get(grup, ()))      # yuzgec takimi ayri takilir: yalniz kendi kablosunu tutar
+        # X3L'nin ve K_SOL'un eyeri cemberden sarkarsa cember borulara inerken boruya carpiyor (montaj_test): kat levhasina kurulur
+        evler = ('body_hood',) if kod in ESNEK else (tuple(e_ for e_ in SAHA_EV if (e_ != 'carrier_fin' or kod.startswith('X4')) and (kod, e_) not in (('X3L', 'frame_hoops'), ('K_SOL', 'frame_hoops'))) + (('fan_govdesi', 'on_perde') if kod == 'X6' else ()) if sinif == 'saha' else EV.get(grup, ()))      # yuzgec takimi ayri takilir: yalniz kendi kablosunu tutar
+        if kd.YENI and kod in ('X3R', 'K_SAG'):           # sagda pil cikis hacmi ile yan panel arasinda baska yuzey yok: karbon boruya yapisan ayri kelepce
+            evler = evler + ('frame_tubes',)
+        if kod == 'K_ETH':                                # Pi'nin ustunden asar: iskelet dugumu ve cemberi de tutar
+            evler = ('deck_plate', 'frame_nodes', 'frame_hoops')
         smp = demet.ornekle(k['pts'], .25)
         n = len(smp)
         yol_ = [0.0]
         for q0, q1 in zip(smp, smp[1:]):
             yol_.append(yol_[-1] + (q1 - q0).length)
-        ser = [kanal_ici(q) for q in smp] if kanalda else [plakada(q, k['r']) for q in smp] if kod == 'J_HALL' else [False] * n
+        ser = [kanal_ici(q) for q in smp] if kanalda or kod == 'K_KAM' else [plakada(q, k['r']) for q in smp] if kod == 'J_HALL' else [kd.kanalda_mi(kod, q) for q in smp]
         if kod == 'J_HALL' and any(ser):                  # plakaya yatan kisim boyunca yapisir: kayda plakaya en yakin nokta gecer
             js_ = [j for j in range(n) if ser[j]]
             q_ = min((smp[j] for j in js_), key=lambda q: eng.bvh.ray_cast(q, Vector((0, 0, -1)), 1.0)[3])
@@ -937,19 +1407,67 @@ def build(coll):
             parcalar.append((i, j))
             i = j + 1
         destek, konan, bos = [], 0, []
-        KLIPS_KOD[0] = kod
+        KLIPS_KOD[0] = (kod,)
+        dem_ = {j: v_ for j in range(n) for v_ in [demette(kod, smp[j])] if v_}
+        ort_ = {min(range(n), key=lambda j: (smp[j] - p_).length) for p_ in DESTEK.get(kod, ())}      # demetin eyerleri bu kabloyu da tutar
         for i0_, i1_ in parcalar:
             Lp = yol_[i1_] - yol_[i0_]
             if Lp < 6.0:
                 continue
-            yerler = [i0_, i1_]
+            yerler = [i0_, i1_] + [j for j in ort_ if i0_ < j < i1_]
+            if kod == 'EK_J':                             # sonradan takilan modulun kablosu: kendi klipsleri, tasiyicinin eyeri yok
+                hz_ = ek_klips.koy(coll, k, k['r'], smp, yol_)
+                yerler += hz_
+                konan += len(hz_)
+                evler = ()
             gec = {}                                      # ornek no -> klips yeri (bir kez hesaplanir)
 
             def yer_(j, egik=False):
                 if (j, egik) not in gec:
                     yon_ = (smp[j + 1] - smp[j - 1]).normalized()
-                    gec[(j, egik)] = (yon_, klips_yeri(smp[j], yon_, k['r'], evler, egik))
+                    KLIPS_KOD[0] = tuple(dem_[j][0]) if j in dem_ else (kod,)
+                    gec[(j, egik)] = (yon_, klips_yeri(dem_[j][1], yon_, dem_[j][2], evler, egik) if j in dem_ else klips_yeri(smp[j], yon_, k['r'], evler, egik))
                 return gec[(j, egik)]
+            elle_ = None
+            if kod in ELLE:
+                hed_ = Q(*ELLE[kod][0])
+                elle_ = min(range(i0_ + 1, i1_), key=lambda j: (smp[j] - hed_).length)
+                yon_ = (smp[elle_ + 1] - smp[elle_ - 1]).normalized()
+                for a_ in range(-30, 31, 3):              # asagi bakan dik yonlerden tasiyicinin duz ustune en ortadan inen
+                    d_ = (Vector((0, 0, -1)) - yon_ * -yon_.z).normalized()
+                    d_ = (Matrix.Rotation(math.radians(a_), 3, yon_) @ d_)
+                    h_ = eng.bvh.ray_cast(smp[elle_], d_, 1.2)
+                    if h_[0] is not None and eng.adlar[h_[2]] == ELLE[kod][1] and h_[1].z > .9 and ((elle_, True) not in gec or abs(a_) < gec[(elle_, True)][2]):
+                        gec[(elle_, True)] = (yon_, (h_[3], d_ * h_[3], ELLE[kod][1], .12, h_[0].copy()), abs(a_))
+                if (elle_, True) in gec:
+                    gec[(elle_, True)] = gec[(elle_, True)][:2]
+                else:
+                    elle_ = None
+                    print("  KLIPS UYARI: %s elle yeri tutmuyor" % kod)
+            plan_ = None
+            if kd.YENI and grup != 'pil' and kod not in ESNEK and kod not in ELLE and kod not in SERITLER and kod != 'EK_J':
+                # en az tutucu: uygun yerler arasinda, iki tutus arasi KLIPS_ADIM'i asmayan en ucuz dizi (yeni direk 1, komsunun diregi 0,2; asan aralik cok pahali)
+                eb_, ag_ = ETIKET_BOS.get(kod, (0, 0)), {}
+                for j in range(max(i0_ + 1, 1), min(i1_, n - 1)):
+                    if min(yol_[j] - yol_[i0_], yol_[i1_] - yol_[j]) < 1.2 or eb_[0] < yol_[j] < eb_[1] or j in ort_:
+                        continue
+                    if ikiz_yeri(smp[j], (smp[j + 1] - smp[j - 1]).normalized(), k['r'], evler, kod):
+                        ag_[j] = .2
+                        continue
+                    for eg_ in (False, True):
+                        yon_, y_ = yer_(j, eg_)
+                        if y_ is None or any((smp[j] - q_).length < k['r'] + .5 for q_ in EYER_P) or any((smp[j] + y_[1] * (i_ / 8) - q0_.lerp(q1_, j_ / 8)).length < .4 for q0_, q1_, e0_ in DIREK_P if e0_ != y_[2] for i_ in range(9) for j_ in range(9)):
+                            continue
+                        ag_[j] = 1.0 + .02 * y_[0] + (.1 if eg_ else 0)
+                        break
+                dug_ = sorted(set(ag_) | set(yerler))
+                en_iyi = {dug_[0]: (0.0, None)}
+                for b_ in dug_[1:]:
+                    en_iyi[b_] = min((en_iyi[a_][0] + ag_.get(b_, 0.0) + max(0.0, yol_[b_] - yol_[a_] - KLIPS_ADIM) * 20 + .001 * (yol_[b_] - yol_[a_]) ** 2, a_) for a_ in dug_ if a_ < b_)
+                plan_, b_ = set(), dug_[-1]
+                while b_ is not None:
+                    plan_.add(b_)
+                    b_ = en_iyi[b_][1]
             while True:                                   # en uzun desteksiz araligi, ortasina en yakin uygun yere klips koyarak bol
                 yerler.sort()
                 ar = sorted(((yol_[b_] - yol_[a_], a_, b_) for a_, b_ in zip(yerler, yerler[1:])), reverse=True)
@@ -957,28 +1475,73 @@ def build(coll):
                 for boy, a_, b_ in ar:
                     if boy <= KLIPS_ADIM:
                         break
-                    orta = (yol_[a_] + yol_[b_]) / 2 if grup != 'pil' else yol_[b_] - 2.5      # pil teli: klips, bosta bekleyen fis ucuna yakin
+                    esit_ = math.ceil(boy / (KLIPS_ADIM * .96))      # demet uyesinde aralik esit bolunur: en az eyer
+                    orta = (yol_[a_] + yol_[b_]) / 2 if kod not in SERITLER and grup != 'pil' and not kd.YENI else yol_[a_] + boy * (esit_ // 2) / esit_ if grup != 'pil' else yol_[b_] - 2.5      # pil teli: klips, bosta bekleyen fis ucuna yakin
                     eb_ = ETIKET_BOS.get(kod, (0, 0))
                     if esn_ is not None and konan == 0:       # ilk klips esneyen bolumun basinda
                         orta = yol_[esn_]
-                    aday = [j for j in range(a_ + 1, b_) if 1 <= j < n - 1 and min(yol_[j] - yol_[a_], yol_[b_] - yol_[j]) >= 1.2 and not eb_[0] < yol_[j] < eb_[1]]
+                    aday = [j for j in range(a_ + 1, b_) if 1 <= j < n - 1 and min(yol_[j] - yol_[a_], yol_[b_] - yol_[j]) >= 1.2 and not eb_[0] < yol_[j] < eb_[1] and (j not in dem_ or kod in ONDER)]      # demetin icinde tek kabloya eyer konmaz
+                    if plan_ is not None:
+                        aday = [j for j in aday if j in plan_]
                     sira_ = sorted(aday, key=lambda j: abs(yol_[j] - orta))
-                    for j, eg_ in [(j, False) for j in sira_] + [(j, True) for j in sira_]:
-                        if any((smp[j] - q_).length < k['r'] + .5 for q_ in EYER_P):      # baska kablonun eyeri: iki yatak ic ice girmesin
+                    adim_ = [(j, False) for j in sira_] + [(j, True) for j in sira_]
+                    if elle_ is not None and a_ < elle_ < b_:
+                        adim_, elle_ = [(elle_, True)], None
+                    if kd.YENI and grup != 'pil' and kod not in ESNEK:      # once ortak kelepce: komsu kablonun diregine ikinci yatak
+                        for j in sira_:
+                            if j in dem_:
+                                continue
+                            ik_ = ikiz_yeri(smp[j], (smp[j + 1] - smp[j - 1]).normalized(), k['r'], evler, kod)
+                            if ik_ is None:
+                                continue
+                            nm_ = ik_[0][0]
+                            gec_ = D[grup].klips(smp[j], smp[j + 1] - smp[j - 1], 2 * k['r'], 2 * k['r'], ik_[1], taban=(.2, .2))
+                            D[grup].nk -= 1
+                            a1_, a2_ = bpy.data.objects[nm_], bpy.data.objects[gec_]
+                            if not BVHTree.FromPolygons([v_.co for v_ in a1_.data.vertices], [q_.vertices for q_ in a1_.data.polygons]).overlap(
+                                    BVHTree.FromPolygons([v_.co for v_ in a2_.data.vertices], [q_.vertices for q_ in a2_.data.polygons])):
+                                bpy.data.objects.remove(a2_)      # kol komsu yataga degmiyor: tek baski olmaz
+                                continue
+                            bk_ = bmesh.new()
+                            bk_.from_mesh(a1_.data)
+                            bk_.from_mesh(a2_.data)
+                            bk_.to_mesh(a1_.data)
+                            bk_.free()
+                            bpy.data.objects.remove(a2_)
+                            IKIZ.append((nm_, kod))
+                            ORTAK_K.append((nm_, (ik_[0][5], kod)))
+                            EYER_P.append(smp[j].copy())
+                            yerler.append(j)
+                            kondu = True
+                            break
+                        if kondu:
+                            break
+                    for j, eg_ in adim_:
+                        po_, rz_ = dem_[j][1:3] if j in dem_ else (smp[j], k['r'])      # demette eyer demetin zarfina gore
+                        if any((po_ - q_).length < rz_ + .5 for q_ in EYER_P):      # baska kablonun eyeri: iki yatak ic ice girmesin
                             continue
                         yon, yer = yer_(j, eg_)
                         if yer is None:
                             continue
                         dist, ay, ad_, fark, hit = yer
-                        nm = D[grup].klips(smp[j], yon, 2 * k['r'], 2 * k['r'], ay, taban=(.2, .2), gom=(fark + .03) if eg_ else .025, dudak=grup != 'pil',
-                                            pul=(hit, eng.bvh.find_nearest(hit)[1]) if ad_ in KIT_YUZEY else None)      # direk tasiyiciyla tek baski: ucu yuzeye 0,25 mm gomulu (egri yuzeyde aralik kalmaz)
+                        if any((po_ + ay * (i_ / 8) - q0_.lerp(q1_, j_ / 8)).length < .4 for q0_, q1_, e0_ in DIREK_P if e0_ != ad_ for i_ in range(9) for j_ in range(9)):      # ayri parcalarin eyer direkleri kesismesin (ayni parcadakiler tek baskidir)
+                            continue
+                        en_, yk_ = [2 * (max(abs(u_.dot(v_)) for u_ in dem_[j][3]) + k['r'] + dem_[j][4]) if j in dem_ else 2 * rz_ for v_ in (yon.cross(ay).normalized(), ay.normalized())]      # yatak demetin gercek kesitine gore
+                        yolda = kd.YENI and ad_ == 'chassis_plate' and grup == 'sasi' and hit.x > 2.6 and 28.0 < o.s_of(hit) < 42.0      # motor - ESC arasi: ayri klips yerine tek parca kablo yolu
+                        nm = D['iskelet' if ad_ == 'frame_tubes' else grup].klips(po_, yon, en_, yk_, ay, taban=(.2, .2), gom=(fark + .03) if eg_ else .025, dudak=grup != 'pil',
+                                            pul=(hit, eng.bvh.find_nearest(hit)[1]) if ad_ in KIT_YUZEY + ('frame_tubes',) and not yolda else None, zmin=tt.KAT_Z - .28 if ad_ == 'deck_plate' and po_.z > tt.KAT_Z - .15 else None)      # direk tasiyiciyla tek baski: ucu yuzeye 0,25 mm gomulu (egri yuzeyde aralik kalmaz)
                         dn_ = ay.normalized()                 # kokun yan yuzunun yuzeye girdigi nokta: iki parcanin bulustugu cizgi
-                        ys_ = smp[j] + yon.cross(dn_).normalized() * .1
+                        ys_ = po_ + yon.cross(dn_).normalized() * .1
                         h3 = eng.bvh.ray_cast(ys_, dn_, dist + 1.0)
                         h3 = h3[0] if h3[0] is not None else hit
                         ara_ = [round(h3.x, 3), round(o.s_of(h3), 3), round(h3.z, 3)]
                         # baskili eyer: tasiyicinin KENDI parcasi (ayri takilmaz; kablo acik agizdan bastirilir)
-                        if ad_ in KIT_YUZEY:              # hazir kitin aluminyum plakasi / yan korumasi: eyer ona BASILAMAZ, ayri basilir ve yapistirilir
+                        if yolda:
+                            YOLDA.append((nm, hit.copy()))
+                        elif ad_ == 'frame_tubes':
+                            moduller.tutucu('k_' + nm, 'yapistirma', nm, ad_, [round(c, 3) for c in (hit.x, o.s_of(hit), hit.z)], [round(c, 3) for c in ay.normalized()],
+                                            'ayri baski: tabani karbon boruya epoksiyle yapisir (direk %d mm)' % round(dist * 10), 'tezgah')
+                        elif ad_ in KIT_YUZEY:            # hazir kitin aluminyum plakasi / yan korumasi: eyer ona BASILAMAZ, ayri basilir ve yapistirilir
                             moduller.tutucu('k_' + nm, 'yapistirma', nm, ad_, [round(c, 3) for c in (hit.x, o.s_of(hit), hit.z)], [0, 0, -1],
                                             'ayri baski: tabani %s yuzeyine epoksiyle yapisir (direk %d mm)' % ('plaka' if ad_ == 'chassis_plate' else 'yan koruma', round(dist * 10)), 'tezgah')
                         else:
@@ -990,8 +1553,16 @@ def build(coll):
                         else:
                             klips_max = max(klips_max, fark)
                         konan += 1
-                        EYER_P.append(smp[j].copy())
-                        EYER_P.append(smp[j] + ay * .5)
+                        if not yolda and grup != 'pil':
+                            EYERLER.append((nm, po_.copy(), dn_.copy(), ad_, max(en_, yk_) / 2 + .06, kod))
+                        EYER_P.append(po_.copy())
+                        EYER_P.append(po_ + ay * .5)
+                        DIREK_P.append((po_.copy(), po_ + ay, ad_))
+                        for u_ in dem_[j][0] if j in dem_ else ():
+                            if u_ != kod:
+                                DESTEK.setdefault(u_, []).append(po_.copy())
+                        if j in dem_:
+                            ORTAK_K.append((nm, dem_[j][0]))
                         yerler.append(j)
                         kondu = True
                         break
@@ -1000,11 +1571,82 @@ def build(coll):
                 if not kondu:
                     break
             yerler.sort()
+            if kod in ONDER and os.environ.get('BAT_KLIPS_DOK'):      # deneme: en uzun araligin her yerinde eyer neden konmadi
+                _b, a_, b_ = max((yol_[b_] - yol_[a_], a_, b_) for a_, b_ in zip(yerler, yerler[1:]))
+                for j in range(a_ + 1, b_, 2):
+                    if 1 <= j < n - 1:
+                        NEDEN.clear()
+                        gec.clear()
+                        y_ = yer_(j, True)[1]
+                        print("    YOK %s (%.1f,%.1f,%.1f) %s %s" % (kod, smp[j].x, o.s_of(smp[j]), smp[j].z, y_ and y_[2], sorted(NEDEN.items(), key=lambda kv: -kv[1])[:7]))
             bos.append(max(yol_[b_] - yol_[a_] for a_, b_ in zip(yerler, yerler[1:])))
+            if kod in SERITLER:
+                print("  TUTMA %-7s %s" % (kod, ' '.join('%.1f%s(%.1f,%.1f,%.1f)' % (yol_[j], '*' if j in ort_ or j in dem_ else '', smp[j].x, o.s_of(smp[j]), smp[j].z) for j in yerler)))
         if bos:
             klips_rapor.append((kod, sinif, round(k['L'], 1), konan, round(max(bos), 1), sorted(NEDEN.items(), key=lambda kv: -kv[1])[:4]))
         NEDEN.clear()
+    if YOLDA:                                             # sasi kablo yolu: plakaya yapisan tek taban + kablolarin yataklari (plakaya oluk acilmaz)
+        bm_ = bmesh.new()
+        for nm, _h in YOLDA:
+            ob_ = bpy.data.objects[nm]
+            bm_.from_mesh(ob_.data)
+            bpy.data.objects.remove(ob_)
+        ay_ = sorted((h_ for _n, h_ in YOLDA), key=lambda q: q.y)
+        def kutu_(a_, b_, w_, z0_, z1_, kay=0.0):
+            y_ = (b_ - a_).normalized()
+            n_ = Vector((y_.y, -y_.x, 0))
+            v_ = [bm_.verts.new(Vector((c_.x, c_.y, 0)) + n_ * (kay + sg_ * w_ / 2) + Zv * z_) for z_ in (z0_, z1_) for c_ in (a_ - y_ * .3, b_ + y_ * .3) for sg_ in (-1, 1)]
+            for q_ in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+                bm_.faces.new([v_[i_] for i_ in q_])
+        dz_ = ay_[0].z
+        kisa_ = [ay_[0]] + [q for p, q in zip(ay_, ay_[1:]) if (q - p).length > .35]
+        def bos_(a_, b_, w_, kay_):
+            nonlocal bm_
+            asil_, bm_ = bm_, bmesh.new()
+            kutu_(a_, b_, w_, dz_ + .03, dz_ + .30, kay_)
+            T_ = BVHTree.FromBMesh(bm_)
+            bm_.free()
+            bm_ = asil_
+            return not T_.overlap(eng.bvh)
+
+        def tabla_(a_, b_, w_, kay_):
+            kutu_(a_, b_, w_, dz_, dz_ + .12, kay_)
+            for sg_ in (-1, 1):
+                kutu_(a_, b_, .10, dz_, dz_ + .30, kay_ + sg_ * (w_ / 2 - .05))
+        for a_, b_ in zip(kisa_, kisa_[1:]):               # cevreye degmeyen en genis taban; duz sigmiyorsa tek dirsekle
+            d_ = next(([(a_, b_, w_, k_ * .1)] for w_ in (.8, .6, .45) for k_ in sorted(range(-6, 7), key=abs) if bos_(a_, b_, w_, k_ * .1)), None)
+            if d_ is None:
+                ad_ = [Vector((a_.x + (b_.x - a_.x) * .5 + i_ * .2, a_.y + (b_.y - a_.y) * f_, a_.z)) for f_ in (.5, .3, .7, .15, .85) for i_ in sorted(range(-10, 11), key=abs)]
+                d_ = next(([(a_, m_, w_, 0), (m_, b_, w_, 0)] for w_ in (.6, .45, .3) for m_ in ad_ if bos_(a_, m_, w_, 0) and bos_(m_, b_, w_, 0)), None)
+            if d_ is None:
+                print("  SASI YOLU: s %.1f..%.1f arasinda tabana yer yok" % (o.s_of(a_), o.s_of(b_)))
+            for q_ in d_ or ():
+                print("  SASI YOLU (%.2f,%.1f) -> (%.2f,%.1f) en %.1f mm" % (q_[0].x, o.s_of(q_[0]), q_[1].x, o.s_of(q_[1]), q_[2] * 10))
+                tabla_(*q_)
+        bmesh.ops.recalc_face_normals(bm_, faces=bm_.faces)
+        me_ = bpy.data.meshes.new('sasi_kablo_yolu')
+        bm_.to_mesh(me_)
+        T_ = BVHTree.FromBMesh(bm_)
+        bm_.free()
+        me_.materials.append(o.mat('plastic2'))
+        coll.objects.link(bpy.data.objects.new('sasi_kablo_yolu', me_))
+        moduller.tutucu('k_sasi_yolu', 'yapistirma', 'sasi_kablo_yolu', 'chassis_plate', [round(c, 3) for c in (kisa_[0].x, o.s_of(kisa_[0]), dz_)], [0, 0, -1], 'tek baski kablo yolu: tabani plakaya yapisir, plakaya oluk acilmaz', 'tezgah')
+        print("SASI YOLU: %d yatak tek parcada; s %.1f..%.1f; degdigi: %s" % (len(YOLDA), o.s_of(kisa_[0]), o.s_of(kisa_[-1]), sorted({eng.adlar[j_] for _i, j_ in T_.overlap(eng.bvh)})))
+    print("IKIZ YATAK: %d kablo yeri komsu eyerin direginde: %s" % (len(IKIZ), " ".join("%s:%s" % q for q in IKIZ)))
+    print("TUTUCU: ayri ya da tasiyiciyla tek baski %d + sasi yolundaki %d yatak (tek parca)" % (sum(r_[3] for r_ in klips_rapor) - len(YOLDA), len(YOLDA)))
     print("KLIPS: %d baskili eyer; duz oturanlarda taban kosesi-yuzey en buyuk aralik %.2f mm (sinir 0.30); egik koklu (yuzeye gomulu) %d: %s" % (sum(r_[3] for r_ in klips_rapor), klips_max * 10, len(klips_egik), " ".join(klips_egik)))
+    for h_ in HATLAR:
+        print("  DEMET %-4s %s  %.1f cm, %s; ortak eyer %s" % (h_['ad'], ' | '.join('+'.join(ic_) + ' %.1f cm O%.1f mm' % (demet.uzunluk(hat_), 20 * rz_) for ic_, hat_, rz_ in h_['parca']), h_['L'], 'kilifli' if h_['kilif'] else 'bagli',
+                                                             ' '.join(nm for nm, ic_ in ORTAK_K if set(ic_) <= set(h_['kod'])) or 'yok'))
+        if h_['kilif']:
+            D[h_['grup']].kilif([(hat_, rz_) for ic_, hat_, rz_ in h_['parca']], h_['kod'][0])
+    with open(YOL_J, 'w') as f_:                         # kablo basina bir satir: fark okunur kalsin
+        gecerli = set(DONUK) | set(COZULEN)
+        f_.write('{\n' + ',\n'.join('"%s": %s' % (k_, json.dumps(YOLLAR[k_], sort_keys=True)) for k_ in sorted(YOLLAR) if k_ in gecerli) + '\n}\n')
+    if os.path.exists(ARA_J):
+        os.remove(ARA_J)
+    print("  YOL kayitli %d; yeniden cozulen %d: %s" % (len(DONUK), len(COZULEN), " ".join(COZULEN)))
+    KILIFLI = {h_['kod'][0] for h_ in HATLAR if h_['kilif']}      # kilif, demetin bastan sona giden kablosuyla birlikte takilir
     for kod, sinif, L_, nk_, bos_, ned_ in klips_rapor:
         print("  KLIPS %-7s %-5s %5.1f cm  klips %d  en uzun desteksiz aralik %4.1f cm%s" % (
             kod, sinif, L_, nk_, bos_, ("  UZUN (oturacak yuzey yok: %s)" % ", ".join("%s %d" % kv for kv in ned_)) if bos_ > 6.0 else ""))
@@ -1012,8 +1654,8 @@ def build(coll):
     uc_rapor = []
     for grup, kod, sinif, kanalda, k, A, B, f in KAYIT:
         for harf, uc in (('A', A), ('B', B)):
-            if (kod, harf) == ('J_BAT', 'A'):
-                continue                                  # pil paketinin kendi cikis teli: ped yok
+            if (kod, harf) == ('J_BAT', 'A') or any(kod in c_ for c_ in demet.CATAL) and harf == 'A' and not isinstance(uc[0], str):
+                continue                                  # pil paketinin kendi cikis teli ve ortak demetten ayrilan kol: ped yok
             if isinstance(uc[0], str):
                 s_ = S[uc[0]]
                 if s_['tip'] not in ('lehim', 'vida'):
@@ -1052,6 +1694,8 @@ def build(coll):
             p = Vector(s['p'])
             return (s.get('host', ''), (round(p.x, 2), round(o.s_of(p), 2), round(p.z, 2)), tuple(round(c, 3) for c in s['a'])), "fis_%s_%s_%s" % (grup, kod, harf)
         p, a = Vector(uc[0]), Vector(uc[1]).normalized()
+        if harf == 'A' and kod in KOL:
+            return (KOL[kod], (round(p.x, 2), round(o.s_of(p), 2), round(p.z, 2)), tuple(round(c, 3) for c in a)), None
         hh = (None, None, None, 9.0)
         for h_ in eng.bvh.find_nearest_range(p, 3.0):
             if h_[3] < hh[3] and not eng.adlar[h_[2]].startswith(('vida_', 'insert_', 'klips_')):
@@ -1109,7 +1753,7 @@ def build(coll):
             fd['b']['park'] = pkb
         if kod == 'J_BAL':                                # pil takilirken denge fisi KENDI eyerinin (klips_pil_1) yaninda bekler: soketin yaninda tutacak klips yok
             fd['b']['park'] = [-2.6, 34.6, 6.9]
-        moduller.kablo(kod, sinif, kanalda, k['L'], dugum=["^kb_%s_%s(_\\d+)?(__\\w+)?$" % (grup, kod), "^fis_%s_%s_[AB](__\\w+)?$" % (grup, kod)], modul_grup=grup, a=ua[0], b=ub[0],
+        moduller.kablo(kod, sinif, kanalda, k['L'], dugum=["^kb_%s_%s(_\\d+)?(__\\w+)?$" % (grup, kod), "^fis_%s_%s_[AB](__\\w+)?$" % (grup, kod)] + (["^spiral_%s_%s$" % (grup, kod)] if kod in KILIFLI else []) + (["^(fis|spiral)_sasi_FAZ(_B)?$"] if kod == 'M_A' and kd.YENI else []), modul_grup=grup, a=ua[0], b=ub[0],
                        cap_mm=round(k['r'] * 20, 1), park=[round(park.x, 2), round(o.s_of(park), 2), round(park.z, 2)])
         sinif_cm[sinif] = sinif_cm.get(sinif, 0.0) + k['L']
         sinif_n[sinif] = sinif_n.get(sinif, 0) + 1

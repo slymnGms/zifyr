@@ -174,6 +174,25 @@ class Harita(unittest.TestCase):
             self.assertTrue(p.get("nokta") in MODEL["points"] or p.get("yer") or p["dugum"], p["id"])
             self.assertEqual([d for d in p["dugum"] if d not in ad], [], p["id"])
 
+    def test_sagin_soldan_eksigi_yok(self):
+        """Yanı olan her parçanın karşı yandaki eşi listededir, aynı bilgiyi verir ve modeldeki eş düğümü gösterir."""
+        import struct
+        b = (STATIK / "uc/model/zifyr_v3.glb").read_bytes()
+        dugum = {n.get("name") for n in json.loads(b[20:20 + struct.unpack("<I", b[12:16])[0]])["nodes"]}
+        ters = {"Sol": "Sağ", "Sağ": "Sol", "sol": "sağ", "sağ": "sol"}
+        cevir = lambda s: re.sub(r"\b(Sol|Sağ|sol|sağ)\b", lambda m: ters[m[0]], s)      # noqa: E731
+        es = lambda d: re.sub(r"_([LR])(?=_|$)", lambda m: "_" + "LR"["RL".index(m[1])], d)      # noqa: E731
+        ad = {p["ad"]: p for p in self.P["p"]}
+        yanli = [p for p in self.P["p"] if cevir(p["ad"]) != p["ad"]]
+        self.assertEqual({p["id"] for p in yanli}, {"park.SFL", "park.SRL", "park.SFR", "park.SRR", "kamera.sol", "kamera.sag"})
+        for p in yanli:
+            q = ad.get(cevir(p["ad"]))
+            self.assertIsNotNone(q, f"{p['ad']}: karşı yandaki eşi yok")
+            bicim = lambda x: (x["katman"], cevir(x["kart"]) if x is q else x["kart"], sorted(set(x) - {"kisa"}), len(x["kod"]), len(x["dugum"]), [{k: v for k, v in m.items() if k not in ("k", "st")} for m in x["olcum"]])      # noqa: E731
+            self.assertEqual(bicim(p), bicim(q), p["ad"])
+        listede = {d for p in self.P["p"] for d in p["dugum"]}
+        self.assertEqual(sorted(d for d in listede if es(d) != d and es(d) in dugum and es(d) not in listede), [])
+
     def test_kodlar_ve_cozumler_var(self):
         for p in self.P["p"]:
             self.assertEqual([k for k in p["kod"] if k not in bm.DTC_TABLE], [], p["id"])
@@ -192,8 +211,27 @@ class Harita(unittest.TestCase):
     def test_akistaki_olcumler(self):
         """Haritadaki her ölçüm akışta vardır; ölçülemeyenler ve CAN dinlenirken hesaplananlar açıkça ayrıdır."""
         ozel = {m["k"] for p in self.P["p"] for m in p["olcum"] if m.get("olcumsuz") or "CAN dinlenirken" in m.get("acik", "")}
-        self.assertEqual(ozel, {"dir_geri", "hat5v.v", "kamera.sol", "kamera.sag", *(f"kart.{z}.{k}" for z in "FMR" for k in ("kayip", "hata"))})
+        self.assertEqual(ozel, {"dir_geri", "hat5v.v", *(f"kart.{z}.{k}" for z in "FMR" for k in ("kayip", "hata"))})
         self.assertEqual([m["k"] for p in self.P["p"] for m in p["olcum"] if m["k"] not in DEMO["o"] and m["k"] not in ozel and not m["k"].startswith("fov.")], [])
+
+
+class YanAyna(unittest.TestCase):
+    def hal(self, yan=True, fpv=False, takili=("sol", "sag"), kare_t=None):
+        t = tani.Tani.__new__(tani.Tani)
+        t.cfg = {"opsiyon": {"yan_kamera": yan, "fpv_kaput": fpv}}
+        t.app = {"yan": {y: type("K", (), {"frame": kare_t and b"x", "kare_t": kare_t})() for y in takili}}
+        return [t.yan_ayna(y, 100.0) for y in ("sol", "sag")]
+
+    def test_iki_yan_ayni_bilgiyi_verir(self):
+        self.assertEqual(self.hal(yan=False, takili=()), ["takılı değil"] * 2)
+        self.assertEqual(self.hal(), ["kapalı, bakan yok"] * 2)
+        self.assertEqual(self.hal(kare_t=99.5), ["var"] * 2)
+        self.assertEqual(self.hal(kare_t=90.0), ["kapalı, bakan yok"] * 2)
+        self.assertEqual(self.hal(takili=("sol",)), ["kapalı, bakan yok", "bulunamadı"])
+        self.assertEqual(self.hal(takili=("sag",)), ["bulunamadı", "kapalı, bakan yok"])
+
+    def test_fpv_kaputu_yan_aynayi_degistirmez(self):
+        self.assertEqual(self.hal(fpv=True), ["kapalı, bakan yok"] * 2)
 
 
 class OrnekKayit(unittest.TestCase):

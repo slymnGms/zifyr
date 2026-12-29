@@ -81,8 +81,11 @@ def build(coll):
                 tt.kulak(g, p, e, None, olcu=t['olcu'].split('x')[0], L=.5, mat=F)
 
     def ceil(x, s):
-        d, _n, hp = body.sonda(Q(x, s, 0.8 if abs(x) > 12 else 6.0), (0, 0, 1))
-        return hp.z if hp else 30.0
+        for dx, ds in ((0, 0), (0, .1), (0, -.1), (.1, 0), (-.1, 0)):              # isin kapak derzinin icinden kacarsa (govde.KAPAK_PAY) 1 mm yanindan olc
+            hp = body.sonda(Q(x + dx, s + ds, 0.8 if abs(x) > 12 else 6.0), (0, 0, 1))[2]
+            if hp:
+                return hp.z
+        return 30.0
 
     def wall(s, z, sg):
         d, _n, hp = body.sonda(Q(sg * 6.0, s, z), (sg, 0, 0))
@@ -170,8 +173,8 @@ def build(coll):
         g.bar(Q(sg * XL, LON[-1][0] - .1, LON[-1][1] - .06), Q(sg * KUY[0], KUY[1] - .67, 10.3), .45, .4, F)
         g.rod(Q(sg * KUY[0], KUY[1] - .67, 10.45), Q(sg * KUY[0], KUY[1] - .67, 2.75), .30, F, seg=10)
         g.bar(Q(sg * KUY[0], KUY[1] - .67, 2.75), Q(sg * (KUY[0] + .7), KUY_V, 2.75), .6, .5, F)
-        g.cyl(Q(sg * (KUY[0] + .7), KUY_V, 2.75), .32, .5, F, seg=12)
-        g.cyl(Q(sg * (KUY[0] + .7), KUY_V, 2.66), .21, .3, 'brass', seg=10)
+        g.cyl(Q(sg * (KUY[0] + .7), KUY_V, 2.75), .36, .5, F, seg=16)
+        g.cyl(Q(sg * (KUY[0] + .7), KUY_V, 2.74), .21, .46, 'brass', seg=10)
     gomme(g, 'frame_nodes_K')
     ANA_G.append(g.done())
     for i, p, t in POST:                                                              # 4 govde diregi: iskelet -> sasi (arac ustunde, ustten)
@@ -331,7 +334,7 @@ def build(coll):
         L = .6
         if t['id'].startswith('v_kat_') and abs(p.x) < 10.6:                     # kat orta askilari: boyuna kiristen disa, sonra asagi (kanalin ustunden)
             sgx = 1 if p.x > 0 else -1
-            xd = sgx * tt.KAT_ASKI_DIREK                                          # direk vidadan iceride: disindan yan kameranin serit kablosu duz gecer (yan_kamera.py)
+            xd = sgx * tt.KAT_ASKI_DIREK                                          # direk vidadan iceride: disi bos (yan kameranin eski serit kablosu oradan gecerdi)
             top = Vector((xd, p.y, lon_z(o.s_of(p)) - .52))                       # X0'in takma kuvvetinin cogu bu iki kola gelir (tools/dayanim.py): 8 x 8 mm
             kok = Vector((sgx * XL, p.y, top.z))
             g.bar(kok, top + X * sgx * .35, .8, .8, F)

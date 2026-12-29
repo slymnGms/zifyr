@@ -19,9 +19,9 @@ sys.path.insert(0, str(HERE.parent / "elektrik"))
 import denetim  # noqa: E402
 
 UC = 8                                  # kutunun bir yanındaki hat sayısı
-KUTU_AILE = {"microfit_2x4", "nanofit_2", "nanofit_1", "xh", "ph", "vh"}
+KUTU_AILE = {"microfit_2x4", "nanofit_2", "nanofit_1", "xh", "ph", "vh", "gh"}
 # Sabit başlık çiftleri. Kalan fişler tek pimli tellerle sınanır.
-BASLIK = {("microfit_2x4", 8): "Micro-Fit 2×4", ("nanofit_2", 8): "Nano-Fit 2×4", ("nanofit_1", 8): "Nano-Fit 1×8", ("xh", 3): "XH 1×3"}
+BASLIK = {("microfit_2x4", 8): "Micro-Fit 2×4", ("nanofit_2", 8): "Nano-Fit 2×4", ("nanofit_1", 8): "Nano-Fit 1×8", ("xh", 3): "XH 1×3", ("gh", 4): "GH 1×4", ("gh", 5): "GH 1×5", ("gh", 8): "GH 1×8"}      # GH 1,25 mm aralıklı: tek pimli tel girmez
 SINIF_AD = {"pil": "pil hattı", "v6": "6 V", "v5": "5 V", "v3": "3,3 V", "toprak": "toprak", "sinyal": "sinyal", "bos": "boş"}
 
 
@@ -55,12 +55,18 @@ def yontem(f):
         return "el", "Tek telli motor fazı. Sırası değil, sağlamlığı ve yalıtımı denetlenir."
     if f["aile"] == "xt60":
         return "el", "12 AWG güç teli, ESC’ye lehimli. Önce kutup, sonra gerilim düşümü ölçülür."
+    if f["aile"] == "microfit_ara":
+        return "el", "İki ucu lehimli, arada kilitli fiş var. Fiş ayrıkken iki yarı ayrı ayrı, sonra birleşikken uçtan uca ölçülür."
+    if f["aile"] == "rj45":
+        return "el", "Hazır ağ kablosu. Ağ kablosu sınayıcısıyla ya da iki ucundan ölçü aletiyle, sekiz tel sırayla ölçülür."
     if f["aile"] in ("usb_a", "usb_c"):
         return "el", "USB fişinin kutuda karşılığı yok."
-    if f["aile"] == "servo" or f["ad"] in ("J_ESCS", "J_NTC", "J_ISIM", "J_ISIE", "X6"):
+    if f["aile"] == "servo" or f["ad"] in ("J_ESCS", "J_NTC", "J_ISIM", "J_ISIE", "X6", "X10"):
         return "el", "Kablonun öbür ucu parçaya sabit; kutu parçanın kendisini de ölçerdi."
     if "ayrilir" in f["a"]:
         return "el", f"Kendi fişi yok, telleri {f['a']['ayrilir']['fis']} kabuğundan ayrılır. Modüle lehimlemeden önce ölçülür."
+    if o := f["a"].get("ortak"):
+        return "el", f"Kart ucu ortak {o['pim']}’li fiştedir, kutuda karşılığı yok. a sütunu o fişin göz numarasıdır; komşu kabloların telleri de ölçülür."
     if f["ad"] == "X7":
         return "kutu", ""                 # öbür ucu şeride lehimli: kutuda lehimden önce sınanır
     if f["aile"] == "lehim":
@@ -85,7 +91,10 @@ def oku(ac=None, yol=None, yapi=None):
     ham = denetim.yukle(yol) if yol else denetim.yukle()
     n = denetim.surum(ham, ac, yapi)
     boy = {k: float(v) for k, v in json.loads(denetim.BOYLAR.read_text(encoding="utf-8")).items()}
-    out = []
+    out, kabuk = [], {}                                                       # kabuk: {(kart, soket): {göz: hat}}, ortak fişler
+    for f in n["fisler"]:
+        if o := f["a"].get("ortak"):
+            kabuk.setdefault((f["a"]["kart"], o["soket"]), {}).update(zip(o["goz"], [p["hat"] for p in sorted(f["a"]["pimler"], key=lambda p: p["no"])]))
     for f in n["fisler"]:
         if f["kablo"] is None and f["ad"] not in ARAC_DISI:          # X0 kör geçme, J_PI ve X9 başlık: kablosu yok
             continue
@@ -111,7 +120,8 @@ def oku(ac=None, yol=None, yapi=None):
         for p in f["a"]["pimler"]:
             if p["hat"] != "BOS" and p.get("awg") and p["i_max"] >= 0.5 and f["kablo"]:
                 guc.append({"no": p["no"], "hat": p["hat"], "awg": p["awg"], "a": p["i_max"], "mv": round(mv_1a(n, boy, f, p["awg"]), 1)})
-        out.append({"ad": f["ad"], "a": f["a"]["kart"], "b": f["b"]["kart"], "aile": f["aile"], "aile_ad": n["aileler"][f["aile"]]["ad"],
+        o = f["a"].get("ortak")
+        out.append({"goz": o["goz"] if o else list(range(1, f["pim"] + 1)), "kabuk": kabuk[f["a"]["kart"], o["soket"]] if o else None, "ad": f["ad"], "a": f["a"]["kart"], "b": f["b"]["kart"], "aile": f["aile"], "aile_ad": n["aileler"][f["aile"]]["ad"],
                     "anahtar": f.get("anahtar", ""), "etiket": f.get("etiket", ""), "not": f.get("not", ""), "sinif": f["sinif"], "pim": f["pim"],
                     "hat_a": ap, "hat_b": bp, "esle": esle, "yontem": y, "neden": neden, "guc": guc,
                     "baslik": BASLIK.get((f["aile"], f["pim"]), "tek pimli tel") if y == "kutu" else ""})
@@ -148,21 +158,22 @@ def tablo_js(kab, ozet, ops):
 
 
 # ---------------------------------------------------------------- multimetre listesi
-EK_SOZ = ("Sensör modülüne ve alıcıya LEHİMLEMEDEN ÖNCE sına. 5. gözde tel yoktur (kart ucunda TX hattı durur). 6. teldeki Schottky diyot ölçümü bozar: diyotu bu sınamadan sonra ekle, "
+EK_SOZ = ("Sensör modülüne ve alıcıya LEHİMLEMEDEN ÖNCE sına. 5 ve 6. gözde tel yoktur (kart ucunda 6. gözde TX hattı durur). 8. teldeki Schottky diyot ölçümü bozar: diyotu bu sınamadan sonra ekle, "
           "sonra diyot kademesinde yalnız bir yönde değer okunmalı.")
 OZEL = {
     "K_USB": "1. telin (VBUS) KESİK olduğunu iki uçtan da ölç: ses gelirse kablo takılmaz, iki 5 V kaynağı birleşir.",
     "K_USBC": "Artı ve eksi ters olursa Pi yanar. USB-C ucuna ölçüm için bir USB-C ara kartı gerekir; fişin içine uç sokma.",
+    "K_PI": "Kamera fiş kartını pil geriliminden besler. Artı ve eksi ters olursa kart yanar: kutuda geçse de takmadan önce kutbu bir kez de elle ölç.",
     "K_BEYIN": "İki uçta da aynı numara. 1 (12 V) ile 4 (GND) yer değiştirirse F8 atar; 1 ile bir sinyal kısa olursa seri hat bozulur. İkisine de iki kez bak.",
     "J_BAT": "Bip kademesi KULLANILMAZ. DC gerilim kademesinde kırmızı uç 1’de (+), siyah uç 2’de (−): artı okunmalı.",
     "J_BAL": "Bip kademesi KULLANILMAZ. DC gerilim: siyah uç 1’de; 2, 3 ve 4. pimde gerilim sırayla artmalı (≈ 1, 2 ve 3 hücre).",
     "J_NTC": "Direnç kademesi: 1–2 arası oda sıcaklığında ≈ 10 kΩ, avucunda ısınınca düşer. 0 Ω ya da sonsuz = hatalı.",
-    "J_ESCS": "Orta pim (ESC BEC +) GÜÇ KARTI’nda bağlı değildir; telin 1 ve 3 ile kısa olmadığını ölç.",
+    "J_ESCS": "ESC’nin kendi teli. 2. göz ESC’nin 6 V çıkışıdır: MOTOR KARTI yalnız ESC açık mı diye ölçer, hiçbir yeri beslemez. 2’nin 1, 3, 4 ve 5 ile kısa olmadığını ölç; kısa devre ölçüm girişini ya da ESC’yi yakar.",
     "J_STEER": "Servonun kendi teli. Fişte sıra: 1 toprak (kahverengi / siyah), 2 artı (kırmızı), 3 sinyal. Renk markaya göre değişir, etiketine bak.",
+    "X10": "Bu kablonun öbür ucu fiş değil, düğmenin vidalı kontaklarıdır. Düğme BIRAKILMIŞKEN 1–2 ve 3–4 ses verir, basılıyken ikisi de susar; 1–3, 1–4, 2–3 ve 2–4 hiçbir durumda ses vermez. 5. tel düğmede boştur, bantla. Köprü fişi yapıyorsan yalnız 1–2 ve 3–4.",
     "X6": "Fanın kendi teli; b sütunu fişsiz fan ucudur. Fan teli kırmızı → 1, siyah → 2, sarı → 4. Bip kademesi fanın içinden geçemez: önce teli fan yanındaki ucundan ölç, sonra 1 kırmızı, 2 siyah, 4 sarı mı diye bak. Siyah tel toprak değildir, 3’e takma. 3, 5, 6 ve 7. gözlerin telleri fana gitmez: ısı modülününkiler X6_ISI’dedir; ısı modülü ya da SHT40 yapılmadıysa bu dört göz boştur, ses beklenmez.",
-    "X6_ISI": "a sütunu tel sırasıdır: 1 → X6’nın 3. gözü (GND), 2 → 5. göz (3,3 V), 3 → 6. göz (SDA), 4 → 7. göz (SCL). Ucu modüle lehimlemeden önce X6 kabuğundan ölç.",
     "J_ISIM": "Direnç kademesi: 1–2 arası oda sıcaklığında ≈ 10 kΩ, avucunda ısınınca düşer. 0 Ω ya da sonsuz = hatalı.",
-    "J_ISIE": "Direnç kademesi: 1–3 arası oda sıcaklığında ≈ 10 kΩ, avucunda ısınınca düşer. 0 Ω ya da sonsuz = hatalı. 2. göz boştur.",
+    "J_ISIE": "J_ESCS kabuğunun 4. ve 5. gözüdür. Direnç kademesi: ikisi arasında oda sıcaklığında ≈ 10 kΩ, avucunda ısınınca düşer. 0 Ω ya da sonsuz = hatalı.",
     "F_EK": EK_SOZ, "R_EK": EK_SOZ,
     "X7": "Şeride LEHİMLEMEDEN ÖNCE sına. Lehimden sonra 220 µF ölçümü bozar: 1–3 arasında kısa bir ses normaldir, sürekli ses kısa devredir. İki 5 V ve iki GND teli şeridin ucunda birleşir; veri teli (5) 330 Ω’dan geçer, bip sesi beklenmez.",
     "PORT_FIS": "Şarj cihazının ucunu boşta bırak. Fişte 9 pim var: 1. hat 1 ve 2. pimde, 2–5. hatlar 3–6. pimde, 6. hat 7 ve 8. pimde, 8. hat 9. pimdedir; 7. hattın pimi yok. Çift pimlerin ikisini de ölç. Mıknatıs fişi ters çevrilince de tutuyorsa 1 ve 6. hattı iki kez ölç.",
@@ -181,22 +192,24 @@ def elle_html(kab, ozet, ops):
                 bek = "gerilim"
             else:
                 bek = "ses YOK" if j < 0 else "ses var"
-            ayni = [x + 1 for x, y in enumerate(k["hat_a"]) if y == h and x != i and h != "BOS"]
+            ayni = [k["goz"][x] for x, y in enumerate(k["hat_a"]) if y == h and x != i and h != "BOS"]
             ek = f'<small>{", ".join(map(str, ayni))} ile aynı hat</small>' if ayni else ""
-            sat.append(f'<tr><td class="n">{i + 1}</td><td class="n">{"–" if j < 0 else j + 1}</td><td><code>{E(h if h != "BOS" else "boş")}</code>{ek}</td><td>{bek}</td>'
+            sat.append(f'<tr><td class="n">{k["goz"][i]}</td><td class="n">{"–" if j < 0 else j + 1}</td><td><code>{E(h if h != "BOS" else "boş")}</code>{ek}</td><td>{bek}</td>'
                        f'<td class="n">{("≤ %s" % str(round(2 * g["mv"])) ) if g and k["yontem"] != "yasak" else ""}</td><td class="kutu"></td></tr>')
         ks = []
         if k["yontem"] != "yasak":
             siniflar = [hat_sinifi(h) for h in k["hat_a"]]
             dolu = [i for i, s in enumerate(siniflar) if s != "bos"]
             for i, j in zip(dolu, dolu[1:]):                                              # aradaki boş pim atlanır
-                if k["hat_a"][i] != k["hat_a"][j]:
+                if not k["kabuk"] and k["hat_a"][i] != k["hat_a"][j]:
                     ks.append(f"{i + 1}–{j + 1}")
+            if k["kabuk"]:                                                                # ortak fiş: kabuktaki komşular, öbür kabloların telleri de
+                ks += [f"{x}–{x + 1}" for x in k["kabuk"] if {x, x + 1} & set(k["goz"]) and k["kabuk"].get(x + 1, k["kabuk"][x]) != k["kabuk"][x]]
             if "2" in k["aile"].split("_")[-1][:1] and k["pim"] > 3:                       # çift sıra: karşı pim de komşudur
                 y = k["pim"] // 2
                 ks += [f"{i + 1}–{i + 1 + y}" for i in range(y) if k["hat_a"][i] != k["hat_a"][i + y] and "bos" not in (siniflar[i], siniflar[i + y])]
             gt = [(i, j) for i, s in enumerate(siniflar) for j, t in enumerate(siniflar) if s in ("pil", "v6", "v5", "v3") and t == "toprak"]
-            ks += [f"{min(i, j) + 1}–{max(i, j) + 1}" for i, j in gt]
+            ks += ["%d–%d" % tuple(sorted((k["goz"][i], k["goz"][j]))) for i, j in gt]
         ks = sorted(set(ks), key=lambda s: tuple(map(int, s.split("–"))))
         kisa = f'<p class="kisa"><b>Bunlar arasında ses OLMAYACAK:</b> {" · ".join(f"<span>{x}</span>" for x in ks)}</p>' if ks else ""
         ozel = f'<p class="ozel">{E(OZEL[k["ad"]])}</p>' if k["ad"] in OZEL else ""

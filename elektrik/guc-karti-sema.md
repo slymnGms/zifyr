@@ -20,7 +20,7 @@
 | `P_AO` | P → R1 1 kΩ → C1 1 µF 50 V | pil takılıyken | LTC2954, TPS70933 |
 | `V33A` | TPS70933 | pil takılıyken | `CHG_PRESENT_N` çekmesi, V33C anahtarı |
 | `V_ON` | P → Q5 | araç açıkken | Q1 izni, INA226 VBUS, Q6 |
-| `V_ESC_ON` | V_ON → Q6 | araç açık **ve** şarj fişi yok | ön dolum, Q2 izni |
+| `V_ESC_ON` | V_ON → Q6 | araç açık, şarj fişi yok **ve** gaz darbesi geliyor (2.13) | ön dolum, Q2 izni |
 | `V33C` | V33A → Q7 | şarj fişi takılı **ya da** araç açık | TLV7042, NTC, `GATE_OK` |
 | `V3_ANA` | ANA KART, X0-16 | araç açıkken | INA226, ADS1115, TCA9534 |
 
@@ -91,7 +91,7 @@ IN+ pil tarafında: deşarj +, şarj −. Yazılımdaki `current_sign: −1` de�
 
 ### 2.4 Çekiş dalı: ön dolum, Q2 (LM74502)
 
-**V_ESC_ON.** Q6 DMP4065S: S = V_ON, D = V_ESC_ON, kapı 100 kΩ ile V_ON’a, 33 kΩ ile Q8’in drain’ine. Q8 BSS138: G = `CHG_PRESENT_N`, S = GND. Şarj fişi takılıyken hat 0 V olur, çekiş **donanımla** kapanır. V_ESC_ON’da 2,2 kΩ boşaltma direnci (12,6 V’ta 72 mW).
+**V_ESC_ON.** Q6 DMP4065S: S = V_ON, D = V_ESC_ON, kapı 100 kΩ ile V_ON’a, 33 kΩ ile Q8’in drain’ine. Q8 BSS138: G = `CHG_PRESENT_N`, S = `Q8_S` → Q17 → GND. Şarj fişi takılıyken hat 0 V olur, çekiş **donanımla** kapanır; gaz darbesi yokken de Q17 aynı yolu keser (2.13). V_ESC_ON’da 2,2 kΩ boşaltma direnci (12,6 V’ta 72 mW).
 
 **Ön dolum.** V_ESC_ON → D2 B140-13-F (1 A 40 V) → 2 × 47 Ω 2512 2 W **paralel** → PTC1 0,2 A → `ESC_P`.
 
@@ -119,7 +119,7 @@ IN+ pil tarafında: deşarj +, şarj −. Yazılımdaki `current_sign: −1` de�
 
 ### 2.5 Direksiyon 5,4 V (hat adı `V6_S` kaldı): F4, LM62460
 
-`VBAT` → **F4** 4 A → `V6S_IN` → U5 → `V6_S` → J_STEER-2.
+`VBAT` → **F4** 4 A → `V6S_IN` → U5 → `V6_S` → **RS2** 10 mΩ → `V6_SRV` → J_STEER-2.
 
 | U5 LM62460RPHR [K4] | Bağlantı |
 |---|---|
@@ -141,7 +141,9 @@ IN+ pil tarafında: deşarj +, şarj −. Yazılımdaki `current_sign: −1` de�
 - L1 alt sınırı 6 / (400 kHz × 0,6 × 6 A) = 4,17 µH. Dalgalanma 12,6 V’ta 1,7 A, 6 A yükte tepe 6,8 A. Çipin akım sınırı 8–12,6 A; seçilen bobin 15,2 A’de doyar.
 - Çıkış: 4 × 47 µF 16 V + 470 µF 25 V.
 - **Giriş akımı:** 2,35 A yükte 9,9 V’ta ≈ 1,5 A. 6 A çekilirse 4,0 A, yani F4’ün tam sınırı: bu yol **sürekli 6 A’lik değildir**, sınır ≈ 4,4 A (F4’ün %75’i).
-- J_STEER: 1 GND, 2 V6_S, 3 `STEER_PWM` ← 100 Ω ← X0-18, 10 kΩ GND’ye.
+- **Servo akımı (28 Aralık 2026):** RS2 (0805, metal, 0,5 W) ile U11 INA226, I2C adresi **0x40** (A0 = A1 = GND). IN+ `V6_S`, IN− ve VBUS `V6_SRV`; VS `V3_ANA` + 100 nF. 2,4 A’de 24 mV ve 0,06 W; servo bu kadar az gerilim yitirir. Bağlantısı koparsa yalnız ölçüm kaybolur, direksiyon çalışır; RS2 koparsa servo beslemesi kesilir.
+- INA226AIDGSR 28 Aralık’ta DigiKey’de yoktu (2 500 adet 18 Ocak 2027’de); LCSC C49851. Kartta iki tane var.
+- J_STEER: 1 GND, 2 V6_SRV, 3 `STEER_PWM` ← 100 Ω ← X0-18, 10 kΩ GND’ye.
 
 ### 2.6 Şarj yolu: F3, Q3a, Q3b, Q3c
 
@@ -172,8 +174,8 @@ IN+ pil tarafında: deşarj +, şarj −. Yazılımdaki `current_sign: −1` de�
 
 **Üç bağımsız yol:** BQ2947 → Q3c. TLV7042 → Q3a/b. ESP32 → Q3a/b. Tek bir MOSFET ya da tek bir çip bozulunca en az bir donanım yolu kalır.
 
-**`CHG_PRESENT_N`** (X0-20): V33A’ya 1 MΩ, GND’ye 1 nF, ESD diyotu (çalışma gerilimi **≥ 15 V**: istasyon yanlış bağlanırsa bu hatta 12,6 V gelebilir; BSS138 ± 20 V, BAT54 30 V, ANA KART’taki seri Schottky bunu taşır). Fiş takılınca istasyon CHG_N’ye çeker.
-**V33C anahtarı:** Q7 DMG2305UX (V_GS sınırı ± 8 V; burada 3,3 V): S = V33A, D = V33C, kapı `V33C_G` 1 MΩ ile V33A’ya. V33C_G’yi iki şey düşürür: BAT54 (anot V33C_G, katot CHG_PRESENT_N) ve Q15 BSS138 (G = V_ON’dan 100 kΩ / 100 kΩ).
+**`CHG_PRESENT_N`** (X0-20): V33A’ya 1 MΩ, GND’ye 1 nF, ESD diyotu (çalışma gerilimi **≥ 15 V**: istasyon yanlış bağlanırsa bu hatta 12,6 V gelebilir; BSS138 ± 20 V, BAS116 75 V, ANA KART’taki seri Schottky bunu taşır). Fiş takılınca istasyon CHG_N’ye çeker.
+**V33C anahtarı:** Q7 DMG2305UX (V_GS sınırı ± 8 V; burada 3,3 V): S = V33A, D = V33C, kapı `V33C_G` 1 MΩ ile V33A’ya. V33C_G’yi iki şey düşürür: D8 BAS116 (anot V33C_G, katot CHG_PRESENT_N; 28 Aralık 2026’ya kadar BAT54’tü: araç açıkken ters kutuplu kalıyor, 75 °C’de ≈ 2 µA sızdırıp 1 MΩ’luk hattı ≈ 1,4 V’a düşürüyordu, yani sürerken ESC kesilebilirdi (T). İlk açılışta D8 85 °C’ye ısıtılıp hat ölçülür) ve Q15 BSS138 (G = V_ON’dan 100 kΩ / 100 kΩ).
 
 ### 2.7 Hücre aşırı gerilimi: BQ2947
 
@@ -251,9 +253,8 @@ U10 TPS70933DBVR [K12]: 1 IN = P_AO + 1 µF, 2 GND, 3 EN = boş (açık), 4 NC, 
 | J_BAT XT60PW-M | 1 BAT_P, 2 BAT_N |
 | J_BAL XH-4 | 1 CELL_BN, 2 CELL_B1, 3 CELL_B2, 4 CELL_BP |
 | J_ESC XT60PW-F | ESC_P, ESC_N |
-| J_ESCS PH-3 | 1 ESC_SG (10 Ω → GND), 2 BEC: netlist’te bağlı değil, yalnız P6 ölçümüne bağlanması önerildi (6.1), 3 ESC_PWM ← 100 Ω ← X0-7; 10 kΩ GND’ye |
-| J_HALL PH-4 | 1 V3_ANA, 2 GND, 3 HALL → X0-6, 4 boş (J_ESCS ile karışmasın diye 4 pimli) |
-| J_NTC PH-2 | 1 NTC_PIL, 2 SGND (netlist’te GND; J_BAT eksisinde birleşir) |
+| K_MOTOR GH-8 | 1 V3_MOT (V3_ANA’dan akım sınırlı, 2.14), 2 GND, 3 SDA_M, 4 SCL_M (100 Ω seri + ESD), 5 HALL → X0-6, 6 GND, 7 ESC_PWM ← 100 Ω ← X0-7 (2,2 kΩ GND’ye), 8 ESC_SG (10 Ω → GND). Tek kablo [motor bölge kartına](motor-karti-sema.md) gider; hız sensörü, gaz ve sıcaklık telleri oradan ayrılır |
+| J_NTC GH-2 | 1 NTC_PIL, 2 SGND (netlist’te GND; J_BAT eksisinde birleşir) |
 
 X0: 1, 2, 13, 14 VBAT · 3, 9, 15, 21 GND · 4 SGND · 5 SDA · 6 HALL · 7 ESC_PWM · 8 PWR_KILL_N · 10 BAL_BN · 11 BAL_B1 · 12 CHG_P · 16 V3_ANA · 17 SCL · 18 STEER_PWM · 19 PWR_BTN · 20 CHG_PRESENT_N · 22 CHG_N · 23 BAL_B2 · 24 BAL_BP. Netlist’le birebir aynı.
 
@@ -267,17 +268,60 @@ X0: 1, 2, 13, 14 VBAT · 3, 9, 15, 21 GND · 4 SGND · 5 SDA · 6 HALL · 7 ESC_
 | TPS70933 | 1,3 | 2,1 |
 | BQ2947 | 1 | 2 |
 | LM74502 kapalı | 0,9 | 1,5 |
+| D11 ters sızıntısı (2.15; 85 °C) | < 0,01 | < 0,1 |
 | **Toplam** | **15** | **25** |
 
 Hedef < 50 µA. TVS ve MOSFET sızıntıları eklenmedi; ölçülecek.
+
+### 2.13 ESC gücü yalnız gaz darbesi varken: algılayıcı ve Q17
+
+28 Aralık 2026’da eklendi. **Hesaplandı, bir uzman bakmadı, masada denenmedi.** Bütün köşeler [`kesme_hesap.py`](kesme_hesap.py)’de, sınırları `test_kesme.py` sınar.
+
+`ESC_PWM` (X0-7) → R183 100 Ω → C158 220 nF → `PULS_B` → D9 BAV99 (1 GND, 3 `PULS_B`, 2 `PULS_OK`) → C159 100 nF ∥ R184 1 MΩ → Q17 BSS138’in kapısı. Q17, Q8’in kaynağı ile GND arasına seridir: Q6 ancak “fiş yok **ve** darbe var” iken açılır, Q2 de Q6’ya bağlıdır.
+
+| Ne | Köşelerde | Sınır |
+|---|---|---|
+| `PULS_OK`, 50 Hz ve 1 ms darbeyle en az | 1,98 V (4,75 V besleme, BAV99 0,8 V, kapasitör ± %20, 0,1 µA sızıntı) | Q17 için ≥ 1,62 V (− 10 °C) |
+| Darbe kesildikten sonra Q17 | 82–259 ms’de kapanır (85 °C’de 0,45 V’a kadar beklenir) | 40 ms’den uzun (tek darbe kaybı kesmesin), 300 ms’den kısa |
+| Hat 5 V’ta takılı kalırsa | en çok 0,90 sn’de kapanır | 1 sn |
+| Hat 0 V’ta ya da kopuk | darbe yoktur, aynı 82–259 ms | – |
+
+- **İlk taslaktaki 46–135 ms ve 0,29–0,49 sn iyimserdi:** eşik altı akım ve hat takılınca C158’in C159’a eklenmesi sayılmamıştı.
+- **Q2 yük altında kapanınca:** EN düşünce sürücü kapıyı çeker (en çok 2,4 A), ama ESC_P’de 940 + 2040 µF vardır. 60 A’de ESC_P milisaniyede ≈ 20 V’tan hızlı düşemez, kapanma ise µs sürer: Q2 neredeyse 0 V ile kapanır, lineer bölgede kalmaz. Pil tarafındaki ≈ 1 µH’nin (T) 60 A’deki 1,8 mJ’ü D1’e (SMCJ16A) gider. Yol yeni değildir: şarj fişi takılınca da aynı kapanma olur.
+- **Motor geri beslerse** akım Q2’nin gövde diyotundan pile döner; ESC_P pilin 1 V üstünü geçmez.
+- **Fren gider.** ESC’nin gücü kesilince motor freni de kalmaz, araç yuvarlanır. STOP’un freni bu yüzden yazılım yolundadır: darbe sürerken fren komutu gider; donanım kesmesi yedektir.
+- **Her sürüş açılışında ön dolum yinelenir** (≈ 80 ms), ESC yeniden açılır. Kart önce 3 sn nötr darbe gönderir (`surus.h`), ESC kendiliğinden açılmıyorsa röle basar (`escac.h`).
+- **Çalışmıyorsa görülür:** darbe yokken ESC_P ve BEC 5 sn sürerse kart “kesilemiyor” der, `P-055` çıkar ve sürüş kilitlenir (`acil.h`).
+
+### 2.14 Karttan çıkan 3,3 V ve I2C
+
+`V3_ANA` artık hiçbir kabloya doğrudan çıkmaz: orada kısa devre 3,3 V’u çökertir, KILL̅ düşer, araç kapanırdı.
+
+- **U12 TPS22945:** V3_ANA → `V3_MOT` (K_MOTOR-1). 100–200 mA’de sınırlar, 5–20 ms sonra keser, 40–160 ms’de bir yeniden dener. 10 mA’de düşüm ≈ 5 mV. Isı ölçümü kart başına aynı 3,3 V’tan beslendiği için NTC oranı bozulmaz. Direnç aynı işi görmez (10 Ω, NTC bölücüsünde ≈ %3 hata), PTC geç kalır (≈ 0,1 sn; KILL̅ süzgeci 10 ms).
+- SDA ve SCL: 100 Ω seri + D10 PESD5V0S2BT. D10’un bacak sırası çizimden bakılacak **[?]**.
+
+### 2.15 Şarj algısının sertleştirilmesi
+
+V3_ANA → R187 47 kΩ → D11 BAS116 → `CHG_PRESENT_N`. Yalnız araç açıkken çeker; kapalıyken D11 ters kalır, uyku akımına ≈ 0 eklenir.
+
+| `CHG_PRESENT_N` | Eski | Şimdi |
+|---|---|---|
+| porttan 470 kΩ kir, araç açık | 0,70 V: ESC sürerken **kesilirdi** | 2,28 V (gereken 1,62 V) |
+| sürüşü kesen kir | ≈ 1 MΩ | ≈ 90 kΩ’un altı |
+| gerçek fiş | algılanır | temas ≤ 7,8 kΩ iken kesin algılanır (köşeler dahil) |
+| fiş takılı, araç açık | – | 65 µA ek |
+
+Dirençler GÜÇ KARTI’ndadır, ANA KART’ta değil: X0-20 değmezse ANA KART hâlâ kendi 10 MΩ’uyla “fiş takılı” okur ve sürüş açılmaz. **Araç kapalıyken** 470 kΩ kir yine “fiş takılı” gibi görünür; V33C açılır, pil biraz daha hızlı boşalır.
+
+U3_EN ile GND arasında dizilmeyen C162 yeri vardır: sürerken düşük gerilim kesmesi erken atarsa 10 nF takılır.
 
 ## 3. Davranış sırası
 
 **Açma**
 1. Düğme 0,24 sn basılı → EN̅ düşer → Q5 açılır, V_ON gelir.
 2. LM74800 açılır; VBAT ≈ 11 ms’de yükselir. ANA KART’ta V3_ANA gelir, KILL̅ yükselir (sınır 400 ms).
-3. Fiş yoksa V_ESC_ON gelir, ön dolum başlar; ESC_P ≈ 5,8 V’u geçince Q2 açılır.
-4. ANA KART `DRIVE_EN` ve nötr kurallarını kendisi uygular; ESC_PWM o ana kadar 10 kΩ ile 0 V’tadır.
+3. ANA KART `DRIVE_EN`’i açar ve nötr darbe gönderir; o ana kadar ESC_PWM 2,2 kΩ ile 0 V’tadır ve ESC güçsüzdür.
+4. Fiş yoksa V_ESC_ON gelir, ön dolum başlar; ESC_P ≈ 5,8 V’u geçince Q2 açılır. Gaz, ESC açıldıktan sonra 3 sn aralıksız nötr görülmeden geçmez.
 
 **Kapatma**
 - Normal: Pi kapanır, ESP32 15 sn sonra KILL̅’i çeker → Q5, Q1, Q6, Q2 kapanır.
@@ -312,6 +356,15 @@ Karşılaştırıcının histerezisi ≈ 0,3 °C’dir: sınırda şarj açılı
 | Q1A kısa | ters gerilim koruması düşer | görünmez | yalnız XT60 yönü korur |
 | Q1B kısa | araç kapanmaz, VBAT hep canlı | araç kapanmayınca görülür | X0 canlı takılır: ark |
 | Q2’den biri kısa | ESC hep canlı; şarjda çekiş kilidi yalnız `DRIVE_EN` ve yazılımda | P3 = 1, yazılım yazılınca | pili ayır |
+| D9’un üst diyotu kısa | darbeler arası kapı boşalır, ESC gücü gelmez | araç yürümez | yok |
+| D9’un alt diyotu ya da C158 kopuk | algılayıcı dolmaz, ESC gücü gelmez | araç yürümez | yok |
+| C158 kısa | 5 V’ta takılı hat “darbe” sayılır; darbe **bitince** yine keser | **görünmez** | çift arıza: hat takılı + C158 |
+| R184 kopuk | Q17 dakikalarca açık kalır | `P-055` (5 sn) | düğmenin NC-A ve kilit yolu darbeyi keser, motor sinyalsiz kalır |
+| Q17 ya da Q8 kısa, U4 ya da Q6 “açık” kalmış | darbe bitse de ESC güçlü (Q8 kısa ise şarj fişi kilidi de yalnız `DRIVE_EN`’de kalır) | Q17, Q6, U4: `P-055`. **Q8 kısa: yalnız adım 10e’de görülür** | aynı |
+| Q17 kopuk | ESC gücü gelmez | araç yürümez | yok |
+| U12 kısa | K_MOTOR-1’deki kısa devre yine aracı kapatır | görünmez | eski davranış |
+| D11 kısa | araç kapalıyken V3_ANA’ya 1 MΩ üzerinden ≤ 3,3 µA kaçar, `CHG_PRESENT_N` düşer: “fiş takılı” görünür | araç kapalıyken V33C açık | uyku akımı artar |
+| R187 ya da D11 kopuk | eski davranış: 470 kΩ kir ESC’yi keser | görünmez | adım 7b’de ölçülür |
 | Q5 kısa | araç kapanmaz | düğme çalışmaz | pil boşalır |
 | NTC kopuk | soğuk okunur, şarj kesilir | ESP32 “okunamıyor” der | yok |
 | NTC kısa | sıcak okunur, şarj kesilir | ESP32 | yok |
@@ -385,14 +438,15 @@ Fiyatlar ABD doları, en küçük adet. **LCSC** = lcsc.com ürün araması, 23 
 | U7 | TI BQ294700DSGR | WSON-8 | 1 | 0,62 | 300 | LCSC C414622 |
 | U6 | TI TLV7042DGKR | VSSOP-8 | 1 | 1,80 | **76** | LCSC C2760466 |
 | U10 | TI TPS70933DBVR | SOT-23-5 | 1 | 0,33 | 99.805 | LCSC C89347 |
-| U1 | TI INA226AIDGSR | VSSOP-10 | 1 | 0,67 | 2.443 | LCSC C49851 |
+| U1, U11 | TI INA226AIDGSR | VSSOP-10 | 2 | 0,67 | 2.443 | LCSC C49851 |
+| RS2 | Vishay WSLP0805R0100FEA | 0805, 10 mΩ % 1, 0,5 W | 1 | 1,00 | 107.911 | DigiKey, 28 Aralık 2026 |
 | U8 | TI ADS1115IDGST | VSSOP-10 | 1 | 1,54 | 1.577 | LCSC C468683 (IDGSR yalnız makara) |
 | U9 | TI TCA9534PWR | TSSOP-16 | 1 | 0,90 | 10.307 | LCSC C783615 |
 | Q1A–B, Q2A–D | TI CSD18510Q5B | SON 5×6 | 6 | 2,62 | 1.000 | LCSC C2876544 |
 | Q3a–c | Diodes DMP4015SPS-13 | PowerDI5060-8 | 3 | 1,09 | 2.413 | LCSC C155290 |
 | Q5, Q6 | Diodes DMP4065S-7 | SOT-23 | 2 | 0,26 | 18.990 | LCSC C182476 |
 | Q7 | Diodes DMG2305UX-7 | SOT-23 | 1 | bulunamadı | bulunamadı | LCSC C150470 (sayfa var, fiyat okunamadı) |
-| Q8–Q16 | onsemi BSS138 | SOT-23 | 9 | 0,07 | 29.420 | LCSC C52895 |
+| Q8–Q17 | onsemi BSS138 | SOT-23 | 10 | 0,07 | 29.420 | LCSC C52895 |
 | 3 bölücü anahtarı | Diodes BSS8402DW-7-F | SOT-363 | 3 | 0,31 | bulunamadı | LCSC araması |
 | RS1 | Bourns CSS4J-4026R-L500F | 4026 | 1 | 0,71 | LCSC **0**; Arrow 774 (2) | LCSC C2076423 |
 | F0 | Littelfuse 0498060.M-CN | MIDI, M5 | 1 | 0,70 | 180 | LCSC C411795 |
@@ -407,7 +461,8 @@ Fiyatlar ABD doları, en küçük adet. **LCSC** = lcsc.com ürün araması, 23 
 | D1 | Vishay SMCJ16A-E3/57T | SMC | 1 | 0,32 | 290 | LCSC C1976569 |
 | VBAT, CHG_P TVS | Littelfuse SMBJ16A | SMB | 2 | 0,14 | 6.075 | LCSC C151254 |
 | PTC1 | Littelfuse 1812L020PR | 1812 | 1 | 0,07 | 8.020 | LCSC C151167 |
-| D3, V33C_G diyodu | Diodes BAT54-7-F | SOT-23 | 2 | 0,04 | 29.820 | LCSC C106920 |
+| V33C_G diyodu (D8) | Diodes BAS116-7-F, 150 °C’de ≤ 80 nA; **yerine Schottky konmaz** | SOT-23 | 1 | bakılmadı | bakılmadı | LCSC C151331 |
+| D3 | Diodes BAT54-7-F | SOT-23 | 1 | 0,04 | 29.820 | LCSC C106920 |
 | 10 µF 50 V X7R | Murata GRM32ER71H106KA12L | 1210 | 7 | 0,28 | 14.175 | LCSC C77102 |
 | 47 µF 16 V X5R | Murata GRM32ER61C476KE15L | 1210 | 4 | 0,25 | 39.085 | LCSC C77101 |
 | 470 µF 25 V | JIERR PH25V470M8X11 polimer, 16–20 mΩ, 1,6 A dalgalanma, 125 °C’de 2000 saat. Sızıntısı okunamadı ama **önemi yok**: üçü de kapalı araçta gerilimsizdir. Bu sınıf için yazılan 0,2 × C × V bile 2,4 mA eder (T); ön dolumun 0,14 A payı yanında küçük. Stok ve fiyat siparişte bakılacak. Yedek: Rubycon 25PX470MEFC8X11.5 (düşük ESR değil) | Ø 8 × en çok 11,5 | 3 | [?] | [?] | LCSC C49232874; yedek C88730 |
@@ -416,15 +471,18 @@ Fiyatlar ABD doları, en küçük adet. **LCSC** = lcsc.com ürün araması, 23 
 | Köprü teli W1–W2 | 12 AWG silikon, ≈ 60 mm (6.2.2) | elle lehim | 1 | – | – | – |
 | X0 (kalay) | Molex 15-24-7240 | 2×12 | 1 | 4,87 | **30** | LCSC C586540; ANA KART eşi 15-24-6242, bkz. 6.2 |
 | J_BAL | JST S4B-XH-A (yandan takılan) | XH | 1 | bakılmadı | bakılmadı | önceki satırdaki B4B üstten takılıyordu |
-| J_HALL | JST S4B-PH-K-S (yandan) | PH | 1 | bakılmadı | bakılmadı | |
-| J_ESCS | JST S3B-PH-K-S (yandan) | PH | 1 | bakılmadı | bakılmadı | |
-| J_NTC | JST S2B-PH-K-S (yandan) | PH | 1 | bakılmadı | bakılmadı | |
+| K_MOTOR | JST SM08B-GHS-TB (yandan, kilitli) | GH | 1 | bakılmadı | bakılmadı | DigiKey’de bol (28 Aralık 2026) |
+| J_ESC_SW | JST SM03B-GHS-TB (yandan, kilitli) | GH | 1 | bakılmadı | bakılmadı | orta göz boş |
+| J_NTC | JST SM02B-GHS-TB (yandan, kilitli) | GH | 1 | bakılmadı | bakılmadı | |
 | Pil NTC’si | TDK B57861S0103F040 | telli | 1 | 0,48 | 10.237 | LCSC C209896 (4) |
 | D2 | Diodes B140-13-F | SMA | 1 | bakılmadı | bakılmadı | LCSC C15759 |
 | D7 / D4 | Nexperia PESD15VL1BA / PESD5V0S1BA, çift yönlü | SOD-323 | 1 + 1 | bakılmadı | bakılmadı | LCSC C85378 / – |
 | K1 | Panasonic AQY212S, 60 V 0,5 A, LED en çok 3 mA ister [K33] | SOP-4, 2,54 mm | 1 | bakılmadı | bakılmadı | yalnız ESC kendiliğinden açılıyorsa dizilmez |
 | 2 × 47 Ω 2 W | Yageo RC2512FK-7W47RL; 5 sn aşırı yük yeter (2.4) | 2512 | 2 | bakılmadı | bakılmadı | Avnet listesi |
-| J_STEER | 1 × 3 yatık 2,54 mm iğne | – | 1 | bakılmadı | bakılmadı | genel parça |
+| J_STEER | 1 × 3 yatık 2,54 mm iğne; tutucu klips [fisler.md](fisler.md) | – | 1 | bakılmadı | bakılmadı | genel parça |
+| D9 | BAV99, çift silisyum diyot; yerine Schottky konmaz | SOT-23 | 1 | bakılmadı | bakılmadı | 2.13 |
+| U12 | TI TPS22945DCKR | SC-70-5 | 1 | bakılmadı | bakılmadı | 2.14 |
+| D10 | Nexperia PESD5V0S2BT | SOT-23 | 1 | bakılmadı | bakılmadı | 2.14 |
 | Küçük R ve C (0603) | değerler şemada | 0603 | – | bakılmadı | bakılmadı | – |
 
 Fiyatı bulunanların toplamı ≈ **67 USD** (LM74502 hariç, dizgi ve PCB hariç). En pahalısı altı MOSFET: ≈ 16 USD.
@@ -450,7 +508,7 @@ Fiyatı bulunanların toplamı ≈ **67 USD** (LM74502 hariç, dizgi ve PCB hari
 
 - `J_ESC_SW` (2 bacak) ESC düğmesinin iki teline paralel. Arasında yalıtımlı katı hâl röle (Panasonic AQY212S; LED 330 Ω ile ≈ 6 mA (T)); düğme hattının gerilimi ve yönü önemsizdir. BSS138 kullanılmaz.
 - TCA9534 **P5** röleyi 0,3 sn kapatır = kısa basış. Yalnız ESC kapalıyken: açıkken tekrar basılmaz.
-- “ESC açık mı”: J_ESCS-2 (BEC, 6 V’a ayarlı) → 100 kΩ / 75 kΩ → **P6**. 6 V’ta 2,57 V, 7,4 V’ta 3,17 V (P6 eşiği 2,31 V). BEC başka hiçbir yere bağlanmaz.
+- “ESC açık mı”: BEC gerilimi artık [motor bölge kartında](motor-karti-sema.md) ölçülür (ADS1115 0x49, kanal 2). U9’un **P6** girişi boştur, 75 kΩ ile GND’ye çekilidir.
 - Kapatma ayrıca gerekmez: Q2 beslemeyi keser. ESC kapalıyken de az akım çektiği için bu zaten gerekli.
 - P5 / P6 yazılımı yazıldı (`pi/bolge/src/escac.h`; masaüstü testi geçti, kartta denenmedi). Masada ilk iş: kapalı ESC’yi pile tak, açılıyor mu bak. Açılıyorsa röle dizilmez.
 
@@ -534,7 +592,7 @@ Altın ile kalay çiftlenmez: Molex açıkça yasaklıyor [K28]. **Karar: kalay 
 
 #### 6.2.2 KiCad kartı: gerçek kılıflarla
 
-Kaynak: [`kicad/guc_devre.py`](kicad/guc_devre.py) (219 öğe, 124 ağ, bacak bacak). Sıra: `kilif.py` → `yerlestir.py` → `yol.py` → `elle.py` → `kart.py` → `sina_kart.py` → `modele.py` (3D model için parça listesi); çıktı [`kicad/guc.kicad_pcb`](kicad/guc.kicad_pcb), [görünüm](kicad/kart.png), [dört bakır katı](kicad/katlar.png). KiCad şema sayfası (`.kicad_sch`) yok. Yolları kendi yazdığımız çizici (`yol.c`) çizdi; bir devre kartı uzmanı bakmadı.
+Kaynak: [`kicad/guc_devre.py`](kicad/guc_devre.py) (248 öğe, 136 ağ, bacak bacak). Sıra: `kilif.py` → `yerlestir.py` → `yol.py` → `elle.py` → `ekle.py` (servo akım ölçümünü hazır karta ekler) → `ek_yer.py` ve `ek_yol.py` (28 Aralık’ın parçaları: eskiler kıpırdamaz, yalnız altı ince ağ yeniden çizildi) → `kart.py` → `sina_kart.py` → `modele.py` (3D model için parça listesi); çıktı [`kicad/guc.kicad_pcb`](kicad/guc.kicad_pcb), [görünüm](kicad/kart.png), [dört bakır katı](kicad/katlar.png). KiCad şema sayfası (`.kicad_sch`) yok. Yolları kendi yazdığımız çizici (`yol.c`) çizdi; bir devre kartı uzmanı bakmadı.
 
 **4 kat, hepsi 2 oz. Bütün bağlantılar çizili, KiCad denetiminde hata yok.** En dar yol ve boşluk 0,2 mm, geçiş deliği 0,6 / 0,3 mm.
 
@@ -567,7 +625,7 @@ Direnç, çizilen gerçek bakırdan hesaplandı (`guc_yolu.py`; oda sıcaklığ�
 **Köprü teli (W1–W2):** motorun eksi dönüşüne paralel 12 AWG silikon tel, kartın üstünde.
 
 - W1 J_ESC_SW’nin sağında, W2 J_BAT ile F0 arasında; delik 2,8 mm, boy ≈ 60 mm.
-- Güzergâh: W2’den NT1’in üstünden sağa, D1’in önünden, H3’ün üstünden W1’e. Tel ekseni 53 mm, en dar büküm yarıçapı 8,6 mm, en üst nokta karttan 11,6 mm (sınır 12), parçalara en az 0,38 mm (C101). `modele.py` hesaplar, testi `test_kicad_kart.py`’de.
+- Güzergâh: W2’den NT1’in üstünden sağa, D1’in önünden, H3’ün üstünden W1’e. Tel ekseni 54 mm, en dar büküm yarıçapı 8,3 mm, en üst nokta karttan 11,8 mm (sınır 12), parçalara en az 0,45 mm (J_ESC_SW). `modele.py` hesaplar, testi `test_kicad_kart.py`’de.
 - **H3 vida değil, konumlama pimi:** tel üstünden geçtiği için tornavida inemiyor. Braketten çıkan Ø 2,9 mm pim karttaki Ø 3,2 deliğe girer; kart 5 vidayla tutulur, delik ve bakır aynı kaldı. Vidayı kaydırmak denendi, RS1 direğe değiyor.
 - **Tel takılmadan yüksek akım verilmez:** akımın %82’si telden geçer; telsiz direnç 1,21 yerine 2,54 mΩ’dur.
 - Daha öne uzatılamaz: braketin kirişi kartın üstünü y 54–69 arasında kapatıyor.
@@ -609,7 +667,7 @@ Direnç, çizilen gerçek bakırdan hesaplandı (`guc_yolu.py`; oda sıcaklığ�
 
 **Üretim paketi:** `python3 kicad/uretim.py <kicad-cli>` → [`kicad/uretim/`](kicad/uretim/URETIM.md): gerber, delik, malzeme listesi, dizgi yerleri, üretim notu. Denetimde hata varsa üretmez. Sipariş izni değildir.
 
-**Sipariş öncesi kalan:** [`kicad/README.md`](kicad/README.md). 76 KiCad uyarısının hepsi baskı yazılarında. Yerleşim değişince `modele.py` ve `uretim.py` yeniden koşulur, 3D model yeniden üretilir; testler bayat kalanı yakalar.
+**Sipariş öncesi kalan:** [`kicad/README.md`](kicad/README.md). 76 KiCad uyarısının 71’i baskı yazılarında, 5’i 0,15 mm’den kısa yol artığı. Yerleşim değişince `modele.py` ve `uretim.py` yeniden koşulur, 3D model yeniden üretilir; testler bayat kalanı yakalar.
 
 ### 6.3 Şarj fişi adayı: Adafruit 5470
 
@@ -625,31 +683,36 @@ Direnç, çizilen gerçek bakırdan hesaplandı (`guc_yolu.py`; oda sıcaklığ�
 
 ## 7. İlk açılış planı
 
-Gerekenler: 0–15 V akım sınırlı kaynak, multimetre, osiloskop, 10 kΩ potansiyometre (NTC yerine), 3 × 1 kΩ (denge bölücüsü), 10 Ω 50 W yük. **LiPo ancak 11. adımda.** Motor hiçbir adımda bağlı değil. Bir satır tutmazsa dur. **3–6 ve 9. adımlarda `CHG_PRESENT_N` GND’ye bağlı durur:** çekiş dalı kapalı kalır, yoksa ön dolum düşük akım sınırında kaynağı çökertir.
+Gerekenler: 0–15 V akım sınırlı kaynak, multimetre, osiloskop, 10 kΩ potansiyometre (NTC yerine), 3 × 1 kΩ (denge bölücüsü), 10 Ω 50 W yük. **LiPo ancak 11. adımda.** Motor hiçbir adımda bağlı değil. ESC gücü darbe ister (2.13): **7, 8, 10e, 11 ve 13. adımlarda X0-7’ye 5 V, 50 Hz, 1,5 ms darbe ver** (işaret üreteci ya da ESP32); öbür adımlarda verme. Bir satır tutmazsa dur. **3–6 ve 9. adımlarda `CHG_PRESENT_N` GND’ye bağlı durur:** çekiş dalı kapalı kalır, yoksa ön dolum düşük akım sınırında kaynağı çökertir.
 
-| # | Kaynak | Yap | Beklenen |
-|---|---|---|---|
-| 0 | yok | Göz + direnç: P–GND, VBAT–GND, ESC_P–GND, V6_S–GND, CHG_P–GND | hiçbiri kısa değil. LM74800 alt padi GND’ye **bağlı değil** |
-| 1 | 10 V, 50 mA | F1, F3 takılı değil. J_BAT’a ver | akım < 1 mA (dolumdan sonra); P_AO ≈ 10 V, V33A 3,27–3,33 V |
-| 2 | 12,6 V, 50 mA | µA ölçer ile bekleme | 15–25 µA; > 50 µA ise dur |
-| 3 | 12 V, 0,1 A | KILL̅’e dışarıdan 3,3 V, `PWR_BTN`’i GND’ye 0,5 sn | V_ON ≈ 12 V. KILL̅’i bırak → V_ON düşer |
-| 4 | 12 V, 0,1 A | KILL̅ boşta, düğmeye bas | 0,40–0,65 sn sonra kendiliğinden kapanır. Süreyi yaz |
-| 5 | 12 V, 0,3 A | F1’i tak, aç. X0 boş | VBAT 12 V; HGATE − VBAT > 8 V; VBAT yükselişi rampalı |
-| 5b | 12 → 7 V, 0,3 A | açıkken kaynağı yavaşça indir | 7,1–7,8 V arasında VBAT kesilir, araç kapanır ve gerilim yükselince **kendiliğinden açılmaz** |
-| 6 | 12 V, 1 A | V6_S yüksüz, sonra 10 Ω yük | 5,28–5,57 V; dalgalanma < 60 mV (T) |
-| 7 | 12 V, 1 A | CHG_PRESENT’i bırak, ESC yok; ESC_P’yi osiloskopla izle | 5,5–6,2 V’a dolar, sonra Q2 açılır; Q2_G − ESC_P > 8 V |
-| 8 | 12 V, 1 A | ESC_P’yi 1 Ω 10 W ile GND’ye bağla, aç | Q2 **açılmaz**. Atma süresini yaz: 5 sn’yi geçerse ya da direnç 120 °C’yi geçerse dur, PTC küçültülür |
-| 9 | 12 V, 0,3 A | V3_ANA = 3,3 V dışarıdan; I2C tara | 0x20, 0x41, 0x48. INA226 akımı kaynağınkiyle ± %3 |
-| 10a | 12 V, 0,3 A | F3’ü tak; üç 1 kΩ ile B1, B2, B+ yap; NTC yerine 10 kΩ. CHG_PRESENT’i GND’ye al | ≈ 0,1 sn sonra CHG_P ≈ 12 V |
-| 10b | aynı | potansiyometreyi 35 kΩ, 4,1 kΩ, açık, kısa yap | dördünde de Q3AB_G kapanır. 32 kΩ ve 4,6 kΩ’da açık |
-| 10c | aynı | B+ sabit, bir hücre bölmesini 4,40 V’a çıkar | 1–2 sn sonra Q3C_G kapanır; Q3AB_G açık kalır |
-| 10d | aynı | J_BAL’ı çek; sonra TCA P0 = 1; sonra CHG_PRESENT’i bırak | her birinde CHG_P’ye akım kesilir |
-| 10e | aynı | araç açıkken CHG_PRESENT = GND | ESC_P kesilir, Q2 kapanır |
-| 11 | LiPo, seri 5 A sigorta | 5, 6, 7 ve 10a tekrar | aynı sonuçlar; takarken kıvılcım yok |
-| 12 | LiPo | V3_ANA’yı ANA KART ile ver | V3_ANA’nın gelişi < 300 ms (sınır 400 ms) |
-| 13 | LiPo, F0 60 A | ESC takılı, tekerlek havada; Q2 açılışı | ESC_P akım tepesi ≤ 10 A, süre ≤ 5 ms |
-| 14 | – | 20 A yükte 10 dk, sonra 30 A 10 dk (25 °C, açık masa) | ısı kamerasında en sıcak yer 20 A’de ≈ 53 °C, 30 A’de ≈ 77 °C (hesap). 15 °C’den çok aşarsa dur |
-| 15 | şarj cihazı | ≤ 1 A, gözetimli, LiPo torbasında | hücreler ESP32 ile multimetrede ± 10 mV |
+| # | Kaynak | Yap | Ped | Beklenen |
+|---|---|---|---|---|
+| 0 | yok | Göz + direnç: P–GND, VBAT–GND, ESC_P–GND, V6_S–GND, CHG_P–GND | TP4, TP5, TP6, TP18, TP12 | hiçbiri kısa değil. LM74800 alt padi GND’ye **bağlı değil** |
+| 1 | 10 V, 50 mA | F1, F3 takılı değil. J_BAT’a ver | TP8 | akım < 1 mA (dolumdan sonra); P_AO ≈ 10 V, V33A 3,27–3,33 V |
+| 2 | 12,6 V, 50 mA | µA ölçer ile bekleme | – | 15–25 µA; > 50 µA ise dur |
+| 3 | 12 V, 0,1 A | KILL̅’e dışarıdan 3,3 V, `PWR_BTN`’i GND’ye 0,5 sn | TP7, TP17 | V_ON ≈ 12 V. KILL̅’i bırak → V_ON düşer |
+| 4 | 12 V, 0,1 A | KILL̅ boşta, düğmeye bas | TP7, TP17 | 0,40–0,65 sn sonra kendiliğinden kapanır. Süreyi yaz |
+| 5 | 12 V, 0,3 A | F1’i tak, aç. X0 boş | TP5, TP13 | VBAT 12 V; HGATE − VBAT > 8 V; VBAT yükselişi rampalı |
+| 5b | 12 → 7 V, 0,3 A | açıkken kaynağı yavaşça indir | TP5, TP7 | 7,1–7,8 V arasında VBAT kesilir, araç kapanır ve gerilim yükselince **kendiliğinden açılmaz** |
+| 6 | 12 V, 1 A | V6_S yüksüz, sonra 10 Ω yük | TP18 | 5,28–5,57 V; dalgalanma < 60 mV (T) |
+| 7 | 12 V, 1 A | darbe ver, CHG_PRESENT’i bırak, ESC yok; ESC_P’yi osiloskopla izle | TP6, TP14, TP21 | 5,5–6,2 V’a dolar, sonra Q2 açılır; Q2_G − ESC_P > 8 V |
+| 7a | 12 V, 1 A | darbeyi kes; sonra yeniden ver, hattı 5 V’ta tut | TP21, TP20, TP14 | darbe varken PULS_OK ≥ 1,7 V (uç payı düşülmüş). Kesilince Q2_G en geç 0,3 sn’de, 5 V’ta en geç 1 sn’de düşer. Süreleri yaz; aşarsa dur |
+| 7b | 12 V, 1 A | V3_ANA = 3,3 V dışarıdan, darbe var; X0-20 ile GND arasına 470 kΩ, sonra 1 kΩ | TP19, TP6 | 470 kΩ: ≥ 1,7 V ve ESC_P sürer. 1 kΩ: ESC_P kesilir |
+| 7c | 12 V, 0,3 A | V3_ANA = 3,3 V dışarıdan (0,5 A sınırlı); K_MOTOR-1’i GND’ye değdir | – | V3_ANA 3,1 V’un altına inmez (T); ayırınca K_MOTOR-1 1 sn içinde 3,3 V’a döner |
+| 8 | 12 V, 1 A | ESC_P’yi 1 Ω 10 W ile GND’ye bağla, darbe ver, aç | TP6, TP14, TP20 | Q2 **açılmaz**. Atma süresini yaz: 5 sn’yi geçerse ya da direnç 120 °C’yi geçerse dur, PTC küçültülür |
+| 9 | 12 V, 0,3 A | V3_ANA = 3,3 V dışarıdan; I2C tara | – | 0x20, 0x40, 0x41, 0x48. INA226 akımı kaynağınkiyle ± %3 |
+| 10a | 12 V, 0,3 A | F3’ü tak; üç 1 kΩ ile B1, B2, B+ yap; NTC yerine 10 kΩ. CHG_PRESENT’i GND’ye al | TP10, TP15 | ≈ 0,1 sn sonra CHG_P ≈ 12 V |
+| 10b | aynı | potansiyometreyi 35 kΩ, 4,1 kΩ, açık, kısa yap | TP15 | dördünde de Q3AB_G kapanır. 32 kΩ ve 4,6 kΩ’da açık |
+| 10c | aynı | B+ sabit, bir hücre bölmesini 4,40 V’a çıkar | TP11, TP16 | 1–2 sn sonra Q3C_G kapanır; Q3AB_G açık kalır |
+| 10d | aynı | J_BAL’ı çek; sonra TCA P0 = 1; sonra CHG_PRESENT’i bırak | TP10, TP15, TP16, TP19 | her birinde CHG_P’ye akım kesilir |
+| 10e | aynı | darbe varken CHG_PRESENT = GND | TP6, TP14, TP19 | ESC_P kesilir, Q2 kapanır |
+| 11 | LiPo, seri 5 A sigorta | 5, 6, 7 ve 10a tekrar | aynı | aynı sonuçlar; takarken kıvılcım yok |
+| 12 | LiPo | V3_ANA’yı ANA KART ile ver | TP17 | V3_ANA’nın gelişi < 300 ms (sınır 400 ms) |
+| 13 | LiPo, F0 60 A | ESC takılı, tekerlek havada; Q2 açılışı | TP6 | ESC_P akım tepesi ≤ 10 A, süre ≤ 5 ms |
+| 14 | – | 20 A yükte 10 dk, sonra 30 A 10 dk (25 °C, açık masa) | – | ısı kamerasında en sıcak yer 20 A’de ≈ 53 °C, 30 A’de ≈ 77 °C (hesap). 15 °C’den çok aşarsa dur |
+| 15 | şarj cihazı | ≤ 1 A, gözetimli, LiPo torbasında | – | hücreler ESP32 ile multimetrede ± 10 mV |
+
+Kapı pedleri (TP13–TP16) 1 kΩ ardındadır: 10 MΩ’luk uçla ölçü değişmez, uç kayarsa kapı kısa devre olmaz. Ağ adları: TP13 Q1B_G, TP14 Q2_G, TP15 Q3AB_G, TP16 Q3C_G, TP17 KILL̅, TP18 V6_S, TP19 CHG_PRESENT_N, TP20 U4_EN, TP21 PULS_OK (1 MΩ’luk düğüm: 10 MΩ uç %10 düşük okur).
 
 10a–10d’de Q3’ün kesip kesmediğini gövde diyotları gizleyebilir: **CHG_P’den pile doğru** 0,1 A akım sınırlı ikinci bir kaynakla (pilden 0,5 V yüksek) bak ve akımın sıfırlandığını gör. İki kaynağı bağlarken birincinin çıkışına 10 Ω yük koy; çoğu kaynak ters akım çekemez.
 

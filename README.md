@@ -62,6 +62,7 @@ Gövde ile şasi arasında tek bağlantı vardır: iskelet inerken kendiliğinde
 | [`alisveris-listesi.md`](alisveris-listesi.md) | Sipariş sepetleri, stok, satıcıya sorulacaklar, gümrük |
 | [`eksik-donanim.md`](eksik-donanim.md) | Eksik ya da önerilen parçalar: gerekçe, yer, bağlantı, fiyat ve görseller |
 | [`beyin.md`](beyin.md) | Yeni faz: aynı beyin hazır araçlarda, seçmeli paketler |
+| [`ilk-gun.md`](ilk-gun.md) | Gerçek parçayla ilk günler: ne ölçülür, geçme sınırı, kalırsa ne yapılır, kayıt tablosu |
 | [`ilk-deneme.md`](ilk-deneme.md) | Hazır modüllerle ilk araç: parça, sıra, güvenlik |
 | [`ilk-acilis.md`](ilk-acilis.md) | Yazılımı kurma, ilk açılış, ölçümler ve zorunlu sınamalar |
 | [`bakim.md`](bakim.md) | Açılış kontrolü, kilometre, bakım işleri ve bakım modu |
@@ -73,6 +74,7 @@ Gövde ile şasi arasında tek bağlantı vardır: iskelet inerken kendiliğinde
 | [`fpv.md`](fpv.md) | FPV: aracın gözünden sürüş için ne gerekir, hangi sırayla |
 | [`nesne-tanima.md`](nesne-tanima.md) | Ön kamerada kişi, hayvan, araç, bisiklet, top; canlı görünce hız tavanı; ölçülen doğruluk |
 | [`kamera-temizligi.md`](kamera-temizligi.md) | Kirli kamera uyarısı ve arıza kodundan çözüme geçiş |
+| [`goz-denemesi.md`](goz-denemesi.md) | Yazılımın ilk gerçek denemesi: hazır MN-78 araçta yalnız kamera, adım adım |
 | [`kara-kutu.md`](kara-kutu.md) | Sürüş kaydı ve pil süresi uyarısı: ne saklanır, nereye yazılır, ayarlar |
 | [`kayit-tekrar.md`](kayit-tekrar.md) | Kaydı 3D araçla izleme, hız ve g’li video, sürüş özeti, bilgisayara aktarma |
 | [`fiyatlar.md`](fiyatlar.md) | Fiyat tahminleri ve kaynakları |

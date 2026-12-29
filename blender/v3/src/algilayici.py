@@ -4,7 +4,7 @@
   zemin_on / zemin_arka        : 13 x 18 mm hazir VL53L0X modulu + baski yuva; on / arka tasiyiciya tek M2 kolla. Dusey eksenden 30 derece disa bakar, gorus yari acisi
                                  12,5 derece. Alt panelde / arka tamponda yalniz bakis agzi acilir (yol_payi.PENCERE): panelde parca ve kablo yoktur.
   ir_alici_on / ir_alici_arka  : TSOP38238 kamera caminin arkasinda, merceklerin yaninda; kamera braketinin kolu tutar (tasiyici.py -> ir_kol).
-  isi_modul                    : ikinci ADS1115 (0x49), kat levhasinin sol seridinde kaburganin ustunde; ntc_motor / ntc_esc halkali uclu NTC, govde sasiden kalkmadan fisi cekilir.
+  ntc_motor / ntc_esc          : halkali uclu NTC; ikisi de motor bolge kartina (sasi.py -> motor_karti) gider, olcen ADS1115 (0x49) o kartta.
 
 Olculer ve yerler bpy gerektirmeden okunur (yol_payi, tools). cm; x sol +, s burundan, z yukari."""
 import math
@@ -24,7 +24,6 @@ ZEMIN = {'on': dict(p=(-5.5, 3.2, 3.4), yon=-1, dim=(1.3, 1.8), tasiyici='carrie
 PENCERE_PAY = .12                                    # koninin cevresinde acilan pay
 # TSOP38238 (5,0 x 4,8 x 6,95 mm), kamera caminin yerel ekseninde: x yana, y cam disindan iceri, z yukari
 IR = dict(w=.50, d=.48, h=.695, x=1.02, y=.75, z=dict(on=.20, arka=.0), yan=dict(on=-1, arka=-1))
-ISI = dict(x=9.3, s=24.3, w=1.8, l=2.8, z=8.42, vida=((-.72, -1.15), (.62, .50)))       # ADS1115 modulu 28 x 18 mm; z: kart alti (kaburga ustu 8,3)
 
 
 def eksen(ad):
@@ -105,21 +104,7 @@ def ir(coll, soket):
 
 
 def isi(coll, soket):
-    """ADS1115 modulu + iki NTC ucu."""
-    K, KZ = ISI, tt.KAT_Z
-    zt = K['z'] + .16
-    g = G("isi_modul", coll)
-    g.box(Q(K['x'], K['s'], K['z'] + .08), (K['w'], K['l'], .16), 'pcb_blue')
-    g.box(Q(K['x'] - .2, K['s'] - .3, zt + .05), (.3, .3, .10), 'chip')
-    for dx, ds in K['vida']:
-        g.cyl(Q(K['x'] + dx, K['s'] + ds, (KZ + K['z']) / 2), .2, K['z'] - KZ, 'brass', seg=6)      # M2 x 10 disi-erkek dikme: kaburganin iki yaninda
-    soket(g, 'ISI_K', 'lehim', Q(K['x'] + .1, K['s'] - K['l'] / 2 + .1, zt), Vector((0, -1, .45)), Z, ciz=False)
-    for ad, tip, dx in (('ISI_M', 'ph2', -.45), ('ISI_E', 'ph3', .38)):              # motor 2'li, ESC 3'lu: yer degistiremez
-        soket(g, ad, tip, Q(K['x'] + dx, K['s'] + K['l'] / 2, zt + .21), Y, Z)
-    g.done()
-    for i, (dx, ds) in enumerate(K['vida']):
-        tt.bagla(coll, 'v_isi_%d' % (i + 1), 'isi_modul', 'deck_plate', Q(K['x'] + dx, K['s'] + ds, zt), -Z, 'M2x4', 'tezgah', t=.16, not_='dikmenin ic disine; dikmenin ucu levhadaki M2 inserte',
-                 arayuz=[round(K['x'] + dx, 3), round(K['s'] + ds, 3), KZ])
+    """Motorun ve ESC'nin halkali NTC uclari."""
     # motor: arka kapagin ust vidasi (s 42,44'teki yuz). ESC: govdenin ustundeki sogutucu dibi
     for ad, p, n, yon, karsi in (('motor', Q(2.4, 42.45, 5.2), Y, Vector((.90, .24, .36)), 'motor_4074'),
                                  ('esc', Q(1.35, 22.6, 4.10), Z, Vector((0, 1, 0)), 'esc')):

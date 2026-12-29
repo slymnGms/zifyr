@@ -69,6 +69,7 @@ YOL = [
     (r'^body_nose_', r'^frame_kulak_hoops$', U, 9, 'k'),
     (r'^body_side_', r'^park_S', YAN_, 10, 'k', .04), (r'^body_side_', r'^body_nose_', YAN_, 2, 'k', .045),
     (r'^carrier_rear$', r'^liner_R', YAN_, 10, 't'), (r'^klips_arka_', r'^body_haunch_', YAN_, 10, 't', .02),
+    (r'^body_nose_', r'^body_hood_nose$', (1, 0, 0), .025, 't', .002),      # burun kaputunun alt basamagi camurlugun destek dudagina yandan 0,25 mm; pay gorunmeyen dudaktan verilir, dis derz degismez
     (r'^body_haunch_', r'^body_side_', YAN_, 10, 'k', .035), (r'^body_haunch_', r'^(carrier_rear$|frame_kulak_yuzgec_|led_tail|cob_rear)', YAN_, 10, 'k', .02),
     (r'^body_bumper_R[LR]$', r'^park_R', ACAP, 10, 'k', .04), (r'^body_bumper_R[LR]$', r'^(body_bumper_R$|body_haunch_)', ACAP, 5, 'k', .025),
     (r'^body_tail_[LR]$', r'^(body_tail_C|body_haunch_)', U, 3, 'k', .015), (r'^body_tail_C$', r'^body_charge_flap$', U, 3, 't', .03),
@@ -134,7 +135,7 @@ def _supur(v, f, yon, boy, pay):
             d = d1
         return out
     s = b_._sisir(v, f, pay)
-    return [(s + yon * k, f) for k in np.arange(0, boy + .1, .1)]
+    return [(s + yon * k, f) for k in (np.arange(0, boy + .1, .1) if boy >= .1 else (0, boy))]      # 1 mm'den kisa yol: tam boy, 1 mm'ye yuvarlanmaz
 
 
 def _yon(y, x):

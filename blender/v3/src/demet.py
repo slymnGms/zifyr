@@ -42,6 +42,10 @@ FIS = {
     'xh2': _xh(2), 'xh3': dict(_xh(3), aci=(.97, .68, .45)),      # aci: dik fisin uc ince teli govdenin ustunde tek tek yana kirilir (yan modul karti)
     'xh4': _xh(4), 'xh5': _xh(5), 'xh6': _xh(6), 'xh8': _xh(8),
     'sh4': dict(kes=(.58, .20), ins=.30, L=.15, bot=.28, mat='jst', sok=(.70, .43, .30)),
+    # kilitli JST GH, 1,25 mm. aci: kisa ince teller fisin hemen arkasinda tek tek 90 derece kirilir, makaronla baglanir (kamera ve motor karti)
+    **{'gh%d' % n: dict(kes=(.125 * n + .28, .32), ins=.30, L=.25, bot=.30, mat='jst', sok=(.125 * n + .40, .60, .41), kabuk=(.125 * n + .28, .32), aci=(.125 * n + .28, .55 if n < 8 else .60, .36), bot_k=1.2) for n in (2, 3, 4, 5, 8, 10, 15)},
+    # ortak fisin (gh15, gh10) bir kabloya dusen 5 gozu: bloklar yan yana tek govde olur
+    'gh5p': dict(kes=(.62, .32), ins=.30, L=.25, bot=.30, mat='jst', kabuk=(.62, .32), aci=(.62, .55, .36), bot_k=1.2),
     'ph4': dict(kes=(.80, .30), ins=.35, L=.20, bot=.30, mat='jst', sok=(.92, .45, .42)),
     'servo': dict(kes=(.76, .25), ins=.62, L=.78, bot=.0, mat='chip', pin=3),
     'dp4': dict(kes=(1.02, .25), ins=.62, L=.78, bot=.0, mat='chip', pin=4),      # 4'lu dupont (HC-SR04)
@@ -60,17 +64,23 @@ FIS = {
     'bmi8': dict(kes=(2.2, 1.0), ins=.9, L=.4, bot=.0, mat='jst', sok=(2.3, 1.15, .44)),      # Molex Mini-Fit BMI 2x4 (kor gecme)
     # 3. tur (elektrik/netlist.json aileleri). sok = (genislik, derinlik, yukseklik) kart basligi; kes = fis govdesi kesiti
     'mf8': dict(kes=(1.30, .72), ins=.7, L=.55, bot=.40, mat='jst', sok=(1.40, .95, 1.05)),     # Micro-Fit 3.0 2x4
-    'nf8d': dict(kes=(1.05, .66), ins=.6, L=.55, bot=.35, mat='chip', sok=(1.15, .90, .86)),    # Nano-Fit 2x4 (anahtar A siyah)
+    'nf8d': dict(kes=(1.05, .66), ins=.6, L=.55, bot=.35, mat='chip', sok=(1.15, .90, .86), kabuk=(1.05, .66), aci=(1.05, .80, .66)),    # Nano-Fit 2x4 (anahtar A siyah)
     'nf8e': dict(kes=(1.05, .66), ins=.6, L=.55, bot=.35, mat='nylon', sok=(1.15, .90, .86)),   # Nano-Fit 2x4 (anahtar B dogal)
     'nf6d': dict(kes=(.80, .66), ins=.6, L=.55, bot=.35, mat='chip', sok=(.90, .90, .86)),      # Nano-Fit 2x3 (A)
     'nf6e': dict(kes=(.80, .66), ins=.6, L=.55, bot=.35, mat='nylon', sok=(.90, .90, .86)),     # Nano-Fit 2x3 (B)
     'nf8': dict(kes=(2.05, .45), ins=.6, L=.55, bot=.35, mat='chip', sok=(2.15, .90, .62)),     # Nano-Fit 1x8
     'nf7': dict(kes=(1.80, .45), ins=.6, L=.55, bot=.35, mat='chip', sok=(1.90, .90, .62)),
     'nf5': dict(kes=(1.30, .45), ins=.6, L=.55, bot=.35, mat='chip', sok=(1.40, .90, .62)),
+    'nf4': dict(kes=(1.05, .45), ins=.6, L=.55, bot=.35, mat='chip', sok=(1.15, .90, .62), kabuk=(1.05, .45), aci=(1.05, .80, .45)),
+    'nf3': dict(kes=(.80, .45), ins=.6, L=.55, bot=.35, mat='chip', sok=(.90, .90, .62), kabuk=(.80, .45), aci=(.80, .80, .45)),      # aci: yan kartin dik fisi, teller fisin arkasinda yana kirilir
+    'nf4d': dict(kes=(.55, .66), ins=.6, L=.55, bot=.35, mat='chip', sok=(.65, .90, .86)),      # Nano-Fit 2x2
+    'mfv2': dict(kes=(.70, .45), ins=.6, L=.60, bot=.40, mat='jst', sok=(1.02, .70, .64), kabuk=(.70, .45), aci=(.70, .90, .50)),      # Micro-Fit 1x2 dik (kamera kartinin 12 V'u)
     'nf2': dict(kes=(.55, .45), ins=.6, L=.55, bot=.35, mat='chip', sok=(.65, .90, .62)),
     'ph2': dict(kes=(.50, .30), ins=.35, L=.20, bot=.30, mat='jst', sok=(.59, .45, .42)),
     'ph3': dict(kes=(.70, .30), ins=.35, L=.20, bot=.30, mat='jst', sok=(.79, .45, .42)),
+    'ph5': dict(kes=(1.10, .30), ins=.35, L=.20, bot=.30, mat='jst', sok=(1.19, .45, .60), kabuk=(1.10, .30), aci=(1.10, .60, .34)),     # acil durdurma fisi (ANA KART X10), dik
     'ph6': dict(kes=(1.30, .30), ins=.35, L=.20, bot=.30, mat='jst', sok=(1.39, .45, .42), kabuk=(1.30, .30), aci=(1.30, .60, .34)),     # genisleme fisi (F_EK, R_EK). aci: teller govdenin hemen arkasinda tek tek 90 derece kirilir, makaronla baglanir
+    'rj45': dict(kes=(1.17, .82), ins=1.2, L=.95, bot=.50, mat='chip', kabuk=(1.17, .82), aci=(1.35, 1.20, 1.00)),      # ag fisi; acili govde (T)
     'mermi': dict(kes=(.5, .5), ins=.6, L=1.0, bot=.4, mat='gold'),                            # 4 mm mermi fis (motor fazi)
     'vida': dict(ins=.45, bot=.0),
     'lehim': dict(ins=.0, bot=.40),
@@ -445,6 +455,11 @@ KUYRUK_MIN = 1.5          # fis arkasi duz kuyruk (cm)
 YARICAP_ORAN = 5.0        # bukulme yaricapi / kablo capi
 
 
+PENCERE = []                                           # (merkez, yaricap, parca adi on eki): sonradan kesilen pencere; oradaki degme sayilmaz, kesilmis hali sozlesme_test'te olculur
+ORTAK = {'KAM_ORTAK': ('KAM_ORTAK_ON', 'KAM_ORTAK_SAG', 'KAM_ORTAK_SOL'), 'KAM_USB': ('KAM_USB_1', 'KAM_USB_2')}      # ortak fis -> kablo basina bes gozu, kart ekseninde (u) soldan saga: J_KAM 180 derece donuk (gozler 11-15 on, 6-10 sag, 1-5 sol); J_PI 1-5 / 6-10 bolgesi
+CATAL = {}                                             # {iki kablo kodu} -> catalin basladigi nokta
+
+
 class Demet:
     def __init__(self, coll, grup, S):
         self.coll, self.grup, self.S = coll, grup, S
@@ -489,7 +504,7 @@ class Demet:
             g.rod(E - D * .02, E + D * .4, max(r * 1.5, r + .04), 'w_black', seg=10, r2=r + .02)   # lehim ustu makaron
         elif var is None:
             w, h = sp['kes']
-            if 'kabuk' in sp:
+            if tip.startswith('usb'):
                 kw, kh = sp['kabuk']
                 bx((0, -sp['ins'] / 2 + .01, 0), (kw, sp['ins'], kh), 'silver', say=False)
                 bx((0, sp['L'] / 2, 0), (w, sp['L'], h), sp['mat'])
@@ -500,14 +515,14 @@ class Demet:
         else:
             kw, kh = sp.get('kabuk', sp['kes'])
             w, d, h = sp['aci']
-            bx((0, -sp['ins'] / 2 + .01, 0), (kw, sp['ins'], kh), 'silver' if 'kabuk' in sp else sp['mat'], say=False)
+            bx((0, -sp['ins'] / 2 + .01, 0), (kw, sp['ins'], kh), 'silver' if tip.startswith('usb') else sp['mat'], say=False)
             bx((0, d / 2, 0), (w, d, h), sp['mat'])
             loc = {'x+': Vector((1, 0, 0)), 'x-': Vector((-1, 0, 0)), 'z+': Vector((0, 0, 1)), 'z-': Vector((0, 0, -1))}[var]
             off = (w / 2) if var[0] == 'x' else (h / 2)
             E, D = p + R @ (loc * off + Vector((0, d / 2, 0))), (R @ loc).normalized()
         bot = sp['bot'] if tip != 'lehim' else 0.0
         if bot > 0:
-            rb = max(r * 1.7, r + .05)
+            rb = max(r * sp.get('bot_k', 1.7), r + .05)      # GH: govde 4,3 mm, kalin makaron karta degerdi
             g.rod(E - D * .02, E + D * bot, rb, 'w_black', seg=10, r2=r + .02)       # daralan makaron
             # makaron kutusu fis govdesiyle AYNI eksenlerde (rastgele donuk kare, kartin ustunde yatan fiste kosesiyle karta giriyordu)
             kutular.append((E + D * bot / 2, R if var is None else cerceve(D, D.orthogonal()), Vector((rb * 1.6, bot, rb * 1.6))))
@@ -626,7 +641,7 @@ class Demet:
         return ob
 
     # ---- klips / spiral ---------------------------------------------------
-    def klips(self, p, yon, w, h, ayak, mat='plastic2', taban=None, gom=0.0, dudak=True, pul=None):
+    def klips(self, p, yon, w, h, ayak, mat='plastic2', taban=None, gom=0.0, dudak=True, pul=None, zmin=None):
         """Kablo eyeri: p demet merkezi, yon demet yonu, w x h demet zarfi, ayak: yuzeye dogru vektor (boyu = mesafe).
         taban verilirse BASKILI eyer: tasiyicinin kendi parcasi olan direk + ustu acik U yatak (kablo acik agizdan bastirilir, iki dudak tutar);
         gom: egik yuzeyde diregin yuzeye gomulen payi. dudak=False: dudaksiz acik yuva (pil kablosu: pil her gun cikar, kablo kaldirilip alinir).
@@ -654,6 +669,9 @@ class Demet:
         if pul:
             pn_ = Vector(pul[1]).normalized()
             g.cyl(Vector(pul[0]) + pn_ * .06, .4, .12, mat, d=pn_, seg=14)
+        if zmin is not None:                              # egik yatagin alt kosesi levhanin alt yuzunden tasmaz
+            for v_ in g.bm.verts:
+                v_.co.z = max(v_.co.z, zmin)
         g.done()
         return g.name
 
@@ -681,6 +699,18 @@ class Demet:
         me.materials.append(o.mat(mat))
         self.coll.objects.link(bpy.data.objects.new(me.name, me))
 
+    def kilif(self, parca, ad, et=.03):
+        """Demetin ince orgu kilifi: [(orta cizgi, zarf yaricapi)]; her catal arasi ayri boru, uclari daralan makaron."""
+        bm = bmesh.new()
+        for hat, rb in parca:
+            hat = ornekle(hat, .25)
+            boru(bm, hat, rb + et * .5, k=12)
+        me = bpy.data.meshes.new("spiral_%s_%s" % (self.grup, ad))
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(o.mat('w_black'))
+        self.coll.objects.link(bpy.data.objects.new(me.name, me))
+
     def bitir(self):
         for g in self.gler.values():
             g.done()
@@ -703,7 +733,7 @@ class Demet:
                 smp = ornekle(hat, .08)
                 for p in smp[atla:len(smp) - atla]:
                     h = engel.yakin(p, rr)
-                    if h and h[0] < rr - tol:
+                    if h and h[0] < rr - tol and not any((p - c_).length < q_ and h[1].startswith(a_) for c_, q_, a_ in PENCERE):
                         e = kotu.setdefault(h[1], [0, 9.0, p])
                         e[0] += 1
                         if h[0] - rr < e[1]:
@@ -729,6 +759,9 @@ class Demet:
                     continue
                 k2 = self.kablolar[i2]
                 if d < ki['r'] + k2['r'] - tol - .01:
+                    ca_ = CATAL.get(frozenset((ki['kod'], k2['kod'])))
+                    if ca_ is not None and (p - ca_).length < 1.2:      # ayni tellerin catali: basladigi yerde bilerek ust uste
+                        continue
                     key = (ki['kod'], k2['kod'])
                     if d - ki['r'] - k2['r'] < seen.get(key, (9, None))[0]:
                         seen[key] = (d - ki['r'] - k2['r'], p)
@@ -767,7 +800,8 @@ class Demet:
             carp = set()
             if tr is not None and engel.bvh is not None:
                 for a, b in tr.overlap(engel.bvh):
-                    carp.add(engel.adlar[b])
+                    if not any(engel.adlar[b].startswith(a_) and any((p - c_).length < q_ for p in pts) for c_, q_, a_ in PENCERE):
+                        carp.add(engel.adlar[b])
             komsu, kad = 99.0, '-'
             for j, g in enumerate(self.fisler):
                 if j == i or trees[j][0] is None:

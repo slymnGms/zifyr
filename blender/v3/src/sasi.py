@@ -19,6 +19,7 @@ import demet
 import moduller
 import tutucu as tt
 import alt_taban
+import kart_pcb
 from demet import soket
 from ortak import Q, X, Y, Z, G
 
@@ -49,6 +50,20 @@ P2_X = 7.15                   # anahtar -> dagitim guc yolu (sol yan korumanin u
 DIST = dict(x=(3.5, 7.6), s=(15.9, 18.3), z=2.9, kat=(4.4, 17.0), q=(6.4, 16.6))   # dagitim karti (ust yuz z)
 HALL_X = -1.25                 # hall sensoru: yuzu eksenden 9,5 mm; miknatis kosesi 7,9 mm yaricapta doner (bosluk ~1,6 mm, makaronla ~1,1)
 KART = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../elektrik/kicad/model.json')))      # guc kartinin gercek yerlesimi: elektrik/kicad/modele.py yazar (cm, x / s)
+MOTK_K = kart_pcb.Kart('MOTOR')
+MOTK = dict(x=8.55, s0=28.2, z0=3.4)                           # motor bolge karti (48 x 26 mm): guc_braket'in sol duvarinda dik; kart ekseni u = s, v = z, parca yuzu disa (+x). x: parca yuzu
+
+
+def motor_karti(coll):
+    """Motor bolge karti (elektrik/motor-karti-sema.md): ESC, hiz sensoru, motor ve ESC sicakligi; GUC KARTI'na tek kablo (K_MOTOR). Yeri ve govdeleri cizilmis karttan."""
+    k = MOTK_K
+    M = Matrix.Translation(Q(MOTK['x'], MOTK['s0'], MOTK['z0'])) @ Matrix((Y, Z, X)).transposed().to_4x4()
+    g = G("motor_karti", coll, M)
+    alt_taban.levha(g, alt_taban.dik(0, k.en / 10, 0, k.boy / 10), [alt_taban.daire(u / 10, v / 10, .135) for u, v in k.vida], -.16, 0, 'pcb_black')
+    kart_pcb.ciz(g, k, lambda u, v: (u / 10, v / 10), soket, X, Y, Z)
+    g.done()
+    for i, (u, v) in enumerate(k.vida):
+        tt.bagla(coll, 'v_motork_%d' % (i + 1), 'motor_karti', 'guc_braket', Q(MOTK['x'], MOTK['s0'] + u / 10, MOTK['z0'] + v / 10), -X, 'M2.5x6', 'tezgah', t=.16)
 SV1_Z = 3.6                   # direksiyon servosu kablo cikisi = sag yoldaki serit yuksekligi
 PIL_DIL = .30                 # besigin arka dili pilin arka yuzunden bu kadar geri uzar
 XT_S = 31.8                   # XT60 + anahtar braketi (sol kapagin arkasi)
@@ -618,6 +633,11 @@ def build(coll):
         else:                                                                                          # insert tablanin ALTINDAKI kalin gobekte (cidar 2,2 mm); ustteki 3 mm direk yalniz dayama
             g.cyl(Q(vx, vs, gz - .67), .42, .46, PB, seg=14)
             g.cyl(Q(vx, vs, gz - .698), .2, .4, 'brass', seg=10)
+    for u, v in MOTK_K.vida + [(43., 13.)]:                                                             # motor bolge kartinin direkleri: sol duvardan disa; sonuncusu yalniz dayama (arka fislerin itme kuvveti)
+        ps_, pz_ = MOTK['s0'] + u / 10, MOTK['z0'] + v / 10
+        g.cyl(Q((WX[1] + MOTK['x'] - .16) / 2, ps_, pz_), .33, MOTK['x'] - .16 - WX[1], PB, d=X, seg=16)
+        if (u, v) in MOTK_K.vida:
+            g.cyl(Q(MOTK['x'] - .16 - .25, ps_, pz_), .17, .5, 'brass', d=X, seg=8)
     for px, ps in tt.X0_PIM:                                                                           # iki konik kilavuz pim (O5 mm), ucu tt.X0_PIM_UC
         xa = gx0 if px < gx0 else gx1
         g.box(Q((xa + px) / 2, ps, gz - (.21 if px < gx0 else .38)), (abs(px - xa) + .6, .9, .10 if px < gx0 else .14), PB)        # sol dil orta diferansiyelin ust plakasinin (z 6.78) ustunden gecer
@@ -676,10 +696,9 @@ def build(coll):
     F_ = KART['fis']                                                       # agizlar kart kenarinda, yer KiCad'den
     soket(g, 'GUC_JBAT', 'xt60', Q(gx0, F_['J_BAT'][1], gz + .42), -X, Z)
     soket(g, 'GUC_JBAL', 'xh4', Q(gx0, F_['J_BAL'][1], gz + .30), -X, Z)
-    soket(g, 'GUC_JNTC', 'ph2', Q(gx0, F_['J_NTC'][1], gz + .21), -X, Z)
+    soket(g, 'GUC_JNTC', 'gh2', Q(gx0, F_['J_NTC'][1], gz + .21), -X, Z)
     soket(g, 'GUC_JESC', 'xt60', Q(F_['J_ESC'][0], gs0, gz + .42), -Y, Z)
-    soket(g, 'GUC_JESCS', 'ph3', Q(F_['J_ESCS'][0], gs0, gz + .21), -Y, Z)
-    soket(g, 'GUC_JHALL', 'ph4', Q(F_['J_HALL'][0], gs0, gz + .21), -Y, Z)
+    soket(g, 'GUC_KMOTOR', 'gh8', Q(F_['K_MOTOR'][0], gs0, gz + .21), -Y, Z)
     soket(g, 'GUC_JSTEER', 'servo', Q(F_['J_STEER'][0], gs0 + .03, gz + .22), -Y, Z)
     g.done()
     for i, (vx, vs) in enumerate([v for k, v in enumerate(VG) if k != KART['pim']]):
@@ -687,6 +706,8 @@ def build(coll):
     for i in range(4):                                                     # 4 govde diregi: iskelet buraya vidalanir (kayit iskelet.py'de)
         pass
     A['guc'] = dict(x=[gx0, gx1], s=[gs0, gs1], z=gz)
+    motor_karti(coll)
+    A['motor_karti'] = dict(MOTK)
 
     # hall sensoru: orta diferansiyelin arka cikis kupasinda (miknatis kupada), sasiye sabit
     hp = Q(HALL_X, SPUR_S + 1.95, A['hall_mil'].z)

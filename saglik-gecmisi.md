@@ -26,7 +26,7 @@ Araç hangi pilin takılı olduğunu bilemez. Birden çok pil varsa ve araç aç
 
 Servo akımı, tekerler dönerken ve araç yavaşken ölçülür. Ortalama akım artarsa sürtünme, tepe akımlar büyürse aşınmış ya da kırık dişli düşünülür.
 
-**Sensör takılı değil ve satın alınmadı.** Gereken: servonun artı hattına 20 mΩ şönt, INA180A1 (20 kat) ve ikinci ADS1115’in A2 kanalı (`koruma.md` § 5). Takılınca araç profilinde `koruma.servo_akimi.takili` açılır ve ana karta yeni yazılım yüklenir. O zamana kadar ekranda “Takılı değil” yazar.
+**Ölçen parça GÜÇ KARTI’nda, kart üretilmedi.** Servo fişinin dibinde 10 mΩ şönt ve ikinci bir INA226 (I2C 0x40) var; ayrı kablo gerekmez. Adım 0,25 mA, üst sınır 8 A. Kart gelip okuma masada doğrulanınca araç profilinde `koruma.servo_akimi.takili` açılır; aynı anahtar servo arızasında durmayı da açar ([`koruma.md`](koruma.md) § 5). O zamana kadar ekranda “Takılı değil” yazar.
 
 ## 4. Lastik aşınması
 

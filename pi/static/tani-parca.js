@@ -1,7 +1,7 @@
 /* Zifyr Tanı: ölçülen parçalar (../../tani.md). Her parçanın adı, kartı, soketi, 3B yeri, ölçümleri, normal aralığı ve arıza kodları burada, tek yerdedir.
    Ölçüm anahtarı pi/tani.py'nin yolladığıdır. nor: normal aralık · kr: bunun dışı kritik (null: o yönde sınır yok). Sınırlar koruma.py ve DTC_TABLE ile aynıdır,
    tests/test_tani_urun.py karşılaştırır. Ekrana ya da 3B'ye dokunmaz; node ile de çalışır. */
-const S = { F: 'Ön kart', M: 'Ana kart', R: 'Arka kart', YL: 'Sol yan kart', YR: 'Sağ yan kart', G: 'Güç kartı', PI: 'Raspberry Pi 5' };
+const S = { F: 'Ön kart', M: 'Ana kart', R: 'Arka kart', YL: 'Sol yan kart', YR: 'Sağ yan kart', G: 'Güç kartı', PI: 'Raspberry Pi 5', K: 'Kamera kartı', B: 'Motor kartı' };
 export const YANKI = { clear: 'engel yok', near: 'çok yakın', skip: 'ölçülmedi', fault: 'yanıt vermiyor', absent: 'takılı değil', lost: 'veri yok', kit: 'kitin paneli önünde' };
 const ZEMIN = { zemin: 'zemin var', bosluk: 'boşluk', yok: 'ölçmüyor', takili_degil: 'takılı değil' };
 
@@ -21,23 +21,23 @@ const kart = (z, id, ad, soket, dugum, kodlar, coz) => ({ id, ad, katman: ['can'
 
 /* ---------- Parçalar ---------- */
 export const PARCALAR = [
-  park('F1', 'Ön park sensörü F1', 'F', 'F_P1', 'C-061', 'sF1'), park('F2', 'Ön park sensörü F2', 'F', 'F_P2', 'C-062', 'sF2'),
-  park('F3', 'Ön park sensörü F3', 'F', 'F_P3', 'C-063', 'sF3'), park('F4', 'Ön park sensörü F4', 'F', 'F_P4', 'C-064', 'sF4'),
+  park('F1', 'Ön park sensörü F1', 'F', 'F_PL', 'C-061', 'sF1'), park('F2', 'Ön park sensörü F2', 'F', 'F_PL', 'C-062', 'sF2'),
+  park('F3', 'Ön park sensörü F3', 'F', 'F_PR', 'C-063', 'sF3'), park('F4', 'Ön park sensörü F4', 'F', 'F_PR', 'C-064', 'sF4'),
   park('SFR', 'Sağ ön yan sensör', 'YR', 'YR_P2', 'C-068', 'sSFR'), park('SRR', 'Sağ arka yan sensör', 'YR', 'YR_P1', 'C-067', 'sSRR'),
-  park('R4', 'Arka park sensörü R4', 'R', 'R_P4', 'C-072', 'sR4'), park('R3', 'Arka park sensörü R3', 'R', 'R_P3', 'C-071', 'sR3'),
-  park('R2', 'Arka park sensörü R2', 'R', 'R_P2', 'C-070', 'sR2'), park('R1', 'Arka park sensörü R1', 'R', 'R_P1', 'C-069', 'sR1'),
+  park('R4', 'Arka park sensörü R4', 'R', 'R_PR', 'C-072', 'sR4'), park('R3', 'Arka park sensörü R3', 'R', 'R_PR', 'C-071', 'sR3'),
+  park('R2', 'Arka park sensörü R2', 'R', 'R_PL', 'C-070', 'sR2'), park('R1', 'Arka park sensörü R1', 'R', 'R_PL', 'C-069', 'sR1'),
   park('SRL', 'Sol arka yan sensör', 'YL', 'YL_P2', 'C-066', 'sSRL'), park('SFL', 'Sol ön yan sensör', 'YL', 'YL_P1', 'C-065', 'sSFL'),
   ...[['on', 'Ön zemin sensörü', S.F, 'F_EK', 'C-081', 'dusme_on'], ['arka', 'Arka zemin sensörü', S.R, 'R_EK', 'C-082', 'dusme_arka']].map(([k, ad, kt, sk, kod, coz]) => (
     { id: 'zemin.' + k, ad, katman: ['zemin'], kart: kt, soket: sk, dugum: ['zemin_' + k], coz, kod: [kod], olcum: [o('zemin.' + k, 'Zemine uzaklık', 'cm', 1, { carp: 100, st: 'zemin_st.' + k, soz: ZEMIN, aralik: 'Zemin görülüyor' })] })),
-  { id: 'kamera.on', ad: 'Ön kamera', katman: ['kamera'], kart: S.PI, soket: 'U1', nokta: 'cam_front', dugum: ['camera_front'], coz: 'kamera_on', kod: ['C-051', 'C-055'], kamera: 'on',
+  { id: 'kamera.on', ad: 'Ön kamera', katman: ['kamera'], kart: S.K, soket: 'K_ON', nokta: 'cam_front', dugum: ['camera_front'], coz: 'kamera_on', kod: ['C-051', 'C-055'], kamera: 'on',
     olcum: [o('kamera.on', 'Görüntü', '', 0, { yazi: true, yok: 'görüntü gelmiyor' }), o('fov.on', 'Görüş açısı', '°', 0)] },
-  { id: 'kamera.arka', ad: 'Park kamerası', katman: ['kamera'], kart: S.PI, soket: 'U2', nokta: 'cam_rear', dugum: ['camera_rear'], coz: 'kamera_arka', kod: ['C-052', 'C-056'], kamera: 'arka',
+  { id: 'kamera.arka', ad: 'Park kamerası', katman: ['kamera'], kart: S.K, soket: 'K_ARKA', nokta: 'cam_rear', dugum: ['camera_rear'], coz: 'kamera_arka', kod: ['C-052', 'C-056'], kamera: 'arka',
     olcum: [o('kamera.arka', 'Görüntü', '', 0, { yazi: true, yok: 'görüntü gelmiyor' }), o('fov.arka', 'Görüş açısı', '°', 0)] },
-  ...[['sol', 'Sol yan kamera', 'L'], ['sag', 'Sağ yan kamera', 'R']].map(([k, ad, y]) => ({ id: 'kamera.' + k, ad, katman: ['kamera'], kart: S.PI, soket: 'Pi kamera yuvası', dugum: ['yan_kamera_' + y], coz: 'pi', kod: [],
-    olcum: [o('kamera.' + k, 'Görüntü', '', 0, { yazi: true, olcumsuz: 'Yan kameranın görüntüsü burada denetlenmiyor' })] })),
-  { id: 'teker', ad: 'Teker sensörü', katman: ['teker'], kart: S.M, soket: 'J_HALL', dugum: ['hall_sensor'], coz: 'teker_sensoru', kod: ['P-031'],
+  ...[['sol', 'Sol yan kamera', 'L'], ['sag', 'Sağ yan kamera', 'R']].map(([k, ad, y]) => ({ id: 'kamera.' + k, ad, katman: ['kamera'], kart: S.K, soket: k === 'sol' ? 'K_SOL' : 'K_SAG', dugum: ['yan_kamera_' + y], coz: 'pi', kod: [],
+    olcum: [o('kamera.' + k, 'Görüntü', '', 0, { yazi: true, yok: 'bu kayıtta yok' })] })),
+  { id: 'teker', ad: 'Teker sensörü', katman: ['teker'], kart: S.B, soket: 'J_HALL', dugum: ['hall_sensor'], coz: 'teker_sensoru', kod: ['P-031'],
     olcum: [o('hiz', 'Hız', 'km/sa', 1), o('yol', 'Gidilen yol', 'm', 1)] },
-  { id: 'direksiyon', ad: 'Direksiyon servosu', katman: ['teker'], kart: S.M, soket: 'J_STEER', dugum: ['steering'], coz: 'direksiyon', kod: ['P-052', 'C-010', 'U-010'],
+  { id: 'direksiyon', ad: 'Direksiyon servosu', katman: ['teker'], kart: S.G, soket: 'J_STEER', dugum: ['steering'], coz: 'direksiyon', kod: ['P-052', 'C-010', 'C-011', 'U-010'],
     olcum: [o('dir', 'Direksiyon komutu', '°', 1, { nor: [-24, 24], isaret: true }), o('dir_istek', 'Sürücünün isteği', '%', 0, { isaret: true }), o('servo_a', 'Servo akımı', 'A', 1, { yok: 'Bu araçta ölçülmüyor' }),
       o('dir_geri', 'Gerçek açı', '°', 1, { olcumsuz: 'Servoda konum geri bildirimi yok' })] },
   { id: 'ivme', ad: 'İvme ve dönme sensörü', katman: ['ivme'], kart: S.M, soket: 'kart üstünde', yer: [3, 9.4, 0.6], dugum: [], coz: 'ana_kart', kod: ['U-001'],
@@ -46,12 +46,12 @@ export const PARCALAR = [
   { id: 'pil', ad: 'Pil', katman: ['guc', 'isi'], kart: S.G, soket: 'J_BAT, J_BAL, J_NTC', dugum: ['battery_lipo'], coz: 'pil', kod: ['P-010', 'P-011', 'P-012', 'P-013'], olcum: [
     o('pil.v', 'Gerilim', 'V', 1, { nor: [10.5, 12.65], kr: [9.9, null] }), o('pil.pct', 'Doluluk', '%', 0, { nor: [20, null], kr: [10, null] }), C('pil.c', 'Sıcaklık', 55, 60),
     ...[1, 2, 3].map((i) => o('pil.h' + i, i + '. hücre', 'V', 2, { nor: [3.5, 4.25], kr: [3.3, null] })), o('pil.mah', 'Harcanan', 'mAh', 0)] },
-  { id: 'guc', ad: 'Güç kartı', katman: ['guc'], kart: S.G, soket: 'X0', dugum: ['guc_karti'], coz: 'guc_karti', kod: ['P-021', 'P-053', 'U-011'],
+  { id: 'guc', ad: 'Güç kartı', katman: ['guc'], kart: S.G, soket: 'X0', dugum: ['guc_karti'], coz: 'guc_karti', kod: ['P-021', 'P-053', 'P-054', 'P-055', 'U-011'],
     olcum: [o('pil.a', 'Çekilen akım', 'A', 1, { nor: [null, 30], kr: [null, 50] }), o('pil.w', 'Güç', 'W', 0)] },
   { id: 'hat5v', ad: '5 V hatları', katman: ['guc'], kart: S.PI, soket: 'J_PI', dugum: ['pi_serit'], coz: 'pi_guc', kod: ['P-040', 'P-050', 'P-051'],
     olcum: [o('hat5v.v', '5 V gerilimi', 'V', 2, { olcumsuz: 'Bu hatta gerilim ölçen devre yok' }), o('isik.hatA', 'Işık hattı A', 'A', 1, { nor: [null, 8], hesap: true }), o('isik.hatB', 'Işık hattı B', 'A', 1, { nor: [null, 12], hesap: true })] },
-  { id: 'esc', ad: 'Motor sürücüsü', katman: ['guc', 'isi'], kart: S.M, soket: 'J_ESC, J_ESCS', dugum: ['esc', 'ntc_esc'], coz: 'esc', kod: ['P-030'], olcum: [C('isi.esc', 'Sıcaklık', 70, 85), o('esc', 'Hâli', '', 0, { yazi: true })] },
-  { id: 'motor', ad: 'Motor', katman: ['guc', 'isi'], kart: 'Motor sürücüsü', soket: 'M_A, M_B, M_C', dugum: ['motor_4074', 'ntc_motor'], coz: 'motor', kod: ['P-031'],
+  { id: 'esc', ad: 'Motor sürücüsü', katman: ['guc', 'isi'], kart: 'Güç ve motor kartı', soket: 'J_ESC, J_ESCS', dugum: ['esc', 'ntc_esc'], coz: 'esc', kod: ['P-030'], olcum: [C('isi.esc', 'Sıcaklık', 70, 85), o('esc', 'Hâli', '', 0, { yazi: true })] },
+  { id: 'motor', ad: 'Motor', katman: ['guc', 'isi'], kart: 'Motor sürücüsü', soket: 'M_A, M_B, M_C, J_ISIM', dugum: ['motor_4074', 'ntc_motor'], coz: 'motor', kod: ['P-031'],
     olcum: [C('isi.motor', 'Sıcaklık', 80, 95), o('gaz', 'Uygulanan gaz', '%', 0), o('gaz_istek', 'Sürücünün isteği', '%', 0)] },
   kart('F', 'kart.F', 'Ön kart', 'X1', 'zone_F', ['U-031', 'P-061', 'P-064', 'P-080'], 'on_kart'),
   kart('M', 'kart.M', 'Ana kart', 'X0, X1, X2', 'ana_kart', ['U-032', 'U-037', 'P-062', 'P-065', 'P-081'], 'ana_kart'),

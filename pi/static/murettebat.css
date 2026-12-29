@@ -24,10 +24,16 @@
 #far[aria-pressed=true] { box-shadow: inset 0 -3px var(--kirmizi); }
 .mur footer { position: fixed; inset: auto 0 0; display: grid; justify-items: center; padding: 28px 20px calc(env(safe-area-inset-bottom) + 14px); background: linear-gradient(in oklch, transparent, var(--zemin) 34%); pointer-events: none; }
 .mur #motor { pointer-events: auto; touch-action: none; width: 92px; height: 92px; background: var(--dolu); font-weight: 700; }
-.mur .kopuk section { opacity: .45; }
+.mur .kopuk section { opacity: .7; }
 .kapak { position: fixed; inset: 0; z-index: 2; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 24px; background: var(--zemin); text-align: center; }
 .kapak .ana { min-width: min(100%, 280px); }
 @media (min-width: 720px) {
   .mur main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 48px; }
   .mur header, .mur .hata { grid-column: 1 / -1; } .radar { grid-area: 2 / 2 / 5 / 3; align-content: start; } .radar svg { width: min(100%, 380px); }
+}
+/* Yatık telefon: STOP sağ alt köşede durur, içeriğin üstüne perde inmez */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mur main { padding-right: calc(env(safe-area-inset-right) + 140px); padding-bottom: calc(env(safe-area-inset-bottom) + 20px); }
+  .mur footer { left: auto; padding: 0 calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 20px); background: none; }
+  .radar svg { width: min(100%, 260px); } #far { align-self: start; }
 }

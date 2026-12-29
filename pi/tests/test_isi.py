@@ -41,7 +41,7 @@ class Zincir(unittest.TestCase):
         self.kart.cmd("G 1 1 400 9120 15200 15200 18240 13200")      # pil 11,4 V, 25 °C
         self.sensor(ham(motor), ham(esc))
         self.b.esc_ac = True
-        self.sur(3.0, 0.0)
+        self.sur(3.5, 0.0)                                           # ESC açılışı: kart en az 3 sn boş gaz ister (escac.h)
         self.sur(1.0, 1.0)
         self.tam = self.darbe()
         self.assertGreater(self.tam, 50)

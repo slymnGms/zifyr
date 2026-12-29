@@ -1,5 +1,5 @@
-// Motor ve ESC sıcaklığı: ikinci ADS1115 (0x49), A0 motor, A1 ESC; her kanalda 10 kΩ B3950 NTC toprağa, 10 kΩ 3,3 V'a (koruma.md § 3).
-// A2: direksiyon servosunun akımı, şönt yükselticisinin çıkışı (saglik-gecmisi.md § 3). Takılı değilse bacak boştadır: Pi, profilde takılı değilse bakmaz.
+// Motor ve ESC sıcaklığı: motor bölge kartındaki ADS1115 (0x49, elektrik/motor-karti-sema.md), A0 motor, A1 ESC; her kanalda 10 kΩ B3950 NTC toprağa, 10 kΩ 3,3 V'a (koruma.md § 3).
+// A2: ESC'nin BEC gerilimi, 100 kΩ / 75 kΩ (7,4 V → 3,17 V): "ESC açık mı" buradan okunur (escac.h).
 // Kart °C hesaplamaz, sınır da uygulamaz: ham değeri yollar, kararı pi/koruma.py verir. Buradaki tek iş, güvenilmeyen ölçümü göndermemek:
 // yonga susarsa, çevrimi bitmemişse ya da ayarı bizim yazdığımız değilse (beslemesi gidip geldiyse) eski değer yinelenmez, ISI_YOK gider.
 // Saf C++: I2C dışarıdan verilir (bolge.ino Wire, masaustu/ sahte yonga).
@@ -35,7 +35,7 @@ class IsiOlcer {
     istendi_ = b.yaz16(ISI_ADRES, 0x01, ayar(kanal_));
     yok_ = !istendi_;
   }
-  // kanal 0 motor, 1 ESC, 2 servo akımı. Bayatlayan ölçüm bir daha geçerli olmaz (saat taşınca eski değer canlanmasın).
+  // kanal 0 motor, 1 ESC, 2 BEC. Bayatlayan ölçüm bir daha geçerli olmaz (saat taşınca eski değer canlanmasın).
   int16_t ham(uint8_t kanal, uint32_t now) {
     if (var_[kanal] && now - at_[kanal] > ISI_ESKI_MS) var_[kanal] = false;
     return var_[kanal] ? ham_[kanal] : ISI_YOK;
@@ -45,7 +45,18 @@ class IsiOlcer {
     return m || e;
   }
 
+  // ESC açık mı: 1 açık, 0 kapalı, -1 okunamıyor (kart ya da K_MOTOR yok). 4,5 V üstünde açılır, 3,5 V altında kapanır.
+  int8_t bec(uint32_t now) {
+    const int16_t h = ham(2, now);
+    if (h == ISI_YOK) return -1;
+    if (h >= BEC_AC) bec_ = true;
+    else if (h < BEC_KAPA) bec_ = false;
+    return bec_ ? 1 : 0;
+  }
+  static constexpr int16_t BEC_AC = 15428, BEC_KAPA = 12000;      // V × 75 / 175 × 8000
+
  private:
+  bool bec_ = false;
   int16_t ham_[KANAL] = {ISI_YOK, ISI_YOK, ISI_YOK};
   uint32_t at_[KANAL] = {0, 0, 0}, son_ = 0;
   bool var_[KANAL] = {false, false, false}, basladi_ = false, istendi_ = false, yok_ = false;

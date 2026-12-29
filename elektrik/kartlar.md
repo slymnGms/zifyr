@@ -10,6 +10,7 @@
 | ZONE_R (iki yüzlü) | 80 × 47 | 4 kat, 2 oz dış | ≈ 4 W (6 V düşürücü dizilince ≈ 6,5) |
 | BURUN, PORT, YAN_L, YAN_R, MODUL | 60 × 24,5 · 52 × 23,4 · 45 × 18 (iki kart) · 34 × 22 | 2 kat, 1 oz ([çizimler](modul-kartlari-sema.md)) | önemsiz |
 | PARK (12 adet) | Ø 15 × 0,8 | 4 kat, 1 oz | önemsiz |
+| KAM_FIS, KAM_YUVA (taban ve üst kart) | 34 × 36 · 28,7 × 27 · 14,8 × 11,8 | 4 kat, 1 oz ([belge](kam-kartlari-sema.md)) | ≈ 1,3 W, düşürücüde |
 | IR_TABANCA | 17 × 13 | yalnız şema | ≈ 0,2 W |
 
 ## Pi ↔ ESP32: A mı, B mi?
@@ -33,24 +34,24 @@ A tutuyor ve uygulandı. Tek arıza noktası kabul edildi, çünkü sonucu “ar
 - `PWR_KILL_N`: ESP32 açık kolektör sürer. Pi kapanırken `--guc-kes 15` yollar; kart 15 sn sonra gücü keser.
 - Pi’ye `K_BEYIN` ile bağlanır ([Pi şeridi](pi-seridi-sema.md)); eski `K_PI` + `K_USB` yolu kartta durur. `K_USB` takılırsa VBUS kesik olmalı: Pi ile kart birbirini beslemez. Kart programlanırken araçtan sökülmeli ya da araç açık olmalı.
 - CAN bu kartta hattın **ortasıdır**: 120 Ω yok, dal ≤ 20 mm. Hazır SN65HVD230 modülünün üstündeki 120 Ω sökülmeli.
-- I2C: INA226 0x41, ADS1115 0x48, TCA9534 0x20 (GÜÇ KARTI), MPU-6050 0x68, SHT40 0x44 (opsiyon). Yukarı çekme yalnız bu kartta, 2,2 kΩ; GY-521’inkiler paralel gelir, toplam ≥ 1,5 kΩ kalmalı. Isı modülü (ADS1115, 0x49, `isi`) X6’nın 3, 5, 6 ve 7. gözünden aynı hatta girer; hazır modüldeki 10 kΩ yukarı çekmeler (T) toplamı ≈ 1,3 kΩ’a indirir, bu yüzden **sökülür**.
+- I2C: INA226 0x41 (pil) ve 0x40 (direksiyon servosu), ADS1115 0x48, TCA9534 0x20 (GÜÇ KARTI), MPU-6050 0x68, SHT40 0x44 (opsiyon). Yukarı çekme yalnız bu kartta, 2,2 kΩ; GY-521’inkiler paralel gelir, toplam ≥ 1,5 kΩ kalmalı. Isı modülü (ADS1115, 0x49, `isi`) X6’nın 3, 5, 6 ve 7. gözünden aynı hatta girer; hazır modüldeki 10 kΩ yukarı çekmeler (T) toplamı ≈ 1,3 kΩ’a indirir, bu yüzden **sökülür**.
 - IMU: vidadan ≥ 8 mm, X ekseni burna. GPS katın üst kenarında ayrı modül (`K_GPS`).
-- Boş yerler: 2 Hall anahtarı (`kapak_algi`), X8L / X8R + 1 MΩ (`su`). SHT40 ve ısı modülü (`isi`) X6’nın ucunda, ses katta Pi’nin yanında. Katın sağ şeridinde boş modül yeri var (aşağıda).
+- Boş yerler: 2 Hall anahtarı (`kapak_algi`), X8L / X8R + 1 MΩ (`su`). SHT40 X6’nın ucunda, motor ve ESC sıcaklığı [motor bölge kartında](motor-karti-sema.md), ses katta Pi’nin yanında. Katın sağ şeridinde boş modül yeri var (aşağıda).
 
 GPIO listesi `pi/bolge/pinler.h`; denetim netlist ile karşılaştırır. Pi’nin 40 pinli başlığında Pi şeridi oturur: 5 V, GND, seri hat (GPIO 14 / 15), sıfırlama ve BOOT (GPIO 23 / 24); ses açılınca 18–21.
 
 ## Boş modül yeri (M-KAT, sağ şerit)
 
-Eski 5 V modülünün kattaki yeri. Kat levhasında **2 × 4 delik, enine 22, boyuna 25 mm aralıklı, M2,5 ısı somunu için Ø 3,4**. Levha 3 mm: somun en çok 3 mm boyunda olmalı, daha uzunu yerine alttan pul ve somun kullan. Bugün boştur; somunlar modül takılacağı gün konur.
+Eski 5 V modülünün kattaki yeri. Kat levhasında **2 × 4 delik, enine 19, boyuna 25 mm aralıklı, M2,5 ısı somunu için Ø 3,4**. Levha 3 mm: somun en çok 3 mm boyunda olmalı, daha uzunu yerine alttan pul ve somun kullan. Bugün boştur; somunlar modül takılacağı gün konur.
 
 | | Değer (modelden) |
 |---|---|
-| Delikler | x −100,5 ve −78,5 mm; burundan 218,5 / 243,5 / 268,5 / 293,5 mm |
-| Serbest kutu | **29 × 84 × 27 mm** (genişlik × boy × yükseklik), kat levhasının üstünden. Öndeki 10 mm’nin üstünden X3R kablosu geçer: orada en çok 12 mm |
+| Delikler | x −96,5 ve −77,5 mm; burundan 218,5 / 243,5 / 268,5 / 293,5 mm |
+| Serbest kutu | **24,5 × 84 × 14 mm** (genişlik × boy × yükseklik), kat levhasının üstünden. Üstünden sağ yan kamera kablosu ve X3R geçer (28 Aralık 2026’dan beri; önceki kutu 29 × 84 × 27 mm) |
 | Ağırlık sınırı | **100 g (T)**, vidalarla birlikte. 20 g düşey darbede kat levhası, delikler sayılınca, sınırın % 80’indedir (`dayanim.py`); 150 g sınırı aşar |
 | Pil yolu | Modül x −74,5’i geçmez: pil ağzının kenarı oradan 2,5 mm ötede başlar, pil yukarı çekilir |
-| Güç, küçük yük | Pi’nin USB soketinden 5 V. Pi 5’te dört soket birlikte 1,6 A verir; iki kamera da oradan beslenir. Yeni yük önce `netlist.json`’a yazılır, `denetim.py` çalıştırılır |
-| Güç, bölge kartından | ZONE_F’in `F_EK` fişi: 5 V, sürekli **0,35 A**; zemin sensörü ve kızılötesi alıcı takılıysa ≈ 0,3 A kalır, I2C’si ortaktır; I2C + seri ([ayrıntı](bolge-kartlari-sema.md), § 10). Kablo burun bölmesinden katın altına iner, yolu modelde yok |
+| Güç, küçük yük | Pi’nin USB soketinden 5 V. Pi 5’te dört soket birlikte 1,6 A verir; kameralar artık oradan değil, [kamera kartından](kamera-karti-sema.md) beslenir. Yeni yük önce `netlist.json`’a yazılır, `denetim.py` çalıştırılır |
+| Güç, bölge kartından | ZONE_F’in `F_EK` fişi: 5 V, sürekli **0,35 A**; zemin sensörü ve kızılötesi alıcı takılıysa ≈ 0,3 A kalır, I2C’si ortaktır; yalnız I2C ve seri giriş ([ayrıntı](bolge-kartlari-sema.md), § 10). Kablo `F_EK` demetinden çatallanır, sağ üst borunun yanından kata gider: 21,2 cm. Yolunda dört kit klipsi tutar, en uzun boş bölüm ≈ 5 cm ([baskı ve takma](../baski.md#modul-taban-kartı-kiti)). Kablo ve klipsler yalnız `ek_modul` derlemesindedir, olağan modelde yok; dördüncü klips x −78,5 / 218,5 mm deliğini kullanır |
 | Veri | USB (Pi) ya da `F_EK` |
 | Isı | Hava bu şeritten bol geçer (`../havalandirma.md`, § 4): 5 W’a kadar modül burada sorun değildir (T) |
 
@@ -95,7 +96,7 @@ Hava freni, yüzgeç ya da şarj kapağı servosu açılınca: 6 V düşürücü
 
 Modül içi küçük kartlar **4 adet** (yan × 2, burun, port; fan ve kaput kartı [kalktı](kablo-ikinci-bakis.md)): 2 kat, 1 oz; yalnız fiş, 220 µF, 330 Ω seri veri direnci. Port kartında X5 alt yüzdedir. Hepsi tek panelde sipariş edilir. Yüzgeç kartı yok: direnç ve kondansatörü ZONE_R’dedir ([`fisler.md`](fisler.md)).
 
-**ZONE_R iki yüzlü dizilir:** ön yüzde devre, stop bandı fişi ve R_P1; arka yüzde yalnız delikli fişler (X2, X4L/R, R_P2–R_P4). KiCad çizimi: [bolge-kartlari-sema.md](bolge-kartlari-sema.md) § 9; sipariş izni değildir. Fişler elle lehimlenirse hazır dizgi tek yüzde kalır.
+**ZONE_R iki yüzlü dizilir:** ön yüzde devre ve R_L4, R_LID, R_TC, R_E2, R_E8; arka yüzde yalnız delikli fişler (X2, X4L, X4R, R_EK). KiCad çizimi: [bolge-kartlari-sema.md](bolge-kartlari-sema.md) § 9; sipariş izni değildir. Fişler elle lehimlenirse hazır dizgi tek yüzde kalır.
 
 ## Ucuzlatma seçenekleri: GÜÇ KARTI, ZONE_F, ZONE_R
 
@@ -125,4 +126,4 @@ Tasarruf araç başına, (T).
 7. LM74800 ve LTC2954’ün açılış sırası, `PWR_KILL_N` bekleme süresi (deneme kartında).
 8. Kart dış hattı ve direk delikleri: modeldeki son yerleşimden.
 
-Sipariş sırası: önce GÜÇ KARTI (akım sınırlı kaynakla sınanır), sonra ZONE_R, en son ANA KART (o zamana kadar delikli kartta hazır modüllerle).
+Sipariş sırası: **önce ZONE_R** (küçük, ucuz, 28 Aralık 2026’daki güç kesme değişikliğinden etkilenmez), sonra ZONE_F, sonra GÜÇ KARTI (akım sınırlı kaynakla sınanır), en son ANA KART (o zamana kadar delikli kartta hazır modüllerle).

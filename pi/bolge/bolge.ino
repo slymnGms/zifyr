@@ -26,6 +26,7 @@
 #include "driver/twai.h"
 #include "src/anakart.h"
 #include "src/ir.h"
+#include "src/olcum.h"
 #include "src/tani.h"
 #include "src/vl53.h"
 #include "pinler.h"
@@ -120,50 +121,64 @@ enum { CH_STEER = 0, CH_ESC = 1, CH_SERVO0 = 0, CH_FAN = 4, CH_LASER = 6 };   //
 volatile uint32_t tachPulses = 0;             // FAN0 (orta kart: emiş fanı)
 static void IRAM_ATTR onTach0() { tachPulses = tachPulses + 1; }
 
-// --- Park sensörleri (4 tek hatlı dönüştürücü) --------------------------------
-// YAPILACAK / DENENMEDİ: dönüştürücünün parça numarası ve hat protokolü tezgâhta doğrulanmadı (park-sensorleri.md § 12).
-// Varsayılan protokol: kart hattı kısa süre düşüğe çeker (tetik), bırakır; dönüştürücü çınlama boyunca hattı düşük tutar,
-// sonra her yankıda yeniden düşüğe çeker. Kenar zamanları kesmede micros() ile alınır; mesafe hesabı çekirdekte (src/park.h).
-const int PARK_PIN[PARK_CH] = {PIN_PARK0, PIN_PARK1, PIN_PARK2, PIN_PARK3};
-ParkYaka parkCap[PARK_CH];
-uint8_t parkBusy = 0;
-uint32_t parkT0 = 0, parkListen = 0, parkTrig = 0;
-static void IRAM_ATTR parkEdge(int ch) {
-  uint32_t t = micros();
-  parkCap[ch].kenar(t, digitalRead(PARK_PIN[ch]));
-}
-static void IRAM_ATTR onPark0() { parkEdge(0); }
-static void IRAM_ATTR onPark1() { parkEdge(1); }
-static void IRAM_ATTR onPark2() { parkEdge(2); }
-static void IRAM_ATTR onPark3() { parkEdge(3); }
-void parkFire(uint8_t mask, bool shortPulse, uint16_t jitterUs, uint16_t listenUs) {
+// --- Park sensörleri (4 dönüştürücü; ön ve arka kartta ikisi bir telde) ---------
+// DENENMEDİ: dönüştürücünün parça numarası, sensör kartının yazılımı ve hat süreleri tezgâhta doğrulanmadı (park-sensorleri.md § 12).
+// Kart teli düşüğe çekip tek sensörü çağırır; sensör ölçer ve sonucu aynı telden sayı olarak yollar (src/park.h "Ortak veri teli").
+// Düşen kenarların zamanı kesmede micros() ile alınır, çözümü ve süzgeç çekirdektedir.
+const int PARK_PIN[PARK_CH] = {PIN_PARK0, PARK_ORTAK ? PIN_PARK0 : PIN_PARK1, PIN_PARK2, PARK_ORTAK ? PIN_PARK2 : PIN_PARK3};      // kanal → tel
+ParkHat parkHat[PARK_CH];                       // telin ilk kanalında durur
+uint8_t parkSayac[PARK_CH] = {0xFF, 0xFF, 0xFF, 0xFF};
+uint8_t parkBusy = 0, parkTikali = 0;
+uint32_t parkT0 = 0;
+bool parkKisa = false;
+static inline int parkTel(int c) { return PARK_ORTAK ? c & ~1 : c; }
+static inline uint8_t parkAdres(int c) { return PARK_ORTAK ? c & 1 : 0; }      // yan sensörler teldeki tek sensördür: adres pedi hep boş
+static void IRAM_ATTR onPark0() { parkHat[0].kenar(micros()); }
+static void IRAM_ATTR onPark1() { parkHat[1].kenar(micros()); }
+static void IRAM_ATTR onPark2() { parkHat[2].kenar(micros()); }
+static void IRAM_ATTR onPark3() { parkHat[3].kenar(micros()); }
+void parkFire(uint8_t mask, bool shortPulse, uint16_t jitterUs) {
   if (jitterUs) delayMicroseconds(jitterUs);
-  parkTrig = shortPulse ? 50 : 200;            // 2 periyot / 8 periyot (40 kHz)
+  parkTikali = 0;
+  parkKisa = shortPulse;
+  uint8_t cagri = 0;
   for (int c = 0; c < PARK_CH; c++) {
     if (!(mask & (1 << c)) || PARK_PIN[c] < 0) continue;
-    parkCap[c].st = 0; parkCap[c].ring = 0; parkCap[c].echo = 0;
+    if (digitalRead(PARK_PIN[c]) == LOW) { parkTikali |= (uint8_t)(1 << c); continue; }      // tel boşta değil: çağrı duyulmaz
+    cagri |= (uint8_t)(1 << c);
     digitalWrite(PARK_PIN[c], LOW);
   }
-  delayMicroseconds(parkTrig);
-  parkT0 = micros();
-  for (int c = 0; c < PARK_CH; c++) {
-    if (!(mask & (1 << c)) || PARK_PIN[c] < 0) continue;
-    parkCap[c].t0 = parkT0;
-    parkCap[c].st = 1;
-    digitalWrite(PARK_PIN[c], HIGH);           // açık kolektör: bırak
+  // Darbenin eni adrestir: iki tel birlikte düşürülür, önce adresi 0 olan bırakılır
+  uint32_t gecti = 0;
+  for (uint8_t adres = 0; adres < 2; adres++) {
+    uint8_t m = 0;
+    for (int c = 0; c < PARK_CH; c++) if ((cagri & (1 << c)) && parkAdres(c) == adres) m |= (uint8_t)(1 << c);
+    if (!m) continue;
+    delayMicroseconds(PARK_CAGRI_US[shortPulse][adres] - gecti);
+    gecti = PARK_CAGRI_US[shortPulse][adres];
+    parkT0 = micros();
+    for (int c = 0; c < PARK_CH; c++) if (m & (1 << c)) {
+      digitalWrite(PARK_PIN[c], HIGH);         // açık kolektör: bırak
+      parkHat[parkTel(c)].cagrildi(parkT0, shortPulse);
+    }
   }
+  if (parkTikali == mask) parkT0 = micros();
   parkBusy = mask;
-  parkListen = listenUs;
 }
 void parkPoll() {
-  if (!parkBusy || micros() - parkT0 < parkListen) return;
+  if (!parkBusy) return;
+  if (micros() - parkT0 < parkSonUs(parkKisa)) {
+    for (int c = 0; c < PARK_CH; c++) if ((parkBusy & ~parkTikali & (1 << c)) && PARK_PIN[c] >= 0 && !parkHat[parkTel(c)].tamam(micros())) return;
+  }
   for (int c = 0; c < PARK_CH; c++) {
     if (!(parkBusy & (1 << c))) continue;
+    if (PARK_PIN[c] < 0 || (parkTikali & (1 << c))) { zone.parkYok((uint8_t)c, (parkTikali >> c) & 1); continue; }
+    ParkYanit y;
     noInterrupts();
-    uint32_t ring = PARK_PIN[c] < 0 ? 0 : parkCap[c].cinlama(digitalRead(PARK_PIN[c]), parkListen), echo = parkCap[c].echo;
-    parkCap[c].st = 0;
+    const ParkSonuc s = parkHat[parkTel(c)].coz(digitalRead(PARK_PIN[c]) == HIGH, parkAdres(c), parkSayac[c], y);
     interrupts();
-    zone.parkEcho((uint8_t)c, echo, ring);
+    if (s == PS_TAMAM) zone.parkEcho((uint8_t)c, y.yanki_us, y.cinlama_us);
+    else zone.parkYok((uint8_t)c, s == PS_BOZUK);
   }
   parkBusy = 0;
 }
@@ -431,30 +446,18 @@ bool i2cOku(uint8_t adr, uint8_t reg, uint8_t* d, int n) {
   for (int i = 0; i < n; i++) d[i] = (uint8_t)Wire.read();
   return true;
 }
-struct WireYol {                               // isi.h için: 16 bitlik yazmaç, büyük uç
-  bool yaz16(uint8_t adr, uint8_t reg, uint16_t v) { const uint8_t d[2] = {(uint8_t)(v >> 8), (uint8_t)v}; return i2cYaz(adr, reg, d, 2); }
-  bool oku16(uint8_t adr, uint8_t reg, uint16_t& v) { uint8_t d[2]; if (!i2cOku(adr, reg, d, 2)) return false; v = (uint16_t)((d[0] << 8) | d[1]); return true; }
-};
-int16_t be16(const uint8_t* p) { return (int16_t)((p[0] << 8) | p[1]); }
-bool imuVar = false;
-bool imuKur() {                                // MPU-6050: uyan, 44 Hz süzgeç, ± 500 °/sn, ± 4 g
-  const uint8_t a = 0x00, b = 0x03, c = 0x08;
-  return i2cYaz(0x68, 0x6B, &a, 1) && i2cYaz(0x68, 0x1A, &b, 1) && i2cYaz(0x68, 0x1B, &c, 1) && i2cYaz(0x68, 0x1C, &c, 1);
-}
+struct WireYol {                               // i2chat.h için asıl hat. Yalnız burası beklemeli I2C yapar: 10 ms süre aşımı
+  bool yaz(uint8_t adr, uint8_t reg, const uint8_t* d, int n) { return i2cYaz(adr, reg, d, n); }
+  bool oku(uint8_t adr, uint8_t reg, uint8_t* d, int n) { return i2cOku(adr, reg, d, n); }
+  uint32_t ms() { return millis(); }
+} wireYol;
+I2cHat<WireYol> i2cHat(wireYol);
+ImuOku imuOku;
+GucOku gucOku;
 void navYolla(uint32_t now) {                  // IMU 250 Hz okunur (savrulma.h), Pi'ye her 10 ms'de son örnek gider
-  static uint32_t son = 0, dene = 0, oku = 0;
+  static uint32_t son = 0;
   static ImuHam h = {false, {0, 0, 0, 0, 0, 0}};
-  if (now - oku < 4) return;
-  oku = now;
-  if (!imuVar && now - dene >= 1000) { dene = now; imuVar = imuKur(); }
-  h.var = false;
-  uint8_t b[14];
-  if (imuVar) {
-    if (i2cOku(0x68, 0x3B, b, 14)) {
-      h.var = true;
-      for (int i = 0; i < 3; i++) { h.v[i] = be16(b + 2 * i); h.v[3 + i] = be16(b + 8 + 2 * i); }
-    } else imuVar = false;
-  }
+  if (!imuOku.tik(now, i2cHat, h)) return;
   noInterrupts();
   HallHam hh = {hallN, hallAra, hallN ? micros() - hallSon : 0xFFFFFFFFu};
   interrupts();
@@ -462,53 +465,6 @@ void navYolla(uint32_t now) {                  // IMU 250 Hz okunur (savrulma.h)
   if (now - son < 10) return;
   son = now;
   ana.nav(h, hh);
-}
-// INA226 (0x41) + ADS1115 (0x48, tek çevrim, kanal başına 25 ms) + TCA9534 (0x20: P0 = şarjı kes, P1 = ölçüm bölücülerini aç,
-// P5 = ESC düğme rölesi çıkış; P2 6 V hazır, P3 ESC_P, P4 CHG_P, P6 ESC açık giriş). Her yonga kendi başına kurulur:
-// birinin susması öbürlerini durdurmaz. Hiçbiri yoksa (GÜÇ KARTI'sız ilk deneme) Pi'ye güç paketi gitmez: "ölçülmüyor" görünür.
-void gucYolla(uint32_t now) {
-  static uint32_t son = 0;
-  static uint8_t kanal = 0, tca = 0;
-  static bool inaKur = false, tcaKur = false, ads = true;
-  static GucHam g = {};
-  static IsiOlcer isi;                                                     // motor ve ESC sıcaklığı: ikinci ADS1115, 0x49 (isi.h)
-  if (now - son < 25) return;
-  son = now;
-  WireYol yol;
-  isi.tik(now, yol);
-  uint8_t b[2];
-  if (!inaKur) {
-    const uint8_t ina[2] = {0x45, 0x27};                                  // 16 örnek ortalama, 1,1 ms
-    inaKur = i2cYaz(0x41, 0x00, ina, 2);
-  }
-  // Önce çıkış yazmacı, sonra yön: kart sıfırlandıysa basılı kalmış röle de burada bırakılır
-  const uint8_t cikis = ana.tcaCikis();
-  if (!tcaKur) {
-    const uint8_t yon = 0xDC;                                              // P0, P1, P5 çıkış
-    tcaKur = i2cYaz(0x20, 0x01, &cikis, 1) && i2cYaz(0x20, 0x03, &yon, 1);
-    tca = cikis;
-  } else if (cikis != tca) {
-    if (i2cYaz(0x20, 0x01, &cikis, 1)) tca = cikis; else tcaKur = false;   // yazılamadı: sonraki turda baştan
-  }
-  uint8_t giris = 0;
-  const bool tcaVar = tcaKur && i2cOku(0x20, 0x00, &giris, 1);
-  if (!tcaVar) tcaKur = false;
-  ana.gucGiris(tcaVar, giris, now);
-
-  if (i2cOku(0x48, 0x00, b, 2)) g.adc[kanal] = be16(b); else ads = false;
-  kanal = (uint8_t)((kanal + 1) & 3);
-  if (kanal == 0) {
-    g.ads = ads;
-    ads = true;
-    uint8_t s[2], v[2];
-    g.ina = inaKur && i2cOku(0x41, 0x01, s, 2) && i2cOku(0x41, 0x02, v, 2);
-    if (g.ina) { g.sont = be16(s); g.hat = (uint16_t)be16(v); } else inaKur = false;
-    const bool isiVar = isi.var(now);
-    ana.isi(isiVar, isi.ham(0, now), isi.ham(1, now), isi.ham(2, now));
-    if (g.ina || g.ads || tcaVar || isiVar) ana.guc(g);
-  }
-  const uint8_t c[2] = {(uint8_t)(0xC3 | (kanal << 4)), 0x83};             // AINk–GND, ± 4,096 V, tek çevrim, 128 örnek/sn
-  if (!i2cYaz(0x48, 0x01, c, 2)) ads = false;
 }
 void gpsYolla(uint32_t now) {
   static const uint32_t HIZ[] = {9600, 38400, 115200};
@@ -545,6 +501,7 @@ void anaKur() {
   pinMode(PIN_KALP, OUTPUT);
   esp_log_level_set("*", ESP_LOG_NONE);        // ESP-IDF günlüğü de bu USB'ye yazılır (ör. her I2C NACK'inde) ve paketleri bozar
   pinMode(PIN_CHG_PRESENT, INPUT_PULLUP);
+  if (PIN_ESTOP >= 0) pinMode(PIN_ESTOP, INPUT_PULLUP);      // fiş ya da hat koparsa “basılı” okunur
   pinMode(PIN_HALL, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(PIN_HALL), onHall, FALLING);
   if (PIN_WET0 >= 0) pinMode(PIN_WET0, INPUT);  // 1 MΩ kartta
@@ -650,11 +607,11 @@ void setup() {
 #endif
   void (*const parkIsr[PARK_CH])() = {onPark0, onPark1, onPark2, onPark3};
   for (int c = 0; c < PARK_CH; c++) {
-    if (PARK_PIN[c] < 0) continue;
+    if (PARK_PIN[c] < 0 || parkTel(c) != c) continue;      // ortak telin tek pini bir kez kurulur
     // Çıkış + giriş aynı pinde; hat 4,7 kΩ ile yukarı çekili. Dahili direnç boş kanalı yukarıda tutar (sahte kenar üretmesin)
     pinMode(PARK_PIN[c], OUTPUT_OPEN_DRAIN | PULLUP);
     digitalWrite(PARK_PIN[c], HIGH);
-    attachInterrupt(digitalPinToInterrupt(PARK_PIN[c]), parkIsr[c], CHANGE);
+    attachInterrupt(digitalPinToInterrupt(PARK_PIN[c]), parkIsr[c], FALLING);
   }
   for (int pin : PANEL_PIN) if (pin >= 0) pinMode(pin, INPUT_PULLUP);
   if (PIN_KIT0 >= 0 && PIN_KIT1 >= 0) { pinMode(PIN_KIT0, INPUT_PULLUP); pinMode(PIN_KIT1, INPUT_PULLUP); }
@@ -744,6 +701,7 @@ void loop() {
     if (int n = masa.rapor(satir, sizeof satir, zone, anaKart, masaMs, now)) Serial0.write((const uint8_t*)satir, (size_t)n);
 #else
   parkPoll();
+  zone.setParkMesgul(parkBusy != 0);
 
   // Girişler: 2 ms'de bir (titreşim süzgeci çekirdekte)
   static uint32_t lastIn = 0;
@@ -755,6 +713,7 @@ void loop() {
     if (PIN_WET0 >= 0) zone.setInput(IN_WET_L, digitalRead(PIN_WET0) == LOW, now);
     if (PIN_WET1 >= 0) zone.setInput(IN_WET_R, digitalRead(PIN_WET1) == LOW, now);
     ana.sarjFisi(digitalRead(PIN_CHG_PRESENT) == LOW);
+    if (PIN_ESTOP >= 0) ana.acilDugme(digitalRead(PIN_ESTOP) == HIGH);
 #endif
   }
   // Panel kontakları: 50 ms'de bir. Varlık pimi olmayan kontak "izlenmiyor" bildirilir (çekirdek takılı sayar).
@@ -772,8 +731,8 @@ void loop() {
     if (PIN_KIT0 >= 0 && PIN_KIT1 >= 0)
       zone.setKit((uint8_t)((digitalRead(PIN_KIT0) == LOW ? 1 : 0) | (digitalRead(PIN_KIT1) == LOW ? 2 : 0)), true);
   }
-  // Sıcaklık: saniyede 4 kez; fan devri: saniyede bir
-  static uint32_t lastSlow = 0, lastTach = 0;
+  // Sıcaklık: saniyede 4 kez
+  static uint32_t lastSlow = 0;
   if (now - lastSlow >= 250) {
     lastSlow = now;
     zone.setTemp(0, readNtc(PIN_NTC0));
@@ -786,18 +745,11 @@ void loop() {
   static uint32_t lastSht = 0;
   if ((zone.options() & OPT_SHT40) && (shtPending || now - lastSht >= 1000)) { if (!shtPending) lastSht = now; shtPoll(now); }
 #endif
-  if (FAN_TACH && PIN_FAN0_TACH >= 0 && now - lastTach >= 1000) {
-    noInterrupts();
-    uint32_t n = tachPulses;
-    tachPulses = 0;
-    interrupts();
-    zone.setFanRpm(0, (uint16_t)(n * 60000UL / FAN_PULSES_PER_REV / (now - lastTach)));
-    lastTach = now;
-  }
 
 #if defined(ZONE_M)
+  i2cHat.turBasi();
   navYolla(now);
-  gucYolla(now);
+  gucOku.tik(now, i2cHat, ana);
   gpsYolla(now);
   ana.step(now);
   surusYaz();
@@ -827,7 +779,7 @@ void loop() {
   }
   // Park: çekirdek yeni dilimde ateşlenecek kanalları verir (dilim Pi saatinden: üç kart eşzamanlı)
 #if !defined(MASA)
-  if (uint8_t fire = zone.popParkFire()) parkFire(fire, zone.parkShortPulse(), zone.parkJitterUs(), zone.parkListenUs());
+  if (uint8_t fire = zone.popParkFire()) parkFire(fire, zone.parkShortPulse(), zone.parkJitterUs());
 #endif
 
   const bool halkaDirty = zone.ringDirty();      // halka stop bandı zincirinin sonunda: ikisinden biri değişince zincir baştan yazılır
@@ -839,17 +791,25 @@ void loop() {
       for (int k = 0; k < n; k++) PORT_BUF[p][k] = CRGB(rgb[3 * k], rgb[3 * k + 1], rgb[3 * k + 2]);
     }
   }
-  // FastLED.show() ≈ 4 ms sürer: yankı dinlenirken beklet (RMT kesmeleri kenar zamanını kaydırmasın)
+  // FastLED.show() ≈ 4 ms sürer: park yanıtı gelirken ve yeni çağrıdan hemen önce beklet (RMT kesmeleri kenar zamanını kaydırmasın)
   static bool ledPending = false;
   ledPending = ledPending || ledDirty;
-  if (ledPending && !parkBusy) { FastLED.show(); ledPending = false; }
+  if (ledPending && parkIsikUygun(parkBusy != 0, micros() - parkT0, parkKisa)) { FastLED.show(); ledPending = false; }
 #if !defined(MASA)
   for (int c = 0; c < MAX_SERVOS; c++) {
     if (SERVO_PIN[c] < 0) continue;
     uint32_t us = zone.servoUs(c);             // 0: sinyal yok (servo serbest)
     pwmWrite(SERVO_PIN[c], CH_SERVO0 + c, us * (1UL << SERVO_BITS) / 20000UL);
   }
-  if (PIN_FAN0_PWM >= 0) pwmWrite(PIN_FAN0_PWM, CH_FAN, zone.fanDuty());
+  if (PIN_FAN0_PWM >= 0) {
+    uint8_t gorev = zone.fanDuty();
+    if (FAN_TACH && PIN_FAN0_TACH >= 0) {      // devir yalnız kısa tam güç penceresinde sayılır (termal.h TachPencere)
+      static bm::TachPencere pencere;
+      gorev = pencere.cagir(gorev, tachPulses, now, FAN_PULSES_PER_REV);
+      if (pencere.yeni()) zone.setFanRpm(0, pencere.rpm());
+    }
+    pwmWrite(PIN_FAN0_PWM, CH_FAN, gorev);
+  }
 #endif
 #if defined(SADE_ISIK)
   sadeYaz();

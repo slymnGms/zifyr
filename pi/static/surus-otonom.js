@@ -69,7 +69,7 @@ const $ = (s, e = ev) => e.querySelector(s), yaz = (e, m) => { if (e && e.textCo
 const giris = $('.ot-ac'), sayfa = $('.ot-sayfa'), ic = $('.ot-ic'), alt = $('.ot-alt'), ana = $('.is-ana'), dolum = $('.is-ana i'), cip = $('.ot-cip'), don = $('[data-don]');
 
 let sayfaAd = null, basili = null, basili_ = null, ws = null, donus = null, onceKam = 'on', yanit = '', yanitT = 0, sor = '', levhaSira = null, levhaT = 0, beklenen = null;
-const veri = () => uyg.arka.hello && uyg.arka.son?.otonom && { ...uyg.arka.son.otonom, as: uyg.arka.son.asistan }, gonder = (is, ek, tur) => uyg.arka.gonder({ type: tur || SAYFA[sayfaAd]?.tur || 'otonom', is, ...ek });
+const veri = () => uyg.arka.hello && (uyg.arka.son?.otonom || uyg.arka.son?.garaj) && { ...uyg.arka.son.otonom, as: uyg.arka.son.asistan, gr: uyg.arka.son.garaj }, gonder = (is, ek, tur) => uyg.arka.gonder({ type: tur || SAYFA[sayfaAd]?.tur || 'otonom', is, ...ek });
 const satir = (im, m, uy, id = '') => `<div class="is-satir${uy ? ' uy' : ''}" role="status"${id}>${im}<span>${m}</span></div>`;
 const kemik = '<div class="is-kemik"></div>'.repeat(3);
 
@@ -78,8 +78,8 @@ const CIP = [];                                          // surus-asistan.js: (D
 const SAYFA = {
   liste: { baslik: 'İşaretle sürüş', ciz(D) {
     const S = [['park', 'İşarete park', D.park, ''], ['levha', 'Pist levhaları', D.levha, D.levha?.acik ? 'Açık' : 'Kapalı'], ['oda', 'Odada konum', D.oda, D.oda?.durum === 'bos' ? 'Oda öğretilmedi' : ''],
-      ['gorus', 'Aracın gördüğü', uyg.arka.g.oz.arac_gorusu, ''], ['kamera', 'Kamera ayarı', D.kamera, D.kamera?.ayarli ? 'Ayarlı' : 'Ayarlanmadı'], ['kendi', 'Kendi sürüş', SAYFA.kendi && D.as, '']].filter((s) => s[2]);
-    htm(ic, `<ul>${S.map(([a, b, , d]) => `<li><button data-git="${a}"><span>${b}</span>${d ? `<small>${d}</small>` : ''}${IK.git}</button></li>`).join('')}</ul>`);
+      ['gorus', 'Aracın gördüğü', uyg.arka.g.oz.arac_gorusu, ''], ['kamera', 'Kamera ayarı', D.kamera, D.kamera?.ayarli ? 'Ayarlı' : 'Ayarlanmadı'], ['kendi', 'Kendi sürüş', SAYFA.kendi && D.as, ''], ['garaj', 'Garaja gir, çık', SAYFA.garaj && D.gr, D.gr?.mod ? 'Garaj modu' : D.gr?.hat === 'bagli' ? 'Bağlı' : D.gr?.hat === 'eslesti' ? 'Bağlı değil' : 'Eşleşmedi']].filter((s) => s[2]);
+    htm(ic, `<p>Duvara astığın basılı işareti araç kamerasıyla tanır. Karşısına kendi park eder, levhaya uyar ve odadaki yerini bilir.</p><ul>${S.map(([a, b, , d]) => `<li><button data-git="${a}"><span>${b}</span>${d ? `<small>${d}</small>` : ''}${IK.git}</button></li>`).join('')}</ul>`);
   } },
   park: { baslik: 'İşarete park', izle: 'park', kam: true, tutma: { bas: 'parkBas', tut: 'parkTut', birak: 'parkBirak', kip: (D) => D.park }, ciz(D) {
     const P = D.park, suren = P.durum !== 'kapali', engel = P.engel[0] || '', gecici = taze(), sonuc = this.sonuc;
@@ -146,9 +146,9 @@ function tuval(c) {
 /* ek: { P: sığdırılacak noktalar [[ileri, sağ]], ciz(x, X, k) }. c.yer(px, py) dokunulan yeri metreye çevirir */
 function odaCiz(c, O, ek) {
   const t = tuval(c); if (!t) return; const [x, W, H] = t, var_ = O.x != null, P = O.isaret.map((q) => [q[1], q[2]]); if (var_) P.push([O.x, O.y]); if (ek) P.push(...ek.P); if (!P.length) P.push([0, 0]);
-  const en = [0, 1].map((i) => [Math.min(...P.map((p) => p[i])) - 0.6, Math.max(...P.map((p) => p[i])) + 0.6]), k = Math.min(W / (en[1][1] - en[1][0]), H / (en[0][1] - en[0][0]), 90);
-  const X = (a, b) => [W / 2 + (b - (en[1][0] + en[1][1]) / 2) * k, H / 2 - (a - (en[0][0] + en[0][1]) / 2) * k];      // yukarı: öğretirken aracın baktığı yön
-  c.yer = (px, py) => [(H / 2 - py) / k + (en[0][0] + en[0][1]) / 2, (px - W / 2) / k + (en[1][0] + en[1][1]) / 2]; ek?.ciz(x, X, k);
+  const en = [0, 1].map((i) => [Math.min(...P.map((p) => p[i])) - 0.6, Math.max(...P.map((p) => p[i])) + 0.6]), HB = H - 28, k = Math.min(W / (en[1][1] - en[1][0]), HB / (en[0][1] - en[0][0]), 90);      // alt 28 px ölçek çubuğunun
+  const X = (a, b) => [W / 2 + (b - (en[1][0] + en[1][1]) / 2) * k, HB / 2 - (a - (en[0][0] + en[0][1]) / 2) * k];      // yukarı: öğretirken aracın baktığı yön
+  c.yer = (px, py) => [(HB / 2 - py) / k + (en[0][0] + en[0][1]) / 2, (px - W / 2) / k + (en[1][0] + en[1][1]) / 2]; ek?.ciz(x, X, k);
   for (const [no, a, b, th] of O.isaret) {
     const [px, py] = X(a, b), ux = Math.sin(th), uy = -Math.cos(th), gor = O.gorunen.includes(no);
     x.strokeStyle = gor ? '#eef1f5' : '#7d8590'; x.lineWidth = gor ? 5 : 3; x.beginPath(); x.moveTo(px - uy * 11, py + ux * 11); x.lineTo(px + uy * 11, py - ux * 11); x.stroke();
@@ -206,13 +206,14 @@ function cipCiz(D, E, now) {
 const hizSimge = (n) => (n == null ? SIMGE.hiz : `${SIMGE.hiz}<text x="20" y="26" text-anchor="middle" fill="currentColor" stroke="none" font-size="17" font-weight="700">${n}</text>`);
 
 /* ---------- Sayfa ---------- */
+const izle = () => { const S = SAYFA[sayfaAd]; if (S.izle) gonder('izle', { ne: S.izle, ...S.izleEk?.() }); };
 function git(ad) {
   const kam = SAYFA[ad].kam; yanit = sor = ''; birak(); if (SAYFA[ad].tutma) SAYFA[ad].sonuc = null; SAYFA[ad].gir?.();
   sayfaAd = ad; ic.is_ = ''; ic.innerHTML = ''; dolum.style.transform = ''; yaz($('h2'), SAYFA[ad].baslik); ev.eski = '';
-  don.hidden = ad === 'liste'; if (kam && uyg.state.kam !== 'on') { uyg.setState({ kam: 'on', pip: false }); uyg.arka.kamera?.(); }
-  if (SAYFA[ad].izle) gonder('izle', { ne: SAYFA[ad].izle }); ciz(); $('h2').focus({ preventScroll: true });
+  don.hidden = ad === 'liste'; if (kam && uyg.state.kam !== (kam === true ? 'on' : kam)) { uyg.setState({ kam: kam === true ? 'on' : kam, pip: false }); uyg.arka.kamera?.(); }
+  izle(); ciz(); ic.scrollTop = 0; $('h2').focus({ preventScroll: true });
 }
-function ac() { donus = document.activeElement; onceKam = uyg.state.kam; sayfa.hidden = false; sayfa.classList.add('is-acil'); git('liste'); }
+function ac() { donus = document.activeElement; onceKam = uyg.state.kam; sayfa.hidden = false; sayfa.classList.add('is-acil'); git(veri()?.gr?.mod && SAYFA.garaj ? 'garaj' : 'liste'); }      // garaj modu açıkken doğrudan oraya
 function kapat() {
   if (!sayfaAd) return; birak(); sayfaAd = null; sayfa.hidden = true;
   if (uyg.state.kam !== onceKam) { uyg.setState({ kam: onceKam }); if (uyg.state.ekran === 'kamera') uyg.arka.kamera?.(); }
@@ -238,18 +239,19 @@ ic.addEventListener('click', (e) => {
   else if (b.dataset.dur) gonder('parkDur', { m: +b.dataset.dur });
   else if ('levha' in b.dataset) { beklenen = b.getAttribute('aria-checked') !== 'true'; gonder('levha', { acik: beklenen }); setTimeout(() => { beklenen = null; }, 700); ciz(); }
 });
-alt.addEventListener('click', (e) => { const is = e.target.closest('button')?.dataset.is; if (!is) return; if (is[0] === '?') sor = is.slice(1); else if (is[0] === '!') SAYFA[sayfaAd].yerel(is.slice(1)); else { sor = ''; if (is !== 'vazgec') gonder(is); } ciz(); });
+alt.addEventListener('click', (e) => { const is = e.target.closest('button')?.dataset.is; if (!is) return; if (is[0] === '?') sor = is.slice(1); else { sor = ''; if (is[0] === '!') SAYFA[sayfaAd].yerel(is.slice(1)); else if (is !== 'vazgec') gonder(is); } ciz(); });
 addEventListener('keydown', (e) => { if (sayfaAd && e.code === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); if (sayfaAd === 'liste') kapat(); else git(SAYFA[sayfaAd].ust || 'liste'); } }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) birak(); });
 addEventListener('blur', birak); addEventListener('pagehide', birak);
-function mesaj(m) { const d = JSON.parse(m.data); if (d.type === 'asistanYanit') SAYFA[sayfaAd]?.yanit?.(d); if (!['otonomYanit', 'asistanYanit'].includes(d.type) || d.tamam) return; yanit = d.yazi; yanitT = performance.now(); beklenen = null; if (/Bas$/.test(d.is)) birak(); if (!sayfaAd || sayfaAd === 'levha') uyg.soyle(d.yazi, 3200); ciz(); }
+function mesaj(m) { const d = JSON.parse(m.data); if (['asistanYanit', 'garajYanit'].includes(d.type)) SAYFA[sayfaAd]?.yanit?.(d); if (!['otonomYanit', 'asistanYanit', 'garajYanit'].includes(d.type) || d.tamam) return; yanit = d.yazi; yanitT = performance.now(); beklenen = null; if (/Bas$/.test(d.is)) birak(); if (!sayfaAd || sayfaAd === 'levha') uyg.soyle(d.yazi, 3200); ciz(); }
 
 function yerles(V, park) {
-  const buyuk = !!SAYFA[sayfaAd]?.buyuk, tam = !!SAYFA[sayfaAd]?.tam, iz = V.ekT + V.yan + park + sayfaAd + buyuk + tam; if (ev.eski === iz) return; ev.eski = iz; ev.style.cssText = V.ekT;
+  const buyuk = !!SAYFA[sayfaAd]?.buyuk, tam = !!SAYFA[sayfaAd]?.tam, serit = buyuk && !!document.querySelector('.krm-serit:not([hidden])'), iz = V.ekT + V.yan + park + sayfaAd + buyuk + tam + serit; if (ev.eski === iz) return; ev.eski = iz; ev.style.cssText = V.ekT;
   const W = parseFloat(ev.style.width), H = parseFloat(ev.style.height), yatay = W > H * 1.08, sol = parseFloat(V.yan);
   giris.style.cssText = yatay ? (V.g.sade ? 'right:146px;top:60px' : 'left:244px;top:60px') : V.g.sade ? `right:${sol + 8}px;top:${V.kamH - 156}px` : `left:${sol + 183}px;bottom:394px`;
   cip.style.cssText = yatay ? `left:${sayfaAd ? 364 : W / 2 - 120}px;width:340px` : `left:${sol + 12}px;width:366px`;
-  const ust = buyuk ? 56 : Math.max(56, Math.min(V.kamH, H - 236 - 372));
+  const R = document.documentElement.style; R.setProperty('--krm-ust', buyuk && !yatay ? '56px' : ''); R.setProperty('--krm-sol', sayfaAd && !tam && yatay ? '352px' : '');      // uyarı şeridi sayfanın başlığını örtmez
+  const ust = buyuk ? (serit ? 94 : 56) : Math.max(56, Math.min(V.kamH, H - 236 - 372));
   sayfa.classList.toggle('tam', tam);                    // yanıma gel: işaret bütün ekranı kaplar
   sayfa.style.cssText = tam ? 'inset:0' : yatay ? 'left:12px;width:340px;top:56px;bottom:8px' : `left:${sol}px;width:390px;bottom:236px;top:${ust}px`;
 }
@@ -264,8 +266,8 @@ function ciz() {
     if (S.sira !== undefined && K.sira !== S.sira) { S.sonuc = { m: K.neden, tamam: K.tamam }; if (basili && basili_ === S) { clearInterval(basili); basili = null; } if (sayfaAd !== ad) uyg.soyle(K.neden, 3200); }
     S.sira = K.sira;
   }
-  const s = uyg.arka.son, kendi = s.isaret && (s.isaret.takip.durum !== 'kapali' || s.isaret.cizgi.durum !== 'kapali') || s.geriIz && s.geriIz.durum !== 'kapali' || s.cekim?.hareket && s.cekim.hareket.durum !== 'kapali' || !sayfaAd && ['gezinti', 'rota', 'yerPark', 'sallan', 'gel'].some((k) => D.as?.[k] && D.as[k].durum !== 'kapali');
-  giris.hidden = E !== 'kamera' || !!sayfaAd || kendi || !(D.park || D.as || D.levha || D.oda || D.kamera || g.arac_gorusu) || !!document.querySelector('.is-perde:not([hidden]),.ge-sayfa:not([hidden]),.ch-sayfa:not([hidden])');
+  const s = uyg.arka.son, kendi = s.isaret && (s.isaret.takip.durum !== 'kapali' || s.isaret.cizgi.durum !== 'kapali') || s.geriIz && s.geriIz.durum !== 'kapali' || s.cekim?.hareket && s.cekim.hareket.durum !== 'kapali' || !sayfaAd && ['gezinti', 'rota', 'yerPark', 'sallan', 'gel'].some((k) => D.as?.[k] && D.as[k].durum !== 'kapali') || !sayfaAd && !!D.gr && ['gidiyor', 'yanasiyor', 'hizalaniyor', 'cikiyor'].includes(D.gr.durum);
+  giris.hidden = E !== 'kamera' || !!sayfaAd || kendi || !(D.park || D.as || D.levha || D.oda || D.kamera || D.gr || g.arac_gorusu) || !!document.querySelector('.is-perde:not([hidden]),.ge-sayfa:not([hidden]),.ch-sayfa:not([hidden])');
   cipCiz(D, E, now); if (!sayfaAd) return;
   const S = SAYFA[sayfaAd]; if (S.var ? !S.var(D) : S.izle && sayfaAd !== 'gorus' && !D[sayfaAd]) { git(S.ust || 'liste'); return; }
   const y = S.ciz(D) || {};
@@ -275,9 +277,9 @@ function ciz() {
 let sayac = 0;
 setInterval(() => {
   if (uyg.arka.ws !== ws) { birak(); ws = uyg.arka.ws; ws?.addEventListener('message', mesaj); }
-  if (sayfaAd && !document.hidden && ++sayac % 8 === 0 && SAYFA[sayfaAd].izle) gonder('izle', { ne: SAYFA[sayfaAd].izle });
+  if (sayfaAd && !document.hidden && ++sayac % 8 === 0) izle();
   ciz();
 }, 100);
 
 export { SAYFA, CIP, IK, SIMGE, uyg, stil, ic, dolum, $, htm, yaz, satir, tr, cm, veri, gonder, git, odaCiz, taze, ciz };
-export const soru = () => sor, uyar = (m) => { yanit = m; yanitT = performance.now(); ciz(); };
+export const soru = () => sor, acikSayfa = () => sayfaAd, uyar = (m) => { yanit = m; yanitT = performance.now(); ciz(); };

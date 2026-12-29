@@ -14,6 +14,7 @@ import threading
 import time
 from pathlib import Path
 
+import disk
 import foto
 
 log = logging.getLogger("zifyr")
@@ -76,9 +77,7 @@ class Depo:
             self._cop_bosalt()
 
     def _yaz(self):
-        g = self.yer / "gunluk.json.yeni"
-        g.write_text(json.dumps({n: {"ad": y["ad"], "ref": y["ref"]} for n, y in self.d.items()}, ensure_ascii=False))
-        os.replace(g, self.yer / "gunluk.json")
+        disk.yaz(self.yer / "gunluk.json", json.dumps({n: {"ad": y["ad"], "ref": y["ref"]} for n, y in self.d.items()}, ensure_ascii=False))
 
     def boy(self):
         return sum(sum(y["foto"].values()) for y in self.d.values())

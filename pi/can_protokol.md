@@ -318,9 +318,12 @@ sırayla yeniden bildirir (Pi 15 sn yenilenmeyen kodu düşürür). “Kayıtlı
 | `P-021` | U | Aşırı akım: güç kartı ısınmasın diye gaz kısıldı (§ 15) | Pi |
 | `P-013` | K | Pil çok sıcak (≥ 60 °C, 55 °C’nin altına inene kadar): sürüş kilitli | Pi |
 | `P-053` | K | Şarj fişi takılıyken motor güç anahtarı 5 sn’dir kapanmıyor: pili ayır | Pi (GÜÇ KARTI P3) |
+| `P-054` | K | Sürüş kapalıyken motor akım çekti: güç kesiliyor (`koruma.kacak`, kapalı gelir) | ana kart |
+| `P-055` | K | Darbe kesildiği hâlde ESC’nin gücü ve BEC’i 5 sn sürüyor: acil durdurmanın bağımsız yolu çalışmıyor (`bolge/src/acil.h`) | ana kart |
 | `P-071` | B | Şarj kablosu takılı: sürüş kilitli | Pi |
 | `P-072` | B | Çıkış havası sıcak (> 45 °C): LED parlaklığı kısıldı | Pi |
 | `P-073` | U | Şarj hatası: gerilim ya da sıcaklık sınır dışı, fişi çek | Pi |
+| `C-011` | K | Direksiyon sıkıştı: servo zorlanıyor (sürerken; `koruma.servo_akimi`, kapalı gelir). `C-010` da artık ana karttan gelir | ana kart |
 | `C-061`…`C-064` | U | Ön park sensörü F1…F4 yanıt vermiyor | kart; Pi (zaman aşımında dördü birden) |
 | `C-065`…`C-068` | U | Yan park sensörü SFL, SRL, SRR, SFR yanıt vermiyor | kart; Pi |
 | `C-069`…`C-072` | U | Arka park sensörü R1…R4 yanıt vermiyor | kart; Pi |
@@ -410,12 +413,14 @@ silinmedi; varsayılan artık `"can"`. Eski yola dönmek için ayar **ve** direk
 - Köprünün gerçek USB gecikmesi ve MCP2515’siz CAN yükü araçta ölçülmedi; bekçi zamanlayıcı Arduino çekirdeği 3.x’te 500 ms, 2.x’te 1 sn.
 - Yalnız yol B: MCP2515’in 3 gönderme arabelleği turbo sahnesindeki ≈ 1 650 kare/sn’yi taşımayabilir.
 - Filtre dolu uyarısı yok.
-- **En uzun döngü turu:** ZONE_M’nin dış bekçisi ≈ 0,22 sn’dir (hesap). Tahmin: `FastLED.show()` ≈ 4 ms, takılı I2C hattı ≈ 100 ms.
-  Gerçeği kart ölçer (`DURUM` bayt 14); `--check` 110 ms’yi geçerse uyarır.
+- **En uzun döngü turu:** ZONE_M’nin dış bekçisi ≈ 0,22 sn’dir (hesap). Yonga yalnız yükselen
+  kenarda yenilenir ve kart düzeyi turda bir çevirir: kenar iki turda bir gelir, **bir turun payı ≈ 0,11 sn’dir**. `FastLED.show()` ≈ 4 ms (T).
+  Takılı I2C hattı tur başına en çok bir süre aşımı (10 ms) ekler, susan yonga 1 sn dinlendirilir (`bolge/src/i2chat.h`); masaüstü testi 40 ms’yi
+  sınırlar. Gerçeği kart ölçer (`DURUM` bayt 14); `--check` 110 ms’yi geçerse uyarır.
 - **Şarj akımı (3. turda çözüldü, araçta ölçülecek):** şarj hattı şöntün araç tarafına girer; IN+ pil tarafında, şarj eksi
   okunur (`current_sign: −1`). Pi açıkken çektiği ≈ 1–2 A de aynı hatta: şönt yalnız pile **giren net** akımı görür.
 - **Pil sıcaklığı:** pakete yapıştırılan NTC’den, köprüyle gelir; araçta kalibre edilmedi.
-- **Park dönüştürücüsünün hat protokolü** `elektrik/bolge-kartlari-sema.md`’deki TUSS4470 zamanlamasına uyduruldu (`bolge/src/park.h` `ParkYaka`: tetikten sonraki ilk 80 µs yok sayılır, hat alçaksa çınlama süresi verilmez). Yalnız masaüstü testi var, sensörle denenmedi.
+- **Park dönüştürücüsünün hat protokolü** sayısaldır: iki sensör tek telde sırayla yanıt verir (`bolge/src/park.h` `ParkHat`, `park-sensorleri.md` § 2). Yalnız masaüstü testi var, sensörle denenmedi.
 - **`v_full_mps`, `coast_mps2`, `esc_brake_mps2`** ölçülmedi: ölçülene kadar güvenli değer ve Garaj sınırı geçerli (§ 15).
 - Efektleri kartta üretme (B) ile fark akışı (C) arasındaki seçim: bkz. § 3’teki not.
 
@@ -522,15 +527,16 @@ A / B karşılaştırması: [`../elektrik/kartlar.md`](../elektrik/kartlar.md). 
 | Tip | Yön | Ad | Yük | Sıklık |
 |---|---|---|---|---|
 | `0x01` | Pi → kart | `CAN` | art arda [`u16` kimlik \| uzunluk << 12][veri] | olay |
-| `0x02` | Pi → kart | `SURUS` | sıra, bayrak (bit 0 izin, bit 1 ESC’yi açabilirsin, bit 2 yeniden dene; bit 2 değişince), direksiyon µs, gaz µs, nötr µs (`u16`) | 50 Hz |
-| `0x03` | Pi → kart | `KAPAT` | `B7 4D`, gecikme sn: süre dolunca `PWR_KILL_N` | Pi kapanırken |
+| `0x02` | Pi → kart | `SURUS` | sıra, bayrak (bit 0 izin, bit 1 ESC’yi açabilirsin, bit 2 yeniden dene, bit 3 bu gaz frendir; bit 2 değişince), direksiyon µs, gaz µs, nötr µs (`u16`) | 50 Hz |
+| `0x03` | Pi → kart | `KAPAT` | `B7 4D`, gecikme sn: süre dolunca `PWR_KILL_N`. Sürüş çıkışı açıkken ya da son 1 sn’de teker darbesi geldiyse **reddedilir**; geri sayarken sürüş açılırsa vazgeçilir. Teker sensörü yoksa yalnız sürüş çıkışına bakılır | Pi kapanırken, kabul edilene kadar 0,3 sn’de bir (en çok 20 sn) |
 | `0x04` | Pi → kart | `KIM` | — | port aranırken |
 | `0x05` | Pi → kart | `SAVRULMA` | bayrak (1 açık, 2 ileri viteste, 4 gazı da kes, 8 direksiyon ters, 16 gaz ters), güç % (en çok 20 sayılır), darbe başına yol (`u16`, 0,01 mm), dingil (`u16`, mm), en büyük açı °, direksiyon ortası µs (`u16`), tam sapma µs (`u16`): 11 bayt. 300 ms yinelenmezse düzeltme sıfırlanır | 10 Hz |
+| `0x06` | Pi → kart | `KORUMA` | bayrak (1 servo akımını izle, 2 direksiyon arızasını sil, 4 motor kaçağında gücü kes), `i16` sıkışma akımı, `u16` ms, `i16` yanıt akımı, `u16` ms, `u16` adım µs, `i16` kaçak akımı, `i16` hızlanırken kaçak akımı: 15 bayt; akımlar ham şönt adımı (2,5 µV). Kural: [`../koruma.md`](../koruma.md) § 5 | 1 Hz |
 | `0x81` | kart → Pi | `CAN` | `0x01` ile aynı | olay |
 | `0x82` | kart → Pi | `NAV` | bayrak (1 IMU var, 2 hall), 6 × `i16` ham IMU, `u32` darbe sayısı, son aralık µs, son darbeden beri µs | 100 Hz |
 | `0x83` | kart → Pi | `NMEA` | GGA / RMC satırı | GPS hızında |
-| `0x84` | kart → Pi | `GUC` | bayrak (1 INA226, 2 ADS1115, 4 şarj fişi, 8 kart şarjı kesti, 16 motor / ESC sıcaklığı var), `i16` şönt, `u16` hat, 4 × `i16` ADS1115; bayrak 16 varsa + 2 × `i16`: motor, ESC (ikinci ADS1115, 0x49; `0x7FFF` = ölçüm yok). Bayrak yoksa 13 bayt | 10 Hz |
-| `0x85` | kart → Pi | `DURUM` | köprü sürümü (1), yazılım × 3, sürüş durumu, son sıra, açılış nedeni, `u16` düşen CAN, `u16` bozuk paket, bayrak (bayt 11: 1 = güç kesme bekliyor, 2 = yeni açıldım, yalnız [beyin kartında](bolge/beyin-bagi.md)); 0.3.0’dan beri 15 bayt: 12 = ESC durumu \| deneme << 4, 13 = TCA9534 girişleri \| `0x80` okunuyor, 14 = en uzun döngü turu (ms, 255’te durur) | 200 ms + değişince |
+| `0x84` | kart → Pi | `GUC` | bayrak (1 INA226, 2 ADS1115, 4 şarj fişi, 8 kart şarjı kesti, 16 motor / ESC sıcaklığı var), `i16` şönt, `u16` hat, 4 × `i16` ADS1115; bayrak 16 varsa + 2 × `i16`: motor, ESC (ikinci ADS1115, 0x49; `0x7FFF` = ölçüm yok); servo akımı da ölçülüyorsa + `i16` servo şöntü (INA226 0x40, adım 2,5 µV, 10 mΩ’da 0,25 mA). Boy 13, 17 ya da 19 bayt | 10 Hz |
+| `0x85` | kart → Pi | `DURUM` | köprü sürümü (1), yazılım × 3, sürüş durumu, son sıra, açılış nedeni, `u16` düşen CAN, `u16` bozuk paket, bayrak (bayt 11: 1 = güç kesme bekliyor, 2 = yeni açıldım, yalnız [beyin kartında](bolge/beyin-bagi.md), 4 = kapanış isteği reddedildi, 8 = motor kaçağı, güç kesiliyor; 0.6.0’dan beri 16 = acil durdurma düğmesi basılı ya da X10 çıkık, 32 = sürücünün yeniden açması bekleniyor, 64 = ESC’nin gücü kesilemiyor); 0.3.0’dan beri 15 bayt: 12 = ESC durumu \| deneme << 4, 13 = TCA9534 girişleri \| `0x80` okunuyor, 14 = en uzun döngü turu (ms, 255’te durur); 0.5.0’dan beri 18 bayt: 15 = direksiyon (0 kapalı, 1 ölçülmüyor, 2 izleniyor, 3 sağlam, 4 yanıt yok, 5 sıkıştı), 16–17 = `u16` I2C hata sayısı. Kısa paket eski karttır: bu alanlar “bilinmiyor” olur | 200 ms + değişince |
 | `0x86` | kart → Pi | `SAV_DURUM` | durum (0 kapalı, 1 sensör oturuyor, 2 hazır, 3 düzeltiyor, 4 şüpheli, 5 bıraktı), `i8` düzeltme %, düzeltme sayısı (255’te başa döner); yalnız `SAVRULMA` gelirken | 10 Hz |
 
 **Yönlendirme.** Düğüm 2’ye giden kare kartta kalır, CAN’a çıkmaz; ortak kareler (`ESTOP`, kalp atışı, `LED_SYNC`…) ikisine de gider.
@@ -543,27 +549,29 @@ Orta bölgenin ürettiklerinden yalnız `THERMAL` ve `ESTOP` hatta yazılır (ö
 | Açılış, sıfırlama, soket boş | `DRIVE_EN` dirençle kapalı, darbe yok |
 | 300 ms sürüş paketi yok | gaz nötr, direksiyon son yerinde |
 | 600 ms paket yok, acil durdurma, şarj fişi | `DRIVE_EN` kapalı, darbe yok |
-| Yeniden açılma | 2 sn **aralıksız nötr** gaz görmeden açılmaz (Pi’nin ESC kurma süresiyle aynı) |
+| Yeniden açılma | 3 sn **aralıksız nötr** gaz görmeden açılmaz: ESC artık yalnız darbe varken beslenir, ön dolum ve açılışı bu sürede biter |
+| Acil durdurma düğmesi, ya da darbe giderken `ESC_P` 100 ms kesildi | `DRIVE_EN` kapalı kalır; düğme bırakılmış **ve** Pi önce “izin yok” demiş olmalı: araç yalnız sürücünün açık komutuyla açılır |
 | Darbe 800–2200 µs dışında | paket yok sayılır |
-| Kart çevrimi takıldı | iç bekçi (500 ms) sıfırlar; ANA KART’ta dış bekçi `PIN_KALP` (GPIO 37) ≈ 0,22 sn değişmezse çıkışı keser |
+| Kart çevrimi takıldı | iç bekçi (500 ms) sıfırlar; ANA KART’ta dış bekçi `PIN_KALP` (GPIO 37) ≈ 0,22 sn yükselmezse çıkışı keser: bir tur en çok ≈ 0,11 sn sürebilir |
+| Direksiyon servosu yanıt vermiyor ya da sıkıştı | gaz nötr, yalnız fren geçer; sürücü silene kadar (`koruma.servo_akimi.takili` ise) |
 
 `SURUS` paketini yalnız Pilot çevrimi üretir; bağlantı iş parçacığı eski gazı yinelemez. Böylece Python çevrimi takılırsa da araç durur.
 
 **Şarj vetosu.** Pil < 0 °C ya da > 45 °C (2 °C histerezis), NTC okunmuyor, ya da bir hücre > 4,25 V (fiş çekilene kadar) → TCA9534 P0 şarjı keser.
 
-**ESC’yi açma** (`bolge/src/escac.h`; devre `elektrik/guc-karti-sema.md` 6.1). P6 “açık mı” (BEC gerilimi), P5 düğme rölesi.
+**ESC’yi açma** (`bolge/src/escac.h`; devre `elektrik/guc-karti-sema.md` 6.1). “Açık mı” motor bölge kartındaki ADS1115’in 2. kanalından okunur (BEC gerilimi), P5 düğme rölesi. Motor kartı okunmuyorsa düğmeye basılmaz.
 
 | Durum | Anlam | Sürüş |
 |---|---|---|
 | 0 okunmuyor | GÜÇ KARTI yok: ESC düğmesine elle basılır | serbest |
 | 1 elektrik yok, 2 kapalı | basmaya hazır değil | gaz nötr |
 | 3 basıyor, 4 bekliyor | 1 sn oturma, röle 0,3 sn, 3 sn bekleme; en çok 3 deneme | gaz nötr |
-| 5 açık | 2 sn nötr darbeden sonra gaz | serbest |
+| 5 açık | 3 sn nötr darbeden sonra gaz | serbest |
 | 6 açılmadı | 3 deneme bitti; panel: “Motor sürücüsünü yeniden aç” (`escRetry`) | kilitli, `P-030` |
 | 7 kendiliğinden kapandı | sürüşte kapandı, kendisi yeniden açmaz | kilitli, `P-030` |
 
-Röle yalnız P6 alçakken, şarj fişi yokken, Pi izin verdiyse ve nötr darbe çıkıyorsa basar. TCA9534: P0 şarj kesme, P5 röle çıkış;
-P2 6 V var (`P-052`), P3 `ESC_P` (`P-053`), P6 ESC açık giriştir.
+Röle yalnız BEC kapalı derken, şarj fişi yokken, Pi izin verdiyse ve nötr darbe çıkıyorsa basar. TCA9534: P0 şarj kesme, P5 röle çıkış;
+P2 6 V var (`P-052`), P3 `ESC_P` (`P-053`) giriştir; P6 boştur, pakette onun yerinde BEC ölçümü gider.
 
 ## 14. Opsiyonlar
 

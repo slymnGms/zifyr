@@ -5,6 +5,7 @@ Sunucu ve donanım gerekmez; saat elle ilerletilir. Çalıştır:  python3 -m un
 import asyncio
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -805,6 +806,12 @@ class DonusSinyali(Arac):
                 self.assertEqual(self.ver(1.2, -0.8, gaz), -1, (mod, gaz))
         self.assertGreater(self.v, 1.2)                      # eski kural bu hızda sinyal vermezdi
 
+    def test_ekrana_isiktaki_yon_gider(self):
+        """Sürüş ekranındaki araç çizimi, araçta yanan yanı gösterir."""
+        for s in (0.8, -0.8, 0.0):
+            self.assertEqual(self.ver(1.2, s), self.k.ozet()["sinyal"])
+        self.assertEqual(self.k.ozet()["sinyal"], 0)
+
     def test_kucuk_duzeltme_yakmaz(self):
         self.assertEqual(self.ver(1.0, 0.4), 0)
         S = isik_ek.Sinyal()
@@ -1015,6 +1022,7 @@ class Karsilama(Arac):
                 pass
             asyncio.run(self.k.mesaj({"ne": "selam", "on": False}, EKRAN, yolla))
             self.assertFalse(self.selam())
+            self.assertTrue(konfor.disk.bosalt())                # arkada yazılır
             yeni = konfor.Konfor(self.cfg, self.p)
             yeni.dosya_ac(yol)
             self.assertFalse(yeni.ozet()["selam"])
@@ -1119,6 +1127,20 @@ class Duzenler(unittest.TestCase):
                     (ax, ay, aw, ah), (bx, by, bw, bh) = K[a], K[b]
                     ara = max(bx - ax - aw, ax - bx - bw, by - ay - ah, ay - by - bh)
                     self.assertGreaterEqual(ara, 8 if "motor" in (a, b) else 0, (ad, yatay, a, b))
+
+    def test_sinyal_kendi_gitsinin_ustunde_degil(self):
+        """Dikeyde sinyal okları ile “Kendi gitsin” düğmesi (iPhone ve web, aynı sayılar) hiçbir düzende çakışmaz."""
+        swift = open(os.path.join(PI, "../simulasyon/uygulama/ios/Zifyr/Kumandalar.swift"), encoding="utf-8").read()
+        for ad in ("dikeyIki", "dikeyTek"):
+            satir = re.search(r"static let %s: .*" % ad, swift).group(0)
+            Y = {k: (y == "true", *map(int, v.split(","))) for k, y, v in re.findall(r"\.(\w+): \((true|false), ([\d, ]+)\)", satir)}
+            K = {k: (x if sol else 390 - x - w, u, w, h) for k, (sol, x, u, w, h) in Y.items()}
+            js_ad = "iki" if ad == "dikeyIki" else "sag"
+            self.assertEqual(js("surus-duzen.js", "return m.yerler(false,'%s').sinyal" % js_ad), ["sol" if Y["sinyal"][0] else "sag", *Y["sinyal"][1:]])
+            ax, ay, aw, ah = K["sinyal"]
+            for b in set(K) - {"sinyal", "egim"}:
+                bx, by, bw, bh = K[b]
+                self.assertGreaterEqual(max(bx - ax - aw, ax - bx - bw, by - ay - ah, ay - by - bh), 0, (ad, b))
 
     def test_tek_kumanda_orta_bolge(self):
         self.assertEqual(js("surus-duzen.js", "return [0,.1,-.1,1,-1,.5].map(m.cubuk).map((x)=>+x.toFixed(2)+0)"), [0, 0, 0, 1, -1, 0.59])

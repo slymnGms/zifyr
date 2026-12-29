@@ -9,16 +9,17 @@ from bakir import DELIK
 C = os.path.join(BU, 'uretim'); KART = os.path.join(BU, 'guc.kicad_pcb')
 KAT = 'F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts'
 ELLE = {'W1': 'elle lehim: 12 AWG silikon tel, ≈ 60 mm', 'W2': 'W1 ile aynı tel'}
-DIZILMEZ = {'R116': 'boş yer', 'K1': 'ESC düğmesi rölesi: yalnız ESC kendiliğinden açılmıyorsa dizilir', 'R182': 'K1 ile birlikte'}
+DIZILMEZ = {'R116': 'boş yer', 'C162': 'boş yer: gerekirse 10 nF, düşük gerilim kesmesini süzer', 'K1': 'ESC düğmesi rölesi: yalnız ESC kendiliğinden açılmıyorsa dizilir', 'R182': 'K1 ile birlikte'}
 # değer → (üretici parça no, LCSC no, not). LCSC numaraları guc-karti-sema.md bölüm 6'dan.
-PARCA = {'INA226AIDGSR': ('INA226AIDGSR', 'C49851'), 'LTC2954ITS8-2': ('LTC2954ITS8-2#TRPBF', 'C580656'), 'LM74800QDRRRQ1': ('LM74800QDRRRQ1', 'C3215600'), 'LM74502DDFR': ('LM74502DDFR', 'C3236215'), 'LM62460RPHR': ('LM62460RPHR', 'C3188408'),
+PARCA = {'10m 1% 0805': ('WSLP0805R0100FEA', '', 'direksiyon şöntü; metal, 0,5 W, ± 75 ppm/°C'), 'INA226AIDGSR': ('INA226AIDGSR', 'C49851'), 'LTC2954ITS8-2': ('LTC2954ITS8-2#TRPBF', 'C580656'), 'LM74800QDRRRQ1': ('LM74800QDRRRQ1', 'C3215600'), 'LM74502DDFR': ('LM74502DDFR', 'C3236215'), 'LM62460RPHR': ('LM62460RPHR', 'C3188408'),
          'BQ294700DSGR': ('BQ294700DSGR', 'C414622'), 'TLV7042DGKR': ('TLV7042DGKR', 'C2760466'), 'TPS70933DBVR': ('TPS70933DBVR', 'C89347'), 'ADS1115IDGS': ('ADS1115IDGST', 'C468683'), 'TCA9534PWR': ('TCA9534PWR', 'C783615'),
          'CSD18510Q5B': ('CSD18510Q5B', 'C2876544'), 'DMP4015SPS-13': ('DMP4015SPS-13', 'C155290'), 'DMP4065S-7': ('DMP4065S-7', 'C182476'), 'DMG2305UX-7': ('DMG2305UX-7', 'C150470'), 'BSS138': ('BSS138', 'C52895'), 'BSS8402DW-7-F': ('BSS8402DW-7-F', ''),
          'CSS4J-4026R-L500F': ('CSS4J-4026R-L500F', 'C2076423'), '0498060.M 60 A': ('0498060.M', 'C411795', 'altına 2 × Würth 7461383 saplama preslenir; sigorta M5 somunla'), '0287020 20 A': ('0287020', '', 'yuvası 2 × Keystone 3550'), '0297005 5 A': ('0297005.WXNV', 'C151093', 'yuvası 2 × Keystone 3549 (3549-2 değil)'),
          '0451004.MRL 4 A': ('0451004.MRL', 'C27515'), '0451001.MRL 1 A': ('0451001.MRL', 'C3099'), 'XAL7070-472': ('XAL7070-472MEC', 'C3911513'), 'SMCJ16A': ('SMCJ16A-E3/57T', 'C1976569'), 'SMBJ16A': ('SMBJ16A', 'C151254'), '1812L020PR': ('1812L020PR', 'C151167'),
-         'BAT54': ('BAT54-7-F', 'C106920'), '10u 50V': ('GRM32ER71H106KA12L', 'C77102'), '47u 16V': ('GRM32ER61C476KE15L', 'C77101'), 'B140-13-F': ('B140-13-F', 'C15759'), 'PESD15VL1BA': ('PESD15VL1BA', 'C85378'), 'PESD5V0S1BA': ('PESD5V0S1BA', ''),
-         '47 2W': ('RC2512FK-7W47RL', '', 'Yageo 2 W; 5 sn 2,5 × anma gerilimi (24 V) dayanır'), '470u 25V': ('PH25V470M8X11', 'C49232874', 'polimer, Ø 8 × en çok 11,5 mm; stok siparişte bakılacak'), 'AQY212S': ('AQY212S', ''), 'XT60PW-M': ('XT60PW-M', 'C98732'), 'XT60PW-F': ('XT60PW-F', 'C428722'), '15-24-7240': ('15-24-7240', 'C586540')}
-TEK = {'delikli': {'XT60PW', 'XH-4', 'PH-2', 'PH-3', 'PH-4', 'Pin1x3', 'MiniFitBMI-24', 'ATO-yatık-3550', 'MINI-yatık-3549', 'MIDI', 'D8x11.5-dik', 'TelDelik'}}
+         'BAT54': ('BAT54-7-F', 'C106920'), 'BAS116': ('BAS116-7-F', 'C151331', 'az sızdıran silisyum; yerine Schottky konmaz'), '10u 50V': ('GRM32ER71H106KA12L', 'C77102'), '47u 16V': ('GRM32ER61C476KE15L', 'C77101'), 'BAV99': ('BAV99,215', '', 'çift silisyum anahtarlama diyodu; yerine Schottky konmaz'), 'TPS22945DCKR': ('TPS22945DCKR', ''), 'PESD5V0S2BT': ('PESD5V0S2BT,215', '', 'I2C ucu ESD koruması'), 'B140-13-F': ('B140-13-F', 'C15759'), 'PESD15VL1BA': ('PESD15VL1BA', 'C85378'), 'PESD5V0S1BA': ('PESD5V0S1BA', ''),
+         '47 2W': ('RC2512FK-7W47RL', '', 'Yageo 2 W; 5 sn 2,5 × anma gerilimi (24 V) dayanır'), '470u 25V': ('PH25V470M8X11', 'C49232874', 'polimer, Ø 8 × en çok 11,5 mm; stok siparişte bakılacak'), 'AQY212S': ('AQY212S', ''), 'XT60PW-M': ('XT60PW-M', 'C98732'), 'XT60PW-F': ('XT60PW-F', 'C428722'), '15-24-7240': ('15-24-7240', 'C586540'),
+         'SM08B-GHS-TB': ('SM08B-GHS-TB(LF)(SN)', ''), 'SM03B-GHS-TB': ('SM03B-GHS-TB(LF)(SN)', ''), 'SM02B-GHS-TB': ('SM02B-GHS-TB(LF)(SN)', '')}
+TEK = {'delikli': {'XT60PW', 'XH-4', 'Pin1x3', 'MiniFitBMI-24', 'ATO-yatık-3550', 'MINI-yatık-3549', 'MIDI', 'D8x11.5-dik', 'TelDelik'}}
 
 
 def pad_delikleri():

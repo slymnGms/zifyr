@@ -6,7 +6,7 @@ import { harita } from './surus-ozellik.js';
 export const KARTLAR = ['Ana kart', 'Ön kart', 'Arka kart', 'Güç kartı', 'Batarya', 'Raspberry Pi 5'];
 const [ANA, ON, ARKA, GUC, PIL, PI] = [0, 1, 2, 3, 4, 5];
 const BOLGE = { M: ANA, F: ON, R: ARKA };
-const KOD_YERI = { 'P-010': PIL, 'P-011': PIL, 'P-012': PIL, 'P-021': GUC, 'P-052': GUC, 'P-071': GUC, 'P-073': GUC, 'U-011': GUC, 'P-040': PI, 'P-041': PI, 'U-022': PI, 'U-031': ON, 'U-032': ANA, 'U-033': ARKA, 'C-081': ON, 'C-082': ARKA, 'C-055': PI, 'C-056': PI };
+const KOD_YERI = { 'P-010': PIL, 'P-011': PIL, 'P-012': PIL, 'P-021': GUC, 'P-052': GUC, 'P-071': GUC, 'P-073': GUC, 'P-054': GUC, 'P-055': GUC, 'U-011': GUC, 'P-040': PI, 'P-041': PI, 'U-022': PI, 'U-031': ON, 'U-032': ANA, 'U-033': ARKA, 'C-081': ON, 'C-082': ARKA, 'C-055': PI, 'C-056': PI };
 const ONEM = { K: 'Kritik', U: 'Uyarı', B: 'Bilgi' }, SAGLAM = ['ok', 'near', 'clear'];
 export const PARK_AD = ['F1 Sol dış', 'F2 Sol', 'F3 Sağ', 'F4 Sağ dış', 'Sol ön', 'Sol arka', 'Sağ arka', 'Sağ ön', 'R1 Sol dış', 'R2 Sol', 'R3 Sağ', 'R4 Sağ dış'];
 const PARK_ID = ['F1', 'F2', 'F3', 'F4', 'SFL', 'SRL', 'SRR', 'SFR', 'R1', 'R2', 'R3', 'R4'];
@@ -54,7 +54,9 @@ export function taniOku(d, hello) {
   const kam = (ad, v) => satir(ad, !hello ? YOK : v ? 'Tamam' : 'Takılı değil');
   const KIR = { leke: 'Camında leke var, sil', bulanik: 'Bulanık görüyor, camını sil', kapali: 'Önü kapanmış görünüyor' }, kir = (ad, v, y) => (v && KIR[d.kameraTemiz?.[y]] ? satir(ad, 'Kirli', KIR[d.kameraTemiz[y]], true) : kam(ad, v));
   const onKam = kir('Ön kamera', hello?.camera, 'on'), arkaKam = kir('Park kamerası', hello?.rearCamera, 'arka');
-  const yk = hello?.yanKamera, yanKam = !yk ? [] : [satir('Yan kameralar', yk.sol && yk.sag ? 'Tamam' : yk.sol ? 'Sağ yok' : yk.sag ? 'Sol yok' : 'İkisi de yok', yk.sol && yk.sag ? '' : 'Kablosunun yönünü ve kilidini kontrol et', !(yk.sol && yk.sag))];
+  const yk = hello?.yanKamera, fpv = hello?.opsiyon?.fpv_kaput;
+  const koltukKam = !fpv ? [] : [satir('Koltuk kamerası', hello.fpv ? 'Tamam' : 'Görüntü yok', hello.fpv ? 'FPV kaputunda' : 'Koltuk ön kamerada, kablosuna bak', !hello.fpv)];
+  const yanKam = !yk ? [] : [satir('Yan kameralar', yk.sol && yk.sag ? 'Tamam' : yk.sol ? 'Sağ yok' : yk.sag ? 'Sol yok' : 'İkisi de yok', yk.sol && yk.sag ? '' : 'Kablosunun iki ucuna ve kilidine bak', !(yk.sol && yk.sag))];
   // Düşme sensörleri (pi/dusme.py): yalnız takılıysa satırı var
   const du = d.dusme, kor = du && ['on', 'arka'].filter((y) => !['zemin', 'bosluk'].includes(du[y].st)), bos = du && ['on', 'arka'].filter((y) => du[y].kesik);
   const dusme = du && satir('Düşme sensörleri', kor.length ? `${2 - kor.length}/2` : bos.length ? 'Kenar' : 'Zemin var', du.neden ? buyuk(du.neden) : du.tam ? 'Kenarda durur' : 'Bu hızda kenarda duramaz, yalnız en yavaş modda ve Park’ta korur', kor.length > 0 || bos.length > 0);
@@ -100,7 +102,7 @@ export function taniOku(d, hello) {
     : !z.ok ? { de: 'Kesik', alt: z.hat === 'uart' ? z.error : z.kopru ? 'Ana kart USB’de görünmüyor' : 'CAN arayüzü açılmadı', uy: true }
       : { de: `%${z.load} dolu`, alt: `${acik}/${olmali} kart yanıt veriyor`, uy: acik < olmali };
   const olcen = [...(oz.konum ? [gps] : []), ...(oz.egim ? [egim] : []), ...(oz.hiz_olcumu ? [teker] : [])], grup = [0, 4, 8].map(sensor);
-  return { kart, kod, can, canVar: !arac?.kartlar || arac.kartlar.length > 0, park, grup, sens: grup.some(Boolean) || olcen.length > 0, cihaz: [...olcen, ...(oz.on_kamera ? [onKam] : []), ...(oz.arka_kamera ? [arkaKam] : []), ...yanKam, ...(dusme ? [dusme] : [])], kilit: z?.lock?.length ? buyuk(dil(z.lock.join(', '))) : oz.surus && d.block && !['kilitli', 'araç kapalı'].includes(d.block) ? buyuk(d.block) : '', eksik: (d.missing || []).map((x) => `${dil(x)}.`).join(' '), esc: !!z?.esc?.yeniden, acil: !!z?.lock?.includes('acil durdurma'), gecmis: !!z?.dtc_past?.length, uyari: kod.filter((x) => x.uy).length };
+  return { kart, kod, can, canVar: !arac?.kartlar || arac.kartlar.length > 0, park, grup, sens: grup.some(Boolean) || olcen.length > 0, cihaz: [...olcen, ...(oz.on_kamera ? [onKam] : []), ...(oz.arka_kamera ? [arkaKam] : []), ...yanKam, ...koltukKam, ...(dusme ? [dusme] : [])], kilit: z?.lock?.length ? buyuk(dil(z.lock.join(', '))) : oz.surus && d.block && !['kilitli', 'araç kapalı'].includes(d.block) ? buyuk(d.block) : '', eksik: (d.missing || []).map((x) => `${dil(x)}.`).join(' '), esc: !!z?.esc?.yeniden, acil: !!z?.lock?.includes('acil durdurma'), gecmis: !!z?.dtc_past?.length, uyari: kod.filter((x) => x.uy).length };
 }
 
 /* Deneme aracının telemetrisi: gerçek araçla aynı biçim, aynı okuyucu */

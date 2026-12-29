@@ -39,7 +39,7 @@ export const motorSes = {
   gazVer(on) { if (on && (!this.m || !this.dinlenebilir())) return false; if (this.basili && !on) { this.kuyruk = 2.5; clearTimeout(this.bz); this.bz = setTimeout(() => { if (!this.basili && !this.v.acik) this.kapat(); }, 3200); } this.basili = on; return true; },
   get devir() { return this.m?.k ? Math.round(this.m.devir.devir / 50) * 50 : null; },
   gir(dt) {
-    const s = uyg.state, V = uyg.arka.veri || {}, t = uyg.arka.son, g = this.m.gir, dur = s.dur || !!t?.locked;
+    const s = uyg.state, V = uyg.arka.veri || {}, t = uyg.arka.son, g = this.m.gir, dur = s.dur || !!t?.locked || !!uyg.arka.durma?.bekler;
     if (dur && !this.dur) { this.m.kes(); this.basili = false; this.kuyruk = 0; } this.dur = dur;
     const dinle = (this.basili || this.kuyruk > 0) && !document.hidden, surus = !dinle && !dur && this.v.acik && !!EKRAN[s.ekran] && s.on && !!t && !document.hidden;
     if (!this.basili) this.kuyruk = Math.max(0, this.kuyruk - dt);

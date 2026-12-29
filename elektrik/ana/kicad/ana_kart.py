@@ -67,6 +67,10 @@ def main():
     assert s.count('(setup') == 1 and '(stackup' not in s
     with open(yol, 'w') as f: f.write(s.replace('(setup', '(setup ' + ' '.join(k) + ')', 1))
     b = pn.LoadBoard(yol); b.BuildConnectivity(); pn.ZONE_FILLER(b).Fill(b.Zones()); pn.SaveBoard(yol, b); print('%d kılıf, %d pad ağa bağlı' % (len(YR), bagli))
+    for m in {q.split(' × ')[0] for q in ana_tarz.cakisma(b)}:                          # küçük parçanın adı çizgiye değiyorsa baskıdan kalkar (yeri dosyada); fiş ve sigorta yazısı kalkmaz, kart durur
+        f = b.FindFootprintByReference(m) if m[0] in 'CR' else None
+        if f: f.Reference().SetVisible(False); print('baskıdan kalkan ad:', m)
+    pn.SaveBoard(yol, b)
     k = ana_tarz.cakisma(b); assert not k, 'baskı çakışıyor: %s' % k
     b2 = pn.LoadBoard(yol)                                                        # geri okuma: ana_sina.py ve test bununla karşılaştırır
     with open(sys.argv[1], 'w') as f: json.dump({f.GetReference(): [(p.GetNumber(), p.GetNetname(), round(p.GetPosition().x / 1e6 - 100, 3), round(p.GetPosition().y / 1e6 - 50, 3)) for p in f.Pads()] for f in b2.GetFootprints()}, f)

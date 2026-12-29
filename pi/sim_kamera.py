@@ -13,16 +13,16 @@ class SimKamera:
         self._pil = (Image, ImageDraw, ImageFilter)
         self.ad, self.hiz, self.fps = ad, hiz, fps
         self.kir, self.gece, self.hareket = "temiz", False, 0.0
-        self.yol, self.frame, self.cond, self._dur = 0.0, None, threading.Condition(), False
+        self.yol, self.frame, self.kare_t, self.cond, self._dur = 0.0, None, None, threading.Condition(), False
         self.n = 0
         threading.Thread(target=self._dongu, daemon=True).start()
 
     def _dongu(self):
         while not self._dur:
-            self.yol += abs(self.hiz()) / self.fps
+            now, self.yol = time.monotonic(), self.yol + abs(self.hiz()) / self.fps
             f = self.ciz(int(self.yol / 0.8))
             with self.cond:
-                self.frame = f
+                self.frame, self.kare_t = f, now      # karenin zamanı; yoksa görüntü donmuş sayılır (koruma.Goruntu)
                 self.cond.notify_all()
             time.sleep(1 / self.fps)
 

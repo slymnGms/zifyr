@@ -39,6 +39,7 @@ class KorumaWeb:
         self.app, self.p, self.port, self.tls = app, pilot, port, tls
         self.k = Koruma(pilot, cfg, app["sim"], kapat)
         self.a = self.k.a["guncelleme"]
+        self.k.kare_yasi = lambda kim, yon: pilot.kumanda.gecikme.son_kare(kim, yon)
         kok = kok or os.environ.get("ZIFYR_KOK")
         self.kok = Path(kok) if kok and (Path(kok) / baslat.DURUM).is_file() else None
         self.olcerler, self.gorevler = {}, []
@@ -107,6 +108,8 @@ class KorumaWeb:
             if self.suren is None or hareket:
                 self.suren = ws
                 self._bagla()
+            if self.suren is ws:
+                self.k.goruntu.bak(now, self.olcerler[ws][0].kim if ws in self.olcerler else None, d.get("goz"))
             return False
         if tur == "unutmaErtele":
             if self.k.unutma.ertele(now):

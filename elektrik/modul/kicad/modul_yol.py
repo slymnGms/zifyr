@@ -16,7 +16,12 @@ def girdi(ad, yol):
         for n, i in AG.items(): A = s.AKIM.get(n, 0); w('AG', i, 1 if A >= .3 else 0, 1 if n == 'GND' else sinif(A))
         for r, ag, x0, y0, x1, y1, dl, k, no in K.padler(ad):
             if ag is None and min(x1 - x0, y1 - y0) > .4: x0, y0, x1, y1 = x0 - .06, y0 - .06, x1 + .06, y1 + .06
-            w('PAD', AG.get(ag, -1), k, *map(float, (x0, y0, x1, y1, dl)), int(dl > 0 or min(x1 - x0, y1 - y0) >= .95))
+            w('PAD', AG.get(ag, -1), k, *map(float, (x0, y0, x1, y1, dl)), -1 if ag in K.ELLE.get(ad, {}) else int(dl > 0 or min(x1 - x0, y1 - y0) >= .95))
+        for n, Q in K.ELLE.get(ad, {}).items():
+            for kat, ps, en in Q:
+                for (ax, ay), (bx, by) in zip(ps, ps[1:]):
+                    m = max(1, math.ceil(math.dist((ax, ay), (bx, by)) / .15)) if ax != bx and ay != by else 1; e = en / 2
+                    for i in range(m): xs, ys = (sorted((p0 + (p1 - p0) * i / m, p0 + (p1 - p0) * (i + 1) / m)) for p0, p1 in ((ax, bx), (ay, by))); w('PAD', AG[n], 1 << KAT[kat], *map(float, (xs[0] - e, ys[0] - e, xs[1] + e, ys[1] + e)), 0., -1)
         for ag, x, y in K.dikis(ad): w('PAD', AG[ag], 15, x - .3, y - .3, x + .3, y + .3, .3, -1)
         r = 2.25 if s.DELIK == 'M2,5' else 2.0                                 # vida başının altı
         for x, y in s.VIDA: w('YASAK', 9, float(x), float(y), float(x), float(y), r)
@@ -34,6 +39,7 @@ def girdi(ad, yol):
         for ag, kat, p, onc, sin in sorted(K.ALAN[ad], key=lambda q: q[3]):
             for q in L.dikdortgenler(p):
                 if sin: w('REZ', AG[ag], KAT[kat], sin, *map(float, q))
+                if ad[:3] == 'KAM' and kat == '2': w('DUZ', AG[ag], 2, *map(float, q))      # güç düzlemi
 
 
 def ciz(ad, tur, say):

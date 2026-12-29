@@ -508,13 +508,17 @@ class G:
         """3B duzlemsel cokgeni normali boyunca t0..t1 arasi kalinlastir."""
         self.loft([p + n * t0 for p in pts3], [p + n * t1 for p in pts3], m)
 
-    def loft(self, a, b, m):
+    def loft(self, a, b, m, yumusak=False):
         lo = [self.bm.verts.new(self.M @ p) for p in a]
         hi = [self.bm.verts.new(self.M @ p) for p in b]
         fs = [self.bm.faces.new(lo), self.bm.faces.new(hi)]
         k = len(a)
         for i in range(k):
             fs.append(self.bm.faces.new((lo[i], lo[(i + 1) % k], hi[(i + 1) % k], hi[i])))
+            fs[-1].smooth = yumusak
+        if yumusak:
+            for e in (*fs[0].edges, *fs[1].edges):
+                e.smooth = False
         i = self.mi(m)
         for f in fs:
             f.material_index = i

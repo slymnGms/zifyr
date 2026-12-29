@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Gösterge görünümleri: Sakin, Yarış, Gece. STOP, kumandalar ve uyarılar hiçbirinde yer değiştirmez.
+"""Gösterge görünümleri: Sakin, Yarış, Gece, Neon. STOP, kumandalar ve uyarılar hiçbirinde yer değiştirmez.
 Çalıştır:  python3 -m unittest tests.test_gosterge"""
 import json
 import re
@@ -55,8 +55,25 @@ class Yerler(unittest.TestCase):
                 self.assertIn("{{ go.birim }}", st)
         self.assertEqual(self.html.count("{{ go.birim }}"), 1)
 
+    def test_dortlu_arac_cizimlerinde(self):
+        """Şerit "Dörtlüler yanıyor" derken büyük araç ve köşedeki simge de yanıp söner; her duruşun köşesi yazılıdır."""
+        for h in (self.html, (Path(PI).parent / "surus.html").read_text(encoding="utf-8")):
+            n = h.count("animation: dortlu")
+            self.assertGreaterEqual(n, 4)
+            self.assertEqual(h.count("{{ dort.v }}"), n)
+            for y in ("sol", "sag"):                         # dönüşte yalnız dönülen yan, aynı çizimlerde
+                self.assertGreaterEqual(h.count("{{ dort.%s }}" % y), 4)
+            self.assertEqual(h.count("animation: sinyal") + h.count("animation: dortlu"), sum(h.count("{{ dort.%s }}" % y) for y in ("sol", "sag", "v")))
+        js = (Path(PI) / "static/surus.js").read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(r"\bdort: ", js)), 1)      # aynı adlı ikinci değer bunu ezerdi
+        kose = re.search(r"const KOSE = \{(.*?)\};", js)[1]
+        poz = re.search(r"for \(const k of \[([\d, ]+)\]\) \{ BUYUK", js)[1]
+        self.assertEqual(re.findall(r"(\d+): \['M[^']+', 'M[^']+'\]", kose), poz.split(", "))
+
     def test_iki_yonde_de_secilebilir(self):
         self.assertIn('data-baglam="gosterge"', self.html)
+        for i in range(4):                                   # Neon dahil dört seçeneğin de düğmesi var
+            self.assertIn("{{ go.s.%d.tap }}" % i, self.html)
         self.assertIn('data-baglam="gosterge"', (Path(PI).parent / "surus.html").read_text(encoding="utf-8"))
 
 
@@ -66,11 +83,41 @@ class Deger(unittest.TestCase):
         return node("globalThis.localStorage={getItem:()=>%s,setItem(){}};const m=await import('./surus-gosterge.js');const G=new m.Gosterge();G.hiz(12.5,true);"
                     "const o=G.deger({...%s,sec:(on)=>({on})});console.log(JSON.stringify(o))" % (json.dumps(g), json.dumps(a)))
 
-    def test_uc_gorunum_ve_varsayilan(self):
-        self.assertEqual([x["on"] for x in self.d(None)["s"]], [True, False, False])
-        self.assertEqual([x["on"] for x in self.d("yok")["s"]], [True, False, False])
+    def test_gorunumler_ve_varsayilan(self):
+        self.assertEqual([x["on"] for x in self.d(None)["s"]], [True, False, False, False])
+        self.assertEqual([x["on"] for x in self.d("yok")["s"]], [True, False, False, False])
         s, y, g = self.d("sakin"), self.d("yaris"), self.d("gece")
         self.assertEqual([(x["egri"], x["yaris"], x["gece"]) for x in (s, y, g)], [(True, False, False), (False, True, False), (False, False, True)])
+
+    def test_neon_cizeri_yuklenmeden_eski_araci_silmez(self):
+        a, b = self.d("neon"), self.d("neon", cizer=True)
+        self.assertEqual((a["neon"], a["govde"], a["egri"]), (False, 1, True))
+        self.assertEqual((b["neon"], b["govde"], b["egri"]), (True, 0, True))
+        self.assertEqual([self.d(x, cizer=True)["neon"] for x in ("sakin", "yaris", "gece")], [False] * 3)
+
+    def test_neon_yalniz_cizer(self):
+        """Her durumda çizer, engelden ötesine çizgi çekmez, araca bir şey göndermez."""
+        k = (Path(PI) / "static/surus-neon.js").read_text(encoding="utf-8")
+        for yasak in ("gonder", "setState", "fetch(", "addEventListener", "WebSocket"):
+            self.assertNotIn(yasak, k)
+        js = '''globalThis.Path2D=class{moveTo(){}lineTo(){}closePath(){}};globalThis.window={devicePixelRatio:1};globalThis.getComputedStyle=()=>({fontFamily:'x'});let kare,yazi='';globalThis.requestAnimationFrame=(f)=>{kare=f;return 1};
+        const m=await import('./surus-neon.js');let Y=[],n=0;const bos=()=>{};
+        const g=new Proxy({canvas:{},fillText:(s)=>{yazi=s}},{get:(o,k)=>k in o?o[k]:k==='moveTo'||k==='lineTo'?(x,y)=>{if(!isFinite(x)||!isFinite(y))throw Error('nokta');n++;Y.push(y)}:bos,set:(o,k,v)=>{o[k]=v;return true}});
+        const ciz=(ad,ek)=>{const N=new m.Neon(()=>({az:false,olcek:1,hiz:3,d:0.4,kam:'on',goster:true,kilit:false,oranKare:16/9,engel:null,far:true,kirmizi:true,stop:false,geri:false,oran:0.3,...ek}));Y=[];n=0;N.yer(ad,{isConnected:true,clientWidth:390,clientHeight:220,getContext:()=>g});kare(16);const a=n;kare(32);return{n:a,ust:Math.min(...Y),durgun:n===a}};
+        const o={};for(const ad of['neonYol','neonTunel','neonMini','neonDikiz','neonSol','neonSag'])for(const kam of['on','arka'])for(const engel of[null,2,60,149])for(const kilit of[false,true])o[[ad,kam,engel,kilit]]=ciz(ad,{kam,engel,kilit}).n;
+        yazi='';ciz('neonTunel',{engel:15});const cm=yazi;yazi='';ciz('neonTunel',{});
+        console.log(JSON.stringify({o,cm,bos:yazi,uzak:ciz('neonYol',{d:0}).ust,yakin:ciz('neonYol',{d:0,engel:40}).ust,dort:[false,true].map((dortlu)=>ciz('neonMini',{dortlu}).n),sinyal:[-1,0,1].map((sinyal)=>ciz('neonMini',{sinyal}).n),ayna:[null,60].map((ters)=>ciz('neonDikiz',{ters}).n),yanda:['neonSol','neonSag'].map((a)=>[-1,1].map((sinyal)=>ciz(a,{sinyal}).n)),gizli:ciz('neonYol',{goster:false}).n,dur:ciz('neonYol',{hiz:0}).durgun}))'''
+        o = node(js)
+        self.assertTrue(all(o["o"].values()), o["o"])
+        self.assertEqual((o["cm"], o["bos"]), ("15 cm", ""))      # tünelde engelin uzaklığı yazar
+        self.assertGreater(o["yakin"], o["uzak"] + 5)      # engel yakınsa çizgi görüntüde daha aşağıda biter
+        self.assertGreater(o["dort"][1], o["dort"][0])      # yanan dörtlü köşedeki araçta da çizilir
+        s = o["sinyal"]
+        self.assertTrue(o["dort"][1] > s[0] > s[1] and s[2] > s[1], s)      # sinyal tek yanda yanar
+        self.assertGreater(o["ayna"][1], o["ayna"][0])      # arkadaki engel dikiz aynasında
+        (ss, sa), (as_, aa) = o["yanda"]
+        self.assertTrue(ss > sa and aa > as_, o["yanda"])      # sinyal yalnız o yanın aynasında
+        self.assertEqual((o["gizli"], o["dur"]), (0, True))      # dururken yeniden çizmez
 
     def test_renkler_yalniz_tablodan_vurgu_kirmizi(self):
         o = self.d("yaris", oran=1)

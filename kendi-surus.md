@@ -3,7 +3,9 @@
 Gezinti, rota tekrarı, yer bulup park etme, mesafe koruma ve konvoy, yasak bölgeler, hareketli engel uyarısı ve oda taslağı. Sürüş yardımcıları: yanıma gel, sallanarak kurtulma, dar geçit, zemin tanıma, yokuş uyarısı.
 **Yalnız benzetimde denendi. Gerçek araçta hiç çalışmadı.** Aşağıdaki sayılar benzetimden gelir, araçta ölçülmedi.
 
-Ekran: kamera görünümü → işaret düğmesi → **Kendi sürüş**. iPhone’da aynı görünümdeki kıvrık ok; orada gezinti, rota, park, yanıma gel ve sallanarak kurtulma var, kalanı web panelinde.
+Ekran: kamera görünümü → işaret düğmesi → **Kendi sürüş**. iPhone’da aynı görünümdeki kıvrık ok; orada gezinti, rota, park, yanıma gel ve sallanarak kurtulma var, kalanı web panelinde. Dört gezinti iPhone’da da seçilir: ad ve cümle araçtan gelir, seçim araçta saklanır, giderken değişir. Basılı tutma aynıdır. Simülatörde ve benzetimdeki araçla denendi, **gerçek telefonda ve gerçek araçta denenmedi**.
+
+iPhone’da gezinti sürüş ekranından da başlar: **Kendi gitsin** düğmesini basılı tut. Kurallar aynıdır. O sırada gaz ve direksiyon kolu soluklaşıp aracın yaptığını gösterir, yol çizgisi düz yolda da görünür; kola dokununca sürüş sana geçer. Araçsız denemede de çalışır, ama oradaki sürüş aracınkinin sadesidir.
 
 | Özellik | Kod | Aracı yürütür mü? | Oda işareti ister mi? |
 |---|---|---|---|
@@ -11,6 +13,7 @@ Ekran: kamera görünümü → işaret düğmesi → **Kendi sürüş**. iPhone�
 | [Engelin yanından geçme](engelden-gecme.md) | [`pi/kacis.py`](pi/kacis.py) | Hayır; sen gaza basarken direksiyonu çevirir, gazı yalnız kısar | Hayır |
 | Rota tekrarı | [`pi/rota.py`](pi/rota.py) | Evet, düğme basılıyken | Evet |
 | Yer bul, park et; yön çevir | [`pi/yer_park.py`](pi/yer_park.py) | Evet, düğme basılıyken | Hayır |
+| Garaj modu | [`pi/garaj_yanas.py`](pi/garaj_yanas.py) | Evet, tek komutla; garajın izni kesilince durur | Yalnız yarış alanı yolunda |
 | Mesafe koruma | [`pi/mesafe_koru.py`](pi/mesafe_koru.py) | Hız sabitlemenin gazını azaltır, direksiyon sende | Hayır |
 | Konvoy | [`pi/konvoy.py`](pi/konvoy.py) | Hayır, yalnız yavaşlatır | Hayır |
 | Yasak bölge, sanal duvar | [`pi/yasak.py`](pi/yasak.py) | Hayır, yalnız gazı kısar | Evet |
@@ -26,6 +29,8 @@ Ortak kurallar [`pi/kip_ortak.py`](pi/kip_ortak.py), hepsini araca [`pi/asistan.
 
 ## Yürüyen kiplerin ortak kuralı
 
+Garaj modu ilk iki maddenin dışındadır: basılı tutulmaz, onun kalp atışı garajın iznidir.
+
 - Düğme basılı kaldıkça gider. Bırakınca, ekran kapanınca ya da bağlantı 0,4 sn susunca durur; yeniden gitmesi için yeniden basman gerekir.
 - Basınca yarım saniye bekler. Direksiyona ya da gaza dokunursan sürüş sana geçer.
 - STOP, sürüş kilidi, otomatik fren, düşme sensörü ve hız sınırı kipin üstündedir. Otomatik fren kapalıysa ya da bir park sensörü ölçmüyorsa açılmaz.
@@ -33,18 +38,60 @@ Ortak kurallar [`pi/kip_ortak.py`](pi/kip_ortak.py), hepsini araca [`pi/asistan.
 
 ## Gezinti
 
-En çok 1,3 km/sa. Önü 1,3 m’den yakınsa açık tarafa döner, sıkışınca durur ve söyler. Geri çıkmaz, geri çıkmayı sen yaparsın.
+Önü 1,3 m’den yakınsa açık tarafa döner. Sıkışınca durur, **arkası boşsa kısa bir geri çıkar** ve başka yöne döner.
 Sensörlerin gördüğü yüzeyleri son 4 metrelik yol boyunca aklında tutar; döneceği yanı ve anı ona göre seçer. Hız ve durma yalnız o anki sensörlere bakar.
-Benzetimde 64 rastgele başlangıç, 60 sn:
 
-| Oda | Süre bitene dek gezdi | Ortalama yol |
-|---|---|---|
-| Boş, 5 × 4 m | 27 / 32 | 17,6 m |
-| Boş, 4 × 3,2 m | 13 / 16 | 17,0 m |
-| 5 × 4 m, ortasında 50 cm’lik direk | 5 / 16 (hafızasız 3 / 16) | 9,4 m (hafızasız 5,2 m) |
+### Dört gezinti
 
-Yarım kalan 19’un 9’u köşeye çok yakın başladı: geri çıkmadan, 74 cm dönüş yarıçapıyla çıkış yolu yok. Kalanı sensörlerin eğik yüzeyi geç görmesinden. Duvara 21 cm’den çok yaklaşmadı.
+| Ad | `bicim` | Ne yapar | En çok |
+|---|---|---|---|
+| Kaşif (ilk seçili) | `kasif` | Gitmediği yere öncelik verir, odanın her yanına uğramaya çalışır | 1,3 km/sa |
+| Sakin | `sakin` | En yavaş gezer; erken ve yumuşak döner | 0,8 km/sa |
+| Devriye | `devriye` | Duvarı bir yanına alıp odanın çevresini dolaşır ve turları sayar | 1,3 km/sa |
+| Oyuncu | `oyuncu` | Açık yerde kıvrılarak gider, ışıkları oynatır; ötekilerden hızlı değildir | 1,3 km/sa |
+
+Aralarında yalnız yön, yavaşlık ve ışık değişir. Hız sınırı, otomatik fren, kenar koruması ve STOP dördünde de aynıdır.
+Devriyede tur, aracın kendi çevresinde döndüğü açıdan sayılır: odaya göre ölçülmez, yaklaşıktır. Seçim araçta saklanır, sürerken de değişir.
+
+### Geri çıkma
+
+- En çok 80 cm, yürüyüşten yavaş (≈ 0,8 km/sa), dönüşten önce tam durarak. 1,2 m ilerleyemeden altı kez denerse vazgeçer ve söyler: “Aracı elle açık yöne çevir”.
+- Dar yerde tek geri çıkış yetmez. Araç durur, sensörlerin son 4 metrede gördüğünden küçük bir harita kurar, birkaç ileri-geri hamleyi baştan hesaplar ([`pi/dar_yol.py`](pi/dar_yol.py)) ve sırayla yapar. Harita yalnız yolu seçer; durduran yine o anki sensörler ve otomatik frendir.
+- Koşul: arka park sensörleri, **arka düşme sensörü** ve jiroskop ölçüyor olmalı. Biri yoksa eskisi gibi durur, nedenini söyler, geri çıkmayı sen yaparsın.
+- Geri çıkarken zemin biterse, arkada engel çıkarsa ya da düğmeyi bırakırsan durur.
+
+### Ölçüm
+
+Benzetim, oda başına 16 rastgele başlangıç, 60 sn. “Tamam”: süre bitene dek gezdi. Tekrar: `/usr/bin/python3 -B tools/gezinti_olc.py`.
+
+| Oda | Kaşif | Sakin | Devriye | Oyuncu |
+|---|---|---|---|---|
+| Boş, 5 × 4 m | 16 | 16 | 16 | 16 |
+| Boş, 4 × 3,2 m | 16 | 16 | 16 | 16 |
+| 5 × 4 m, ortasında 50 cm’lik direk | 16 | 16 | 16 | 16 |
+| 90 cm’lik L geçit (eskiden 0) | **14** | **14** | **14** | **14** |
+| … bunlardan 60 sn içinde köşeyi dönen | 11 | 9 | 11 | 11 |
+
+Hiçbir yere değmedi: boş odalarda duvara en az 12 cm, direkli odada direğe ya da duvara en az 8 cm (eskiden 12 cm), L geçitte en az 10 cm kaldı. En yüksek hız 1,3 km/sa. Direkli odada ortalama yol 18 m (Sakin 13 m).
+
+Arka düşme sensörü takılı değilken geri çıkmaz; Kaşif sırayla 4, 2, 6 ve 2 başlangıçta süreyi tamamladı, kalanında durup nedenini söyledi (en az pay 5 cm, L geçitte).
+
+Ölçüm 27 Aralık’ta, dar yer hamleleri eklendikten sonra alındı; L geçit satırları 28 Aralık’ta yenilendi.
+
+**90 cm’lik L geçit.** Önceden hiçbiri dönemiyordu ve burada “durma payıyla yer kalmıyor” yazıyordu; hesap bunu doğrulamadı. Önde ve arkada 25 cm’lik durma payı korunarak dönüş var; eksik olan hamleleri baştan hesaplamaktı. Pay, fren ve hız değişmedi.
+
+- Duvarları tam bilen aramada, yanda 8 cm payla: 75 cm ve üstü geçitte yön değiştirmeden dönülebilir, 70 cm’de altı yön değişimi gerekir, yanda 10 cm istenirse 70 cm’de yol yoktur. 55 cm’de hiç yoktur. Araç duvarları tam bilmez, 90 cm’den dar geçit araçla ölçülmedi.
+- Kapalı uçta çapraz duran araç da artık kalkar: hamleler düğmeye basınca, araç dururken aranır. 16 başlangıcın hepsi kalktı, 2’si yolda durup “Aracı elle açık yöne çevir” dedi.
+- Hamleleri ararken araç birkaç saniye durur. Hesabın Raspberry Pi’deki süresi ölçülmedi.
 İnce sandalye ayağını, kumaşı ve yerdeki kabloyu ultrasonik sensör göremeyebilir.
+
+### İletiler
+
+`/ws` üstünden, tarayıcı ve iPhone için aynı:
+
+- Seç: `{"type":"asistan","is":"gezintiBicim","bicim":"sakin"}` → `asistanYanit`.
+- Sür: `gezintiBas` (`onay`: kenar onayı), sonra saniyede 10 kez `tut`, bırakınca `birak`.
+- Telemetri `asistan.gezinti`: `bicim`, `geri` (geri çıkıyor), `geriNeden` (neden geri çıkamaz ya da `null`), `yol` (m), `tur` (yalnız Devriye), `durum`, `neden`, `engel`. `bicimler` = `[[anahtar, ad, cümle], …]` yalnız `{"is":"izle","ne":"gezinti"}` tazeyken gelir; adları ve cümleleri buradan yaz.
 
 ## Rota tekrarı
 

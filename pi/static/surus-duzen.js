@@ -3,8 +3,8 @@
    STOP her düzende ve her sürüş görünümünde vardır; hiçbir kumanda onun üstüne binmez (tests/test_konfor.py denetler). */
 const AYNA = { sol: 'sag', sag: 'sol' }, ayna = (T) => Object.fromEntries(Object.entries(T).map(([k, [y, ...r]]) => [k, [AYNA[y], ...r]]));
 const DIKEY = {
-  iki: { gaz: ['sol', 16, 624, 118, 196], dir: ['sag', 16, 658, 122, 128], motor: ['sol', 149, 676, 92, 92], egim: ['sag', 16, 636, 122, 18], sakla: ['sol', 173, 620, 44, 44] },
-  tek: { cift: ['sag', 16, 634, 186, 186], motor: ['sag', 222, 676, 92, 92], egim: ['sag', 16, 610, 186, 18], sakla: ['sag', 246, 620, 44, 44] },
+  iki: { gaz: ['sol', 16, 624, 118, 196], dir: ['sag', 16, 658, 122, 128], motor: ['sol', 149, 676, 92, 92], egim: ['sag', 16, 636, 122, 18], sakla: ['sol', 173, 620, 44, 44], sinyal: ['sol', 145, 776, 100, 44] },
+  tek: { cift: ['sag', 16, 634, 186, 186], motor: ['sag', 222, 676, 92, 92], egim: ['sag', 16, 610, 186, 18], sakla: ['sag', 246, 620, 44, 44], sinyal: ['sag', 326, 674, 44, 96] },
 };
 const ORTAK = { deste: ['sol', 172, 272, 140, 104], sabit: ['sol', 172, 222, 140, 44], daha: ['sag', 236, 226, 44, 44], korna: ['sag', 288, 226, 44, 44], foto: ['sag', 228, 208, 60, 60], sakla: ['sag', 236, 158, 44, 44] };
 const YATAY = {
@@ -18,7 +18,7 @@ export const yerler = (yatay, ad) => { const T = yatay ? YATAY : DIKEY; return a
 export function duzen(yatay, ad, g, d) {
   const Y = yerler(yatay, ad), o = { tek: !!Y.cift, iki: !Y.cift };
   for (const [k, [kenar, x, ust]] of Object.entries(Y)) o[k] = `${kenar === 'sol' ? 'left' : 'right'}: ${x}px; top: ${ust}px`;
-  o.egimEn = Y.egim[3];
+  o.egimEn = Y.egim[3]; if (Y.sinyal) o.sinyal += `; width: ${Y.sinyal[3]}px; height: ${Y.sinyal[4]}px; flex-direction: ${Y.sinyal[4] > Y.sinyal[3] ? 'column' : 'row'}`;      // tek elde STOP'un yanında alt alta: altında Kendi gitsin durur
   if (Y.cift) { const b = Y.cift[3], r = b / 2 - 26; o.en = b; o.olcek = (b / 186).toFixed(3); o.kx = (b / 2 + d * r).toFixed(1); o.ky = (b / 2 - g * r).toFixed(1); o.yol = `M${b / 2} ${b / 2}L${o.kx} ${o.ky}`; }
   return o;
 }

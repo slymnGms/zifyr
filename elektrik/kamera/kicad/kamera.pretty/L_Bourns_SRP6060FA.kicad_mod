@@ -1,0 +1,165 @@
+(footprint "L_Bourns_SRP6060FA"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Inductor, Bourns, SRP6060FA, 6.4x6.6x5.8mm, (https://www.bourns.com/docs/Product-Datasheets/SRP6060FA.pdf)")
+	(tags "power shielded")
+	(property "Reference" "REF**"
+		(at 0 -4.25 0)
+		(layer "F.SilkS")
+		(uuid "f1f25686-1821-46e1-8120-8d26edeae859")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "L_Bourns_SRP6060FA"
+		(at 0 4.25 0)
+		(layer "F.Fab")
+		(uuid "c3acb461-1c3f-4d6c-96c8-3679b01a1ec9")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "5bfced7f-e7ec-48c6-b6ad-1177b202137e")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "09ce54aa-ca53-49a6-b9ee-100aa6df7ce0")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "KiLib_Generator" "inductor/SMD"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "544e3e6d-ea61-4c35-98b2-2880cd612972")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -3.31 -3.41)
+		(end 3.31 -3.41)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "adef24ce-dff6-4312-bc31-25834e21924d")
+	)
+	(fp_line
+		(start -3.31 3.41)
+		(end -3.31 -3.41)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "64b40215-aa8b-4291-acc3-d13dcf943a6d")
+	)
+	(fp_line
+		(start 3.31 -3.41)
+		(end 3.31 3.41)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "344daa7b-fcf9-44d1-87b9-694df45ad014")
+	)
+	(fp_line
+		(start 3.31 3.41)
+		(end -3.31 3.41)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "3fadcf5a-3ca7-48ab-85d1-f7b88592176d")
+	)
+	(fp_rect
+		(start -3.45 -3.55)
+		(end 3.45 3.55)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "dce8f10c-e261-457c-b8fc-5a00d0ea8295")
+	)
+	(fp_rect
+		(start -3.2 -3.3)
+		(end 3.2 3.3)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "65bc3742-d3f2-456a-83df-918f412eb294")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "2fe6aaf4-6536-4bfc-97eb-7d3a9fd93c27")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" smd roundrect
+		(at -2.025 0)
+		(size 1.55 5.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.16129)
+		(uuid "3d43014c-2c58-456f-b51a-a7b21ff9ef44")
+	)
+	(pad "2" smd roundrect
+		(at 2.025 0)
+		(size 1.55 5.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.16129)
+		(uuid "a85ba9e6-bf86-4556-90b4-281690321cea")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Bourns_SRP6060FA.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

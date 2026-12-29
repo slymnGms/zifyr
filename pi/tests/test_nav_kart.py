@@ -115,6 +115,9 @@ class NavKart(unittest.TestCase):
             pin = dict(ortak, **dict(re.findall(r"#define (PIN_\w+)\s+(-?\d+)", govde)))
             dolu = [int(v) for v in pin.values() if int(v) >= 0]
             self.assertEqual(len(dolu), len(set(dolu)), z)
+            if z == "M":                                                      # tek istisna: GPIO 3 acil durdurma düğmesini yalnız okur (X10); açılış ayarını eFuse yazılmadıkça etkilemez
+                self.assertEqual(pin.pop("PIN_ESTOP"), "3")
+                dolu.remove(3)
             self.assertFalse(set(dolu) & {0, 3, 19, 20, 26, 45, 46}, z)
             self.assertFalse([k for k, v in pin.items() if "PNL" in k and int(v) >= 0], z)
             if z == "M":

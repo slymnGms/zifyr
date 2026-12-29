@@ -172,8 +172,13 @@ def main():
     import bosalt
     if 'govde' in mods:
         bosalt.calistir()                     # panel ici bosaltmalar: diger butun moduller hazirken
-    import yol_payi
-    yol_payi.calistir()                       # boru yataklari + takma yolu paylari (kesilmis parcayi yeniden kesmek degistirmez)
+    if os.environ.get('BAT_FPV'):
+        import fpv
+        fpv.panel()                           # kit kaputu: olagan burun kaputunun yerine (tools/fpv_kit.sh)
+        fpv.vida_uzat()
+    if not os.environ.get('BAT_FPV'):         # kit, bitmis modelin kopyasina takilir: paylar zaten kesilmis, ikinci kesim ucgenleri cogaltir
+        import yol_payi
+        yol_payi.calistir()                   # boru yataklari + takma yolu paylari (kesilmis parcayi yeniden kesmek degistirmez)
     views = arg("--views")
     baglanti_yaz()
     sahne.assemble(render=not arg("--no-render"), views=views.split(",") if isinstance(views, str) else None)

@@ -6,13 +6,13 @@ BU = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BU)
 import guc_devre as G
 import yerlestir as T
 from bakir import TEL
-AYRI = {'X0', 'F0', 'F1', 'F3', 'J_BAT', 'J_BAL', 'J_NTC', 'J_STEER', 'J_ESCS', 'J_HALL', 'J_ESC', 'W1', 'W2'}      # sasi.py kendi çizer
-RENK = {'2410': 'fuse', '4026': 'silver', 'PH-2': 'jst', 'D8x11.5-dik': 'cap'}
+AYRI = {'X0', 'F0', 'F1', 'F3', 'J_BAT', 'J_BAL', 'J_NTC', 'J_STEER', 'K_MOTOR', 'J_ESC', 'W1', 'W2'}      # sasi.py kendi çizer
+RENK = {'2410': 'fuse', '4026': 'silver', 'GH-3': 'jst', 'D8x11.5-dik': 'cap'}
 GOVDE = {'4026': (6.9, 6.6)}                                # yükselen gövde, akım yönünde × enine (Bourns CSS4J s. 2); kılıf çevresi ayakları da sayar, ayaklar 0,42 mm
 PIM = 2                                                     # T.VIDA sırası: H3 (40.5, 26) vida değil, braketten çıkan konumlama pimi (köprü teli üstünden geçer, tornavida inemez)
 CAP = 2.25                                                                                                   # 12 AWG silikon: Ø 4,5 mm
 # telin orta çizgisi: Bezier denetim noktaları (x, y, kart üstünden z) mm, KiCad ekseni. Büküm ≥ 8 mm, tavan 12 mm, parçalara ≥ 0,4 mm koşullarıyla arandı.
-YOL = [(16.7, 8.7, 0), (13.0, 14.8, 6.0), (18.5, 15.8, 10.3), (25.4, 29.2, 10.4), (29.1, 17.8, 7.5), (50.7, 20.1, 7.9), (40.1, 29.3, 12.1), (45.2, 26.8, 9.6), (48.8, 33.4, 8.0), (48.6, 33.2, 0)]
+YOL = [(16.7, 8.7, 0), (13.0, 18.3, 6.4), (18.9, 14.9, 12.4), (27.6, 27.9, 9.8), (25.5, 19.2, 6.8), (50.2, 20.8, 9.3), (41.0, 28.7, 11.2), (45.3, 25.4, 10.1), (49.6, 33.6, 9.2), (48.6, 33.2, 0)]
 
 
 def egri(P, n=120):
@@ -25,7 +25,7 @@ def govdeler(y):
         yield r, alt, x + k[0] + .25, z + k[1] + .25, x + k[2] - .25, z + k[3] - .25, h
 
 
-FIS_H = {'X0': 12.0, 'F0': 12.5, 'F1': 7.0, 'F3': 7.0, 'J_BAT': 8.4, 'J_BAL': 6.0, 'J_NTC': 4.8, 'J_STEER': 3, 'J_ESCS': 4.8, 'J_HALL': 4.8, 'J_ESC': 8.4}
+FIS_H = {'X0': 12.0, 'F0': 12.5, 'F1': 7.0, 'F3': 7.0, 'J_BAT': 8.4, 'J_BAL': 6.0, 'J_NTC': 4.3, 'J_STEER': 3, 'K_MOTOR': 4.3, 'J_ESC': 8.4}
 
 
 def tel_olc(y):
@@ -55,7 +55,7 @@ def yaz():
             a, b = GOVDE[k] if y[r][2] % 180 == 0 else GOVDE[k][::-1]; mx, my = (x0 + x1) / 2, (y0 + y1) / 2; x0, x1, y0, y1 = mx - a / 2, mx + a / 2, my - b / 2, my + b / 2
         P.append([r, *c((x0 + x1) / 2, (y0 + y1) / 2), round((x1 - x0) / 10, 3), round((y1 - y0) / 10, 3), h / 10, int(alt), RENK.get(k, 'chip')])
     F = {}
-    for r in ('J_BAT', 'J_BAL', 'J_NTC', 'J_STEER', 'J_ESCS', 'J_HALL', 'J_ESC'):
+    for r in ('J_BAT', 'J_BAL', 'J_NTC', 'J_STEER', 'K_MOTOR', 'J_ESC'):
         q = [(px + y[r][0], pz + y[r][1]) for ag, px, pz, *_ in T.geo(r, y[r][2], y[r][3])[1] if ag]; F[r] = c(sum(a for a, _ in q) / len(q), sum(b for _, b in q) / len(q))
     E, boy, R, tepe, en = tel_olc(y)
     json.dump(dict(parca=P, fis=F, f1=c(*y['F1'][:2]), f3=c(*y['F3'][:2]), f0=c(*y['F0'][:2]), vida=[c(*v) for v in T.VIDA], pim=PIM, tel=[[*c(a, b), round(z / 10, 3)] for a, b, z in E[::5]]), open(os.path.join(BU, 'model.json'), 'w'), ensure_ascii=False)

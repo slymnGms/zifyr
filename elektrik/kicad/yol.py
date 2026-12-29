@@ -9,7 +9,7 @@ import yerlestir as T
 from bakir import ALAN, DELIK
 YR = {r: tuple(v) for r, v in json.load(open(os.path.join(BU, 'yerles.json')))['yer'].items()}
 AG = {n: i for i, n in enumerate(sorted(G.aglar()), 1)}; KAT = {'F': 0, '1': 1, '2': 2, 'B': 3}
-YARIM = {'V3_ANA', 'V33A', 'V33C', 'P_AO', 'V_ESC_ON', 'OND_K', 'OND_R', 'Q2_G', 'SGND', 'BEC_6V', 'ESC_SW_A', 'ESC_SW_B', 'U5_VCC'}
+YARIM = {'V3_ANA', 'V33A', 'V33C', 'P_AO', 'V_ESC_ON', 'OND_K', 'OND_R', 'Q2_G', 'SGND', 'ESC_SW_A', 'ESC_SW_B', 'U5_VCC'}
 YOLG = (.2, .5, 1.0, 1.6)
 
 

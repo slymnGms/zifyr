@@ -21,7 +21,7 @@ SAPMA = {   # ref: (du, dv, neden). Modeldeki gövde kutuları gerçek kılıfta
     'X7': (0, 4.8, 'X1 ve X7 uçları üst üste geliyor: 43045 ağızdan 12,7 mm, 105313 ise 11,5 mm derin; modelde 9,5 ve 9'),
     'K_PI': (6.2, 0, 'S2P-VH uçları kenardan 13,4 mm içeride: (4, 104) vidasının başına biniyor'),
     'U1': (0, -3.6, 'ESP32’nin sağ başlığı X2 gövdesine giriyor: 43045-0800 gerçekte 16,2 mm geniş, modelde 14')}
-DERIN = {'MicroFit-RA-8': (4.5, 8.92), 'NanoFit-RA-2x4': (3.75, 12.88), 'NanoFit-RA-2x3': (2.5, 12.88), 'NanoFit-RA-7': (7.5, 10.38), 'NanoFit-RA-5': (5, 10.38), 'NanoFit-RA-8': (8.75, 10.38), 'NanoFit-RA-2': (1.25, 10.38), 'PH-4': (3, 6.25), 'VH-2': (1.98, 13.4)}   # 1. bacaktan: sıra ortası, ağız
+DERIN = {'MicroFit-RA-8': (4.5, 8.92), 'NanoFit-RA-2x4': (3.75, 12.88), 'NanoFit-RA-2x3': (2.5, 12.88), 'NanoFit-RA-7': (7.5, 10.38), 'NanoFit-RA-5': (5, 10.38), 'NanoFit-RA-8': (8.75, 10.38), 'NanoFit-RA-2': (1.25, 10.38), 'GH-4': (0, 3.0), 'VH-2': (1.98, 13.4)}   # 1. bacaktan: sıra ortası, ağız
 
 
 def fis_yer(ref, u, v, yon):
@@ -50,15 +50,16 @@ SABIT.update({'U_5K': f_(30.85, 39.3, 0), 'U_5M': f_(21.75, 60.25, 0),
               'U7': f_(52.0, 2.6, 0), 'U8': f_(72.7, 47.5, 90), 'RT1': f_(84.8, 45.4, 90),
               'F_X7': (74.25, 79.1, 90, 0), 'F_X3R': f_(28.86, 17.8, 270), 'F_X3L': f_(32.62, 17.8, 270), 'Q5': f_(31.0, 23.35, 0), 'D5': f_(30.75, 26.95, 0), 'C103': f_(36.2, 2.7, 0),
               'U4': (76.6, 17.3, 270, 0), 'D4': (76.6, 23.1, 270, 0), 'R104': (81.2, 23.9, 0, 0)})      # CAN: gövde yolun dibinde, koruma diyotu bacakların önünde (ana_bakir.ELLE)
+SABIT['X10'] = (31.25, 30.0, 270, 0)                                         # acil durdurma fişi, dik (üstten takılır): Ø 8 kılavuz deliği ile söküm kolunun ayağı arasındaki boş yer
 for _i in range(5): SABIT['LD%d' % (_i + 1)] = f_(86.3, 75.0 - 5.6 * _i, 0)     # tanı ışıkları sağ kenarda, 3D modeldeki yer
 SABIT = {r: (round(v[0], 3), round(v[1], 3), v[2], v[3]) for r, v in SABIT.items()}
 SAHIP = {r: u for u, rs in {'X0': 'C101 C102 R101 C115', 'F_PKM': 'C103', 'U_5K': 'C104 C106 D_5K', 'U_5M': 'C107 C109 D_5M', 'U1': 'C110 C111 C120 C121 C122 C123 R102', 'U4': 'C112 R103 D4 R104', 'U5': 'C113 C114 R108 R109', 'U2': 'C116 R118 R120 R122', 'U3': 'C117',
-         'U6': 'C118', 'Q5': 'R129 R130', 'X6': 'C119 D5', 'Q1': 'Q2 R106', 'LD1': 'R154', 'LD2': 'R155', 'LD3': 'R156', 'LD4': 'R157', 'LD5': 'R158', 'F5': 'LD6 R159', 'F6': 'LD7 R160', 'F7': 'LD8 R161', 'F8': 'LD9 R162', 'F10': 'LD10 R163',
-         'X3L': 'R133 R134 R135 R136', 'X3R': 'R137 R138 R139 R140', 'K_GPS': 'R143 R144 R145', 'X8L': 'R148', 'X8R': 'R151', 'K_BEYIN': 'R164 R165 R166 R167'}.items() for r in rs.split()}
-AGIR = {'WD_C': 4, 'WD_RC': 4, 'CANH': 3, 'CANL': 3, 'OE_N': 1.5}
+         'U6': 'C118', 'Q5': 'R129 R130', 'X6': 'C119 D5 D6 U12 D9 D10 R175 R176', 'Q1': 'Q2 R106', 'Q2': 'Q6 R174', 'LD1': 'R154', 'LD2': 'R155', 'LD3': 'R156', 'LD4': 'R157', 'LD5': 'R158', 'F5': 'LD6 R159', 'F6': 'LD7 R160', 'F7': 'LD8 R161', 'F8': 'LD9 R162', 'F10': 'LD10 R163', 'X10': 'R169 R170 R171 D7', 'U9': 'C125 R172 C124', 'U10': 'C126 Q6', 'U11': 'C127 C128', 'U12': 'C129 C130', 'X5': 'D8',
+         'X3L': 'R133 R134 R135 R136', 'X3R': 'R137 R138 R139 R140', 'K_GPS': 'R143 R144 R145 U11', 'X8L': 'R148', 'X8R': 'R151', 'K_BEYIN': 'R164 R165 R166 R167'}.items() for r in rs.split()}
+AGIR = {**{n: 3 for n in ('V3_GPS', 'V3_X6', 'SDA_X', 'SCL_X', 'ESTOP_OK', 'KILIT')}, 'WD_C': 4, 'WD_RC': 4, 'CANH': 3, 'CANL': 3, 'OE_N': 1.5}
 # İçerideki yatık fişler: ağız kart kenarında değil, fiş kartın üstünde ilerler. Ölçüler 3D modelin fişleri (blender/v3/src/demet.py FIS, (T)); test ikisini karşılaştırır.
 # kılıf: (fiş eni, fişin ağızdan taşan boyu, takma yolu, eksenin karttan yüksekliği, fişin altı, kablo demeti çapı)
-FIS_OLCU = {'NanoFit-RA-7': (18.0, 5.5, 6.0, 3.1, .85, 3.1), 'NanoFit-RA-8': (20.5, 5.5, 6.0, 3.1, .85, 3.7), 'NanoFit-RA-5': (13.0, 5.5, 6.0, 3.1, .85, 4.4), 'PH-4': (8.0, 2.0, 3.5, 2.1, .6, 2.3), 'VH-2': (7.8, 5.0, 7.5, 4.25, .85, 2.4)}
+FIS_OLCU = {'NanoFit-RA-7': (18.0, 5.5, 6.0, 3.1, .85, 3.1), 'NanoFit-RA-8': (20.5, 5.5, 6.0, 3.1, .85, 3.7), 'NanoFit-RA-5': (13.0, 5.5, 6.0, 3.1, .85, 4.4), 'GH-4': (7.8, 2.5, 3.0, 2.05, .45, 2.3), 'VH-2': (7.8, 5.0, 7.5, 4.25, .85, 2.4)}
 FIS_PAY, KABLO_PAY, DUZ = .25, .2, 15.0                                      # yükseklik payı (gövde, kablo); fiş arkasındaki düz kablo (öne bakanlarda kart kenarına kadar)
 
 

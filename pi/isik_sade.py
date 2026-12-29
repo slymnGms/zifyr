@@ -4,7 +4,7 @@
 Profildeki görevler (donanim.isik) kanala çevrilir; pin ve kısma isteğe bağlı isik_cikis bölümünden gelir. Kart (bolge/src/sade.h) pini
 listeden denetler, Pi susunca kendi güvenli desenine geçer. Üç kartlı şerit yerleşimi (Zifyr) bu dosyadan etkilenmez."""
 import dortlu
-from isik_ek import SUS_S, bip_isik, bul_parlaklik
+from isik_ek import SUS_S, bip_isik, bul_parlaklik, evre
 
 KANAL = ("far", "fren", "sol", "sag", "geri")                # sıra kartla aynı (sade.h SadeKanal)
 GOREV = {"far": ("far",), "fren": ("fren",), "sinyal": ("sol", "sag"), "geri": ("geri",)}
@@ -89,7 +89,7 @@ def duzeyler(now, p, show, nobet=False, uyari=None):
                 v["geri"] = 1.0
             yon = p.get("sinyal", 0)
             if yon:
-                v["sol" if yon < 0 else "sag"] = 1.0 if (now * 1.4) % 1.0 < 0.5 else 0.0
+                v["sol" if yon < 0 else "sag"] = 1.0 if evre(now, p.get("sinyal_t0")) < 0.5 else 0.0
         if p.get("dortlu"):                                  # kilitliyken de yanar
             v["sol"] = v["sag"] = 1.0 if dortlu.yanik(now) else 0.0
         elif p.get("bul") is not None:

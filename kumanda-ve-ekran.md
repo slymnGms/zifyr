@@ -57,6 +57,10 @@ Kumanda → **Oyun kolu tuşları**. Koldan tuşa bas (ya da listeden seç), iş
 | RB | Turbo, basılı tut | LB | Hız sabitle |
 | L3, R3 | Boş | | |
 
+**Kol bağlanınca** sürüş ekranındaki gaz ve direksiyon kalkar (web ve iPhone). Yerinde yalnız temel tuşlar durur: Başlat, STOP, Hız modu, Sinyal ve Kamera. Bu yazılar START’tan önce hep, sürerken 6 saniye görünür. Bütün tuşlar yandaki **Tuşlar** düğmesinin penceresindedir. O pencere açıkken gaz kesilir ve koldan yalnız STOP çalışır. STOP düğmesi ekranda hep kalır, dokunmayla da çalışır. Kol koparsa gaz sıfırlanır ve ekrandaki kumandalar geri gelir.
+
+Benzeticideki sanal kolla ve tarayıcıda taklit kolla denendi. Gerçek kolla telefonda henüz denenmedi: bağlantı, titreşim ve Start tuşu orada bakılacak.
+
 - STOP her zaman en az bir tuştadır, son STOP tuşu değiştirilemez. STOP birden çok tuşa verilebilir.
 - Gaz, fren ve direksiyon atanmaz.
 - Atama ekranı açıkken araca bağlı koldan yalnız STOP çalışır. Araç hareket ederse bütün tuşlar geri gelir.

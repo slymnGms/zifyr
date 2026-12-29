@@ -9,13 +9,13 @@ BU = os.path.dirname(os.path.abspath(__file__)); LIB = os.path.join(BU, 'ana.pre
 KUT = {
     'MicroFit-RA-8': ('Connector_Molex', 'Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal'), 'NanoFit-RA-2x4': ('Connector_Molex', 'Molex_Nano-Fit_105314-xx08_2x04_P2.50mm_Horizontal'), 'NanoFit-RA-2x3': ('Connector_Molex', 'Molex_Nano-Fit_105314-xx06_2x03_P2.50mm_Horizontal'),
     **{'NanoFit-RA-%d' % n: ('Connector_Molex', 'Molex_Nano-Fit_105313-xx0%d_1x0%d_P2.50mm_Horizontal' % (n, n)) for n in (2, 5, 7, 8)},
-    'PH-4': ('Connector_JST', 'JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal'), 'VH-2': ('Connector_JST', 'JST_VH_S2P-VH_1x02_P3.96mm_Horizontal'), 'KEY3568': ('Fuse', 'Fuseholder_Blade_Mini_Keystone_3568'),
+    'GH-4': ('Connector_JST', 'JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal', {'5': 'MP'}), 'VH-2': ('Connector_JST', 'JST_VH_S2P-VH_1x02_P3.96mm_Horizontal'), 'PH-5': ('Connector_JST', 'JST_PH_B5B-PH-K_1x05_P2.00mm_Vertical'), 'SOD-323': ('Diode_SMD', 'D_SOD-323'), 'SOD-523': ('Diode_SMD', 'D_SOD-523'), 'SC-70-5': ('Package_TO_SOT_SMD', 'SOT-353_SC-70-5'), 'KEY3568': ('Fuse', 'Fuseholder_Blade_Mini_Keystone_3568'),
     'R0603': ('Resistor_SMD', 'R_0603_1608Metric'), 'C0603': ('Capacitor_SMD', 'C_0603_1608Metric'), 'LED0603': ('LED_SMD', 'LED_0603_1608Metric', {'1': '2', '2': '1'}),     # DİKKAT: KiCad'in LED kılıfında ped 1 KATOT, bizim devrede 1 = anot
      'C0805': ('Capacitor_SMD', 'C_0805_2012Metric'), 'C1206': ('Capacitor_SMD', 'C_1206_3216Metric'), 'R1206': ('Resistor_SMD', 'R_1206_3216Metric'),
     '1210': ('Capacitor_SMD', 'C_1210_3225Metric'), '1812': ('Fuse', 'Fuse_1812_4532Metric'), '2410': ('Fuse', 'Fuse_Littelfuse-NANO2-451_453'), 'SMA': ('Diode_SMD', 'D_SMA'), 'SMB': ('Diode_SMD', 'D_SMB'),
     'SOT-23': ('Package_TO_SOT_SMD', 'SOT-23'), 'SOIC-8': ('Package_SO', 'SOIC-8_3.9x4.9mm_P1.27mm'), 'SSOP-8': ('Package_SO', 'SSOP-8_2.95x2.8mm_P0.65mm'), 'TSSOP-14': ('Package_SO', 'TSSOP-14_4.4x5mm_P0.65mm'),
     'D8x11.5': ('Capacitor_THT', 'CP_Radial_D8.0mm_P3.50mm'), 'telli': ('TestPoint', 'TestPoint_2Pads_Pitch2.54mm_Drill0.8mm'), 'TestPad': ('TestPoint', 'TestPoint_Pad_D1.0mm'), 'JP': ('Jumper', 'SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm')}
-FIS = {k for k in KUT if k.startswith(('MicroFit', 'NanoFit', 'PH-', 'VH-'))}     # kütüphanede çevre payı 0,5 mm; burada gövde ve ped + 0,25
+FIS = {k for k in KUT if k.startswith(('MicroFit', 'NanoFit', 'GH-', 'VH-', 'PH-'))}     # kütüphanede çevre payı 0,5 mm; burada gövde ve ped + 0,25
 
 
 def fp(ad):

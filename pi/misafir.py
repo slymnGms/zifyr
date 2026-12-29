@@ -116,7 +116,7 @@ class Kapi:
     async def _kapi(self, request, handler):
         yol, o = request.path, self._kim(request)
         request["oturum"] = o
-        if (request.method == "POST" or yol.startswith("/ws")) and not self._kaynak(request, zorunlu=yol != "/api/dur"):
+        if (request.method == "POST" or yol.startswith("/ws")) and not self._kaynak(request, zorunlu=yol not in ("/api/dur", "/ws/garaj")):
             return self._ret(Hata("kaynak", "İstek başka bir sayfadan geldi.", 403))
         cocukta = self.cocuk and o is not None and o is self.cocuk.golge
         if cocukta and yol == "/api/cikis":
@@ -381,7 +381,7 @@ class Kapi:
                 "on": None if on is None else round(on, 2), "arka": None if arka is None else round(arka, 2),
                 "korna": bool((s := self.pilot.arac_sesi) and s.k and s.v["misafir"] and not (self.cocuk and self.cocuk.mod)),
                 "ad": self.cfg["kimlik"]["ad"], "kamera": o.kamera and self.app["camera"] is not None, "arkaKamera": o.kamera and self.app["rear"] is not None,
-                "yumusak": self._yumusak()}
+                "yumusak": self._yumusak(), "donuk": bool(p.koruma and p.koruma.goruntu.donuk)}
 
     def _yumusak(self):
         """Yumuşak sürüş hedefi (gcember.py): çocuk ve misafir ekranında tek satır; yarış ya da sıralama değildir."""
@@ -427,6 +427,8 @@ class Kapi:
                     continue
                 if tur == "drive":
                     self.y.sur(bag, sayi(d.get("t")), sayi(d.get("s")))
+                    if self.y.surucu is bag and self.pilot.koruma:      # görüntü donarsa gaz kesilir (koruma.Goruntu)
+                        self.pilot.koruma.goruntu.bak(now, request.remote or "", d.get("goz"))
                 elif tur == "start":
                     self.y.basla(o)
                 elif tur == "korna" and self.pilot.arac_sesi:

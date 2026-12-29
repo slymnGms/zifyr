@@ -135,11 +135,14 @@ class IsaretMerkezi:
             n.append(f"Önce şunu bitir: {self.aktif.ad}")
         if acarken and p.konfor.sabit.acik:
             n.append("Hız sabitleme açık")
+        ozel = K not in (None, self.takip, self.cizgi)
+        e = K.surerken(now, p) if ozel else None             # aşağıdaki sensör satırından önce: kısa belirsizlikte beklemeyi o başlatır
         if not p.sonar.available:
             n.append("Park sensörleri bağlı değil")
         elif getattr(p, "algisiz", None) == "ön mesafe sensörü yok":
             n.append("Ön park sensörü yok")
-        elif u := p.sonar.unknown("front" if yon > 0 else "rear"):
+        elif u := [i for i in p.sonar.unknown("front" if yon > 0 else "rear")
+                   if getattr(K, "kor_t", None) is None or p.sonar.units[i]["st"] != "skip"]:      # kısa belirsizlikte kip gazı kendisi kesti, bekliyor
             n.append(("Ön park sensörü ölçmüyor: " if yon > 0 else "Arka park sensörü ölçmüyor: ") + ", ".join(u))
         if not p.assist:
             n.append("Sürüş asistanı kapalı")
@@ -147,8 +150,7 @@ class IsaretMerkezi:
             n.append("Tekerlek hız sensörü ölçmüyor")
         elif p.kayip.kopuk and not getattr(K, "kopuk_olur", False):      # sürerken sustu (duyu_kaybi.py): hız yalnız tahmin. Ayrık kip: sallan.py
             n.append("Tekerlek hız sensörü ölçmüyor")
-        ozel = K not in (None, self.takip, self.cizgi)
-        if ozel and (e := K.surerken(now, p)):
+        if e:
             n.append(e)
         if ozel and acarken and p.yetki and p.yetki.misafir():
             n.append("Araç misafirde")

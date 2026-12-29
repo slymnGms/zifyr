@@ -40,14 +40,19 @@ class Konumcu:
         h, y = d.get("hazir") is True, d.get("yer")
         yeni, self.hazir = h and self.hazir is False, h
         if yeni and self.duruyor and isinstance(y, dict):
-            try:
-                x, yy, yon = float(y["x"]), float(y["y"]), float(y["yon"])
-                if not all(map(math.isfinite, (x, yy, yon))):
-                    return
-                self.k = Kestirim(Pist(pist), x, yy, yon)
-            except (Gecersiz, KeyError, TypeError, ValueError):
-                return
-            self.x, self.y, self.yon, self.saglam, self._elle = x, yy, yon, True, 0.0
+            self.koy(pist, y)
+
+    def koy(self, pist, y):
+        """Araç bu kalkış yerinde sayılır. Dönüş: yer geçerli miydi."""
+        try:
+            x, yy, yon = float(y["x"]), float(y["y"]), float(y["yon"])
+            if not all(map(math.isfinite, (x, yy, yon))):
+                return False
+            self.k = Kestirim(Pist(pist), x, yy, yon)
+        except (Gecersiz, KeyError, TypeError, ValueError):
+            return False
+        self.x, self.y, self.yon, self.saglam, self._elle = x, yy, yon, True, 0.0
+        return True
 
     def cik(self):
         """Etkinlikten çıkıldı: yer serbest hesaba döner."""

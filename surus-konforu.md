@@ -6,7 +6,7 @@ Ek parça gerekmez. Ayarlar `pi/config.json` içindeki `konfor` bölümüne yaz�
 
 | Özellik | Nerede | Kısayol |
 |---|---|---|
-| Hız sabitleme | Sürüş ve kamera görünümünde **Sabitle** | klavye `K`, oyun kolu `L1` |
+| Hız sabitleme | Sürüş ve kamera görünümünde **Sabitle** | klavye `K`, oyun kolu `LB`; Gerçek sürüş açıkken sol çubuğa basmak |
 | Fotoğraf | Kamera görünümünde beyaz altıgen | klavye `F` |
 | Eğim, ölçüm, fotoğraf listesi | Sürüş görünümünde **Daha fazla** | |
 | Otomatik far | Işıklar sayfasında Far satırındaki **Otomatik** | |
@@ -94,7 +94,7 @@ Sıralı amber sinyal eskiden yalnız 4,3 km/sa’in altında ve direksiyon yar�
 - **Öncelik sırası:** acil fren çakışı, sonra sinyal ve stop. Fren yaparken stop ışığı iki yanda da tam parlak kalır; dönülen yandaki amber akış onun üstünden geçer.
 - Araç kilitliyken ve ışıklar kapalıyken yanmaz. Tek bir bölgeyi kapatmak ya da renk efekti seçmek sinyali örtmez (ışık ayarındaki güvenlik önceliği açıkken; varsayılan açık).
 
-**Elle sinyal eklenmedi.** Araç tek kişiyle, kapalı alanda sürülüyor; dönüşten önce haber verilecek başka sürücü yok. Ekrana iki düğme daha koymak ve sinyali kapatmayı hatırlamak buna değmez.
+**Elle sinyal isteğe bağlıdır.** Gerçek sürüş kipi açılınca sinyali sürücü verir, araç kendi yakmaz: [`gercek-surus.md`](gercek-surus.md). Varsayılan kapalıdır.
 
 ## 8. Karşılama ve uğurlama ışığı
 

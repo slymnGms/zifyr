@@ -10,6 +10,7 @@ def logo(h,c,r='#ff3b2f'):
 def padat(k,ad): return f'aria-label="{ad}" onPointerDown="{{{{ {k}.down }}}}" onPointerMove="{{{{ {k}.move }}}}" onPointerUp="{{{{ {k}.up }}}}" onPointerCancel="{{{{ {k}.up }}}}" onLostPointerCapture="{{{{ {k}.up }}}}"'
 RED='#ff3b2f'; BAR='M0 0L38 27L92 37H250L304 27L342 0'
 SIL='M257 18H418L547 88L658 150L664 190L662 400L622 440V728L645 770L661 790L662 1050L600 1102H74L14 1050V790L35 755L53 728V440L12 400V190L17 150L127 88Z'
+KOSE={'sol':'M18 148L127 90M20 1062L74 1104','sag':'M547 90L657 148M600 1104L656 1062'}      # farın ve stop bandının uçları
 CHEV=['M288 398L337 371L387 398','M281 444L337 414L394 444','M275 490L337 457L400 490','M269 537L337 501L406 537','M263 583L337 544L412 583']
 H=lambda s:'{{ '+s+' }}'
 def ik(d,w=24,ek=''): return f'<svg aria-hidden="true" width="{w}" height="{w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">{ek}<path d="{d}"></path></svg>'
@@ -42,11 +43,19 @@ def motor(b,st,buyuk=False):
     y=27 if buyuk else 16
     alt=f'<span style="font-size: 14px; line-height: 18px; color: #fff">{H("m.alt")}</span>' if buyuk else ''
     return f'<button class="koyu" data-basma="yok" aria-label="{H("m.etiket")}" onPointerDown="{H("m.down")}" onPointerUp="{H("m.up")}" onPointerLeave="{H("m.up")}" onPointerCancel="{H("m.up")}" onClick="{H("m.click")}" style="{st}; width: {b}px; height: {b}px; touch-action: none"><svg aria-hidden="true" width="{b}" height="{b}" viewBox="-100 -100 200 200" style="position: absolute; left: 0; top: 0; overflow: visible"><circle r="98" fill="#0c0e10"></circle><path d="{H("m.sonuk")}" stroke="#3a4049" stroke-width="5"></path><path d="{H("m.yanik")}" stroke="{RED}" stroke-width="5.5" style="filter: drop-shadow(0 0 7px rgb(255 59 47 / .75))"></path><g transform="scale({H("m.bas")})"><path d="M-33 -61H33L66 0L33 61H-33L-66 0Z" fill="#1b1f24"></path><path d="M-33 -61H33L0 0Z" fill="#343a42"></path><path d="M33 -61L66 0H0Z" fill="#282d34"></path><path d="M-33 -61L-66 0H0Z" fill="#23282e"></path><path d="M-54 0L-27 -50H27L54 0L27 50H-27Z" fill="{H("m.ic")}"></path></g></svg><span style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none"><span style="font-size: {y}px; line-height: 1; font-weight: 600; letter-spacing: .06em; color: #fff">{H("m.yazi")}</span>{alt}</span></button>'
+def dortlu(yol,en):
+    """Yanan dörtlü: aracın dört köşesi amber yanıp söner (pi/dortlu.py yanik ile aynı hız). Az hareket seçiliyse sürekli yanar."""
+    return ev('dort.v',f'<g stroke-width="{en}" stroke-linejoin="round"><path d="{yol}" stroke="#4a3212"></path><path d="{yol}" stroke="#ffa01f" style="animation: dortlu .66667s step-end infinite; filter: drop-shadow(0 0 {en}px rgb(255 160 31 / .9))"></path></g>')
+def koseler(yol,en):
+    """Dört köşe: dörtlü yanarken hepsi, dönüşte yalnız dönülen yan (pi/isik_ek.py Sinyal, saniyede 1,4 kez). yol: {'sol','sag'}"""
+    y=lambda k: ev(f'dort.{k}',f'<g stroke-width="{en}" stroke-linejoin="round"><path d="{yol[k]}" stroke="#4a3212"></path><path d="{yol[k]}" stroke="#ffa01f" style="animation: sinyal .71429s step-end infinite; filter: drop-shadow(0 0 {en}px rgb(255 160 31 / .9))"></path></g>')
+    return dortlu(yol['sol']+yol['sag'],en)+y('sol')+y('sag')
 def mini(w,st,dugme=False):
     h=round(w*1.62); 
     sen=''.join(f'<path d="{H(f"sn.{i}.d")}" stroke="{H(f"sn.{i}.r")}" stroke-width="{H(f"sn.{i}.w")}" style="transition: stroke .16s ease-out, stroke-width .16s ease-out"></path>' for i in range(12))
     chev=''.join(f'<path d="{d}" stroke="{H(f"cv.{4-i}")}" stroke-width="17" style="transition: stroke .22s ease-out"></path>' for i,d in enumerate(CHEV))
-    sv=f'<svg aria-hidden="true" width="{w}" height="{h}" viewBox="-70 -90 815 1320" fill="none" style="position: absolute; left: 0; top: 0; overflow: visible">'+f'<g class="koyu"><path d="{SIL}" fill="#24282d" stroke="#4a515a" stroke-width="8"></path><path d="M257 18H418L337 330Z" fill="#383e46"></path><path d="M127 88L257 18L337 330L180 336Z" fill="#2d3238"></path><path d="M547 88L418 18L337 330L494 336Z" fill="#1c2024"></path><path d="M180 698H494V1048H180Z" fill="#1c2024"></path><path d="M18 148L127 90L258 22H417L547 90L657 148" stroke="{H("mn.far")}" stroke-width="22"></path><path d="M73 890L82 1160M601 890L592 1160" stroke="{H("mn.fin")}" stroke-width="22"></path><path d="M20 1062L74 1104H600L656 1062" stroke="{H("mn.stop")}" stroke-width="20"></path>{chev}</g>{sen}</svg>'
+    sv=f'<svg aria-hidden="true" width="{w}" height="{h}" viewBox="-70 -90 815 1320" fill="none" style="position: absolute; left: 0; top: 0; overflow: visible">'+f'<g class="koyu" opacity="{H("go.govde")}"><path d="{SIL}" fill="#24282d" stroke="#4a515a" stroke-width="8"></path><path d="M257 18H418L337 330Z" fill="#383e46"></path><path d="M127 88L257 18L337 330L180 336Z" fill="#2d3238"></path><path d="M547 88L418 18L337 330L494 336Z" fill="#1c2024"></path><path d="M180 698H494V1048H180Z" fill="#1c2024"></path><path d="M18 148L127 90L258 22H417L547 90L657 148" stroke="{H("mn.far")}" stroke-width="22"></path><path d="M73 890L82 1160M601 890L592 1160" stroke="{H("mn.fin")}" stroke-width="22"></path><path d="M20 1062L74 1104H600L656 1062" stroke="{H("mn.stop")}" stroke-width="20"></path>{chev}{koseler(KOSE,34)}</g>{sen}</svg>'
+    sv=ev('go.neon','<canvas data-yuva="neonMini" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas>')+sv      # Neon: aynı yerde, aynı ölçekte
     if not dugme: return f'<div role="img" aria-label="Park sensörleri ve ışıklar" style="{st}; width: {w}px; height: {h}px">{sv}</div>'
     b=lambda k,ad,t,fz: f'<button aria-pressed="{H(k+".on")}" aria-label="{ad} kamera" onClick="{H(k+".tap")}" style="position: absolute; left: -4px; {t}; width: {w+8}px; height: {h//2}px; display: flex; {fz}; justify-content: center; font-size: 13px; font-weight: 600; color: {H(k+".c")}"><span style="padding: 1px 7px; background: {H(k+".b")}">{ad}</span></button>'
     return f'<div role="group" aria-label="Kamera yönü" style="{st}; width: {w}px; height: {h}px">{sv}{b("kOn","Ön","top: 0","align-items: center")}{b("kArka","Arka","bottom: 0","align-items: center")}</div>'
@@ -58,7 +67,7 @@ def sahne(U,st,w):
     h=w*3/4; L=['far','beyaz','kirmizi','stop']
     s=f'<div class="sahne koyu" role="img" aria-label="{H("aracAd")}" style="position: absolute; {st}; width: {w}px; height: {h:.0f}px; transform: {H("sahneT")}; opacity: {H("sahneO")}; mix-blend-mode: screen; transition: {H("sahneG")}"><div style="position: absolute; inset: 0; isolation: isolate; background: #000; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 9%, #000 80%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 9%, #000 80%, transparent); mask-composite: intersect">'
     s+=seri(U['s_govde'],'1')+''.join(seri(U['s_'+l],H('L.'+l)) for l in L)
-    s+=f'<sc-if value="{H("duruk")}"><img src="{H("b.govde")}" alt="" draggable="false" style="position: absolute; inset: 0; width: 100%; height: 100%">'+''.join(katman(H('b.'+l),H('L.'+l),H('fx.'+l)) for l in L)+'</sc-if>'
+    s+=f'<sc-if value="{H("duruk")}"><img src="{H("b.govde")}" alt="" draggable="false" style="position: absolute; inset: 0; width: 100%; height: 100%">'+''.join(katman(H('b.'+l),H('L.'+l),H('fx.'+l)) for l in L)+f'<svg aria-hidden="true" viewBox="0 0 400 300" fill="none" style="position: absolute; inset: 0; width: 100%; height: 100%">{koseler({"sol":H("dort.dSol"),"sag":H("dort.dSag")},4)}</svg></sc-if>'
     s+=f'<sc-if value="{H("ustte")}"><img src="{U["iskelet"]}" alt="" draggable="false" style="position: absolute; inset: 0; width: 100%; height: 100%; clip-path: {H("rontgen")}; transition: clip-path .7s cubic-bezier(.3,.7,.3,1)"></sc-if>'
     s+=f'<sc-if value="{H("ortuVar")}"><div style="position: absolute; inset: 0; overflow: hidden"><img src="{U["s_ortu"]}" alt="" draggable="false" style="position: absolute; width: 400%; height: 400%; max-width: none; left: {H("ox")}; top: {H("oy")}"></div><sc-if value="{H("ortuDuruk")}"><img src="{U["ortu"]}" alt="" draggable="false" style="position: absolute; inset: 0; width: 100%; height: 100%"></sc-if></sc-if></div>'
     ark=''.join(f'<path d="{H(f"pk.{i}.d")}" stroke="{H(f"pk.{i}.r")}" stroke-width="{H(f"pk.{i}.w")}" style="transition: stroke .16s ease-out, stroke-width .16s ease-out" opacity="{H(f"pk.{i}.o")}"></path>' for i in range(36))
@@ -78,6 +87,8 @@ CSS='''.gir{animation:gir .26s cubic-bezier(.2,.8,.2,1)}
 .iris{animation:iris .42s cubic-bezier(.2,.8,.2,1)}
 @keyframes gir{from{opacity:0;transform:translateY(10px)}}
 @keyframes iris{from{clip-path:polygon(50% 38%,58% 44%,58% 56%,50% 62%,42% 56%,42% 44%)}to{clip-path:polygon(50% -90%,190% -20%,190% 120%,50% 190%,-90% 120%,-90% -20%)}}
+@keyframes dortlu{50%,100%{opacity:0}}
+@keyframes sinyal{57%,100%{opacity:0}}
 @keyframes nefes{50%{opacity:.15}}
 @keyframes akis{0%,60%,100%{opacity:1}30%{opacity:.08}}
 @keyframes hat{from{stroke-dasharray:0 50 0 100}}

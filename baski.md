@@ -4,7 +4,7 @@
 
     /Applications/Blender.app/Contents/MacOS/Blender -b blender/v3/out/montaj.blend --python blender/v3/tools/baski.py
 
-`3-moduller` ve `4-govde` depoya konmadı (≈ 58 MB): betik onları yaklaşık 30 dakikada yeniden üretir.
+`3-moduller` ve `4-govde` depoya konmadı (≈ 58 MB): betik onları yeniden üretir. Hepsi, çekirdeklere bölünmüş (≈ 2 dk): `bash blender/v3/tools/baski_hepsi.sh`.
 
 Duvarı 0,8 mm’nin altında görünen parçalarda ince yer çoğunlukla pah ucu ya da klips dudağıdır; dilimleyicide “ince duvar” seçeneğini aç ve önizlemede bak.
 
@@ -12,40 +12,44 @@ Duvarı 0,8 mm’nin altında görünen parçalarda ince yer çoğunlukla pah uc
 
 ## Ayarlar
 
-| | PETG (yapı, gövde) | TPU 95A (conta, rakor) | Şeffaf PETG (difüzör) |
-|---|---|---|---|
-| Nozul / katman | 0,4 / 0,2 mm | 0,4 / 0,2 mm | 0,4 / 0,2 mm |
-| Cidar / dolgu | taşıyıcı parçada 5 cidar, % 50; gövdede 3 cidar, % 15 | 3 cidar, % 20 | 2 cidar, % 100 |
-| Isı (T) | 240 / 80 °C | 225 / 50 °C | 240 / 80 °C |
+| | PETG (yapı, gövde) | ASA (`9-isiya-yakin`) | TPU 95A (conta, rakor) | Şeffaf PETG (difüzör) |
+|---|---|---|---|---|
+| Nozul / katman | 0,4 / 0,2 mm | 0,4 / 0,2 mm | 0,4 / 0,2 mm | 0,4 / 0,2 mm |
+| Cidar / dolgu | taşıyıcı parçada 5 cidar, % 50; gövdede 3 cidar, % 15 | 5 cidar, % 50 | 3 cidar, % 20 | 2 cidar, % 100 |
+| Isı (T) | 240 / 80 °C | 250 / 100 °C, kapalı yazıcı | 225 / 50 °C | 240 / 80 °C |
 
 - Tabla 220 × 220 × 250 mm sayıldı. Sığmayan parça bölünmüş geldi (adı `_1`, `_2`); derz epoksiyle yapışır.
-- Araç güneşte ya da motorun yanında 60 °C’yi geçerse PETG yumuşar: güç kartı braketini mümkünse ASA bas.
+- **`9-isiya-yakin` ASA ya da PA-CF basılır, PETG basılmaz.** Güç kartı braketi ve şasi kablo eyerleri motora ya da ESC’ye 5 mm’den yakın durur (en yakını 0,3 mm). Motor çevresi 67 °C hesaplandı, fan durursa 112 °C (T); PETG 75–80 °C’de, ASA ≈ 100 °C’de yumuşar. Fan durursa ASA da yetmez: motor sıcaklık sensörü çalışmadan araç sürülmez. `tools/dayanik_test.py`, 5 mm’den yakın PETG bulursa kalır.
+- Tabloda **(kenarlık)** yazan parça tablaya 3 cm²’den az değer: dilimleyicide 5–8 mm kenarlık (brim) aç.
 - **60 A sigorta kapağı (`8-kapak`) yalnız polikarbonat (PC), siyah.** Sigortanın saplaması 30 A’de ≈ 89, 40 A’de ≈ 122 °C hesaplandı; PETG ve ASA orada yumuşar. Nozul ≈ 270–290, tabla ≈ 110 °C, kapalı yazıcı (T); üst yüzü tablaya, desteksiz. Kendi yazıcında PC basılmıyorsa baskı servisine ver.
 - Renk: söküm kolu koyu gri, yalnız tutamağı kırmızı (boya ya da bant). Hava kanalı ve fan gövdesi koyu gri. Ayrıntı: [`kaplama.md`](kaplama.md).
 
-## Önce deneme (≈ 1 saat, T)
+## Önce deneme (≈ 2 saat, T)
 
 1. `klips_sasi_1` ve bir `frame_nodes_T0`: Ø 6 karbon boru yatağa elle girmeli (yatak Ø 6,24). Girmezse dilimleyicide yatay delik payını + 0,1 mm yap.
-2. Isı somunu: delikler M3 için Ø 4,0, M2,5 için Ø 3,4, M2 için Ø 2,8. **Elindeki somunun dış çapını ölç**; delik ondan 0,5–0,6 mm küçük olmalı. Değilse `baski.py` içindeki `SOMUN` satırını değiştir.
+2. Isı somunu: delikler M3 için Ø 4,0, M2,5 için Ø 3,4, M2 için Ø 2,8. **Elindeki somunun dış çapını ölç**; delik ondan 0,5–0,6 mm küçük olmalı. Değilse `blender/v3/tools/somun_et.py` içindeki `SOMUN` satırını değiştir: baskı dosyası da denetim de oradan okur.
+3. Çekme: `0-deneme/olcu_cubugu` tam 150,0 mm çizildi. Soğuyunca kumpasla ölç; dilimleyicide XY ölçeğini 150 ÷ ölçülen yap. Panelin en uzak iki bağlantısı 157 mm arayla durur: % 0,4 çekme orada 0,6 mm eder (T). Yan panellerin ve kuyruk ortasının ikinci pim deliği bu yüzden 1 mm yarıktır.
 
 ## Sıra
 
-1. **İlk sürüş takımı** (`1-ilk-surus`): güç kartı braketi, pil tablası, şasi kablo eyerleri, Pi ayağı, kat levhası ve onu taşıyan çıplak kafes (dört direk, T1–T2–T3 düğümleri, iki çember, kat kulakları). Kat levhası şasiye değil iskelete asıldığı için kafes de gerekir. Panel, ışık ve sensör taşıyıcı istemez.
+1. **İlk sürüş takımı** (`1-ilk-surus` ve `9-isiya-yakin`): güç kartı braketi, burun dayaması, pil tablası, şasi kablo eyerleri, Pi ayağı, kat levhası ve onu taşıyan çıplak kafes (dört direk, T1–T2–T3 düğümleri, iki çember, kat kulakları). Kat levhası şasiye değil iskelete asıldığı için kafes de gerekir. Panel, ışık ve sensör taşıyıcı istemez.
 2. **İskeletin kalanı** (`2-iskelet`): burun ve kuyruk düğümleri, panel kulakları, mıknatıs dayamaları, kablo kanalı, park klipsleri. İlk sürüşten sonra aynı borulara takılır.
 3. **Modüller** (`3-moduller`), 4. **Gövde** (`4-govde`), 5. **Alt taban** (`5-alt-taban`), 6. **Esnek** (`6-esnek`), 7. **Işık** (`7-isik`).
 
 <!-- toplam -->
 | Takım | Dosya | Gram (T) | Süre (T) |
 |---|---|---|---|
-| `1-ilk-surus` | 41 | 258 | 26 saat |
-| `2-iskelet` | 49 | 43 | 9 saat |
-| `3-moduller` | 31 | 167 | 22 saat |
-| `4-govde` | 31 | 783 | 75 saat |
-| `5-alt-taban` | 14 | 96 | 9 saat |
+| `0-deneme` | 1 | 6 | 1 saat |
+| `9-isiya-yakin` | 13 | 39 | 5 saat |
+| `1-ilk-surus` | 25 | 342 | 30 saat |
+| `2-iskelet` | 49 | 50 | 9 saat |
+| `3-moduller` | 29 | 214 | 25 saat |
+| `4-govde` | 30 | 705 | 71 saat |
+| `5-alt-taban` | 14 | 91 | 10 saat |
 | `6-esnek` | 26 | 2 | 2 saat |
-| `7-isik` | 30 | 30 | 6 saat |
+| `7-isik` | 30 | 33 | 8 saat |
 | `8-kapak` | 1 | 3 | 0 saat |
-| **Toplam** | 223 | 1382 | 149 saat |
+| **Toplam** | 218 | 1486 | 160 saat |
 <!-- /toplam -->
 
 ## Karbon boru (Ø 6 × 4 mm)
@@ -63,7 +67,11 @@ Kesilen ucu zımparala (tozunu soluma), boruyu yatağa kuru dene, sonra epoksile
 
 ## Gövde direkleri
 
-Direkler tam boy delikli (Ø 3,3). İçine **M3 gijon** (dişli çubuk) koy, alt ucu şasi somununa, üstte ısı somununa. Gijonsuz direk, yandan 10 g’de altındaki dar boyundan (Ø 6,4) kırılır (T).
+Direkler tam boy delikli (Ø 3,3). İçine **M3 gijon** (dişli çubuk) koy, alt ucu şasi somununa, üstte ısı somununa. Gijonsuz direk, yandan 10 g’de altındaki dar boyundan (Ø 6,4) kırılır (T). Gijon **8.8 sınıfı** olsun: aynı yükte dar boyunda ≈ 650 MPa hesaplandı, yani akma sınırında (T).
+
+## Burun dayaması
+
+`burun_dayama` şasi tamponunun üstüne alttan iki M3 × 8 havşa vidayla bağlanır, arka ucu ön diferansiyel kutusunun 0,2 mm önünde durur. Duvara çarpmada gövde burnu birkaç mm ezilince yük bu iki koldan şasiye geçer; dört basılı direğe yalnız gövdenin kendi ataleti kalır. Kolların arası ön kamera kablosuna açıktır. Ölçü modeldeki genel tampona göredir: **şasi gelince tamponu ve diferansiyel kutusunu ölç**, `src/fiziki_olcu.py` → `DAYAMA`’yı düzelt, sonra bas.
 
 ## X0 fişini takıp çıkarma
 
@@ -85,6 +93,19 @@ Neden bu yol seçildi:
 | Kat levhasını kalınlaştırmak | yeni parça yok | kuvvet yine levhadan geçer; gövde ağırlaşır, fiş birden kurtulunca gövde fırlar |
 | **Söküm kolu (seçilen)** | aletsiz, kuvvet levhaya girmez, iniş yolu sınırlı | beş küçük baskı ve iki mil ekler; ana kartta kolun altına yüksek parça konmaz (sağda ≤ 11,5, solda ≤ 5 mm) |
 
+## MODUL taban kartı kiti
+
+Bu dört klips yalnız [MODUL kartı](elektrik/modul-kartlari-sema.md#modul) boş modül yerine takılırsa basılır; olağan aracın baskı listesinde yoktur. Kartın kablosunu ön bölge kartından kata kadar tutarlar. Dosyalar `blender/v3/stl/modul/`, malzeme PETG, her birinden bir tane.
+
+| Klips | Nereye | Nasıl tutunur |
+|---|---|---|
+| `klips_ek_1` | burun köprüsünün sağ çubuğu (5 × 5 mm) | alttan geçme |
+| `klips_ek_2` | sağ üst ön boru (Ø 6) | içeriden dışarı geçme |
+| `klips_ek_3` | katın sağ ön askı ayağı | geçme |
+| `klips_ek_4` | kat levhasının boş modül deliği, x −77,5 / 218,5 mm | bir M2.5 × 6 vida |
+
+Kablo `F_EK` demetinden tezgâhta çatallanır ve ön modülle gelir. Araçta önce klipsleri tak, kabloyu yataklara bastır, en son fişini modüle tak. Geçmelerin sıkılığı basılı parçada denenmedi (T); bol gelirse klipsin dibine ince bir bağ yeter. Yeniden üretmek ve sınamak için: `bash blender/v3/tools/ek_modul_kit.sh`.
+
 ## Dayanım özeti (T)
 
 `blender/v3/tools/dayanim.py`: kiriş modeli, PETG tasarım sınırı 20 MPa (kopma ≈ 45). Gövde panellerinin katkısı sayılmadı, yani sonuç kötümser.
@@ -98,9 +119,15 @@ Neden bu yol seçildi:
 | Söküm kolunun kendisi, % 60 bir yanda | mil deliği / ayak / kol | 18 / 17 / 15 | geçer |
 | Kolsuz sökme (eski yol: kat levhasından çekmek) | kat levhası | 38 | **sınırı aşıyor**, yapma |
 | X0’ı vidayla çekme ya da eşikten kaldırma | kat levhası | 87 | **kırılır**, yapma |
-| Yandan 10 g | gövde direği | 17 | geçer |
-| Önden 20 g | gövde direği | 45 | kopma sınırında; ≈ 9 g’ye kadar rahat |
-| Ters dönme 10 g | gövde direği, T1 kirişi, çember | 56 / 40 / 38 | direk gijonsuz kırılır; ≈ 3,5 g rahat, ≈ 8 g kopma |
+| Yandan 10 g | direk boynu (Ø 6,4) / gövde direği | 19 / 15 | geçer; içindeki gijon ≈ 650 MPa, 8.8 sınıfının akma sınırında |
+| Duvara 1 m/sn (320 N), dayama **yok** | direk boynu | 29 | sınırı aşar |
+| Duvara 1 m/sn (320 N), dayama **var** | direk boynu | 14 | geçer |
+| Duvara 2 m/sn (1.270 N), dayama **yok** | direk boynu | 114 | **kırılır** |
+| Duvara 2 m/sn (1.270 N), dayama **var** | direk boynu / dayama kolu | 55 / 8 | **direk yine kırılır**; dayama hesapta dayanır, şasinin kendisi hesaplanmadı. Direk ≈ 1,2 m/sn’ye kadar sınırın altında |
+| Önden 20 g | direk boynu / çember | 48 / 34 | kopma sınırında; ≈ 8 g’ye kadar rahat |
+| Ters dönme 10 g | gövde direği, T1 kirişi, çember | 59 / 43 / 41 | direk gijonsuz kırılır; ≈ 3,4 g rahat, ≈ 7,5 g kopma |
+| Gövdeden kaldırma, iki yandan, 2 g | gövde direği | 8 | geçer |
+| Gövdeden kaldırma, tek elle arka köşeden, 1,5 g | T3 kirişi | 11 | geçer; yüzgeçten kaldırma |
 
 100 N fişin veri değerinden tahmindir. İlk sökmede tutamağı el kantarıyla çek: kantar 21 N’u geçerse fiş 100 N’dan çok istiyor demektir, dur. İki kart kendi içinde de geçer: güç kartı ≈ 34, ana kart ≈ 60 MPa (FR4 sınırı 200).
 
@@ -160,268 +187,273 @@ Kat levhası bilerek iki parçadır: ESC kablosunun çıktığı yarık (x 57–
 Duvar: en ince yer (alanın en ince % 1’i sayılmadan). Destek: destek isteyen alan. Yukarı: parçanın araçtaki hangi yönü tablada yukarı bakar.
 
 <!-- tablo -->
+**0-deneme** (PETG)
+
+| Parça | Ölçü mm | Duvar mm | Yukarı | Taban cm² | Destek cm² | Gram | Süre |
+|---|---|---|---|---|---|---|---|
+| `olcu_cubugu` | 150 × 10 × 4 | 4,0 | üst | 15,0 | – | 6,5 | 32 dk |
+
+**9-isiya-yakin** (ASA)
+
+| Parça | Ölçü mm | Duvar mm | Yukarı | Taban cm² | Destek cm² | Gram | Süre |
+|---|---|---|---|---|---|---|---|
+| `guc_braket` | 86 × 136 × 56 | 0,8 | üst | 12,0 | 29,7 | 36,8 | 193 dk |
+| `klips_sasi_1` | 8 × 8 × 31 | 0,5 | üst | 0,5 (kenarlık) | 0,2 | 0,2 | 13 dk |
+| `klips_sasi_11` | 5 × 35 × 29 | 0,5 | ön | 0,0 (kenarlık) | – | 0,2 | 12 dk |
+| `klips_sasi_12` | 15 × 46 × 8 | 0,5 | ön | 0,0 (kenarlık) | 1,1 | 0,3 | 7 dk |
+| `klips_sasi_13` | 11 × 37 × 30 | 0,9 | ön | 0,0 (kenarlık) | – | 0,2 | 13 dk |
+| `klips_sasi_16` | 19 × 37 × 10 | 0,5 | ön | 0,0 (kenarlık) | 0,8 | 0,2 | 7 dk |
+| `klips_sasi_17` | 20 × 42 × 10 | 1,2 | ön | 0,0 (kenarlık) | 0,8 | 0,2 | 7 dk |
+| `klips_sasi_18` | 34 × 11 × 30 | 1,2 | sol yan | 0,0 (kenarlık) | – | 0,2 | 13 dk |
+| `klips_sasi_2` | 12 × 32 × 8 | 0,5 | ön | 0,0 (kenarlık) | 0,6 | 0,2 | 6 dk |
+| `klips_sasi_3` | 8 × 8 × 26 | 0,5 | üst | 0,5 (kenarlık) | 0,2 | 0,2 | 11 dk |
+| `klips_sasi_4` | 19 × 11 × 12 | 1,0 | sağ yan | 0,3 (kenarlık) | 0,5 | 0,2 | 7 dk |
+| `klips_sasi_5` | 8 × 21 × 8 | 0,5 | arka | 0,0 (kenarlık) | 0,4 | 0,2 | 6 dk |
+| `klips_sasi_6` | 8 × 8 × 30 | 0,5 | üst | 0,5 (kenarlık) | – | 0,2 | 13 dk |
+
 **1-ilk-surus** (PETG)
 
-| Parça | Ölçü mm | Duvar mm | Yukarı | Destek cm² | Gram | Süre |
-|---|---|---|---|---|---|---|
-| `battery_tray` | 52 × 146 × 14 | 0,7 | üst | 0,6 | 11,9 | 58 dk |
-| `body_post_0` | 45 × 12 × 12 | 1,5 | sol yan | 3,8 | 2,3 | 18 dk |
-| `body_post_1` | 45 × 12 × 12 | 1,5 | sol yan | 3,8 | 2,3 | 18 dk |
-| `body_post_2` | 47 × 12 × 12 | 1,1 | sol yan | 4,0 | 2,4 | 19 dk |
-| `body_post_3` | 47 × 12 × 12 | 1,1 | sol yan | 4,0 | 2,4 | 19 dk |
-| `deck_ek_sag` | 17 × 38 × 3 | 3,0 | üst | – | 1,6 | 11 dk |
-| `deck_ek_sol` | 51 × 38 × 3 | 3,0 | üst | – | 4,6 | 23 dk |
-| `deck_plate_1` | 58 × 197 × 30 | 0,8 | üst | 0,7 | 18,6 | 92 dk |
-| `deck_plate_2` | 70 × 173 × 21 | 2,0 | üst | – | 15,3 | 75 dk |
-| `deck_plate_3` | 217 × 146 × 29 | 2,0 | üst | 0,4 | 29,4 | 138 dk |
-| `deck_plate_4` | 137 × 158 × 26 | 1,4 | üst | 0,8 | 29,1 | 135 dk |
-| `frame_hoops_1` | 64 × 170 × 91 | 0,8 | üst | 12,5 | 15,5 | 107 dk |
-| `frame_hoops_2` | 64 × 170 × 91 | 0,8 | üst | 12,5 | 15,4 | 107 dk |
-| `frame_kulak_kat_B_1` | 43 × 13 × 29 | 0,5 | sağ yan | 3,9 | 3,2 | 29 dk |
-| `frame_kulak_kat_B_2` | 43 × 13 × 29 | 0,4 | sol yan | 3,9 | 3,2 | 29 dk |
-| `frame_nodes` | 186 × 53 × 42 | 0,6 | üst | 33,6 | 24,8 | 132 dk |
-| `frame_nodes_T2` | 173 × 38 × 22 | 0,7 | üst | 28,3 | 15,4 | 82 dk |
-| `frame_nodes_T3` | 216 × 194 × 19 | 1,1 | üst | 23,5 | 19,5 | 100 dk |
-| `guc_braket` | 126 × 86 × 58 | 0,7 | alt | 36,4 | 28,3 | 155 dk |
-| `klips_pil_1` | 42 × 22 × 22 | 0,5 | sağ yan | – | 0,3 | 11 dk |
-| `klips_sasi_1` | 12 × 19 × 11 | 1,0 | arka | 0,3 | 0,2 | 7 dk |
-| `klips_sasi_10` | 8 × 21 × 10 | 0,5 | ön | 0,4 | 0,2 | 7 dk |
-| `klips_sasi_11` | 33 × 8 × 7 | 0,5 | sağ yan | 0,7 | 0,2 | 6 dk |
-| `klips_sasi_13` | 5 × 35 × 29 | 0,5 | ön | – | 0,2 | 13 dk |
-| `klips_sasi_17` | 23 × 41 × 9 | 0,5 | arka | 0,9 | 0,3 | 7 dk |
-| `klips_sasi_18` | 8 × 44 × 9 | 1,2 | ön | 0,8 | 0,3 | 7 dk |
-| `klips_sasi_19` | 10 × 45 × 11 | 0,5 | ön | 0,9 | 0,3 | 8 dk |
-| `klips_sasi_2` | 8 × 20 × 8 | 0,5 | arka | 0,4 | 0,2 | 6 dk |
-| `klips_sasi_20` | 13 × 42 × 8 | 0,5 | ön | 0,8 | 0,3 | 7 dk |
-| `klips_sasi_3` | 9 × 21 × 8 | 0,5 | ön | 0,4 | 0,2 | 6 dk |
-| `klips_sasi_4` | 8 × 20 × 8 | 0,5 | ön | 0,4 | 0,2 | 6 dk |
-| `klips_sasi_5` | 8 × 27 × 10 | 0,5 | ön | 0,6 | 0,2 | 7 dk |
-| `klips_sasi_6` | 8 × 21 × 9 | 0,5 | ön | 0,4 | 0,2 | 7 dk |
-| `klips_sasi_7` | 10 × 25 × 8 | 0,5 | ön | 0,5 | 0,2 | 6 dk |
-| `klips_sasi_8` | 8 × 33 × 12 | 0,5 | ön | 0,7 | 0,3 | 8 dk |
-| `klips_sasi_9` | 11 × 31 × 8 | 0,5 | ön | 0,6 | 0,2 | 6 dk |
-| `sokum_itici_L` | 31 × 8 × 5 | 2,0 | sol yan | 0,5 | 0,5 | 7 dk |
-| `sokum_itici_R` | 31 × 8 × 5 | 2,0 | sol yan | 0,5 | 0,5 | 7 dk |
-| `sokum_kolu` | 38 × 74 × 18 | 1,7 | üst | 7,9 | 5,2 | 34 dk |
-| `sokum_yatak_L` | 12 × 22 × 15 | 0,8 | üst | – | 1,0 | 12 dk |
-| `sokum_yatak_R` | 14 × 22 × 21 | 1,4 | üst | – | 1,4 | 15 dk |
+| Parça | Ölçü mm | Duvar mm | Yukarı | Taban cm² | Destek cm² | Gram | Süre |
+|---|---|---|---|---|---|---|---|
+| `battery_tray` | 52 × 146 × 14 | 0,7 | üst | 61,0 | 0,6 | 13,5 | 65 dk |
+| `body_post_0` | 45 × 12 × 12 | 1,5 | sol yan | 0,2 (kenarlık) | 3,8 | 3,2 | 23 dk |
+| `body_post_1` | 45 × 12 × 12 | 1,5 | sol yan | 0,2 (kenarlık) | 3,8 | 3,2 | 23 dk |
+| `body_post_2` | 47 × 12 × 12 | 1,1 | sol yan | 0,1 (kenarlık) | 4,1 | 3,3 | 23 dk |
+| `body_post_3` | 47 × 12 × 12 | 1,1 | sol yan | 0,1 (kenarlık) | 4,1 | 3,3 | 23 dk |
+| `burun_dayama` | 38 × 76 × 14 | 3,0 | üst | 7,3 | 14,1 | 17,4 | 89 dk |
+| `deck_ek_sag` | 17 × 38 × 3 | 3,0 | üst | 6,5 | – | 2,3 | 14 dk |
+| `deck_ek_sol` | 51 × 38 × 3 | 3,0 | üst | 19,4 | – | 6,5 | 32 dk |
+| `deck_plate_1` | 58 × 197 × 16 | 1,6 | üst | 53,2 | 0,4 | 26,3 | 121 dk |
+| `deck_plate_2` | 70 × 173 × 32 | 1,0 | üst | 62,8 | 0,6 | 22,1 | 108 dk |
+| `deck_plate_3` | 217 × 146 × 40 | 0,5 | üst | 125,0 | 1,4 | 44,2 | 205 dk |
+| `deck_plate_4` | 135 × 157 × 43 | 1,6 | üst | 81,4 | 0,7 | 42,0 | 196 dk |
+| `frame_hoops_1` | 64 × 170 × 91 | 1,5 | üst | 10,6 | 11,6 | 21,6 | 135 dk |
+| `frame_hoops_2` | 64 × 170 × 91 | 1,3 | üst | 10,9 | 12,0 | 21,7 | 136 dk |
+| `frame_kulak_kat_B_1` | 43 × 13 × 29 | 0,5 | sağ yan | 1,6 (kenarlık) | 4,4 | 4,8 | 36 dk |
+| `frame_kulak_kat_B_2` | 43 × 13 × 29 | 0,5 | sol yan | 1,6 (kenarlık) | 4,1 | 4,7 | 35 dk |
+| `frame_nodes` | 186 × 74 × 45 | 0,5 | üst | 0,4 (kenarlık) | 38,5 | 38,0 | 194 dk |
+| `frame_nodes_T2` | 195 × 38 × 39 | 0,5 | üst | 0,1 (kenarlık) | 27,9 | 22,4 | 120 dk |
+| `frame_nodes_T3` | 216 × 194 × 29 | 1,7 | üst | 0,0 (kenarlık) | 32,8 | 28,5 | 145 dk |
+| `klips_pil_1` | 42 × 22 × 22 | 0,5 | sağ yan | 0,0 (kenarlık) | – | 0,3 | 11 dk |
+| `sokum_itici_L` | 31 × 8 × 5 | 2,0 | sol yan | 0,6 (kenarlık) | 0,5 | 0,8 | 8 dk |
+| `sokum_itici_R` | 31 × 8 × 5 | 2,0 | sol yan | 0,6 (kenarlık) | 0,5 | 0,8 | 8 dk |
+| `sokum_kolu` | 38 × 74 × 18 | 1,7 | üst | 1,0 (kenarlık) | 7,9 | 7,4 | 44 dk |
+| `sokum_yatak_L` | 12 × 22 × 15 | 0,8 | üst | 1,7 (kenarlık) | – | 1,4 | 13 dk |
+| `sokum_yatak_R` | 14 × 22 × 21 | 1,4 | üst | 2,0 (kenarlık) | – | 1,9 | 17 dk |
 
 **2-iskelet** (PETG)
 
-| Parça | Ölçü mm | Duvar mm | Yukarı | Destek cm² | Gram | Süre |
-|---|---|---|---|---|---|---|
-| `frame_dayama_1` | 16 × 12 × 10 | 1,1 | arka | 0,4 | 0,4 | 8 dk |
-| `frame_dayama_2` | 16 × 12 × 10 | 1,1 | arka | 0,4 | 0,4 | 8 dk |
-| `frame_dayama_3` | 12 × 16 × 8 | 0,7 | alt | 0,3 | 0,4 | 7 dk |
-| `frame_dayama_4` | 12 × 16 × 8 | 0,7 | alt | 0,3 | 0,4 | 7 dk |
-| `frame_dayama_5` | 15 × 9 × 8 | 1,1 | ön | 0,3 | 0,4 | 7 dk |
-| `frame_dayama_6` | 15 × 9 × 8 | 1,1 | ön | 0,3 | 0,4 | 7 dk |
-| `frame_dayama_7` | 8 × 14 × 7 | 0,4 | alt | 0,3 | 0,3 | 6 dk |
-| `frame_dayama_8` | 8 × 14 × 7 | 0,4 | alt | 0,3 | 0,3 | 6 dk |
-| `frame_kulak_haunch_L_B_1` | 17 × 9 × 9 | 0,3 | ön | 0,5 | 0,6 | 8 dk |
-| `frame_kulak_haunch_L_B_2` | 12 × 8 × 8 | 0,2 | ön | 0,3 | 0,4 | 7 dk |
-| `frame_kulak_haunch_R_B_1` | 17 × 9 × 9 | 0,3 | ön | 0,5 | 0,6 | 8 dk |
-| `frame_kulak_haunch_R_B_2` | 12 × 8 × 8 | 0,3 | ön | 0,3 | 0,4 | 7 dk |
-| `frame_kulak_side_L_B` | 9 × 8 × 6 | 0,3 | üst | – | 0,3 | 6 dk |
-| `frame_kulak_side_R_B` | 9 × 8 × 6 | 0,3 | üst | – | 0,3 | 6 dk |
-| `frame_nodes_K_1` | 26 × 51 × 85 | 0,5 | üst | 6,4 | 5,1 | 58 dk |
-| `frame_nodes_K_2` | 26 × 51 × 85 | 1,1 | üst | 6,0 | 5,0 | 57 dk |
-| `frame_nodes_T0` | 208 × 46 × 82 | 0,8 | üst | 17,4 | 10,3 | 81 dk |
-| `kanal_govde_1` | 22 × 147 × 11 | 0,6 | sağ yan | – | 3,9 | 23 dk |
-| `kanal_govde_2` | 20 × 94 × 11 | 0,6 | sağ yan | – | 2,7 | 18 dk |
-| `kanal_govde_3` | 15 × 70 × 11 | 0,6 | sağ yan | – | 1,9 | 15 dk |
-| `kanal_kapak_1` | 9 × 94 × 1 | 1,0 | üst | – | 1,1 | 8 dk |
-| `kanal_kapak_2` | 5 × 147 × 1 | 1,0 | üst | – | 0,9 | 7 dk |
-| `kanal_kapak_3` | 9 × 70 × 1 | 1,0 | üst | – | 0,8 | 7 dk |
-| `park_klips_U1_A` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_U1_B` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_U2_A` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_U2_B` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X1_A` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X1_B` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X2_A` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X2_B` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X3L_A` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X3L_B` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X3R_A` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X3R_B` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X4L_A` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X4L_B` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X4R_A` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X4R_B` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X5_A` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X5_B` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X6_A` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X6_B` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X7_A` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `park_klips_X7_B` | 5 × 5 × 4 | 4,4 | üst | – | 0,1 | 5 dk |
-| `yan_serit_klips_L` | 32 × 9 × 8 | 0,8 | arka | – | 0,8 | 9 dk |
-| `yan_serit_klips_R` | 32 × 9 × 8 | 0,8 | arka | – | 0,8 | 9 dk |
-| `yan_serit_tepsi_L` | 24 × 28 × 11 | 0,9 | üst | 0,4 | 1,1 | 11 dk |
-| `yan_serit_tepsi_R` | 24 × 27 × 11 | 0,9 | üst | 0,4 | 1,0 | 11 dk |
+| Parça | Ölçü mm | Duvar mm | Yukarı | Taban cm² | Destek cm² | Gram | Süre |
+|---|---|---|---|---|---|---|---|
+| `frame_dayama_1` | 12 × 10 × 16 | 1,1 | sol yan | 0,5 (kenarlık) | 0,4 | 0,5 | 10 dk |
+| `frame_dayama_2` | 12 × 10 × 16 | 1,1 | sağ yan | 0,5 (kenarlık) | 0,4 | 0,5 | 10 dk |
+| `frame_dayama_3` | 12 × 16 × 8 | 0,7 | alt | 0,7 (kenarlık) | 0,3 | 0,5 | 7 dk |
+| `frame_dayama_4` | 12 × 16 × 8 | 0,7 | alt | 0,7 (kenarlık) | 0,3 | 0,5 | 7 dk |
+| `frame_dayama_5` | 9 × 8 × 15 | 1,1 | sol yan | 0,5 (kenarlık) | 0,4 | 0,4 | 9 dk |
+| `frame_dayama_6` | 9 × 8 × 15 | 1,1 | sağ yan | 0,5 (kenarlık) | 0,4 | 0,4 | 9 dk |
+| `frame_dayama_7` | 8 × 14 × 7 | 0,4 | alt | 0,5 (kenarlık) | 0,3 | 0,3 | 6 dk |
+| `frame_dayama_8` | 8 × 14 × 7 | 0,4 | alt | 0,5 (kenarlık) | 0,3 | 0,3 | 6 dk |
+| `frame_kulak_haunch_L_B_1` | 17 × 9 × 9 | 1,2 | ön | 0,4 (kenarlık) | 0,5 | 0,7 | 9 dk |
+| `frame_kulak_haunch_L_B_2` | 8 × 8 × 12 | 0,2 | sol yan | 0,6 (kenarlık) | 0,4 | 0,5 | 9 dk |
+| `frame_kulak_haunch_R_B_1` | 22 × 9 × 10 | 0,5 | arka | 0,3 (kenarlık) | 0,7 | 0,7 | 9 dk |
+| `frame_kulak_haunch_R_B_2` | 8 × 8 × 12 | 0,3 | sağ yan | 0,6 (kenarlık) | 0,4 | 0,5 | 9 dk |
+| `frame_kulak_side_L_B` | 8 × 9 × 6 | 1,5 | alt | 0,4 (kenarlık) | – | 0,3 | 6 dk |
+| `frame_kulak_side_R_B` | 8 × 9 × 6 | 1,5 | alt | 0,4 (kenarlık) | – | 0,3 | 6 dk |
+| `frame_nodes_K_1` | 46 × 51 × 85 | 1,6 | üst | 0,8 (kenarlık) | 6,5 | 7,1 | 67 dk |
+| `frame_nodes_K_2` | 27 × 51 × 85 | 1,6 | üst | 0,8 (kenarlık) | 6,2 | 7,0 | 66 dk |
+| `frame_nodes_T0` | 208 × 46 × 82 | 1,0 | üst | 0,9 (kenarlık) | 17,2 | 14,6 | 100 dk |
+| `kanal_govde_1` | 25 × 147 × 26 | 0,5 | sol yan | 1,1 (kenarlık) | 14,5 | 4,5 | 34 dk |
+| `kanal_govde_2` | 20 × 94 × 11 | 0,6 | sağ yan | 9,9 | – | 2,7 | 18 dk |
+| `kanal_govde_3` | 15 × 70 × 11 | 0,6 | sağ yan | 7,0 | – | 1,9 | 15 dk |
+| `kanal_kapak_1` | 9 × 94 × 1 | 1,0 | üst | 8,7 | – | 1,1 | 8 dk |
+| `kanal_kapak_2` | 5 × 147 × 1 | 1,0 | üst | 6,8 | – | 0,9 | 7 dk |
+| `kanal_kapak_3` | 9 × 70 × 1 | 1,0 | üst | 6,3 | – | 0,8 | 7 dk |
+| `park_klips_K_ARKA_A` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_K_ARKA_B` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_K_ON_A` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_K_ON_B` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_K_SAG_A` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_K_SAG_B` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_K_SOL_A` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_K_SOL_B` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X1_A` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X1_B` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X2_A` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X2_B` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X3L_A` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X3L_B` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X3R_A` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X3R_B` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X4L_A` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X4L_B` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X4R_A` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X4R_B` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X5_A` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X5_B` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X6_A` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X6_B` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X7_A` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
+| `park_klips_X7_B` | 5 × 5 × 4 | 4,4 | üst | 0,2 (kenarlık) | – | 0,1 | 5 dk |
 
 **3-moduller** (PETG)
 
-| Parça | Ölçü mm | Duvar mm | Yukarı | Destek cm² | Gram | Süre |
-|---|---|---|---|---|---|---|
-| `carrier_fin_L` | 36 × 29 × 6 | 1,4 | sol yan | – | 2,4 | 15 dk |
-| `carrier_fin_R` | 36 × 29 × 6 | 1,4 | sağ yan | – | 2,4 | 15 dk |
-| `carrier_front_1` | 82 × 96 × 148 | 0,5 | sağ yan | 13,4 | 18,5 | 142 dk |
-| `carrier_front_2` | 74 × 95 × 52 | 0,5 | sağ yan | 8,0 | 10,7 | 72 dk |
-| `carrier_front_3` | 44 × 73 × 148 | 0,5 | sağ yan | 4,7 | 7,6 | 92 dk |
-| `carrier_hood_1` | 78 × 2 × 30 | 1,0 | arka | 0,9 | 0,9 | 16 dk |
-| `carrier_hood_2` | 72 × 2 × 29 | 1,0 | ön | 0,8 | 0,8 | 15 dk |
-| `carrier_hood_3` | 68 × 2 × 28 | 1,0 | ön | 0,8 | 0,8 | 15 dk |
-| `carrier_hood_4` | 65 × 2 × 28 | 1,0 | ön | 0,8 | 0,8 | 15 dk |
-| `carrier_hood_5` | 54 × 2 × 24 | 1,0 | ön | 0,6 | 0,6 | 13 dk |
-| `carrier_rear_1` | 78 × 99 × 147 | 0,3 | sol yan | 24,3 | 16,0 | 130 dk |
-| `carrier_rear_2` | 78 × 87 × 83 | 0,5 | sol yan | 10,8 | 10,0 | 79 dk |
-| `carrier_rear_3` | 50 × 27 × 147 | 0,3 | sol yan | 6,5 | 5,7 | 83 dk |
-| `carrier_side_L` | 149 × 19 × 70 | 1,0 | alt | 14,2 | 17,2 | 108 dk |
-| `carrier_side_R` | 149 × 25 × 70 | 0,8 | alt | 14,6 | 17,3 | 108 dk |
-| `fan_govdesi` | 54 × 19 × 50 | 0,3 | üst | – | 3,3 | 32 dk |
-| `filtre_kaseti` | 54 × 4 × 51 | 0,8 | üst | 1,3 | 6,1 | 45 dk |
-| `finbase_L` | 77 × 19 × 18 | 0,1 | alt | 1,4 | 1,8 | 16 dk |
-| `finbase_R` | 77 × 19 × 18 | 0,1 | alt | 1,4 | 1,8 | 16 dk |
-| `fincore_L` | 16 × 17 × 29 | 1,0 | ön | 0,3 | 1,3 | 17 dk |
-| `fincore_R` | 16 × 17 × 29 | 1,0 | ön | 0,3 | 1,3 | 17 dk |
-| `ir_gun` | 29 × 17 × 15 | 0,7 | sağ yan | 1,0 | 1,1 | 12 dk |
-| `kam_braket_arka` | 28 × 37 × 24 | 1,1 | arka | 0,3 | 3,1 | 23 dk |
-| `kam_braket_on` | 53 × 44 × 25 | 1,4 | üst | 2,5 | 5,0 | 36 dk |
-| `kopru_kanali` | 95 × 51 × 33 | 1,0 | arka | 1,8 | 8,7 | 55 dk |
-| `on_bolme` | 36 × 163 × 52 | 1,2 | alt | – | 16,0 | 87 dk |
-| `on_bolme_yan_L` | 8 × 29 × 18 | 1,2 | üst | – | 0,9 | 12 dk |
-| `on_bolme_yan_R` | 8 × 36 × 18 | 1,2 | üst | – | 1,1 | 13 dk |
-| `on_perde_1` | 33 × 38 × 2 | 1,6 | arka | – | 1,8 | 11 dk |
-| `on_perde_2` | 33 × 38 × 2 | 1,6 | arka | – | 1,6 | 10 dk |
-| `sarj_halka` | 40 × 12 × 3 | 1,4 | üst | – | 0,7 | 7 dk |
+| Parça | Ölçü mm | Duvar mm | Yukarı | Taban cm² | Destek cm² | Gram | Süre |
+|---|---|---|---|---|---|---|---|
+| `carrier_fin_L` | 12 × 42 × 29 | 0,5 | ön | 0,8 (kenarlık) | 0,5 | 2,9 | 24 dk |
+| `carrier_fin_R` | 36 × 29 × 6 | 1,4 | sağ yan | 10,2 | – | 2,8 | 17 dk |
+| `carrier_front_1` | 76 × 96 × 148 | 0,5 | sağ yan | 0,0 (kenarlık) | 14,4 | 23,3 | 164 dk |
+| `carrier_front_2` | 75 × 95 × 63 | 0,5 | sağ yan | 1,6 (kenarlık) | 9,9 | 14,9 | 95 dk |
+| `carrier_front_3` | 44 × 74 × 148 | 0,5 | sağ yan | 0,1 (kenarlık) | 4,4 | 8,4 | 95 dk |
+| `carrier_hood_1` | 30 × 78 × 2 | 1,0 | alt | 1,1 (kenarlık) | 5,7 | 1,0 | 9 dk |
+| `carrier_hood_2` | 29 × 72 × 2 | 1,0 | alt | 1,0 (kenarlık) | 5,3 | 0,9 | 9 dk |
+| `carrier_hood_3` | 28 × 68 × 2 | 1,0 | alt | 1,2 (kenarlık) | 4,7 | 0,9 | 8 dk |
+| `carrier_hood_4` | 65 × 28 × 2 | 1,0 | üst | 0,3 (kenarlık) | 5,6 | 0,9 | 8 dk |
+| `carrier_hood_5` | 24 × 54 × 2 | 1,0 | alt | 0,8 (kenarlık) | 4,0 | 0,7 | 8 dk |
+| `carrier_rear` | 210 × 210 × 78 | 0,5 | alt | 6,6 | 53,1 | 40,6 | 218 dk |
+| `carrier_side_L` | 34 × 149 × 87 | 0,5 | üst | 1,0 (kenarlık) | 24,6 | 25,7 | 153 dk |
+| `carrier_side_R` | 34 × 149 × 87 | 0,7 | üst | 1,0 (kenarlık) | 23,4 | 25,5 | 152 dk |
+| `fan_govdesi` | 54 × 19 × 50 | 0,3 | üst | 10,3 | – | 3,3 | 32 dk |
+| `filtre_kaseti` | 54 × 4 × 51 | 0,8 | üst | 1,8 (kenarlık) | 1,3 | 8,6 | 55 dk |
+| `finbase_L` | 19 × 18 × 77 | 0,1 | ön | 0,1 (kenarlık) | 1,6 | 2,8 | 44 dk |
+| `finbase_R` | 19 × 18 × 77 | 0,1 | ön | 0,1 (kenarlık) | 1,6 | 2,8 | 44 dk |
+| `fincore_L` | 16 × 17 × 29 | 1,0 | ön | 0,5 (kenarlık) | 0,3 | 1,9 | 20 dk |
+| `fincore_R` | 16 × 17 × 29 | 1,0 | ön | 0,5 (kenarlık) | 0,3 | 1,9 | 20 dk |
+| `ir_gun` | 29 × 17 × 15 | 0,7 | sağ yan | 1,8 (kenarlık) | 1,0 | 1,1 | 12 dk |
+| `kam_braket_arka` | 29 × 37 × 24 | 1,4 | arka | 9,2 | 0,3 | 4,4 | 29 dk |
+| `kam_braket_on` | 53 × 25 × 44 | 1,4 | ön | 3,6 | 7,5 | 7,0 | 52 dk |
+| `kopru_kanali` | 33 × 95 × 51 | 1,0 | alt | 14,6 | 11,9 | 8,7 | 62 dk |
+| `on_bolme` | 36 × 163 × 52 | 1,2 | alt | 22,8 | – | 16,9 | 91 dk |
+| `on_bolme_yan_L` | 8 × 29 × 18 | 1,2 | üst | 0,4 (kenarlık) | – | 0,9 | 12 dk |
+| `on_bolme_yan_R` | 8 × 36 × 18 | 1,2 | üst | 0,5 (kenarlık) | – | 1,1 | 13 dk |
+| `on_perde_1` | 33 × 38 × 2 | 1,6 | arka | 9,9 | – | 2,0 | 12 dk |
+| `on_perde_2` | 33 × 38 × 2 | 1,6 | arka | 8,5 | – | 1,7 | 11 dk |
+| `sarj_halka` | 40 × 12 × 3 | 1,4 | üst | 2,2 (kenarlık) | – | 0,7 | 7 dk |
 
 **4-govde** (PETG)
 
-| Parça | Ölçü mm | Duvar mm | Yukarı | Destek cm² | Gram | Süre |
-|---|---|---|---|---|---|---|
-| `airbrake_hinge` | 104 × 2 × 1 | 0,1 | arka | – | 0,2 | 4 dk |
-| `body_airbrake` | 155 × 33 × 58 | 2,3 | arka | 4,5 | 22,7 | 129 dk |
-| `body_bumper_F` | 51 × 47 × 226 | 0,4 | sol yan | 8,2 | 30,9 | 227 dk |
-| `body_bumper_FL` | 65 × 39 × 58 | 1,2 | sağ yan | 3,0 | 9,9 | 70 dk |
-| `body_bumper_FR` | 65 × 39 × 58 | 1,2 | sol yan | 3,0 | 9,9 | 70 dk |
-| `body_bumper_R` | 128 × 24 × 36 | 0,6 | üst | 4,7 | 13,6 | 79 dk |
-| `body_bumper_RL` | 83 × 28 × 117 | 1,6 | sol yan | 5,1 | 25,2 | 161 dk |
-| `body_bumper_RR` | 83 × 28 × 117 | 1,7 | sağ yan | 4,8 | 25,2 | 161 dk |
-| `body_charge_flap` | 44 × 13 × 27 | 2,5 | ön | – | 3,0 | 24 dk |
-| `body_deck` | 155 × 21 × 118 | 2,0 | arka | 3,1 | 45,3 | 254 dk |
-| `body_haunch_L` | 162 × 110 × 153 | 0,5 | arka | 31,7 | 50,4 | 290 dk |
-| `body_haunch_R` | 163 × 110 × 153 | 0,5 | arka | 31,8 | 50,4 | 290 dk |
-| `body_hood` | 26 × 179 × 155 | 1,3 | sol yan | 14,1 | 72,7 | 393 dk |
-| `body_hood_nose` | 208 × 58 × 159 | 1,6 | arka | 2,7 | 83,1 | 443 dk |
-| `body_nose_L` | 107 × 169 × 96 | 1,3 | sağ yan | 33,9 | 36,7 | 207 dk |
-| `body_nose_R` | 107 × 169 × 96 | 1,3 | sol yan | 33,9 | 36,7 | 206 dk |
-| `body_service_R` | 49 × 13 × 2 | 0,4 | arka | – | 0,2 | 4 dk |
-| `body_side_L` | 92 × 111 × 186 | 0,6 | arka | 49,5 | 76,6 | 422 dk |
-| `body_side_R` | 92 × 111 × 186 | 0,4 | arka | 47,0 | 78,5 | 431 dk |
-| `body_tail_C_1` | 44 × 14 × 38 | 0,7 | ön | 1,2 | 3,8 | 30 dk |
-| `body_tail_C_2` | 44 × 14 × 38 | 0,8 | ön | 1,2 | 3,8 | 30 dk |
-| `body_tail_L` | 107 × 17 × 38 | 1,0 | ön | 2,5 | 7,7 | 53 dk |
-| `body_tail_R` | 107 × 17 × 38 | 0,5 | ön | 2,3 | 7,7 | 53 dk |
-| `fin_L` | 100 × 20 × 42 | 0,6 | alt | 1,7 | 7,3 | 52 dk |
-| `fin_R` | 100 × 20 × 42 | 0,6 | alt | 1,7 | 7,3 | 52 dk |
-| `liner_FL_1` | 66 × 90 × 1 | 1,4 | arka | – | 8,9 | 41 dk |
-| `liner_FL_2` | 47 × 128 × 2 | 1,4 | sağ yan | 0,6 | 5,5 | 27 dk |
-| `liner_FR_1` | 66 × 90 × 1 | 1,4 | arka | – | 8,9 | 41 dk |
-| `liner_FR_2` | 47 × 128 × 2 | 1,4 | sol yan | 0,6 | 5,5 | 27 dk |
-| `liner_RL` | 100 × 116 × 61 | 1,4 | sol yan | 2,1 | 22,6 | 129 dk |
-| `liner_RR` | 100 × 116 × 61 | 1,0 | sağ yan | 2,1 | 22,5 | 129 dk |
+| Parça | Ölçü mm | Duvar mm | Yukarı | Taban cm² | Destek cm² | Gram | Süre |
+|---|---|---|---|---|---|---|---|
+| `body_airbrake` | 154 × 33 × 58 | 2,3 | arka | 1,3 (kenarlık) | 4,0 | 19,4 | 114 dk |
+| `body_bumper_F` | 213 × 170 × 47 | 0,7 | ön | 0,3 (kenarlık) | 99,5 | 27,3 | 146 dk |
+| `body_bumper_FL` | 39 × 58 × 65 | 1,2 | alt | 0,0 (kenarlık) | 10,1 | 8,7 | 67 dk |
+| `body_bumper_FR` | 39 × 58 × 65 | 1,2 | alt | 0,0 (kenarlık) | 10,0 | 8,7 | 67 dk |
+| `body_bumper_R` | 128 × 24 × 36 | 0,6 | üst | 0,6 (kenarlık) | 4,7 | 11,8 | 71 dk |
+| `body_bumper_RL` | 83 × 28 × 117 | 1,6 | sol yan | 0,8 (kenarlık) | 5,1 | 21,8 | 146 dk |
+| `body_bumper_RR` | 83 × 28 × 117 | 1,6 | sağ yan | 0,8 (kenarlık) | 4,8 | 21,8 | 146 dk |
+| `body_charge_flap` | 44 × 13 × 27 | 2,5 | ön | 0,9 (kenarlık) | – | 2,6 | 22 dk |
+| `body_deck` | 154 × 21 × 118 | 2,2 | ön | 2,2 (kenarlık) | 2,6 | 38,0 | 221 dk |
+| `body_haunch_L` | 162 × 110 × 153 | 0,6 | arka | 0,8 (kenarlık) | 31,8 | 46,1 | 270 dk |
+| `body_haunch_R` | 163 × 110 × 153 | 0,7 | arka | 0,7 (kenarlık) | 31,9 | 46,1 | 270 dk |
+| `body_hood` | 155 × 26 × 179 | 1,3 | ön | 4,4 | 30,2 | 63,1 | 358 dk |
+| `body_hood_nose` | 58 × 159 × 208 | 1,6 | sol yan | 2,5 (kenarlık) | 1,7 | 70,8 | 404 dk |
+| `body_nose_L` | 96 × 107 × 169 | 1,4 | ön | 0,6 (kenarlık) | 37,5 | 34,0 | 221 dk |
+| `body_nose_R` | 96 × 107 × 169 | 1,3 | ön | 0,6 (kenarlık) | 37,5 | 34,0 | 221 dk |
+| `body_service_R` | 51 × 12 × 107 | 0,6 | sağ yan | 1,5 (kenarlık) | 0,7 | 11,0 | 82 dk |
+| `body_side_L` | 92 × 111 × 186 | 0,6 | arka | 0,3 (kenarlık) | 49,8 | 66,4 | 376 dk |
+| `body_side_R` | 92 × 111 × 186 | 0,4 | arka | 1,5 (kenarlık) | 47,2 | 67,4 | 380 dk |
+| `body_tail_C_1` | 44 × 14 × 38 | 0,8 | ön | 0,7 (kenarlık) | 1,2 | 3,3 | 29 dk |
+| `body_tail_C_2` | 44 × 14 × 38 | 0,8 | ön | 0,7 (kenarlık) | 1,3 | 3,3 | 29 dk |
+| `body_tail_L` | 107 × 16 × 38 | 1,1 | ön | 1,6 (kenarlık) | 2,4 | 6,7 | 48 dk |
+| `body_tail_R` | 107 × 17 × 38 | 0,8 | ön | 1,6 (kenarlık) | 2,3 | 6,8 | 48 dk |
+| `fin_L` | 20 × 42 × 100 | 0,6 | arka | 0,3 (kenarlık) | 0,3 | 6,5 | 61 dk |
+| `fin_R` | 20 × 42 × 100 | 0,6 | arka | 0,3 (kenarlık) | 0,3 | 6,5 | 61 dk |
+| `liner_FL_1` | 66 × 90 × 1 | 1,4 | arka | 54,1 | – | 8,7 | 41 dk |
+| `liner_FL_2` | 47 × 128 × 2 | 1,4 | sağ yan | 31,7 | 0,6 | 5,4 | 27 dk |
+| `liner_FR_1` | 66 × 90 × 1 | 1,4 | arka | 54,1 | – | 8,7 | 41 dk |
+| `liner_FR_2` | 47 × 128 × 2 | 1,4 | sol yan | 31,7 | 0,6 | 5,4 | 27 dk |
+| `liner_RL` | 100 × 116 × 61 | 1,4 | sol yan | 21,9 | 2,1 | 22,2 | 127 dk |
+| `liner_RR` | 100 × 116 × 61 | 1,0 | sağ yan | 21,9 | 2,1 | 22,2 | 127 dk |
 
 **5-alt-taban** (PETG)
 
-| Parça | Ölçü mm | Duvar mm | Yukarı | Destek cm² | Gram | Süre |
-|---|---|---|---|---|---|---|
-| `alt_panel_burun` | 213 × 183 × 14 | 1,2 | üst | 0,6 | 26,5 | 121 dk |
-| `alt_panel_kuyruk` | 195 × 31 × 13 | 1,3 | üst | 0,5 | 7,8 | 40 dk |
-| `alt_panel_orta_L_1` | 109 × 132 × 14 | 1,2 | üst | 0,5 | 11,4 | 56 dk |
-| `alt_panel_orta_L_2` | 91 × 132 × 14 | 0,5 | üst | 0,2 | 12,5 | 61 dk |
-| `alt_panel_orta_R_1` | 108 × 132 × 14 | 1,2 | üst | 0,5 | 11,3 | 56 dk |
-| `alt_panel_orta_R_2` | 90 × 132 × 14 | 1,2 | üst | 0,2 | 12,4 | 60 dk |
-| `cikis_panjuru_1` | 50 × 4 × 5 | 0,7 | ön | – | 0,2 | 6 dk |
-| `cikis_panjuru_2` | 50 × 4 × 5 | 0,7 | ön | – | 0,2 | 6 dk |
-| `cikis_panjuru_3` | 50 × 4 × 5 | 0,7 | ön | – | 0,2 | 6 dk |
-| `cikis_panjuru_4` | 49 × 4 × 5 | 0,7 | ön | – | 0,2 | 6 dk |
-| `cikis_panjuru_5` | 49 × 4 × 5 | 0,7 | ön | – | 0,2 | 6 dk |
-| `cikis_panjuru_6` | 50 × 4 × 5 | 0,7 | ön | – | 0,2 | 6 dk |
-| `giris_labirenti_L` | 29 × 27 × 27 | 1,0 | sağ yan | 3,6 | 6,3 | 42 dk |
-| `giris_labirenti_R` | 29 × 27 × 27 | 1,0 | sol yan | 3,6 | 6,3 | 42 dk |
+| Parça | Ölçü mm | Duvar mm | Yukarı | Taban cm² | Destek cm² | Gram | Süre |
+|---|---|---|---|---|---|---|---|
+| `alt_panel_burun` | 213 × 183 × 14 | 1,2 | üst | 115,8 | 0,6 | 25,0 | 114 dk |
+| `alt_panel_kuyruk` | 195 × 31 × 13 | 1,3 | üst | 29,7 | 0,5 | 7,7 | 40 dk |
+| `alt_panel_orta_L_1` | 109 × 132 × 14 | 1,2 | üst | 49,0 | 0,5 | 10,8 | 53 dk |
+| `alt_panel_orta_L_2` | 91 × 132 × 14 | 0,5 | üst | 58,2 | 0,2 | 11,8 | 58 dk |
+| `alt_panel_orta_R_1` | 108 × 132 × 14 | 1,2 | üst | 48,3 | 0,5 | 10,6 | 53 dk |
+| `alt_panel_orta_R_2` | 90 × 132 × 14 | 1,2 | üst | 57,5 | 0,2 | 11,7 | 57 dk |
+| `cikis_panjuru_1` | 4 × 5 × 50 | 0,7 | sol yan | 0,0 (kenarlık) | – | 0,2 | 19 dk |
+| `cikis_panjuru_2` | 4 × 5 × 50 | 0,7 | sol yan | 0,0 (kenarlık) | – | 0,2 | 19 dk |
+| `cikis_panjuru_3` | 4 × 5 × 50 | 0,7 | sol yan | 0,0 (kenarlık) | – | 0,2 | 19 dk |
+| `cikis_panjuru_4` | 4 × 5 × 49 | 0,7 | sol yan | 0,0 (kenarlık) | – | 0,2 | 19 dk |
+| `cikis_panjuru_5` | 4 × 5 × 49 | 0,7 | sol yan | 0,0 (kenarlık) | – | 0,2 | 19 dk |
+| `cikis_panjuru_6` | 4 × 5 × 50 | 0,7 | sol yan | 0,0 (kenarlık) | – | 0,2 | 19 dk |
+| `giris_labirenti_L` | 29 × 27 × 27 | 1,0 | sağ yan | 7,9 | 3,6 | 6,3 | 42 dk |
+| `giris_labirenti_R` | 29 × 27 × 27 | 1,0 | sol yan | 7,9 | 3,6 | 6,3 | 42 dk |
 
 **6-esnek** (TPU)
 
-| Parça | Ölçü mm | Duvar mm | Yukarı | Destek cm² | Gram | Süre |
-|---|---|---|---|---|---|---|
-| `alt_drenaj_1` | 12 × 12 × 4 | 0,8 | alt | – | 0,2 | 5 dk |
-| `alt_drenaj_2` | 12 × 12 × 4 | 0,8 | alt | – | 0,2 | 5 dk |
-| `alt_drenaj_3` | 12 × 12 × 4 | 0,8 | alt | – | 0,2 | 5 dk |
-| `alt_drenaj_4` | 12 × 12 × 4 | 0,8 | alt | – | 0,2 | 5 dk |
-| `alt_drenaj_5` | 12 × 12 × 4 | 0,8 | alt | – | 0,2 | 5 dk |
-| `alt_drenaj_6` | 12 × 12 × 4 | 0,8 | alt | – | 0,2 | 5 dk |
-| `alt_drenaj_7` | 12 × 12 × 4 | 0,8 | alt | – | 0,2 | 5 dk |
-| `alt_drenaj_8` | 12 × 12 × 4 | 0,8 | alt | – | 0,2 | 5 dk |
-| `alt_drenaj_9` | 12 × 12 × 4 | 0,8 | alt | – | 0,2 | 5 dk |
-| `alt_drenaj_10` | 12 × 12 × 4 | 0,8 | alt | – | 0,2 | 5 dk |
-| `alt_drenaj_11` | 12 × 12 × 4 | 0,8 | alt | – | 0,2 | 5 dk |
-| `alt_drenaj_12` | 12 × 12 × 4 | 0,8 | alt | – | 0,2 | 5 dk |
-| `alt_drenaj_13` | 4 × 4 × 2 | 2,0 | üst | – | 0,0 | 4 dk |
-| `alt_drenaj_14` | 4 × 4 × 2 | 2,0 | üst | – | 0,0 | 4 dk |
-| `alt_drenaj_15` | 4 × 4 × 2 | 2,0 | üst | – | 0,0 | 4 dk |
-| `alt_drenaj_16` | 4 × 4 × 2 | 2,0 | üst | – | 0,0 | 4 dk |
-| `alt_drenaj_17` | 4 × 4 × 2 | 2,0 | üst | – | 0,0 | 4 dk |
-| `alt_drenaj_18` | 4 × 4 × 2 | 2,0 | üst | – | 0,0 | 4 dk |
-| `alt_drenaj_19` | 4 × 4 × 2 | 2,0 | üst | – | 0,0 | 4 dk |
-| `alt_drenaj_20` | 4 × 4 × 2 | 2,0 | üst | – | 0,0 | 4 dk |
-| `alt_drenaj_21` | 4 × 4 × 2 | 2,0 | üst | – | 0,0 | 4 dk |
-| `alt_drenaj_22` | 4 × 4 × 2 | 2,0 | üst | – | 0,0 | 4 dk |
-| `alt_drenaj_23` | 4 × 4 × 2 | 2,0 | üst | – | 0,0 | 4 dk |
-| `alt_drenaj_24` | 4 × 4 × 2 | 2,0 | üst | – | 0,0 | 4 dk |
-| `rakor_tavan_L` | 4 × 2 × 1 | 1,2 | üst | – | 0,0 | 3 dk |
-| `rakor_tavan_R` | 4 × 2 × 1 | 1,2 | üst | – | 0,0 | 3 dk |
+| Parça | Ölçü mm | Duvar mm | Yukarı | Taban cm² | Destek cm² | Gram | Süre |
+|---|---|---|---|---|---|---|---|
+| `alt_drenaj_1` | 12 × 12 × 4 | 0,8 | alt | 1,4 (kenarlık) | – | 0,2 | 5 dk |
+| `alt_drenaj_10` | 12 × 12 × 4 | 0,8 | alt | 1,4 (kenarlık) | – | 0,2 | 5 dk |
+| `alt_drenaj_11` | 12 × 12 × 4 | 0,8 | alt | 1,4 (kenarlık) | – | 0,2 | 5 dk |
+| `alt_drenaj_12` | 12 × 12 × 4 | 0,8 | alt | 1,4 (kenarlık) | – | 0,2 | 5 dk |
+| `alt_drenaj_13` | 4 × 4 × 2 | 2,0 | üst | 0,1 (kenarlık) | – | 0,0 | 4 dk |
+| `alt_drenaj_14` | 4 × 4 × 2 | 2,0 | üst | 0,1 (kenarlık) | – | 0,0 | 4 dk |
+| `alt_drenaj_15` | 4 × 4 × 2 | 2,0 | üst | 0,1 (kenarlık) | – | 0,0 | 4 dk |
+| `alt_drenaj_16` | 4 × 4 × 2 | 2,0 | üst | 0,1 (kenarlık) | – | 0,0 | 4 dk |
+| `alt_drenaj_17` | 4 × 4 × 2 | 2,0 | üst | 0,1 (kenarlık) | – | 0,0 | 4 dk |
+| `alt_drenaj_18` | 4 × 4 × 2 | 2,0 | üst | 0,1 (kenarlık) | – | 0,0 | 4 dk |
+| `alt_drenaj_19` | 4 × 4 × 2 | 2,0 | üst | 0,1 (kenarlık) | – | 0,0 | 4 dk |
+| `alt_drenaj_2` | 12 × 12 × 4 | 0,8 | alt | 1,4 (kenarlık) | – | 0,2 | 5 dk |
+| `alt_drenaj_20` | 4 × 4 × 2 | 2,0 | üst | 0,1 (kenarlık) | – | 0,0 | 4 dk |
+| `alt_drenaj_21` | 4 × 4 × 2 | 2,0 | üst | 0,1 (kenarlık) | – | 0,0 | 4 dk |
+| `alt_drenaj_22` | 4 × 4 × 2 | 2,0 | üst | 0,1 (kenarlık) | – | 0,0 | 4 dk |
+| `alt_drenaj_23` | 4 × 4 × 2 | 2,0 | üst | 0,1 (kenarlık) | – | 0,0 | 4 dk |
+| `alt_drenaj_24` | 4 × 4 × 2 | 2,0 | üst | 0,1 (kenarlık) | – | 0,0 | 4 dk |
+| `alt_drenaj_3` | 12 × 12 × 4 | 0,8 | alt | 1,4 (kenarlık) | – | 0,2 | 5 dk |
+| `alt_drenaj_4` | 12 × 12 × 4 | 0,8 | alt | 1,4 (kenarlık) | – | 0,2 | 5 dk |
+| `alt_drenaj_5` | 12 × 12 × 4 | 0,8 | alt | 1,4 (kenarlık) | – | 0,2 | 5 dk |
+| `alt_drenaj_6` | 12 × 12 × 4 | 0,8 | alt | 1,4 (kenarlık) | – | 0,2 | 5 dk |
+| `alt_drenaj_7` | 12 × 12 × 4 | 0,8 | alt | 1,4 (kenarlık) | – | 0,2 | 5 dk |
+| `alt_drenaj_8` | 12 × 12 × 4 | 0,8 | alt | 1,4 (kenarlık) | – | 0,2 | 5 dk |
+| `alt_drenaj_9` | 12 × 12 × 4 | 0,8 | alt | 1,4 (kenarlık) | – | 0,2 | 5 dk |
+| `rakor_tavan_L` | 4 × 2 × 1 | 1,2 | üst | 0,1 (kenarlık) | – | 0,0 | 3 dk |
+| `rakor_tavan_R` | 4 × 2 × 1 | 1,2 | üst | 0,1 (kenarlık) | – | 0,0 | 3 dk |
 
 **7-isik** (PETG şeffaf)
 
-| Parça | Ölçü mm | Duvar mm | Yukarı | Destek cm² | Gram | Süre |
-|---|---|---|---|---|---|---|
-| `led_fin_L` | 12 × 96 × 5 | 0,8 | sol yan | 0,7 | 0,2 | 5 dk |
-| `led_fin_R` | 12 × 96 × 5 | 0,8 | sağ yan | 0,7 | 0,2 | 5 dk |
-| `led_finbase_L` | 10 × 37 × 3 | 0,8 | sağ yan | 0,3 | 0,1 | 4 dk |
-| `led_finbase_R` | 10 × 37 × 3 | 0,8 | sol yan | 0,3 | 0,1 | 4 dk |
-| `led_gill_L_1` | 5 × 36 × 20 | 1,5 | ön | 0,6 | 0,4 | 11 dk |
-| `led_gill_L_2` | 5 × 36 × 20 | 1,4 | arka | 0,6 | 0,4 | 11 dk |
-| `led_gill_L_3` | 16 × 6 × 31 | 2,4 | alt | – | 0,3 | 14 dk |
-| `led_gill_L_4` | 5 × 36 × 20 | 1,5 | arka | 0,5 | 0,3 | 10 dk |
-| `led_gill_L_5` | 16 × 5 × 30 | 2,4 | alt | – | 0,3 | 13 dk |
-| `led_gill_L_6` | 5 × 13 × 23 | 2,4 | üst | – | 0,2 | 11 dk |
-| `led_gill_R_1` | 5 × 36 × 20 | 1,5 | ön | 0,6 | 0,4 | 11 dk |
-| `led_gill_R_2` | 5 × 36 × 20 | 1,4 | ön | 0,6 | 0,4 | 11 dk |
-| `led_gill_R_3` | 16 × 6 × 31 | 2,4 | alt | – | 0,3 | 14 dk |
-| `led_gill_R_4` | 5 × 36 × 20 | 1,5 | arka | 0,5 | 0,3 | 10 dk |
-| `led_gill_R_5` | 16 × 5 × 30 | 2,4 | alt | – | 0,3 | 13 dk |
-| `led_gill_R_6` | 5 × 13 × 23 | 2,4 | üst | – | 0,2 | 11 dk |
-| `led_hood_1` | 26 × 76 × 4 | 1,5 | alt | 1,7 | 1,4 | 11 dk |
-| `led_hood_2` | 70 × 24 × 5 | 1,5 | üst | 4,1 | 1,6 | 12 dk |
-| `led_hood_3` | 65 × 24 × 5 | 1,5 | üst | 3,8 | 1,5 | 12 dk |
-| `led_hood_4` | 24 × 63 × 5 | 1,5 | alt | 4,3 | 1,4 | 12 dk |
-| `led_hood_5` | 52 × 20 × 5 | 1,5 | üst | 3,0 | 1,2 | 11 dk |
-| `led_intake_1` | 19 × 33 × 2 | 1,1 | alt | 0,9 | 0,1 | 4 dk |
-| `led_intake_2` | 19 × 33 × 2 | 1,1 | alt | 0,9 | 0,1 | 4 dk |
-| `led_intake_3` | 35 × 3 × 1 | 1,1 | üst | – | 0,1 | 4 dk |
-| `led_sill_L_1` | 4 × 126 × 5 | 2,4 | üst | 1,5 | 1,5 | 12 dk |
-| `led_sill_L_2` | 3 × 128 × 6 | 1,5 | üst | 0,9 | 1,4 | 11 dk |
-| `led_sill_R_1` | 4 × 126 × 5 | 2,4 | üst | 1,5 | 1,5 | 12 dk |
-| `led_sill_R_2` | 3 × 128 × 6 | 1,5 | üst | 0,9 | 1,4 | 11 dk |
-| `led_tail` | 213 × 213 × 19 | 3,7 | ön | 1,9 | 5,6 | 36 dk |
-| `led_v` | 212 × 212 × 19 | 0,4 | üst | 13,4 | 6,7 | 41 dk |
+| Parça | Ölçü mm | Duvar mm | Yukarı | Taban cm² | Destek cm² | Gram | Süre |
+|---|---|---|---|---|---|---|---|
+| `led_fin_L` | 5 × 12 × 96 | 0,8 | arka | 0,0 (kenarlık) | – | 0,2 | 32 dk |
+| `led_fin_R` | 5 × 12 × 96 | 0,8 | arka | 0,0 (kenarlık) | – | 0,2 | 32 dk |
+| `led_finbase_L` | 3 × 10 × 37 | 0,8 | ön | 0,0 (kenarlık) | – | 0,1 | 14 dk |
+| `led_finbase_R` | 3 × 10 × 37 | 0,8 | ön | 0,0 (kenarlık) | – | 0,1 | 14 dk |
+| `led_gill_L_1` | 20 × 5 × 36 | 1,5 | alt | 0,1 (kenarlık) | – | 0,4 | 15 dk |
+| `led_gill_L_2` | 20 × 5 × 36 | 1,4 | alt | 0,1 (kenarlık) | – | 0,4 | 15 dk |
+| `led_gill_L_3` | 16 × 6 × 31 | 2,4 | alt | 0,1 (kenarlık) | – | 0,3 | 14 dk |
+| `led_gill_L_4` | 36 × 20 × 5 | 1,5 | sağ yan | 0,1 (kenarlık) | 1,6 | 0,3 | 7 dk |
+| `led_gill_L_5` | 16 × 5 × 30 | 2,4 | alt | 0,1 (kenarlık) | – | 0,3 | 13 dk |
+| `led_gill_L_6` | 5 × 13 × 23 | 2,4 | üst | 0,1 (kenarlık) | – | 0,2 | 11 dk |
+| `led_gill_R_1` | 20 × 5 × 36 | 1,5 | alt | 0,1 (kenarlık) | – | 0,4 | 15 dk |
+| `led_gill_R_2` | 20 × 5 × 36 | 1,4 | alt | 0,1 (kenarlık) | – | 0,4 | 15 dk |
+| `led_gill_R_3` | 16 × 6 × 31 | 2,4 | alt | 0,1 (kenarlık) | – | 0,3 | 14 dk |
+| `led_gill_R_4` | 36 × 20 × 5 | 1,5 | sol yan | 0,1 (kenarlık) | 1,6 | 0,3 | 7 dk |
+| `led_gill_R_5` | 16 × 5 × 30 | 2,4 | alt | 0,1 (kenarlık) | – | 0,3 | 13 dk |
+| `led_gill_R_6` | 5 × 13 × 23 | 2,4 | üst | 0,1 (kenarlık) | – | 0,2 | 11 dk |
+| `led_hood_1` | 26 × 76 × 4 | 1,5 | alt | 2,1 (kenarlık) | 1,7 | 1,7 | 13 dk |
+| `led_hood_2` | 70 × 24 × 5 | 1,5 | üst | 1,9 (kenarlık) | 4,1 | 1,6 | 12 dk |
+| `led_hood_3` | 65 × 24 × 5 | 1,5 | üst | 1,8 (kenarlık) | 3,8 | 1,5 | 12 dk |
+| `led_hood_4` | 24 × 63 × 5 | 1,5 | alt | 0,9 (kenarlık) | 4,3 | 1,4 | 12 dk |
+| `led_hood_5` | 52 × 20 × 5 | 1,5 | üst | 1,4 (kenarlık) | 3,0 | 1,2 | 11 dk |
+| `led_intake_1` | 19 × 33 × 2 | 1,1 | alt | 0,0 (kenarlık) | 0,9 | 0,1 | 4 dk |
+| `led_intake_2` | 19 × 33 × 2 | 1,1 | alt | 0,0 (kenarlık) | 0,9 | 0,1 | 4 dk |
+| `led_intake_3` | 35 × 3 × 1 | 1,1 | üst | 0,9 (kenarlık) | – | 0,1 | 4 dk |
+| `led_sill_L_1` | 4 × 126 × 5 | 2,4 | üst | 1,5 (kenarlık) | 1,5 | 1,8 | 13 dk |
+| `led_sill_L_2` | 3 × 128 × 6 | 1,5 | üst | 0,9 (kenarlık) | 0,9 | 1,4 | 11 dk |
+| `led_sill_R_1` | 4 × 126 × 5 | 2,4 | üst | 1,5 (kenarlık) | 1,5 | 1,8 | 13 dk |
+| `led_sill_R_2` | 3 × 128 × 6 | 1,5 | üst | 0,9 (kenarlık) | 0,9 | 1,4 | 11 dk |
+| `led_tail` | 213 × 213 × 19 | 3,7 | ön | 9,2 | 1,9 | 7,4 | 44 dk |
+| `led_v` | 213 × 213 × 62 | 0,4 | arka | 1,6 (kenarlık) | 23,3 | 7,0 | 58 dk |
 
 **8-kapak** (PC)
 
-| Parça | Ölçü mm | Duvar mm | Yukarı | Destek cm² | Gram | Süre |
-|---|---|---|---|---|---|---|
-| `kapak_f0` | 15 × 44 × 18 | 0,8 | alt | 1,7 | 3,1 | 25 dk |
+| Parça | Ölçü mm | Duvar mm | Yukarı | Taban cm² | Destek cm² | Gram | Süre |
+|---|---|---|---|---|---|---|---|
+| `kapak_f0` | 15 × 44 × 18 | 0,8 | alt | 4,5 | 1,7 | 3,1 | 25 dk |
 
 (*) örgüde açık ya da kendi içine binen kenar var; dilimleyicinin onarımından geçir, önizlemeye bak.
 <!-- /tablo -->

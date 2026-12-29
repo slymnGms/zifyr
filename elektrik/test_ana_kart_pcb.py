@@ -55,8 +55,9 @@ class AnaKartPcb(unittest.TestCase):
         """Dış hat, vidalar, delikler ve fişler 3D modelle aynı yerde. Model, çizim öncesi yerden (MODEL) yalnız SAPMA'daki üç fişte ayrılır, başkası sapamaz."""
         V = oku(EL, '..', 'blender', 'v3', 'doku', 'kartlar.json')['ana_kart']; self.assertEqual((V['W'], V['H']), (T.EN, T.BOY)); ad = {'ANA_USB': 'U1', 'ANA_KGPS': 'K_GPS', 'ANA_KPI': 'K_PI'}
         self.assertEqual(sorted((u, v) for u, v, _ in V['delik']), sorted(Y.VIDA)); yon = {-1: 'on', 1: 'arka'}
-        self.assertEqual({ad.get(k, k[4:]) for k in V['soket']} | {'X0'}, set(T.MODEL) | {'KBEYIN'})          # Pi şeridinin fişi sonradan eklendi: yeri aşağıda ve test_pi_seridi_fisi'nde
+        self.assertEqual({ad.get(k, k[4:]) for k in V['soket']} | {'X0'}, set(T.MODEL) | {'KBEYIN', 'X10'})          # Pi şeridinin ve acil durdurmanın fişi sonradan eklendi: yerleri aşağıda ve test_pi_seridi_fisi'nde
         kb = V['soket'].pop('ANA_KBEYIN'); self.assertEqual((round(kb['p'][0], 2), kb['p'][1], yon[kb['a'][1]]), (20.6, T.BOY, 'arka'))
+        x10 = V['soket'].pop('ANA_X10'); q = [q for q in self.P['X10'] if q[0]]; self.assertEqual([round(v, 3) for v in x10['a']], [0, 0, 1]); self.assertLess(math.dist(x10['p'][:2], [(min(z) + max(z)) / 2 for z in ([w[2] for w in q], [120 - w[3] for w in q])]), 2)      # dik fiş: gövdenin ortası, bacakların ortasından en çok 2 mm
         for k, q in V['soket'].items():
             r = ad.get(k, k[4:]); m = T.MODEL[r]; d = T.SAPMA.get(r, (0, 0)); self.assertEqual((round(q['p'][0], 2), round(q['p'][1], 2), yon[q['a'][1]]), (round(m[0] + d[0], 2), round(m[1] + d[1], 2), m[2]), k)
         self.assertEqual(set(T.SAPMA), {'X7', 'K_PI', 'U1'}); self.assertEqual({r: q[:2] for r, q in T.SAPMA.items()}, {'X7': (0, 4.8), 'K_PI': (6.2, 0), 'U1': (0, -3.6)})
@@ -104,7 +105,7 @@ class AnaKartPcb(unittest.TestCase):
         """İçerideki yatık fişin gövdesi, takma yolu, lastik ucu ve düz kablosu altında kalan parça alçak; ölçüler 3D modelin fişleriyle aynı."""
         import ast
         a = ast.parse(open(os.path.join(EL, '..', 'blender', 'v3', 'src', 'demet.py')).read()); F = eval(compile(ast.Expression(next(q.value for q in a.body if isinstance(q, ast.Assign) and getattr(q.targets[0], 'id', '') == 'FIS')), 'FIS', 'eval'), {'_xh': lambda n: {}})
-        for k, ad in {'NanoFit-RA-7': 'nf7', 'NanoFit-RA-8': 'nf8', 'NanoFit-RA-5': 'nf5', 'PH-4': 'ph4', 'VH-2': 'vh2'}.items():
+        for k, ad in {'NanoFit-RA-7': 'nf7', 'NanoFit-RA-8': 'nf8', 'NanoFit-RA-5': 'nf5', 'GH-4': 'gh4', 'VH-2': 'vh2'}.items():
             f = F[ad]; en, boy, yol, eks, alt, _ = T.FIS_OLCU[k]
             for x, y in ((en, f['kes'][0]), (boy, f['L']), (yol, f['ins']), (eks, f['sok'][2] / 2), (alt, f['sok'][2] / 2 - f['kes'][1] / 2)): self.assertAlmostEqual(x, y * 10, delta=.051, msg=k)
         ic_ = {r for r, (u, v, yon) in T.MODEL.items() if r not in ('U1', 'X0') and 0 < v + T.SAPMA.get(r, (0, 0))[1] < T.BOY}; L = T.fis_alti(); self.assertEqual({q[0] for q in L}, ic_); self.assertEqual(ic_, {'X5', 'X6', 'X7', 'K_GPS'})      # K_PI'nin ağzı kart kenarında

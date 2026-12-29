@@ -101,7 +101,7 @@ function egilim() {
 
 /* ---------- Piller ---------- */
 const pilAd = (p) => (p.ad ? `Pil ${p.no}, ${p.ad}` : `Pil ${p.no}`);
-const PILDURUM = { cok: ['Değiştir', true], artiyor: ['Yaşlanıyor', true], sabit: ['Değişmemiş', false] };
+const PILDURUM = { cok: ['Değiştirme zamanı', true], artiyor: ['Yaşlanıyor', true], sabit: ['Değişmemiş', false] };
 async function kodBul(ham) {
   const k = ham.toUpperCase().replace(/[^A-Z0-9]/g, ''), p = D.piller.liste.find((x) => x.kod === k);
   kodHata = !p; if (p) { kod = k; } ciz(); if (!p) $('p-pil').querySelector('[data-od=kod]')?.focus();

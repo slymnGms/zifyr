@@ -8,6 +8,7 @@
 python3 -B elektrik/ana/ana_devre.py            # denetim + güvenli durum gerilimleri
 python3 -B elektrik/ana/ana_devre.py --yaz      # ana_devre.csv (parçalar), ana_devre.net.json (ağlar)
 python3 -B elektrik/ana/ana_yer.py              # karta sığıyor mu
+python3 -B elektrik/kesme_hesap.py              # acil durdurma ve ESC gücü kesme hesabı
 ```
 
 ## 1. Önce bilinecekler
@@ -22,7 +23,7 @@ python3 -B elektrik/ana/ana_yer.py              # karta sığıyor mu
 | Hat | Yol | Not |
 |---|---|---|
 | `VBAT_F` / `VBAT_R` | F5 / F6 5 A bıçak → X1 / X2 | servo opsiyonunda F6 = 10 A |
-| `VBAT_PI` | F8 5 A → K_PI ya da `K_BEYIN` | Pi düşürücüsü kart dışında; yalnız biri takılır ([Pi şeridi](pi-seridi-sema.md)) |
+| `VBAT_PI` | F8 5 A → `K_BEYIN` (Pi, 2,35 A) ve `K_PI` (kamera kartı, 1,3 A) | ikisi birlikte takılı, en çok 3,65 A = sigortanın %73’ü. Kamera kartının 12 V’unda tam kısa devre F8’i attırır, Pi de kapanır |
 | `V5_K` | F7 5 A → U_5K → F_X7 5 A → X7 | kaput LED’leri |
 | `V5_M` | F10 5 A → U_5M → F_X3L / F_X3R 3 A → X3L / X3R | yan LED’ler, ESP32, tamponlar |
 | `V3_ANA` | ESP32 modülünün kendi 3,3 V’u | bütçe 0,50 A / 0,8 A |
@@ -36,16 +37,40 @@ python3 -B elektrik/ana/ana_yer.py              # karta sığıyor mu
 
 | Blok | Bağlantı | Kaynak |
 |---|---|---|
-| U1 ESP32-S3-DevKitC-1 N8R2 | sokette. GPIO 3, 45, 46 (açılış) boş; 43, 44, 0 ve RST 1 kΩ üzerinden yalnız `K_BEYIN`’e. Hat ancak modülün R7’si sökülünce çalışır ([neden](pi-seridi-sema.md#1-önce-çözülmesi-gereken-gpio-44)); 19 / 20 yalnız modülün USB soketine | K1, K2 |
+| U1 ESP32-S3-DevKitC-1 N8R2 | sokette. GPIO 45, 46 (açılış) boş, GPIO 3 düğmeyi okur (X10); 43, 44, 0 ve RST 1 kΩ üzerinden yalnız `K_BEYIN`’e. Hat ancak modülün R7’si sökülünce çalışır ([neden](pi-seridi-sema.md#1-önce-çözülmesi-gereken-gpio-44)); 19 / 20 yalnız modülün USB soketine | K1, K2 |
 | U4 SN65HVD230 | D’de 10 kΩ yukarı, RS’te 10 kΩ (≈ 15 V/µs), Vref boş, PESD1CAN. **120 Ω dizilmez**: ANA hattın ortasında | K3 |
 | U2 74AHCT125, `V5_M` | üç LED verisi. OE GND’de, girişler 10 kΩ aşağı, çıkışta 33 Ω. 4. kanal kapalı | K4 |
-| U3 74AHCT125, `V5_M` | direksiyon ve gaz. OE = `OE_N`, girişler 10 kΩ aşağı, çıkışlar burada 100 kΩ, GÜÇ KARTI’nda 10 kΩ aşağı | K4 |
+| U3 74AHCT125, `V5_M` | direksiyon ve gaz. OE = `OE_N`, girişler 10 kΩ aşağı, çıkışlar burada 100 kΩ aşağı; GÜÇ KARTI’nda direksiyon 10 kΩ, gaz 2,2 kΩ aşağı. Gaz çıkışı 100 Ω ile X10’a, düğmeden geçip X0-7’ye | K4 |
 | U5 SN74LVC1G123 | A̅ GND, B = `KALP`, CLR̅ 3,3 V, 47 kΩ × 4,7 µF ≈ 0,22 sn (T) | K5 |
 | U6 GY-521 | 3,3 V, AD0 GND (0x68). SDA / SCL 2,2 kΩ. Modülün kendi dirençleriyle toplam < 1,5 kΩ olursa modüldekiler sökülür | |
-| X6’dan ayrılan ısı modülü (`isi`, `X6_ISI`) | Kartta ayrı fiş yok, kart değişmedi. Dört tel X6’nın 3 (GND), 5 (3,3 V), 6 (SDA, GPIO 14) ve 7. (SCL, GPIO 15) gözünden çıkar. ADS1115 0x49 | |
+| X6’nın ortak I2C uçları | 3 (GND), 5 (`V3_X6`), 6 (SDA, GPIO 14) ve 7 (SCL, GPIO 15) yalnız SHT40 içindir. SDA ve SCL 100 Ω seri + D9, D10 PESD5V0S1BB. Motor ve ESC sıcaklığı [motor bölge kartında](motor-karti-sema.md) (ADS1115 0x49), X0 üzerinden aynı I2C hattında | |
 | Q5 AO3400A | fan alt taraf anahtarı, kapıda 100 kΩ aşağı, SS14 | |
+| D6 BAT54 | fanın devir ucunu ayırır | Q5 kesikken fanın eksisi 12 V’a çıkar; diyot olmasa 12 V, GPIO 8’e giderdi. Devir yalnız kısa tam güç pencerelerinde sayılır (`pi/bolge/src/termal.h`) |
 | LD1–LD10 | tanı ışıkları, aşağıda | |
 | Sensörler | PARK 4,7 kΩ yukarı + 100 Ω; HALL 4,7 kΩ + 1 kΩ + 10 nF; NTC 10 kΩ + 100 nF; su 1 MΩ; GPS 100 Ω seri | |
+
+### Acil durdurma: X10 ve kilit
+
+28 Aralık 2026’da eklendi. **Hesap ve çizim; bir uzman bakmadı, masada denenmedi.** Kullanımı ve arıza çizelgesi [`fiziki-ekler.md` § 1](../fiziki-ekler.md#1-acil-durdurma).
+
+| X10 (JST PH-5, dik, `B5B-PH-K`) | Ağ | Yol |
+|---|---|---|
+| 1 → NC-A → 2 | `ESC_PWM_HAM` → `ESC_PWM` | U3-6 → R169 100 Ω → düğme → X0-7. Kontak akımı 2,3 mA |
+| 3 → NC-B → 4 | `V3_ESTOP` → `ESTOP_OK` | 3,3 V → R170 220 Ω → düğme → R171 1 kΩ GND’ye. Kontak akımı 2,6 mA, 4. uçta ≥ 2,57 V |
+| 5 | `GND` | kablonun boş teli |
+
+- `ESTOP_OK` → 10 kΩ + 100 nF (1 ms) → U9 SN74LVC3G14 (Schmitt, yukarı eşik en çok 2,2 V) → U10 SN74LVC1G74’ün `CLR̅` ve `D` ucu. U10’un girişi yavaş kenar kabul etmez, Schmitt bu yüzden var.
+- U10’un saati, `DRV_IO`’nun (GPIO 47) tersidir: kilit yalnız düğme bırakılmışken **ve** ESP32 sürüş iznini kapatıp yeniden verirken kurulur.
+- Q6 izin zincirinin en altındadır: `OE_N` ← Q1 ← Q2 ← Q6 ← GPIO 47. Biri eksikse 10 kΩ tamponu kapatır.
+- GPIO 3’e 1 kΩ ile yalnız bilgi gider (yüksek = basılı). ESP32 bu ucu yanlış sürse de kilidi bozamaz.
+- PH ailesinin kilidi yoktur, sürtünmeyle tutar. Çıkarsa araç durur; yine de fişe bir damla silikon ya da kablo bağı koy.
+- Fişsiz sürüş için köprü fişi: 1–2 ve 3–4.
+
+### Karttan çıkan 3,3 V
+
+K_GPS-1 (`V3_GPS`, U11) ve X6-5 (`V3_X6`, U12) birer TPS22945’in ardındadır: 100–200 mA’de sınırlar, 5–20 ms sonra keser, 40–160 ms’de bir yeniden dener. O kabloda kısa devre artık 3,3 V’u çökertip aracı kapatmaz. Düşüm 10 mA’de ≈ 5 mV.
+
+**Zayıf yerler:** hiçbir eski parça taşınmadığı için yeniler boş yerlere dağıldı. X6’nın ESD diyotları fişten uzak (SCL 9 mm, SDA 26 mm); 100 Ω dirençler ESP32’ye giden akımı yine sınırlar. U12’nin çıkış kapasitörü (C130) yongadan 36, giriş kapasitörü (C129) 24 mm uzakta; TI ikisini de yongaya yakın ister. Kart bir daha açılırsa ilk düzeltilecekler bunlar.
 
 ### Tanı ışıkları
 
@@ -85,22 +110,26 @@ Dirençler buna göre seçildi. Işık akımla doğru orantılı alındı (T); h
 
 ## 4. Güvenli durum
 
-Gaz ve direksiyon tamponu ancak **üç koşul birlikte** varsa açılır. MOSFET’ler seri; biri eksikse 10 kΩ tamponu kapatır.
+Gaz ve direksiyon tamponu ancak **dört koşul birlikte** varsa açılır. MOSFET’ler seri; biri eksikse 10 kΩ tamponu kapatır.
 
-`OE_N` ← Q1 (`KALP` sürüyor) ← Q2 (şarj fişi yok) ← GPIO 47 düşük
+`OE_N` ← Q1 (`KALP` sürüyor) ← Q2 (şarj fişi yok) ← Q6 (acil durdurma kilidi kurulu) ← GPIO 47 düşük
 
 | Durum | `OE_N` | Gaz hattı | `DRIVE_EN` |
 |---|---|---|---|
-| Sürüş açık | 0,02 V | darbe geçer | 0,33 V |
+| Sürüş açık | 0,03 V | darbe geçer | 0,33 V |
 | ESP32 sıfırlanıyor, soket boş | 3,30 V | 0 V | 3,30 V |
 | ESP32 takıldı, pinler son hâlinde | 3,30 V | 0 V | 3,30 V |
 | Şarj fişi takılı, yazılım yine de “sür” diyor | 3,30 V | 0 V | 3,30 V |
 | GÜÇ KARTI bağlı değil | 3,30 V | 0 V | 3,30 V |
 | X1 / X2 kablosunda `DRIVE_EN` toprağa kısa | 3,30 V | 0 V | 0 V |
+| Acil durdurma basılı ya da X10 çıkık | 3,30 V | 0 V | 3,30 V |
+| Basılı, NC-A yapışık | 3,30 V | 0 V | 3,30 V |
+| Basılı, NC-B yapışık | değişmez | 0 V (düğme koparır) | değişmez |
+| Düğme bırakıldı, ESP32 izni yenilemedi | 3,30 V | 0 V | 3,30 V |
 
 Değerler `ana_devre.py` hesabıdır (durgun hâl, MOSFET eşiği 1,5 V); geçişler ve ölçüm yok.
 
-- **`CHG_PRESENT_N`** yalnız MOSFET kapısına gider. GÜÇ KARTI hattı 1 MΩ ile çeker; Schottky diyotun sıcak sızıntısı onu düşürebilirdi. 10 MΩ aşağı: tel koparsa “fiş takılı” sayılır.
+- **`CHG_PRESENT_N`** yalnız MOSFET kapısına, 10 kΩ üzerinden gider; port tarafında D8 PESD15VL1BA (çift yönlü, 15 V, ≤ 50 nA) durur. GÜÇ KARTI hattı 1 MΩ ile çeker; Schottky diyotun sıcak sızıntısı onu düşürebilirdi. 10 MΩ aşağı: tel koparsa “fiş takılı” sayılır.
 - **`PWR_KILL_N`**: ESP32-S3’ün GPIO 12’si açılışta 60 µs düşük darbe verir [K1], LTC2954 30 µs’de tetiklenir [K6] [?]. 1 kΩ + 1 µF darbeyi yutar; gerçek kesmede hat 0,31 V’a iner (eşik 0,6 V).
 
 ## 5. Sığıyor mu, parçalar
@@ -109,7 +138,7 @@ Fiş, vida, ESP32 ve X0 yerleri 3D modelden alındı; kalan parçaları kaba bir
 
 | Düşürücü | Parça alanı | Sonuç |
 |---|---|---|
-| Pololu 2866, 40,6 × 20,3 mm | kartın %44’ü (ESP32 hariç) | **sığıyor**, parça arası en çok 1 mm (X0 söküm kolundan önce 1,5 mm idi). Çizilen karttaki gerçek aralıklar: [7. bölüm](#parça-araları) |
+| Pololu 2866, 40,6 × 20,3 mm | kartın %48’i (ESP32 hariç) | **sığıyor**, parça arası en çok 1 mm (X0 söküm kolundan önce 1,5 mm idi). Çizilen karttaki gerçek aralıklar: [7. bölüm](#parça-araları) |
 | 63 × 27 mm sınıfı | %61 | fişler modeldeki yerindeyken **tek düşürücüye bile boş yer yok** |
 
 | Yükseklik | Hesap | Sınır |
@@ -121,7 +150,7 @@ Fiş, vida, ESP32 ve X0 yerleri 3D modelden alındı; kalan parçaları kaba bir
 | Kabloların altı | X7, X6, X5 ve K_GPS kabloları kartın 1–2 mm üstünden geçiyor; altlarına yalnız alçak parça konur (`ana_yer.py` → `KABLO_ALTI`) | – |
 | Alt yüz, X0 dışında | 15,5 − GÜÇ KARTI parçası 12 = 3,5 mm | lehim ucu ≤ 2 mm |
 
-Parça listesi [`ana/ana_devre.csv`](ana/ana_devre.csv). Fiyatı bilinenler **≈ 101 USD**, bunun 74’ü iki Pololu. Kargo, vergi, PCB ve fiyatsız satırlar hariç. Fiyatlar 23 Aralık arama kopyalarıdır. Direnç ve küçük kapasitörlere üretici numarası verilmedi (%1 0603, X7R).
+Parça listesi [`ana/ana_devre.csv`](ana/ana_devre.csv). Fiyatı bilinenler **≈ 106 USD**, bunun 74’ü iki Pololu. Kargo, vergi, PCB ve fiyatsız satırlar hariç. Fiyatlar 23 Aralık arama kopyalarıdır. Direnç ve küçük kapasitörlere üretici numarası verilmedi (%1 0603, X7R).
 
 **Siparişten önce kapanacaklar**
 
@@ -158,6 +187,7 @@ Malzeme: ESP32-S3-DevKitC-1 (N8 / N8R2), SN65HVD230 modülü, 74HCT125 ya da 74A
 | `GPIO 17` (J1-10) | GPS RX | ilk sürüşte boş kalabilir |
 | `GPIO 42` (J3-6) | boş | şarj fişi; iç direnç yukarı çeker |
 | `GPIO 12` (J1-18) | boş | GÜÇ KARTI yok |
+| `GPIO 3` (J1-13) | boş | acil durdurma düğmesi yalnız baskılı kartta; `zone_m_ilk` okumaz |
 | `GPIO 9` (J1-15) | boş | `zone_m_ilk` okumaz |
 | `GPIO 10` (J1-16) | boş | `zone_m_ilk` okumaz |
 
@@ -192,8 +222,8 @@ Dosyalar [`ana/kicad/`](ana/kicad/README.md). **Sipariş izni değildir**: kart 
 
 | Denetim | Sonuç |
 |---|---|
-| KiCad 10.0.9 kural denetimi | 0 hata, 0 bağlanmamış, 16 uyarı (kenardan taşan fiş gövdelerinin baskı çizgisi) |
-| Netlist | 156 parçanın her bacağı `ana_devre.net.json` ile aynı ağda |
+| KiCad 10.0.9 kural denetimi | 0 hata, 0 bağlanmamış, 17 uyarı (13’ü kenardan taşan fiş gövdelerinin baskı çizgisi, kalanı kısa yol artığı) |
+| Netlist | 185 parçanın her bacağı `ana_devre.net.json` ile aynı ağda |
 | X0 | 24 bacağın hepsi GÜÇ KARTI’ndaki eşinin tam üstünde, ağları aynı |
 
 **4 kat, 1,6 mm, dış 1 oz, iç 0,5 oz.** Önceki plan 2 kat 2 oz’du. Değişme nedeni: ESP32’nin iki sırası, X0 ve söküm kolu ayakları arasında 2 katta hem yollar hem kesintisiz toprak sığmaz. 0,65 mm aralıklı yongalar 1 oz’da sıradan 0,2 mm yol ve aralıkla üretilir. Akım için 1 oz yetiyor (aşağıda). Fiyat farkı sorulmadı; `fiyatlar.md` hâlâ 2 kata göre.
@@ -205,22 +235,31 @@ Dosyalar [`ana/kicad/`](ana/kicad/README.md). **Sipariş izni değildir**: kart 
 | İç 2 | `VBAT` (sol, orta), `V3_ANA` (sağ, ön) |
 | Alt | güç alanları, sinyaller; yalnız X0 burada |
 
+### Acil durdurma için eklenenler (28 Aralık 2026)
+
+Eski parçaların **hiçbiri kıpırdamadı**; dış hat, vidalar, fişler ve X0 aynı. Yeni 27 parça boş yerlere kondu, dört ince ağ (`ESC_3V`, `PARK_SFR_IO`, `PARK_SRR_IO`, `SU_R_IO`) yeniden çizildi. Betikler: `../../kicad/ek_yer.py`, `ek_yol.py`.
+
+- **X10:** 1. bacak (31,25; 30,0), 5. bacak (31,25; 38,0); gövde x 28,4–33,0, y 28–40, yükseklik 6 mm, fiş takılı 8 mm. Ø 8 kılavuz deliği ile söküm kolunun ayağı arasında, üstten takılır.
+- En yüksek yeni parça X10’dur; ötekilerin hepsi ≤ 1,3 mm.
+- `VBAT` ve `CHG_N` bakırına yeni yol girmedi: ağların düşümü eskisinden en çok 1,2 mV farklı, en yüksek akım yoğunluğu aynı (iç katta 5,1 A/mm).
+
 ### Yol genişlikleri ve akım
 
 Akımlar netlist bütçesi. Direnç, karttaki gerçek bakırdan 0,2 mm ızgarada çözüldü (`akim.json`, 25 °C). Isı benzetimi değildir.
 
 | Ağ | Akım | Yol | En çok düşüm | Kayıp |
 |---|---|---|---|---|
-| `VBAT` | 14 A | iç 2 ve altta alan | 45 mV | 0,55 W |
+| `VBAT` | 15,3 A | iç 2 ve altta alan | 40 mV | 0,53 W |
 | `V5_M` | 4,8 A | altta ve F_X3L / R’nin altında geniş alan | 19 mV | 0,09 W |
-| `VBAT_R` | 3,7 A | altta 2,4 mm ve daha geniş alan | 50 mV | 0,19 W |
+| `VBAT_R` | 3,7 A | altta 2,4 mm ve daha geniş alan | 53 mV | 0,19 W |
+| `VBAT_PI` | 3,65 A | altta geniş alan (Pi ve kamera kartı birlikte) | 5 mV | 0,02 W |
 | `V5_K` / `V5_X7` | 3,4 A | altta 2,6 mm alan / 1,6 mm | 16 / 30 mV | 0,06 / 0,10 W |
 | `CHG_P` / `CHG_N` | 3 A | 1,6 mm; `CHG_N` J3 bacaklarının arasında alan | 38 / 15 mV | 0,11 / 0,05 W |
-| `M5_IN`, `VBAT_F`, `VBAT_PI`, `V5_X3L/R`, `M5K_IN` | 2,1–2,9 A | 1,6 mm ya da alan | 25 mV | ≤ 0,07 W |
+| `M5_IN`, `VBAT_F`, `V5_X3L/R`, `M5K_IN` | 2,1–2,9 A | 1,6 mm ya da alan | 25 mV | ≤ 0,07 W |
 | Denge telleri, `V3_ANA` dalları | ≤ 0,5 A | 0,5 mm | 16 mV | < 0,01 W |
 
 - 1,6 mm dış yol 3,4 A’de ≈ 10 °C, 4,8 A’de ≈ 22 °C ısınır (IPC-2221, T).
-- **Dar yer:** `VBAT` iç katta, ESP32’nin J3 bacakları arasında 5,0 A/mm. Çizici oraya başka ağın yolunu ve deliğini sokamaz (`IC2_BOS`); sokunca 9,1 A/mm çıkmıştı. Boğaz kısa, çevresinden ≈ 1–2 °C sıcak kalır (elle hesap, T). İlk kartta ölçülecek. `CHG_N`’nin 0,5 mm’lik boğazı kalktı (6 → 2,8 A/mm).
+- **Dar yer:** `VBAT` iç katta, ESP32’nin J3 bacakları arasında 5,1 A/mm (sınır 5,5). Çizici oraya başka ağın yolunu ve deliğini sokamaz (`IC2_BOS`); sokunca 9,1 A/mm çıkmıştı. Pi ve kamera kartının akımı birlikte sayılınca eski bakır 6,2 A/mm’ye çıktı; geçiş bir bacak aralığı genişletildi. Boğaz kısa, çevresinden ≈ 1–2 °C sıcak kalır (elle hesap, T). İlk kartta ölçülecek. `CHG_N`’nin 0,5 mm’lik boğazı kalktı (6 → 2,8 A/mm).
 - En yüklü geçiş deliği 1,4 A (`V5_K`).
 - İkinci çizimde az büyüyenler: `V5_X3L` 15 → 25 mV (sigortası X3L’den uzaklaştı), `V5_X7` 29 → 30 mV. Kalanı aynı ya da daha iyi.
 
@@ -368,3 +407,42 @@ Modülün her kısa ucunda iki güç deliği var: Ø 2,18 mm, kenardan 2,54 mm i
 | K17 | Molex 44068-0276 (metal pimli, 6,35 mm kart): https://docs.rs-online.com/1742/A700000014857528.pdf ; 1,6 mm kart için 44068-0110 “solderable retention clip”: Mouser, **arama alıntısı** |
 | K18 | Molex 43879-0032 ürün sayfası, 2014 (kopya): https://docs.rs-online.com/54dc/0900766b813c3c18.pdf |
 | K19 | Molex PS-5556-002, madde 8.2.8 “PCB Peg” (kopya): https://datasheet.octopart.com/39000047-Molex-datasheet-141446428.pdf |
+
+## 9. İlk açılış planı
+
+GÜÇ KARTI’nınkiyle aynı biçimde ([orası § 7](guc-karti-sema.md#7-i̇lk-açılış-planı)). **ANA KART önce tek başına**, GÜÇ KARTI’na takılmadan denenir; GÜÇ KARTI kendi planını bitirmiş olmalı.
+
+Gerekenler: 0–15 V akım sınırlı kaynak, multimetre, iki kanallı osiloskop, 2,2 kΩ, 1 kΩ ve 120 Ω direnç, küçük servo, PH-5 dişi fişe takılı düğme (yoksa iki anahtar). **LiPo, ESC ve motor hiçbir adımda bağlı değil**; ESC sinyali en sonda ve yalnız osiloskopla ölçülür. Bir satır tutmazsa dur.
+
+Kaynak X0’ın lehim uçlarından verilir: artı `VBAT` (1, 2, 13, 14), eksi `GND` (3, 9, 15, 21). `CHG_PRESENT_N` (X0-20) 3,3 V’a **1 MΩ** ile çekilir (GÜÇ KARTI’nın yaptığı); çekilmezse kart “şarj fişi takılı” der. X0-7 ile GND arasına 2,2 kΩ koy: GÜÇ KARTI’ndaki direncin yerine.
+
+| # | Kaynak | Yap | Ped | Geçme sınırı | Tutmazsa |
+|---|---|---|---|---|---|
+| 0 | yok | Büyüteçle bak: U3, U5, U9, U10 köprüsüz, diyotların yönü doğru, ESP32 sokete takılı **değil**, sigortalar çıkık | – | gözle temiz | lehimi düzelt |
+| 1 | yok | Direnç: `VBAT`, `V5_K`, `V5_M`, `V3_ANA` – GND; X0-8, X0-7 – GND | TP1–TP4, TP8, TP11, TP9 | hiçbiri kısa değil (> 100 Ω, dolum bitince) (T). X0-7: ≈ 2,1 kΩ (2,2 kΩ ∥ 100 kΩ) | o hattın kapasitör ve TVS yönüne bak |
+| 2 | 12 V, 50 mA | F10 ve F7 çıkık; yalnız `VBAT` | TP1 | 12 V, LD1 yanar. Akım: sınır yok, ölç ve yaz (LD1 ≈ 1 mA (T)) | kaynağı kapat, 1. adıma dön |
+| 3 | 12 V, 0,3 A | F10’u tak (`V5_M`), ESP32 hâlâ yok | TP3 | 4,8–5,2 V (modül ± %4 (T)); LD2 yanar. Yüksüz akım: ölç ve yaz | > 5,4 V ise **hemen kapat**: ESP32 takma, U_5M’yi değiştir |
+| 4 | 12 V, 0,3 A | F7’yi tak (`V5_K`) | TP2 | 4,8–5,2 V (T) | U_5K |
+| 5 | 12 V, 0,5 A | Kapat, ESP32’yi **boş** (hiç yazılım yüklenmemiş, flash silinmiş) tak, aç | TP4 | 3,2–3,4 V (T); LD3 yanar, LD5 yanar (bekçi atış almıyor) | 3,3 V düşükse ESP32’yi çıkar, `V3_ANA`–GND ölç |
+| 6 | aynı | **Yazılımsız ESP32:** X10’a düğme takılı ve bırakılmış | TP5, TP11 | `OE_N` ≥ 3,0 V, `ESC_PWM` ve X0-18 < 0,1 V | U3 ve R105 / R106; sürüş çıkışına bir şey bağlama |
+| 7 | aynı | `RST`’ye 10 kez bas; kaynağı 10 kez kapat aç. Osiloskop tek atım, tetik 0,5 V, X0-7 ve X0-18 | TP11 | **hiç darbe yok** (> 0,5 V olan her şey kalır) | U3 besleme sırası; geçmeden devam yok |
+| 8 | aynı | `zone_m` yazılımını yükle | TP6, TP8 | LD5 söner, `KALP_OK` yüksek; `PWR_KILL_N` ≈ 3,0 V, açılışta 0,6 V’un altına **hiç** inmez | U5; R / C `KILL_IO` |
+| 9 | aynı | `VBAT`’ı kesmeden ESP32’yi `RST`’de tut | TP6, TP5 | ≈ 0,22 sn sonra (0,15–0,30 (T)) `KALP_OK` düşer, LD5 yanar | C114 / R108 değeri |
+| 10 | aynı | Karttan çıkan 3,3 V: K_GPS-1 ve X6-5’i ölç, sonra birer kez GND’ye değdir | TP4 | değdirmeden ≥ 3,2 V; değdirince TP4 3,1 V’un altına inmez (T), ESP32 sıfırlanmaz; ayırınca 1 sn’de geri gelir | U11 / U12 |
+| 11 | aynı | I2C tara | – | 0x68 (GY-521); SHT40 takılıysa 0x44. GÜÇ KARTI adresleri henüz yok | SDA / SCL 2,2 kΩ, X6’daki 100 Ω |
+| 12 | aynı | CAN tek başına: X1 3–7 arasına 60 Ω (iki 120 Ω paralel) | – | beklerken `CANH` ≈ `CANL` ≈ 2,3 V (T); gönderirken fark ≥ 1,5 V | U4, yön ve RS direnci |
+| 13 | aynı | CAN ağı: ön ve arka kart (ya da masa kartları) X1 / X2’de, 60 Ω’u çıkar | – | güç yokken 3–7 arası 54–66 Ω; panel üç kartı da görür, 10 dk’da CAN hatası 0 | ≈ 40 Ω: fazladan sonlandırma var; ≈ 120 Ω: biri eksik |
+| 14 | aynı | Sensörler: park, hall, su, NTC, GPS birer birer tak | – | [masa denemesindeki](../pi/bolge/masa-denemesi.md) değerler; takılı olmayan “yok” okunur | o girişin direncine bak |
+| 15 | aynı | Şarj algısı: X0-20’yi GND’ye al | TP7 | `CHG_TAKILI` ≥ 3,0 V, panel “şarj fişi takılı” der, sürüş açılmaz. Hattı boş bırak: yine “takılı” | Q3, R174 |
+| 16 | aynı | Düğme zinciri, düğme bırakılmış | TP10 | X10-3 ≈ X10-4 = 2,55–2,80 V. `KILIT` < 0,3 V: sürüş hiç açılmadı | R170 / R171 |
+| 17 | aynı | X0-20 yine 1 MΩ’da. Panelden **Sür** de | TP10, TP5 | `KILIT` ≥ 3,0 V, `OE_N` < 0,1 V | 6. ve 15. adım |
+| 18 | aynı | Sürüş açıkken düğmeye bas | TP10, TP5, TP11 | `KILIT` düşer, `OE_N` yükselir, `ESC_PWM` 0 V: en geç 10 ms’de (hesap ≈ 1–2 ms). Panel “acil durdurma düğmesi basılı” der | **geçmeden devam yok** |
+| 19 | aynı | Düğmeyi bırak, 10 sn bekle | TP10, TP11 | hiçbir şey açılmaz; ancak panelde **Sür** açar | yazılım 0.6.0 mı; U10 |
+| 20 | aynı | 18’i dört kez yinele: yalnız 1–2’yi aç; yalnız 3–4’ü aç; X10’u çek; X10-4’ü GND’ye al | TP11 | dördünde de `ESC_PWM` 0 V | o yolun kontağı ya da parçası |
+| 21 | 12 V, 1 A | Direksiyon hattı, servo **yokken**: sürüş açık, tam sol ve tam sağ | – | X0-18: 50 Hz, 1,0–2,0 ms, tepe ≥ 4,5 V; X0-18 GND’ye değince kart sıfırlanmaz | U3-3, yazılım ayarı |
+| 22 | aynı | Servoyu ayrı 5,4 V kaynağa bağla (eksiler ortak), sinyali X0-18’den | – | yön doğru, ortada titremez | servo ayarı |
+| 23 | aynı | **ESC sinyali, en son. ESC ve motor bağlı değil.** Sürüşü aç, gazı bırak, sonra yavaşça ver | TP11 | önce 3 sn 1,50 ms nötr; sonra 1,0–2,0 ms, 50 Hz, tepe ≥ 4,2 V (2,2 kΩ yükte; hesap 4,3–4,8 V) | R169, X10 kontakları |
+| 24 | aynı | Gaz verirken: USB’yi çek; `RST`’ye bas; X0-20’yi GND’ye al | TP11 | USB: en geç 0,3 sn’de nötr, 0,6 sn’de 0 V. `RST` ve şarj fişi: hemen 0 V | **geçmeden kartı araca takma** |
+| 25 | – | ESP32 modülü ve iki düşürücü 30 dk, ışıklar yarıda | – | 60 °C’yi aşan parça yok (T); değerleri yaz | hava ve yük |
+
+Sonra kartı GÜÇ KARTI’na oturt ve oranın 12. adımından sürdür. **Tekerler havada** sınamaları ([6. bölüm](#tekerler-havada-her-biri-geçmeden-sürme)) baskılı kartla da yinelenir; 1 ve 2 numarada artık ESC’nin pili de kesilir, süreyi yeniden yaz.

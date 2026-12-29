@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr" translate="no">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zifyr</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/p/panel.css">
+<script type="importmap">{ "imports": { "three": "/uc/three.module.min.js", "three/addons/": "/uc/addons/" } }</script>
+</head>
+<body class="acilis">
+<canvas id="sahne" aria-hidden="true"></canvas><img id="resim" src="/p/arac.webp" alt="" hidden>
+<div id="perde" aria-hidden="true"></div>
+<svg id="cagri" aria-hidden="true"></svg>
+<div id="cagri-yazi" aria-hidden="true"></div>
+
+<svg id="logo" role="img" aria-label="Zifyr" viewBox="0 0 43.1 10"><path fill="var(--yazi)" fill-rule="evenodd" d="M2.00 0.00L10.00 0.00L9.64 1.80L2.82 8.40L8.32 8.40L7.00 10.00L0.00 10.00L0.36 8.20L7.18 1.60L2.68 1.60ZM10.40 10.00L12.10 10.00L13.34 3.80L12.70 3.00L11.80 3.00ZM14.40 10.00L16.12 1.40L17.80 0.00L23.80 0.00L22.68 1.60L17.78 1.60L16.10 10.00ZM17.84 5.80L20.94 5.80L22.06 4.20L18.16 4.20ZM25.00 0.00L27.00 0.00L28.53 4.10L31.70 0.00L33.70 0.00L29.02 5.90L28.20 10.00L26.50 10.00L27.32 5.90ZM33.60 10.00L35.60 0.00L41.70 0.00L42.82 1.40L42.10 5.00L40.42 6.40L39.32 6.40L41.10 10.00L39.10 10.00L37.22 6.40L36.92 6.40L37.24 4.80L39.94 4.80L40.54 4.30L40.98 2.10L40.58 1.60L36.98 1.60L35.30 10.00Z"></path><path fill="var(--kirmizi)" d="M12.06 1.70L13.76 1.70L14.10 0.00L13.20 0.00L12.24 0.80Z"></path></svg>
+
+<section id="denetim" aria-label="Açılış denetimi"><ol></ol><p id="den-son" role="status"></p></section>
+
+<header><nav role="tablist" aria-label="Bölümler"></nav><div id="ust"><span id="ust-ag"></span><span id="ust-pil"></span><time id="saat"></time></div></header>
+
+<main>
+  <section id="sol"><h1></h1><div id="menu" role="menu"><i id="imlec" aria-hidden="true"></i><ul></ul></div></section>
+  <aside id="sag" aria-label="Göstergeler">
+    <div class="yuz" data-y="0" id="y-surus">
+      <div id="hiz"><b>0,0</b><span>km/sa</span></div>
+      <svg id="yay" viewBox="-6 -8 354 52" aria-hidden="true"><path class="iz" d="M0 0L38 27L92 37H250L304 27L342 0" pathLength="100"/><path class="dolu" d="M0 0L38 27L92 37H250L304 27L342 0" pathLength="100"/></svg>
+      <p id="hal"></p>
+      <canvas id="gecmis" aria-label="Son 60 saniyenin hızı"></canvas>
+      <dl>
+        <div><dt>Gaz</dt><dd><i class="cift" id="g-gaz"><u></u></i><b></b></dd></div>
+        <div><dt>Direksiyon</dt><dd><i class="cift" id="g-dir"><u></u></i><b></b></dd></div>
+        <div><dt>Pil</dt><dd><i class="tek" id="g-pil"><u></u></i><b></b></dd></div>
+        <div><dt>En yakın</dt><dd><b id="g-yakin"></b></dd></div>
+        <div><dt>Hat</dt><dd><b id="g-hat"></b></dd></div>
+      </dl>
+    </div>
+    <div class="yuz" data-y="1" id="y-kart"></div>
+    <div class="yuz" data-y="2" id="y-olcum"><h2></h2><pre></pre></div>
+    <div class="yuz" data-y="3" id="y-sistem"></div>
+  </aside>
+</main>
+
+<section id="kullan" aria-label="Sürüş"><div id="k-hiz"><b>0</b><span>km/sa</span></div><div id="k-tus"><kbd data-t="ileri">W</kbd><kbd data-t="sol">A</kbd><kbd data-t="geri">S</kbd><kbd data-t="sag">D</kbd></div><p id="k-not"></p></section>
+
+<section id="gunluk" aria-label="Süren iş"><h2></h2><pre></pre></section>
+<div id="ileti" role="alert"></div>
+<footer><span class="stop"><kbd>Boşluk</kbd>STOP</span><span id="tuslar"></span></footer>
+<div id="pencere" hidden><div role="dialog" aria-modal="true"></div></div>
+<div id="flas" aria-hidden="true"></div>
+<script type="module" src="/p/panel.js"></script>
+</body>
+</html>

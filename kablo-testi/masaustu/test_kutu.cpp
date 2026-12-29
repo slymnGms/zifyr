@@ -170,8 +170,8 @@ static void testFazla() {
   auto b = saglam(bul("X5")); b.push_back({6, UC + 6, .1, false});
   Sonuc s = sinaH(bul("X5"), b);
   CHECK(s.karar == K_UYARI && varTur(s, T_FAZLA));
-  CHECK(sinaH(bul("F_P1"), saglam(bul("X1"))).karar == K_TAKMA);         // yanlış kablo seçili
-  CHECK(sinaH(bul("X1"), saglam(bul("F_P1"))).karar == K_TAKMA);
+  CHECK(sinaH(bul("YL_P1"), saglam(bul("X1"))).karar == K_TAKMA);         // yanlış kablo seçili
+  CHECK(sinaH(bul("X1"), saglam(bul("YL_P1"))).karar == K_TAKMA);
 }
 // Rastgele kablolar: "geçti" yalnız ve yalnız bağlantı kümesi beklenenle birebir aynıysa
 static void testRastgele() {

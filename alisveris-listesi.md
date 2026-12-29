@@ -6,7 +6,7 @@ Bakıldı: **23 Aralık 2026**; Sepet 1 ve Sepet A **24 Aralık 2026**’da yeni
 
 ## Önce bilinecekler
 
-1. **Önce yalnız Sepet 1 verilir** (≈ 3.200 TL, alet yoksa ≈ 3.960 TL). Masa denemesi pil, motor ve güç parçası istemez. Sepet A, masa denemesi geçince verilir (servo ve pil şasi kararını da bekler).
+1. **Önce yalnız Sepet 1 verilir** (aletleriyle ≈ 4.320 TL, kargo hariç). Masa denemesi pil, motor ve güç parçası istemez. Sepet A, masa denemesi geçince verilir (servo ve pil şasi kararını da bekler).
 2. **Şasi hâlâ engel.** Türkiye’de Hobao HB-GTSE satıcısı bulunamadı. Listedeki Nitro Hobbies [yalnız ABD içine gönderiyor](https://nitrohobbies.com/shipping-delivery/): çıkarıldı.
 3. **2026’da gümrük değişti.** Yurt dışından küçük parça siparişi artık ayrı ayrı mantıklı değil ([aşağıda](#gümrük-2026)).
 
@@ -14,33 +14,41 @@ Bakıldı: **23 Aralık 2026**; Sepet 1 ve Sepet A **24 Aralık 2026**’da yeni
 
 ## Sepet 1: masa denemesi, şimdi
 
-24 Aralık 2026’da ürün sayfalarından okundu. Fiyatlar KDV dahil. Yalnız [masa denemesinin](pi/bolge/masa-denemesi.md) istediği parçalar.
+24 Aralık 2026’da ürün sayfalarından okundu; aletlere ve Trendyol dışındaki parçaların çoğuna 28 Aralık’ta yeniden bakıldı, fiyatlar aynı (direnç ve kondansatörde KDV eksikti, düzeltildi). Fiyatlar KDV dahil. Yalnız [masa denemesinin](pi/bolge/masa-denemesi.md) istediği parçalar.
 
 | Satıcı | Parça | Adet | Birim | Toplam | Stok |
 |---|---|---|---|---|---|
 | Direnc.net | [ESP32-S3 N8R2, iki USB-C](https://www.direnc.net/esp32-s3-n8r2-wifi-bluetooth-board) | 3 | 652,05 | 1.956,15 | 345 |
 | | [Breadboard, 830 nokta](https://www.direnc.net/tekli-breadboard) | 2 | 60,86 | 121,72 | 161 |
 | | Atlama teli, 40’lı: [erkek-erkek](https://www.direnc.net/40-adet-erkek-erkek-jumper-20cm), [dişi-erkek](https://www.direnc.net/40-adet-disi-erkek-jumper-20cm-1) | 1 + 1 | 52,16 | 104,32 | 1000+ |
-| | Direnç 1/4 W: [330 Ω](https://www.direnc.net/330r-14w-direnc), [1 kΩ](https://www.direnc.net/1k-14w-direnc), [10 kΩ](https://www.direnc.net/10k-14w-direnc), [120 Ω](https://www.direnc.net/120r-14w-direnc) | 10’ar | 0,23 | 9,20 | sayı yazmıyor |
-| | [1000 µF 16 V kondansatör](https://www.direnc.net/1000uf-16v-kondansator-10x13mm) | 2 | 4,13 | 8,26 | sayı yazmıyor |
+| | Direnç 1/4 W: [330 Ω](https://www.direnc.net/330r-14w-direnc), [1 kΩ](https://www.direnc.net/1k-14w-direnc), [10 kΩ](https://www.direnc.net/10k-14w-direnc), [120 Ω](https://www.direnc.net/120r-14w-direnc) | 10’ar | 0,28 | 11,20 | sayı yazmıyor |
+| | [4,7 kΩ direnç 1/4 W](https://www.direnc.net/47k-14w-direnc-1) | 10 | 0,28 | 2,80 | var |
+| | [1000 µF 16 V kondansatör](https://www.direnc.net/1000uf-16v-kondansator-10x13mm) | 2 | 4,96 | 9,91 | sayı yazmıyor |
 | Trendyol, RobizStore | [SN65HVD230 CAN modülü](https://www.trendyol.com/robiz/sn65hvd230-can-ag-haberlesme-modulu-network-transceiver-otomasyon-p-263290289) | 3 | 250,24 | 750,72 | 100+ |
 | Motorobit | [NeoPixel 12’li halka](https://www.motorobit.com/neopixel-12li-halka) (8’li çubuk tükendi) | 1 | 94,50 | 94,50 | 310 |
 | | [USB-A → USB-C **veri** kablosu, 1 m](https://www.motorobit.com/type-c-to-usb-hizli-sarj-ve-data-kablosu-siyah-1-metre) | 3 | 50,40 | 151,20 | 125 |
 | | [Erkek pin sırası, 40’lı](https://www.motorobit.com/1x40-erkek-header-40-pin-254mm-180-derece) (halkanın telleri için) | 1 | 3,78 | 3,78 | 3524 |
-| | **Toplam** | | | **3.199,85** | |
+| | **Parça toplamı** | | | **3.206,30** | |
 
-**Evde yoksa ekle**
+**Aletler (28 Aralık: elde hiç alet yok, hepsi sepete girdi)**
 
-| Satıcı | Parça | Fiyat | Stok |
-|---|---|---|---|
-| Direnc.net | [Multimetre ANENG XL830L](https://www.direnc.net/aneng-xl830l-dijital-kademeli-multimetre) (süreklilik ve direnç ölçer) | 294,97 | 153 |
-| Motorobit | [60 W ısı ayarlı havya](https://www.motorobit.com/analog-isi-ayarli-60w-kalem-havya) | 252,00 | 152 |
-| Motorobit | [Tüp lehim teli, 20 g](https://www.motorobit.com/tassol-12-mm-tup-lehim-teli-20gr) | 214,83 | 4 |
-| | **Hepsiyle toplam** | **3.961,65** | |
+| Satıcı | Alet | Ne için | Fiyat | Stok |
+|---|---|---|---|---|
+| Direnc.net | [Multimetre ANENG XL830L](https://www.direnc.net/aneng-xl830l-dijital-kademeli-multimetre) | gerilim, direnç, süreklilik | 294,97 | var |
+| Motorobit | [60 W ısı ayarlı havya](https://www.motorobit.com/analog-isi-ayarli-60w-kalem-havya) | CAN modülünün pinleri, halkanın telleri | 252,00 | 139 |
+| | [Tüp lehim teli, 1,2 mm, 20 g](https://www.motorobit.com/tassol-12-mm-tup-lehim-teli-20gr) | bu denemeye yeter | 214,84 | 50 |
+| | [Havya standı](https://www.motorobit.com/havya-standi) | sıcak havya masaya konmaz | 110,26 | 1035 |
+| | [Yan keski](https://www.motorobit.com/plato-yan-keski-model-170) | tel ve pin kesmek | 157,50 | 246 |
+| | [Lehim pompası](https://www.motorobit.com/lehim-sokme-pompasi-zd190) | yanlış lehimi ve CAN modülünün 120 Ω’unu sökmek | 85,06 | 865 |
+| | **Alet toplamı** | | **1.114,63** | |
+| | **Parça + alet** | | **4.320,93** | |
 
-Ayrıca gerekenler: Pi 5’in kendi adaptörü ve ≥ 32 GB kartı, 5 V ≥ 1 A iki telefon adaptörü (evdekiler olur).
+Koruyucu gözlük de al (yapı marketten; fiyatına bakılmadı). Lehimi pencere açıkken yap, sonra ellerini yıka.
+
+Elde olanlar (28 Aralık): Pi 5, adaptörü, hafıza kartı (≥ 32 GB olmalı) ve iki telefon adaptörü (5 V, ≥ 1 A olmalı). Bunlar alınmaz.
 
 - **Kargo:** Direnc.net 1.500 TL, RobizStore 350 TL üstünde ücretsiz. Motorobit’te sınır 2.500 TL: kargo eklenir, tutarına bakılmadı.
+- **4,7 kΩ direnç** (2 adet kullanılır): hareket sensörü takılı değilken `GPIO 14` ve `GPIO 15` ister ([ana kart § 6](elektrik/ana-kart-sema.md#6-hazır-modüllerle-ilk-deneme)).
 - **Lehim gerekir:** CAN modülünün pinleri ayrı gelir, halkanın teli yoktur.
 - **CAN modülünde 120 Ω** olup olmadığı hiçbir sayfada yazmıyor. Gelince ölçülür; direnç listede olduğu için iki durumda da olur.
 - **CAN modülünün ucuzu:** [Aletler.com.tr](https://www.aletler.com.tr/urun/sn65hvd230-can-modulu-smd) 121,84 TL + 109 TL kargo, üçü ≈ 475 TL. Sepete eklenebiliyor, stok adedi yazmıyor. Kartal Otomasyon, F1Depo ve Çiçeksepeti’nde tükenmiş.
@@ -92,7 +100,7 @@ Elinde olabilir; olanı çiz. “Görülmedi” = fiyatına bakılmadı ya da st
 | ☐ | Kum kovası, kuru kimyevi tozlu yangın söndürücü, koruyucu gözlük | 1’er | görülmedi |
 | ☐ | Bluetooth oyun kolu (yoksa telefon paneli) | 1 | görülmedi |
 | ☐ | USB kamera (UVC, herhangi) | 1 | evdekiyle başla |
-| ☐ | Pi 5 adaptörü, soğutucu, ≥ 32 GB kart | 1’er | görülmedi |
+| ☐ | Pi 5 soğutucusu (adaptör ve kart elde var) | 1 | görülmedi |
 | ☐ | USB veri kablosu (kartların girişine göre) | 3 | görülmedi |
 | ☐ | Ucu açık USB-C güç kablosu, 18 AWG, ≤ 20 cm: yalnız Pi şeridi olmayan eski kurulumda | 1 | görülmedi |
 | ☐ | Isı büzüşmeli boru: 3, 6, 10 mm | 1 set | görülmedi |
@@ -111,7 +119,11 @@ Masa denemesinde gerekmez; iskelet ve gövde basılınca alınır. Gerekçeler: 
 | | Parça | Adet | Nerede |
 |---|---|---|---|
 | ☐ | Karbon boru, dış Ø 6, iç Ø 4 mm | 77 cm + kesim payı | iskeletin boyuna kirişi (75, 173 ve 136 mm’den ikişer) |
-| ☐ | M3 gijon (saplama) | 4 | gövdeyi taşıyan dört direğin içi; onsuz direk ters dönmede kırılabilir (T) |
+| ☐ | ASA filament (ya da PA-CF), siyah | ≈ 100 g | `9-isiya-yakin` takımı: güç kartı braketi ve şasi kablo eyerleri. PETG orada yumuşar |
+| ☐ | Çelik tel Ø 1,2 mm | 104 mm | hava freni menteşesinin mili |
+| ☐ | Pirinç boru, dış Ø 2,6, iç Ø ≈ 1,3 mm | 4 × 12 mm | aynı milin yuvaları |
+| ☐ | M3 × 8 havşa başlı vida | 2 | burun dayaması, alttan |
+| ☐ | M3 gijon (saplama), 8.8 sınıfı | 4 | gövdeyi taşıyan dört direğin içi; onsuz direk ters dönmede kırılabilir (T) |
 | ☐ | Çelik mil Ø 4 × 12 mm (M4 cıvatanın dişsiz gövdesi ya da Ø 4 çubuktan kesilir) | 2 | X0 söküm kolunun iki mafsalı |
 | ☐ | M3 × 10 vida | 2 | söküm kolunun iki yatağı (M3 × 6’ların yerine) |
 | ☐ | İki bileşenli epoksi | 1 | boru düğümleri, kablo eyerleri |
@@ -161,8 +173,9 @@ Hepsi masa denemesinin sonucunu bekler. Fiyatlar 23 Aralık’ın önceki tarama
 | Park sensörü denemesi: UTR-1440K-TT-R + TUSS4470 + QFN-20 çevirici | 2’şer | ≈ 26 USD + çevirici ([Newark](https://www.newark.com/pui-audio/utr-1440k-tt-r/ultrasonic-transmitter-receiver/dp/03AM0016), [DigiKey](https://www.digikey.com/en/products/detail/texas-instruments/TUSS4470TRTJR/11502045)) | İlk sürüşü bekletmez. 18 Vpp için ≥ 10 V ayarlı kaynak gerekir |
 | Kameralar: [Waveshare OV4689](https://www.waveshare.com/ov4689-4mp-usb-camera-a.htm) | 1 | 17,99 USD | Motorobit’te 2.100 TL + KDV ama tükenmiş. İlk deneme evdeki bir USB kamerayla yapılır |
 | İkinci kamera | 1 | 17,99 USD | İlk kameranın açısı ve gece görüşü onaylanınca |
-| Yan aynalar: [Raspberry Pi Camera 3 Wide, tam kart](https://www.robotistan.com/raspberry-pi-3-wide-camera) | 2 | 2.819,13 TL | 27 Aralık, stokta yok. Önce tek kamerayla dene. **Standart (dar) ya da NoIR değil, Wide.** Önceki ucuz ilanın adı [“Sensör”](https://www.robotistan.com/raspberrypicameramodule3-sensorwideaf-en) (2.002,27 TL): kartsız parça olabilir, satıcı “kart dahil” demeden alma |
-| Yan aynalar: [Pi 5 kamera kablosu, standart–mini, 500 mm](https://www.robotistan.com/raspberry-pi-kamera-kablosu-standard-mini-500mm) | 2 | 232,94 TL | 27 Aralık, stokta yok. Kamerayla gelen geniş kablo Pi 5’e girmez. Yan aynaların toplamı ≈ 6.104 TL ([ayrıntı](eksik-donanim.md#yan-aynaların-kameraları)) |
+| Yan aynalar: InnoMaker [U20CAM-1080P](https://www.inno-maker.com/product/u20cam-1080p/) | 2 | 18,69 USD | Yatay 102–106°, 32 × 32 mm, MJPEG. Akımı ve fişi üretici sayfasında yazmıyor, Türkiye’de satıcı bulunmadı. **Önce bir tane al:** boyunu ölç, [masa denemesini](kamera-modulu.md#masada-denenecekler) yap, sonra ikincisi. Yedeği Arducam UB0234. Raspberry Pi Camera 3 Wide alma |
+| Kamera modülü, aday: Orange Pi Zero 3, 1 GB ([Direnc.net](https://www.direnc.net/orange-pi-zero-3-1gb)) | 1 | 4.968,00 TL (KDV dahil), **stokta yok** (29 Aralık) | Dört kamera buna takılır ([kamera-modulu.md](kamera-modulu.md)). 2 GB’lısı 8.694,00 TL, o da yok; fark yazılım için gerekmez (T). Önce masada denenir, sonra kartı çizilir. SD kart ve soğutucu ayrıca, fiyatları görülmedi |
+| ~~USB çoklayıcı~~ | 0 | | **Alma.** Üç kamerayı tek hatta deneyen eski plandı; yalnız yedek [kamera kartına](elektrik/kamera-karti-sema.md) dönülürse gerekir |
 | [GPS GY-GPSV3](https://www.robotistan.com/ublox-gy-gpsv3-neo-8m-m8n-antenli-gps-modulu) | 1 | 772,30 TL | Yonganın gerçek M8N olduğu doğrulanmadı |
 | [GY-521 (MPU-6050)](https://www.robotistan.com/mpu6050-6-eksen-ivme-ve-gyro-sensoru-6-dof-3-axis-accelerometer-and-gyros) | 1 | 211,88 TL | |
 | [Hall A1126LLHLX-T](https://www.direnc.net/a1126llhlx-t-hall-effect-sensoru) | 1 | 65,36 TL | Küçük SMD, taşıyıcı kart ister. US1881 mandallı, A3144 4,5 V ister: alma |
@@ -172,7 +185,7 @@ Hepsi masa denemesinin sonucunu bekler. Fiyatlar 23 Aralık’ın önceki tarama
 | [Fan Sunon MF50151V1-1000U-G99](https://www.digikey.com/en/products/detail/sunon-fans/MF50151V1-1000U-G99/7927788) | 1 | 8,52 USD | A99 iki tellidir, devir ölçmez |
 | [COB LED](https://www.waveshare.com/product/rgb-27-5v-160d.htm), ilk metre | 1 | 6,99 USD | Masada 8’li NeoPixel yeter |
 | COB LED, ikinci metre | 1 | 6,99 USD | Kesim boyları yeniden bölününce |
-| Manyetik fiş [Adafruit 5470](https://www.adafruit.com/product/5470), 9 pim | 1 çift | 10,95 USD | Denemek için alınabilir. Yazılı anma 12 V, pil 12,6 V: üretici onayı yok. İlk şarjlar 2 A |
+| Manyetik fiş [Adafruit 5470](https://www.adafruit.com/product/5470), 9 pim | 1 çift | 10,95 USD | Denemek için alınabilir. Yazılı anma 12 V, pil 12,6 V: üretici onayı yok. İlk beş şarj ≤ 1 A |
 | GÜÇ KARTI’nın sigorta ve pil parçaları: Würth 7461383 saplama, Keystone 3550 (F1), Keystone 3549 (F3) | 2’şer | bakılmadı | Kart siparişiyle. F3 için **3549-2 alma**, sığmıyor. Tam liste `elektrik/kicad/uretim/malzeme.csv` |
 | 5 V düşürücü | 3 | **seçilmedi** | Sepet A’daki yük denemesine göre |
 | X0 fişi: Molex [15-24-7240](https://www.molex.com/en-us/products/part-detail/15247240) + [15-24-6242](https://www.molex.com/en-us/products/part-detail/15246242) | 1 çift | ≈ 514 TL (Mouser) | Numune olarak alınabilir. Takılı kart arası 15,5 mm (Molex çizimi). İkisi de kalay; altınla karıştırma. 15-24-6242’nin iki naylon pimi lehimden önce kesilir (`elektrik/ana-kart-sema.md` § 7) |
@@ -184,7 +197,6 @@ Yazılımı, yeri ve kablosu hazır; araç yürüdükten sonra alınabilir. **S�
 | | Parça | Adet | Fiyat |
 |---|---|---|---|
 | ☐ | VL53L0X mesafe modülü, 13 × 18 mm | 2 | [Motorobit 405,00 TL](https://www.motorobit.com/tof0200c-vl53l0x-2m-distance-sensor-module), stokta olmayabilir · [Robotistan 638,83 TL](https://robotistan.com/vl53l0x-time-of-flight-distance-sensor-carrier-with-voltage-regulator-200cm-max-pl2490) |
-| ☐ | ADS1115 modülü | 1 | [126,53 TL](https://www.robotistan.com/ads1115-16-bit-4-kanal-adc) · [79,39 TL](https://www.direnc.net/ads1115-16-bit-i2c-4-kanal-modul) |
 | ☐ | Halkalı uçlu (M3) 10 kΩ NTC, B 3950, ≥ 125 °C | 2 | [≈ 139 TL](https://www.cimri.com/ntc-sensor), 125 °C doğrulanmadı |
 | ☐ | 10 kΩ %1 direnç, 100 nF kondansatör | 2 + 2 | Sepet A2’den |
 | ☐ | MAX98357A amfi modülü | 1 | [Samm 203,78 TL](https://market.samm.com/sparkfun-i2s-audio-breakout-max98357a-en) (SparkFun kartı, **stokta yok**, boyu 19 × 18 mm’den farklı olabilir) · [Ubuy, 4’lü paket ≈ 451 TL](https://www.ubuy.com.tr/tr/product/TAUTJBZD8-4pcs-max98357a-i2s-3w-class-d-amplifier-breakout-interface-i2s-dac-decoder-module-for-rasp-berry-p-i-esp-32-ar-duino-audio-projects), yurt dışından |

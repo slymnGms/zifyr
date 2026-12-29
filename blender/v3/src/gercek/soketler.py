@@ -9,7 +9,7 @@ from .alet import Y, dort, yuvar, iceri, serit, cer, tasi, dondur, YANK, PI
 from .kilif import EKS_Y, EKS_EY, EKS_X
 
 # aile: adim, sira arasi, igne, malzeme
-AILE = {'xh': (2.5, 0, .64, 'pbt_fildisi'), 'ph': (2.0, 0, .5, 'pbt_fildisi'), 'vh': (3.96, 0, 1.14, 'pbt_fildisi'), 'sh': (1.0, 0, .3, 'lcp_beyaz'),
+AILE = {'xh': (2.5, 0, .64, 'pbt_fildisi'), 'ph': (2.0, 0, .5, 'pbt_fildisi'), 'vh': (3.96, 0, 1.14, 'pbt_fildisi'), 'sh': (1.0, 0, .3, 'lcp_beyaz'), 'gh': (1.25, 0, .3, 'lcp_beyaz'),
         'mf': (3.0, 3.0, .64, 'pbt_siyah'), 'nf': (2.5, 2.5, .6, 'pbt_siyah')}
 
 
@@ -18,7 +18,7 @@ def aile(tip):
     a = tip[:2]
     ad, sr, ig, m = AILE[a]
     n = int(''.join(c for c in tip[2:] if c.isdigit()))
-    cift = a == 'mf' or tip[-1] in 'de'
+    cift = (a == 'mf' and tip[2:3] != 'v') or tip[-1] in 'de'      # mfv: tek sirali dik Micro-Fit
     if tip.endswith('e'):
         m = 'pbt_dogal'                                   # Nano-Fit B anahtari: dogal renk
     return a, (n // 2 if cift else n), (2 if cift else 1), ad, sr, ig, m
@@ -34,7 +34,7 @@ def baslik_soket(sok, tip, ayak='Z', kart=None, yer=None):
     a, n, sr, ad, sa, ig, m = aile(tip)
     w, d, h = (10 * v for v in sok)
     y = Y()
-    t = {'xh': .75, 'ph': .55, 'vh': .9, 'sh': .4, 'mf': .8, 'nf': .7}[a]
+    t = {'xh': .75, 'ph': .55, 'vh': .9, 'sh': .4, 'gh': .45, 'mf': .8, 'nf': .7}[a]
     x = lambda i: (i - (n - 1) / 2) * ad
     z = lambda j: (j - (sr - 1) / 2) * sa
     with y.it(EKS_Y):                                    # kesit: x -> -x, y -> z ; uzatma +y

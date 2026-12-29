@@ -28,8 +28,9 @@ Seçim o telefonda saklanır: panelde **Ekran ve ses → Gösterge**, iPhone’d
 | Sakin | İnce hız, kırık çizgi, vites. Varsayılan |
 | Yarış | Kalın hız, 24 dilimli çubuk, en iyi tur ve fark. Tur sayacı kapalıyken bu sürüşün en yüksek hızı |
 | Gece | Kısık hız, çubuk yok, araç karartılır. Panelin sürüş ekranı açık temada da koyu kalır |
+| Neon | Yalnız kamera ekranını değiştirir, gösterge ve park ekranı Sakin’deki gibidir. Yolun kenarları ışık çizgisidir, çevresinden ince ışık çerçeveleri akar; sensör bir engel ölçünce yol orada kesilir, kilitliyken kırmızıdır. Köşedeki araç simgesi net hatlıdır. Benzetimde kamera yoksa ve iPhone’un demosunda yerine çizilmiş tünel ve üç aynası gelir; gerçek araçta gelmez |
 
-**STOP, kumandalar, uyarı şeritleri, pil ve sensör çizimi üçünde de aynı yerdedir.** `pi/tests/test_gosterge.py` bunu panelde denetler. Renkler `pi/panel/renk.py` tablosundandır. Zifyr Yarış uygulaması kendi şeritlerini çizdiği için her zaman Sakin’i kullanır.
+**STOP, kumandalar, uyarı şeritleri, pil ve sensör çizimi dördünde de aynı yerdedir.** `pi/tests/test_gosterge.py` bunu panelde denetler. Renkler `pi/panel/renk.py` tablosundandır. Neon yalnız çizer: kamera görüntüsünü örtmez ve bozmaz, araca komut göndermez (panelde `surus-neon.js`, iPhone’da `Neon.swift`; eşliği `simulasyon/tests/test_neon.py`). Dönüş sinyali ve dörtlü her görünümde araç çizimlerinin köşelerinde amber yanar. Zifyr Yarış uygulaması kendi şeritlerini çizdiği için her zaman Sakin’i kullanır.
 
 ## 4. Çarpma sonrası kontrol
 

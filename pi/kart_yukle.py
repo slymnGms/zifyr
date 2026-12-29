@@ -5,7 +5,7 @@ Belge: bolge/beyin-bagi.md. Donanımda DENENMEDİ.
 
   Bilgisayarda (derledikten sonra)   python3 -B kart_yukle.py --paketle                       → zifyr-beyin-<sürüm>.zip
                                      python3 -B kart_yukle.py --paketle --ortam zone_m_serit  → zifyr-serit-<sürüm>.zip
-  Pi'de                              python3 -B kart_yukle.py zifyr-serit-0.4.0.zip
+  Pi'de                              python3 -B kart_yukle.py zifyr-serit-0.6.0.zip
   Pi'de, kart hiç cevap vermiyorsa   ... --kart-sessiz                                        (boş ya da bozuk kart; onay ister)
 
 Hangi yazılımın yükleneceğini araç profili söyler; öbür kartın paketi geri çevrilir.

@@ -11,6 +11,7 @@ import logging
 import threading
 import time
 
+from isik_ek import HIZ
 from karakter import Saklama
 
 try:
@@ -22,11 +23,13 @@ log = logging.getLogger("zifyr")
 
 # ad: öncelik (büyük olan keser), en az ara (sn), ekrandaki karşılığı, vuruşlar [güçlü motor, zayıf motor, süre ms, ardından ara ms]
 DESEN = {
+    "sinyal": {"once": -1, "ara_s": 0.0, "yazi": "Sinyal", "vurus": [[0.0, 0.22, 25, 0]]},      # gerçek sürüş kipi; ötekilerin hepsi keser
     "engel": {"once": 0, "ara_s": 0.0, "yazi": "Engel", "vurus": [[0.0, 0.55, 60, 0]]},
-    "kayma": {"once": 1, "ara_s": 1.5, "yazi": "Araç kayıyor", "vurus": [[0.0, 0.9, 80, 60], [0.0, 0.9, 80, 60], [0.0, 0.9, 80, 0]]},
-    "pil": {"once": 2, "ara_s": 60.0, "yazi": "Batarya zayıf", "vurus": [[0.5, 0.0, 450, 250], [0.5, 0.0, 450, 0]]},
-    "koptu": {"once": 3, "ara_s": 5.0, "yazi": "Bağlantı koptu", "vurus": [[0.8, 0.8, 350, 120], [0.8, 0.8, 100, 120], [0.8, 0.8, 350, 0]]},
-    "carpma": {"once": 4, "ara_s": 1.0, "yazi": "Çarpma", "vurus": [[1.0, 1.0, 500, 0]]},
+    "kor": {"once": 1, "ara_s": 1.0, "yazi": "Yanında bir şey var", "vurus": [[0.0, 0.7, 120, 90], [0.0, 0.7, 120, 0]]},      # sinyal verilen yan (kor_nokta.py)
+    "kayma": {"once": 2, "ara_s": 1.5, "yazi": "Araç kayıyor", "vurus": [[0.0, 0.9, 80, 60], [0.0, 0.9, 80, 60], [0.0, 0.9, 80, 0]]},
+    "pil": {"once": 3, "ara_s": 60.0, "yazi": "Batarya zayıf", "vurus": [[0.5, 0.0, 450, 250], [0.5, 0.0, 450, 0]]},
+    "koptu": {"once": 4, "ara_s": 5.0, "yazi": "Bağlantı koptu", "vurus": [[0.8, 0.8, 350, 120], [0.8, 0.8, 100, 120], [0.8, 0.8, 350, 0]]},
+    "carpma": {"once": 5, "ara_s": 1.0, "yazi": "Çarpma", "vurus": [[1.0, 1.0, 500, 0]]},
 }
 OLAY = {"carpma": "carpma", "patinaj": "kayma", "savrulma": "kayma"}      # olaylar.py adı → desen
 ENGEL_S = (0.12, 0.45, 0.14, 0.70)          # vuruş aralığı = taban + eğim × mesafe (m), en az, en çok
@@ -114,7 +117,7 @@ class Titresim:
         self.sira, self.olay = 0, None                       # telefona giden son olay
         self.engel, self.engel_d, self._engel_t = None, None, -9e9
         self.kaynak = None                                   # en son hangi kumanda sürdü: ws | pad
-        self._pil, self._bagli_t = 0, None
+        self._pil, self._bagli_t, self._sinyal_n = 0, None, None
         if olaylar is not None:
             olaylar.abone(self._dinle)
 
@@ -188,6 +191,11 @@ class Titresim:
         if kopuk and self._bagli_t is not None and now - self._bagli_t > 2.0:
             self.bildir("koptu", now)
         self._bagli_t = None if kopuk or p.zones is None else self._bagli_t or now
+        k = getattr(p, "konfor", None)
+        n = int((now - k.elle.t0) * HIZ) if k and k.elle.yon and k.gercek["ses"] else None      # her yanışta bir vuruş
+        if n is not None and n != self._sinyal_n and self.kaynak == "pad":
+            self._cal("sinyal")
+        self._sinyal_n = n
         pa = p.pa
         yakin = pa.stage in ("slow", "brake", "stop") and pa.d is not None and abs(p.v) > 0.08 and not p.locked
         self.engel_d = max(0.0, pa.d) if yakin else None

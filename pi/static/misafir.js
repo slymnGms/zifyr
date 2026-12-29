@@ -18,7 +18,7 @@ function baglan() {
   w.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === 'durum') { if (m.cocuk) return location.reload(); ciz(m); } else if (m.type === 'bitti') bitir(m.neden); };
   w.onclose = async (e) => {
     if (bitti) return; if (e.code === 4401) return bitir('sahip');
-    birak(); ciz({ ...(son || {}), durum: 'koptu' });
+    birak(); ciz({ ...(son || {}), durum: 'koptu', hiz: null });      // eski hız doğruymuş gibi durmasın
     try { const o = await (await fetch('/api/oturum')).json(); if (o.rol !== 'misafir') return bitir('sure'); } catch { /* araca ulaşılamıyor */ }
     setTimeout(baglan, bekle); bekle = Math.min(bekle * 1.6, 4000);
   };
@@ -35,6 +35,7 @@ function ciz(m) {
   let [b, a] = MESAJ[m.durum] || MESAJ.hazir;
   if (surer && k <= 60) [b, a] = ['Son 1 dakika', 'Süre bitince araç yumuşakça durur.'];
   else if (surer && (m.asistan === 'brake' || m.asistan === 'stop')) [b, a] = ['Engel yakın', m.geri ? 'Asistan frenliyor, ileri git.' : 'Asistan frenliyor, geri git.'];
+  else if (surer && m.donuk) [b, a] = ['Görüntü dondu, gaz kesildi', 'Görüntü gelince gazı bırak, sonra yeniden bas.'];
   else if (surer && m.ortak) [b, a] = ['Sen sürüyorsun', m.ortak.fren >= 5 ? 'Yardımcı yavaşlatıyor.' : m.ortak.yon ? 'Yardımcı direksiyonu düzeltiyor.' : m.ortak.yardimci === 'sahip' ? 'Araç sahibi yardım ediyor.' : 'Bir yardımcı yanında.'];
   else if (surer && m.yumusak) [b, a] = [YUMUSAK[m.yumusak.durum], m.yumusak.durum === 'tamam' ? 'Hedef tamam!' : `${m.yumusak.yol} / ${m.yumusak.gerek} metre`];
   if ($('mesaj').dataset.b !== b + a) { $('mesaj').dataset.b = b + a; const s = document.createElement('b'); s.textContent = b; $('mesaj').replaceChildren(...(b ? [s, a] : [])); }
@@ -87,7 +88,7 @@ setInterval(() => {                                                  // 20 Hz; s
   if (tut.g || tut.d) { hg = tut.g; hd = tut.d; an = 1; }
   if (!surer) hg = hd = 0;
   g = an || !hg ? hg : yak(g, hg, .17); d = an || !hd ? hd : yak(d, hd, .25); topuz();
-  yolla({ type: 'drive', t: +g.toFixed(3), s: +d.toFixed(3) });
+  const yol = $('kam').dataset.yol; yolla({ type: 'drive', t: +g.toFixed(3), s: +d.toFixed(3), ...(yol && { goz: yol.includes('rear') ? 'arka' : 'on' }) });      // görüntü donarsa araç gazı keser
 }, 50);
 
 /* Korna: basılı tutuldukça yinelenir; süreyi ve arayı araç sınırlar (pi/arac_sesi.py) */

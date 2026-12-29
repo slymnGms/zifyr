@@ -11,6 +11,7 @@ Telefon kendi sesiyle kısa cümleler okur: önde ya da arkada engel, pil azald�
 - Güvenlik uyarısı öbür sözü keser. Aynı uyarı, durum düzelmeden yeniden okunmaz.
 - Uyarı okunurken ekranda **Sesi kapat** çıkar.
 - Engel eşiği hıza göre büyür: en az 0,5 m, hızın 1,2 saniyelik yolu. Bu sayı **tahmindir**, gerçek araçta ayarlanacak.
+- Garaj modu açılınca “Garaj modu” der. Mod sürerken gözün duvarlarını engel diye okumaz; bir engel, kesilen izin ya da arıza yüzünden durursa “Garaj modu durdu” der.
 - Kurallar tek dosyadadır (`pi/static/surus-ses-kural.js`); panel ve iPhone aynı dosyayı çalıştırır.
 
 ## Yarış mühendisi

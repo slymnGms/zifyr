@@ -41,48 +41,46 @@ Direksiyon servosu da darbesiz kalır (aynı `OE` hattı). Düğmeye tekerler ye
 ### 1.1 Kartlı araç: iki bağımsız kesme
 
 ```
-74AHCT125 ─ ESC_PWM_HAM ─ X10-1 ─[NC-A]─ X10-2 ─ ESC_PWM ─ X0-7 ─► GÜÇ KARTI darbe algılayıcısı ─► Q6 ─► Q2 ─► ESC
-3,3 V ───── X10-3 ─[NC-B]─ X10-4 ─ ESTOP_OK ─► kilit (74LVC1G74) ─► DRIVE_EN yolu
+74AHCT125 ─100 Ω─ ESC_PWM_HAM ─ X10-1 ─[NC-A]─ X10-2 ─ ESC_PWM ─ X0-7 ─► GÜÇ KARTI darbe algılayıcısı ─► Q17 ─► Q6 ─► Q2 ─► ESC’nin pili
+3,3 V ─220 Ω────── V3_ESTOP ─── X10-3 ─[NC-B]─ X10-4 ─ ESTOP_OK ─► Schmitt ─► kilit (74LVC1G74) ─► Q6 ─► tamponun OE yolu
 ```
 
-- **NC-A** ESC sinyalini fiziksel koparır. GÜÇ KARTI’nda darbe 135 ms gelmezse Q2 kapanır, ESC’nin pili kesilir (hesap: 46–135 ms).
-- **NC-B** kilidi siler ve ESP32’ye haber verir. Kilit silinince `DRIVE_EN`, ESP32 ne derse desin tamponu açamaz.
-- Kablo koparsa ya da X10 çıkarsa iki yol da “basılı” gibi davranır.
-- Yeniden kurma: düğme bırakılmış olmalı **ve** ESP32 `DRIVE_EN`’i kapatıp yeniden açmalı. Yazılım bunu yalnız kullanıcı komutuyla yapar, ardından var olan 2 sn nötr kuralı işler.
-- Tek arıza: kontak yapışırsa öteki yol keser. Q2 kısa devre kalırsa ESC beslenir ama darbe yoktur, motor dönmez. `OE` tamponu bozulursa NC-A yine koparır.
+- **NC-A** gaz sinyalini fiziksel koparır. Darbe gelmeyince GÜÇ KARTI Q2’yi kapatır, ESC’nin pili **82–259 ms’de** kesilir. Hat 5 V’ta takılı kalırsa en çok 0,90 sn.
+- **NC-B** kilidi siler ve ESP32’ye haber verir. Kilit silinince ESP32 ne derse desin tampon açılamaz.
+- Kablo koparsa ya da X10 çıkarsa iki yol da “basılı” gibi davranır: araç yürümez.
+- **Yeniden kurma:** düğme bırakılmış olmalı **ve** sürücü aracı yeniden açmalı. Düğmeyi bırakmak tek başına bir şey başlatmaz; ESP32 önce Pi’den “izin yok”, sonra “izin var” görür, ardından 3 sn nötr bekler. Düğme basılıyken panel “Acil durdurma düğmesini bırak, sonra yeniden aç” der.
+- **Her sürüşten önce dene:** düğmeye bas, ekranda “acil durdurma düğmesi basılı” yazmalı. Yazmıyorsa NC-B yapışmış olabilir; sürme.
 
-### 1.2 Önerilen devre değişikliği (`elektrik/` altında uygulanmadı)
+| Tek arıza | Ne olur |
+|---|---|
+| NC-A yapışık | kilit tamponu kapatır, darbe biter, ESC’nin pili kesilir |
+| NC-B yapışık | darbe koptuğu için ESC’nin pili kesilir ve ESP32 güç kaybını görüp tutar. **Kalan risk:** ≈ 0,5 sn’den kısa basışta ESC_P kapasitörde kalabilir, araç basılı gazla sürebilir. Denemeyle yakalanır |
+| Kilit ya da Schmitt “açık” kalmış | NC-A yine keser |
+| Q2, Q6, Q17 ya da algılayıcı “açık” kalmış | darbe kesilir ama ESC beslenir; motor sinyalsiz kalır. 5 sn sonra `P-055`, sürüş kilitlenir |
+| `OE` tamponu bozuk, darbe sürüyor | NC-A koparır |
+| ESP32 takılmış, darbe sürüyor | düğme iki yoldan da keser |
 
-**ANA KART**
-1. Yeni fiş `X10`, JST PH-5: 1 `ESC_PWM_HAM`, 2 `ESC_PWM`, 3 `V3_ANA`, 4 `ESTOP_OK`, 5 `GND`. 12 cm, 26 AWG, burulmuş. J_HALL (PH-4) ile karışmaz.
-2. 74AHCT125’in ESC çıkışı `ESC_PWM_HAM` olur ve X10-1’e gider; X10-2 → X0-7.
-3. `ESTOP_OK`: 1 kΩ GND’ye (kontaktan 3,3 mA geçsin, düşük akımda oksitlenmesin), 10 kΩ + 100 nF süzgeç, ESD diyotu → GPIO 3 ve U_K 74LVC1G74 (3,3 V) `CLR̅`, `D`. `PRE̅` = 3,3 V.
-4. U_K `CLK` = GPIO 47’nin tersi (74LVC1G14). Yani `DRIVE_EN` yüksekten alçağa inerken kilit kurulur.
-5. Q_K BSS138: G = U_K `Q`, S = GPIO 47, D = `OE` hattı. `OE`’deki 10 kΩ yukarı direnç kalır; GPIO 47 tarafına 100 kΩ yukarı.
-6. Durum okuması **GPIO 3**’tedir (modülün J1-13 bacağı). İlk taslak GPIO 37 diyordu; o uç sonradan bekçi yongasına (`PIN_KALP`) verildi ve ana kartta başka boş uç kalmadı. GPIO 3 açılış ayar pinidir, ama eFuse yazılmamış modülde açılıştaki düzeyi yok sayılır (ESP32-S3 veri sayfası v2.2, Tablo 3-5); eFuse’a dokunulmamalı. Kesme yolu donanımdadır: bu uç yalnız ekrana “düğme basılı” demek içindir, okunamasa da araç durur.
+### 1.2 Devre: kartlara işlendi (28 Aralık 2026)
 
-**GÜÇ KARTI**
-1. X0-7’de ESC_PWM’in 10 kΩ GND direnci 2,2 kΩ olur (NC-A’dan ≈ 2 mA geçer).
-2. Darbe algılayıcı: X0-7 → 100 Ω → 220 nF → BAV99 (alt diyot GND’den, üst diyot çıkışa) → `PULS_OK`: 100 nF ve 1 MΩ GND’ye.
-3. Q17 BSS138: G = `PULS_OK`; Q8’in kaynağı ile GND arasına seri. Böylece Q6 yalnız “şarj fişi yok **ve** darbe var” iken açılır.
-4. Hesap (50 Hz, 1–2 ms): kapı en az 2,37 V (4,5 V darbe, 0,7 V diyot). BSS138 burada yalnız 0,1 mA çeker. Darbe kesilince Q17 46–135 ms’de kapanır; hat 5 V’ta takılırsa 0,29–0,49 sn.
+**Hesaplandı ve çizildi; kart üretilmedi, uzman bakmadı, masada denenmedi.** Köşe hesapları `elektrik/kesme_hesap.py`, sınırları `elektrik/test_kesme.py`. Uzmanın bakacağı liste: [`elektrik/kicad/README.md`](elektrik/kicad/README.md#uzman-denetimi-esc-gücünün-kesilmesi).
 
-**Yan etki.** ESC artık yalnız darbe varken beslenir. ESP32 sürüşe izin verirken önce en az 3 sn (T) nötr darbe göndermeli: ön dolum + ESC açılışı.
-J_ESCS-2’den “ESC açık mı” okuması ve uzaktan ESC düğmesi bu sıradan sonra çalışmalı.
+- **ANA KART:** X10 JST PH-5, **dik** fiş (`B5B-PH-K`; yatık olana yer yok): 1 `ESC_PWM_HAM`, 2 `ESC_PWM`, 3 `V3_ESTOP`, 4 `ESTOP_OK`, 5 `GND`. 12 cm, 26 AWG, burulmuş. Ayrıntı [`ana-kart-sema.md`](elektrik/ana-kart-sema.md#acil-durdurma-x10-ve-kilit).
+- **GÜÇ KARTI:** darbe algılayıcısı ve Q17, ayrıntı [`guc-karti-sema.md` 2.13](elektrik/guc-karti-sema.md#213-esc-gücü-yalnız-gaz-darbesi-varken-algılayıcı-ve-q17).
 
-**Netlist**
-```json
-"esp_pin": { "ESTOP": 3 }
-"kartlar": { "ESTOP": { "ad": "Acil durdurma düğmesi", "olcu_mm": [29, 29, 40], "katman": 0, "bakir_oz": "-", "modul": "M-ISKELET", "ust_mm": 21, "alt_mm": 20, "vida": "M16 somun, braket 2 × M3" } }
-"fisler" (J_STEER'den önce): { "ad": "X10", "sinif": "sasi", "aile": "ph", "pim": 5, "dizilis": "1x5", "anahtar": "", "takma": "tezgah", "canli_uc": "",
-  "govde_mm": [11.9, 7.6, 4.8], "temas": 2,
-  "kablo": { "boy_cm": 12, "kanalda": false, "tur": "ince", "demet_cap_mm": 2.0, "bukulme_mm": 10.0, "temas": 2 },
-  "a": { "kart": "ANA",   "pimler": [1 ESC_PWM_HAM c 0,01 · 2 ESC_PWM g 0,01 · 3 V3_ANA c 0,005 · 4 ESTOP_OK g 0,005 · 5 GND p 0,01; hepsi awg 26] },
-  "b": { "kart": "ESTOP", "pimler": [aynı hatlar, yön ters: g · c · g · c · p] } }
-```
-`pi/bolge/pinler.h` ZONE_M’ye `#define PIN_ESTOP 3`; `elektrik/ana/ana_devre.py` içindeki `YASAK` listesinden 3 çıkarılır. `test_denetim.py` `test_sasi_sayimi` beklentisi (10, 8) → (11, 9).
-Kopyada GPIO 37 ile denendi (GPIO 3 ile yeniden denenmedi): `denetim.py` 0 hata, 0 uyarı; `test_denetim.py` 38 testten yalnız bu sayım değişiyor. Devrenin kendisi kurulmadı.
-Modelde X10 kablosu yok: fiş ANA KART’a eklenince kablo yolu da çizilecek.
+**İlk taslakta yanlış olanlar**
+
+| Taslak | Şimdi | Neden |
+|---|---|---|
+| 46–135 ms; takılı hatta 0,29–0,49 sn | 82–259 ms; ≤ 0,90 sn | eşik altı akım, sıcaklık ve C158’in de boşalması sayılmamıştı |
+| `ESTOP_OK` RC süzgeçten doğrudan 74LVC1G74’e | araya 74LVC3G14 Schmitt | yonganın girişi yavaş kenar kabul etmez (≤ 10 ns/V) |
+| Q_K sürüş çıkışı ile GPIO 47 arasında, ayrı yolda | Q1–Q2 zincirine seri (Q6) | tek arıza öbür izinleri atlamasın |
+| X10-3’te çıplak `V3_ANA` | 220 Ω ardında `V3_ESTOP` | ezilen kablo 3,3 V’u çökertip aracı kapatırdı |
+
+**Düğmesiz kullanım: köprü fişi.** X10 boşsa araç yürümez. Düğme takılmadan sürülecekse PH-5 dişi gövdeye iki kısa tel tak: **1–2 ve 3–4**. Üstüne “DÜĞME YOK” yaz. 1–3 ya da 2–4 köprülenmez.
+
+**Yan etki.** ESC yalnız darbe varken beslenir. Kart önce 3 sn nötr darbe verir: ön dolum ve ESC açılışı bu süreye sığmalı; ESC’nin gerçek açılış süresi ölçülecek (T).
+
+X10 fişi ve kablosu modelde: 11 cm, düğmenin uçlarına lehimli, T2 kirişinin yanından ana karta iner, iki klipsle tutulur. Yeri: kart ekseninde 1. bacak (31,25; 30,0), beşinci (31,25; 38,0); gövde 6 mm, takılı 8 mm. Eski taslaktaki ölçü (yatık) geçersiz.
 
 ### 1.3 Hazır modüllü ilk araç
 
@@ -111,8 +109,11 @@ Omron A165E-S-02 (33,99 USD) alma: okunan veri sayfasında 2 NC sürümün en d�
 Dış yüz, derz ve renk değişmez. Panelle birlikte takılır; bozulursa panel yenisiyle aynı derzden değişir.
 Poliüretan yapıştırıcı, 2 mm fitil. Kamera, IR penceresi, iki orta park sensörü ve ışık şeridinin önü boştur.
 
-**Ne yapar, ne yapmaz.** Panel çatladığında parçayı tutar ve alt kenardan gelen hafif çarpmayı yayar. Aracı duvardan korumaz:
+**Ne yapar, ne yapmaz.** Panel çatladığında parçayı tutar ve alt kenardan gelen hafif çarpmayı yayar. Aracı duvardan tek başına korumaz:
 ≈ 5,7 kg araç 1 m/s’de 2,9 J, 2 m/s’de 11 J taşır. 15 mm’nin 9 mm’si ezilirse ortalama kuvvet ≈ 320 N ve ≈ 1.270 N (T).
+**Burun dayaması** (`burun_dayama`) yükün yolunu düzeltir: tampon ezilince iki kısa kol kuvveti gövde direklerine değil, şasi tamponuna ve ön diferansiyel kutusuna verir.
+Hesapta direk boynu 1 m/s’de 29 yerine 14 MPa görür (sınır 20). 2 m/s’de 114 yerine 55 MPa olur, yani direk yine kırılır: hesapta sınır ≈ 1,2 m/s (T, denenmedi).
+Dayama şasiyle kalır, gövdeyle sökülmez. Ölçüsü modeldeki genel tampona göredir; şasi gelince yeniden ölçülür.
 Kamera ve ışık hizasında (z ≈ 38 mm üstü) katman yoktur. Asıl koruma hız sınırı ve park sensörleridir.
 Seçenek: `body_bumper_F` STL’si değişmeden TPU 95A’dan basılabilir. Daha çok esner, ama boyası ve derz düzgünlüğü denenmedi.
 

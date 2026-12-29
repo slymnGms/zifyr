@@ -146,7 +146,7 @@ class Sogutma(Gecici):
 
 # --- 3. Servo ----------------------------------------------------------------
 class Servo(Gecici):
-    C = {"takili": True, "sont_ohm": 0.02, "kazanc": 20}
+    C = {"takili": True, "sont_ohm": 0.01}
 
     def ac(self, **k):
         return self.izle(sv.ServoSaglik(self.k, self.saat, k.pop("c", self.C), **k))
@@ -196,17 +196,17 @@ class Servo(Gecici):
         self.assertEqual((k["takili"], k["surus"], k["sonuc"]), (False, 0, None))
 
     def test_kart_gerilimi_ampere_cevrilir(self):
-        s = self.ac(volt=lambda: 0.28)
+        s = self.ac(volt=lambda: 0.007)
         self.surus(s)
         self.assertAlmostEqual(s.d["surus"][0]["don"], 0.7)
-        for v in (None, 5.1, 0.0):                           # susan kart, yükselticinin üst ucu, kopuk tel
+        for v in (None, 0.0815, 0.0):                        # susan kart, yonganın üst ucu, kopuk tel
             s.volt = lambda v=v: v
             self.surus(s)
         self.assertEqual(s.karne()["surus"], 1)
 
     def test_ayar_denetlenir(self):
         import koruma
-        for q in ({"sont_ohm": 0}, {"kazanc": 0}, {"takili": "evet"}, {"yok": 1}):
+        for q in ({"sont_ohm": 0}, {"kazanc": 20}, {"takili": "evet"}, {"yok": 1}):
             with self.assertRaises(ValueError, msg=str(q)):
                 koruma.ayar({"koruma": {"servo_akimi": q}})
         self.assertFalse(koruma.ayar({})["servo_akimi"]["takili"], "satın alınmamış parça takılı sayılmaz")

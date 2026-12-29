@@ -13,6 +13,7 @@ from isaret_kip import ileri_tavan
 
 EN_AZ_GAZ = 0.022                                            # Pilot 0,02 altını nötr sayar
 NABIZ_S, ONAY_S = 0.4, 0.5                                   # geri_iz.py ile aynı: telefon susunca durma, basınca kıpırdamadan önceki süre
+KOR_S = 0.25                                                 # kartın "bilinmiyor" dediği kısa süre: gaz kesik bekler
 EGIM = 6.0
 DUSME_YOK = "Düşme sensörü yok: merdiveni ve masa kenarını görmez"
 
@@ -107,6 +108,7 @@ class Kip:
         self.yon = 1                                         # 1 ileri, -1 geri
         self.durum, self.neden, self.tamam, self.sira = "kapali", None, False, 0      # kapali | hazir | suruyor
         self.nabiz_t = self.bas_t = -1e9
+        self.kor_t = None                                    # park sensörü bu andan beri "bilinmiyor" diyor
         self._hiz_sifirla()
 
     @property
@@ -129,9 +131,24 @@ class Kip:
             return "Zemin eğimli"
         if p.dusme.acik and "yok" in p.dusme.durum.values():
             return "Düşme sensörü ölçmüyor"
-        if p.blind:
-            return "Park sensörü ölçmüyor: " + ", ".join(p.blind)
-        return self.ozel(now, p)
+        n = self._kor(now, p, [*p.blind, *(i for i in self.sensorler(p) if i not in p.blind)])
+        return n if n and p.blind else self.ozel(now, p) or n
+
+    def sensorler(self, p):
+        """Gidiş yönündekilerden (blind) başka, kipin ölçmesini şart koştuğu park sensörlerinden ölçemeyenler."""
+        return []
+
+    def _kor(self, now, p, u):
+        """Ölçemeyen park sensörü. Kart birbirini tutmayan iki yankıda bir ölçümlüğüne "bilinmiyor" (skip) der, örneğin araç bir köşenin yanından dönerken.
+        O sürede gaz kesiktir (adim); KOR_S içinde dönmezse kip kapanır. Arıza, kopuk kart, takılı olmayan sensör ve kip daha açılmadan her neden hemen kapatır."""
+        if not u:
+            self.kor_t = None
+            return None
+        if self.acik and all(p.sonar.units[i]["st"] == "skip" for i in u):
+            self.kor_t = now if self.kor_t is None else self.kor_t
+            if now - self.kor_t < KOR_S:
+                return None
+        return "Park sensörü ölçmüyor: " + ", ".join(u)
 
     def ozel(self, now, p):
         """Kipin kendi sürekli koşulu ya da None."""
@@ -145,6 +162,7 @@ class Kip:
     def ac(self, now):
         self.durum, self.neden, self.tamam = "hazir", None, False
         self.nabiz_t = self.bas_t = now
+        self.kor_t = None
         self._hiz_sifirla()
 
     def kapat(self, neden, hemen=False, tamam=False):
@@ -165,6 +183,8 @@ class Kip:
         if r is None or not self.acik:
             return None
         hedef, s = r
+        if self.kor_t is not None:
+            hedef = 0.0
         if now - self.bas_t < ONAY_S:
             return 0.0, s
         self.durum = "suruyor"
@@ -186,7 +206,7 @@ class Kip:
         self.ref += kis(hedef - self.ref, -0.5 * dt, 0.5 * dt)
         self.hizli = self.hizli + dt if w > max(self.HIZ, hedef) + 0.25 else 0.0
         self.takili = self.takili + dt if w < 0.02 else 0.0
-        self.yurudu = self.yurudu or w > 0.1
+        self.yurudu = self.yurudu or w > 0.1 and self.ref >= hedef      # kısa beklemeden sonra süzülen araç daha kalkmamıştır
         # Asistan ya da kenar sınırı kısıyorsa yavaşlık olağandır
         self.yavas = self.yavas + dt if self.yurudu and w < 0.5 * self.ref and p.pa.stage != "slow" else 0.0
         n = ("Araç hızlandı" if self.hizli > 0.2 else "Teker hızı kesildi, araç takılmış ya da sensör susmuş olabilir" if self.yavas > 0.6 else
@@ -195,7 +215,10 @@ class Kip:
             self.kapat(n)
             return None
         fark = self.ref - w
-        self.I = kis(self.I + 0.05 * fark * dt, -0.03, 0.05)
+        # Bordüre sürten ya da rampaya çıkan araç yavaşlar: hızın yarısı gidince gaz on iki kat çabuk toplanır (sınırı aynı), kurtulunca hemen bırakılır
+        self.I = kis(self.I + (0.6 if w < 0.6 * self.ref and self.ref >= hedef else 0.05) * fark * dt, -0.03, 0.05)
+        if w > hedef + 0.08:
+            self.I = min(self.I, 0.0)
         return self.yon * (0.0 if w > hedef + 0.08 else kis(self.ref / self.g["v_full_mps"] + 0.05 * fark + self.I, EN_AZ_GAZ, tavan))
 
     def ozet(self, now, engel):

@@ -14,6 +14,7 @@ const CSS = `
 .is-sec{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 .is-sec button{height:44px;font-size:16px;color:#a0a7b1;border-bottom:2px solid #2a2f36}
 .is-sec button[aria-pressed=true]{color:#fff;font-weight:600;border-color:#ff3b2f}
+ol+.is-tablo{margin-top:20px}
 .is-tablo{width:100%;border-collapse:collapse;font-size:17px;line-height:22px}
 .is-tablo th{font-size:14px;line-height:18px;font-weight:400;color:#a0a7b1;text-align:right;padding:0 0 6px}
 .is-tablo td{height:40px;border-top:1px solid #22262c;text-align:right}

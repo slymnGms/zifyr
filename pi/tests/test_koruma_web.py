@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import copy
+import itertools
 import os
 import shutil
 import unittest
@@ -46,6 +47,12 @@ class Web(Temel):
         """Benzetim pilini sabitler (döngü üstüne yazmasın)."""
         b = self.p.battery
         self.p.battery = type("Pil", (), {**{k: getattr(b, k) for k in dir(b) if not k.startswith("__")}, "pct": yuzde})()
+
+    def dongu_hizli(self):
+        """Sürüş döngüsünün hızı bu testin konusu değil: yoğun makinede 1 sn'de 20 çevrim dönmeyince aranan arızanın yerine "döngü yavaş" yazılıyordu.
+        Sayaç her okunuşta ilerler. Gerçek sayaçlı sınama: test_saglik_sinamasi ve test_saglik_surus_dongusu_durursa_kalir."""
+        k, n = self.kw.k, itertools.count(0, 100)
+        k.__class__ = type("HizliKoruma", (type(k),), {"sayac": property(lambda s: next(n), lambda s, v: None)})
 
     async def yukle(self, yol, **bas):
         r = await self.c.put("/api/guncelleme/paket", data=yol.read_bytes(), headers={**self.basim, **bas})
@@ -201,6 +208,7 @@ class Web(Temel):
 
     def test_saglik_kart_baglanmazsa_kalir(self):
         async def f():
+            self.dongu_hizli()
             self.kw._kart_iyi = lambda: False
             await self.kw._saglik(sn=1.5, ust_uste=2)
             self.assertIn("kartlarla", baslat.oku(self.kok / "saglik.json")["neden"])
@@ -221,6 +229,7 @@ class Web(Temel):
 
     def test_saglik_donanim_acilmazsa_kalir(self):
         async def f():
+            self.dongu_hizli()
             self.p.ariza = "pwm yok"
             await self.kw._saglik(sn=1.5, ust_uste=2)
             self.assertEqual(baslat.oku(self.kok / "saglik.json")["neden"], "donanım açılmadı")
@@ -228,17 +237,20 @@ class Web(Temel):
 
     def test_websocket_yoklama_ve_erteleme(self):
         async def f():
-            async def topla(ws, sn, yanit=True):
+            async def topla(ws, sn, kosul=None):
+                """sn boyunca, kosul verildiyse onu sağlayan telemetri gelene kadar (en çok sn) okur. Son telemetriyi döndürür."""
                 son, tel = asyncio.get_running_loop().time() + sn, None
                 while (k := son - asyncio.get_running_loop().time()) > 0:
                     try:
                         d = await ws.receive_json(timeout=k)
                     except asyncio.TimeoutError:
                         break
-                    if d.get("type") == "olc" and yanit:
+                    if d.get("type") == "olc":
                         await ws.send_json({"type": "yanki", "id": d["id"]})
                     elif "koruma" in d:
                         tel = d["koruma"]
+                        if kosul and kosul(tel):
+                            break
                     await ws.send_json({"type": "drive", "t": 0, "s": 0})
                 return tel
             async with self.c.ws_connect("/ws", headers=self.basim) as ws:
@@ -248,12 +260,18 @@ class Web(Temel):
                 self.p.battery.a = 0.5
                 self.p.charge = None
                 await ws.send_json({"type": "korumaSim", "unutuldu": True})
-                tel = await topla(ws, 0.8)
+                tel = await topla(ws, 10, lambda k: k["unutma"]["durum"] == "uyari")
                 self.assertEqual(tel["unutma"]["durum"], "uyari")
                 self.assertTrue(tel["unutma"]["pilFisi"])
                 await ws.send_json({"type": "unutmaErtele"})
-                self.assertEqual((await topla(ws, 0.8))["unutma"]["durum"], "bekliyor")
-            await asyncio.sleep(0.2)
+                # Süre değil koşul: makine 0,8 sn'nin çoğunda süreci durdurunca okunan son telemetri ertelemeden öncekiydi
+                tel = await topla(ws, 10, lambda k: k["unutma"]["durum"] != "uyari")
+                self.assertEqual(tel["unutma"]["durum"], "bekliyor")
+                self.assertGreater(self.kw.k.unutma.erteli, 0.0, "uyarı kendiliğinden değil, ertelendiği için kalktı")
+            for _ in range(200):                             # kapanışı sunucu bir sonraki turda görür
+                if self.kw.k.olcer is None:
+                    break
+                await asyncio.sleep(0.05)
             self.assertIsNone(self.kw.k.olcer)
         self.calistir(f)
 

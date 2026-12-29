@@ -52,8 +52,9 @@ class BolgeKartPcb(unittest.TestCase):
         """Ölçü, vida ve fişler 3D modelle aynı yerde; yalnız SAPMA'dakiler ayrılır. Model karta uyarlanınca da (MODEL + SAPMA) geçerli."""
         for k in self.her():
             s = k.s; V = oku(EL, '..', 'blender', 'v3', 'doku', 'kartlar.json')['zone_' + s.z]; self.assertEqual((V['W'], V['H']), (s.EN, s.BOY)); self.assertEqual((s.G.en, s.G.boy), (s.EN, s.BOY)); self.assertEqual(sorted((u, v) for u, v, _ in V['delik']), sorted((x, round(s.BOY - y, 2)) for x, y in s.VIDA)); self.assertEqual(len(s.VIDA), {'F': 7, 'R': 4}[s.z])      # F: 4 köşe + BURUN'un 3 dikmesi; model v'yi önden, KiCad y'yi arkadan sayar
-            ad = {'ZF_FL1': 'F_L1', 'ZF_FE5': 'F_E5', 'ZF_FEK': 'F_EK', 'ZR_REK': 'R_EK', 'ZF_FE1': 'F_E1', 'ZF_FLID': 'F_LID', **{'ZF_FP%d' % i: 'F_P%d' % i for i in (1, 2, 3, 4)}, 'ZR_RL4': 'R_L4', 'ZR_RE2': 'R_E2', 'ZR_RE8': 'R_E8', 'ZR_RTC': 'R_TC', **{'ZR_RP%d' % i: 'R_P%d' % i for i in (1, 2, 3, 4)}}
-            S = {ad.get(q, q[3:]): v for q, v in V['soket'].items()}; self.assertEqual(set(S) - set(s.MODEL) - {'F_E1', 'R_E2', 'R_E8', 'R_TC', 'F_EK', 'R_EK'}, set()); self.assertEqual(set(s.MODEL) - set(S), {'X9'} if s.z == 'F' else set())      # X9 kart-kart başlık: kablo soketi değil, aşağıda ayrıca
+            ad = {'ZF_FL1': 'F_L1', 'ZF_FE5': 'F_E5', 'ZF_FEK': 'F_EK', 'ZR_REK': 'R_EK', 'ZF_FE1': 'F_E1', 'ZF_FLID': 'F_LID', 'ZR_RLID': 'R_LID', 'ZR_RL4': 'R_L4', 'ZR_RE2': 'R_E2', 'ZR_RE8': 'R_E8', 'ZR_RTC': 'R_TC'}
+            S = {ad.get(q, q[3:]): v for q, v in V['soket'].items()}; self.assertEqual(set(S) - set(s.MODEL) - {'F_E1', 'R_E2', 'R_E8', 'R_TC', 'F_EK', 'R_EK'}, set()); self.assertEqual(set(s.MODEL) - set(S), {'X9'} if s.z == 'F' else set())
+            # X9 kart-kart başlık: kablo soketi değil, aşağıda ayrıca
             for r, m in s.MODEL.items():
                 if r not in S:
                     g = s.govde(r, k.yer[r]); self.assertLess(math.dist(((g[0] + g[2]) / 2, s.BOY - (g[1] + g[3]) / 2), m), .02, r); self.assertFalse(k.yer[r][3]); continue
@@ -72,18 +73,18 @@ class BolgeKartPcb(unittest.TestCase):
             self.assertEqual(T.denetle(k.s, k.yer), [])
             for r, (x, z, a, alt) in k.yer.items(): self.assertAlmostEqual(k.F[r][0], x, 2, r); self.assertAlmostEqual(k.F[r][1], z, 2, r); self.assertEqual(k.F[r][2], 'B.Cu' if alt else 'F.Cu', r)
             ar = {r for r, q in k.F.items() if q[2] == 'B.Cu'}; self.assertEqual(ar, {r for r, q in k.s.P.items() if q['yuz'] == 'arka'}); self.assertEqual({p[5] for r in ar for p in k.P[r]} - {'thru_hole', 'np_thru_hole'}, set())
-            self.assertEqual(len(ar), {'F': 10, 'R': 6}[k.s.z])
+            self.assertEqual(len(ar), {'F': 6, 'R': 4}[k.s.z])
 
     def test_fis_alti_bos(self):
         """İçerideki yatık fişin gövdesi, takma yolu, lastik ucu ve kablosu altında kalan parça (ya da öbür yüzden gelen bacak ucu) alçak; ölçüler 3D modelin fişleriyle aynı (ana_yerlestir.fis_alti kuralı)."""
         import ast
         a = ast.parse(open(os.path.join(EL, '..', 'blender', 'v3', 'src', 'demet.py')).read()); o = {'_xh': None}
         exec(compile(ast.Module([q for q in a.body if isinstance(q, ast.FunctionDef) and q.name == '_xh' or isinstance(q, ast.Assign) and getattr(q.targets[0], 'id', '') == 'FIS'], []), 'FIS', 'exec'), o)
-        for kl, ad in {'43045-0800': 'mf8', 'S3B-XH-A': 'xh3', 'NF 2x3 L yatık': 'nf6d', 'NF 2x3 R yatık': 'nf6e'}.items():
+        for kl, ad in {'43045-0800': 'mf8', 'NF 2x3 L yatık': 'nf6d', 'NF 2x3 R yatık': 'nf6e'}.items():
             f = o['FIS'][ad]; en, boy, yol, eks, alt, _ = T.FIS_OLCU[kl]
             for x, y in ((en, f['kes'][0]), (boy, f['L']), (yol, f['ins']), (eks, f['sok'][2] / 2), (alt, f['sok'][2] / 2 - f['kes'][1] / 2)): self.assertAlmostEqual(x, y * 10, delta=.051, msg=kl)
         F, R = self.K; self.assertEqual(F.s.fis_alti(), [])                            # ZONE_F'de yatık fişler kenara dayalı: takma yolu kartın dışında
-        L = R.s.fis_alti(); self.assertEqual({q[0] for q in L}, {'X2', 'X4L', 'R_P2', 'R_P3', 'R_P4'}); ac = {}
+        L = R.s.fis_alti(); self.assertEqual({q[0] for q in L}, {'X2', 'X4L'}); ac = {}
         for r, (_, _, a_, alt) in R.yer.items():
             X, Z, _ = R.F[r]; kut = [(X + q[0], Z + q[1], X + q[2], Z + q[3]) for q in R.s.geo(r, a_, alt)[2]]; uc = [(p[2] - .85, p[3] - .85, p[2] + .85, p[3] + .85) for p in R.P[r] if p[5] == 'thru_hole']
             for fis, ne, yuz, q, h in L:
@@ -176,10 +177,10 @@ class BolgeKartPcb(unittest.TestCase):
             m = [float(q) for q in re.findall(r'[\d.]+', str(n[k.s.ad]['bakir_oz']))]; self.assertAlmostEqual(m[0] * .035, K.OZ[k.s.z][0], 3)
 
     def test_genislemeler(self):
-        """F_EK ve R_EK: aynı uç sırası, 5 V kendi sigortasından, sinyaller 100 Ω üzerinden; dizilir. ZONE_F'de alt yüzde (üstü burun panelinin), ZONE_R'de ön yüzde."""
+        """F_EK ve R_EK: aynı uç sırası, 5 V kendi sigortasından, sinyaller 100 Ω üzerinden, bölgenin iki park hattı ve 12 V'u da burada; dizilir. iki kartta da arka yüzde (ZONE_F'nin üstü burun panelinin; ZONE_R'de yatık, sol kenara bakar)."""
         for k in self.her():
-            z = k.s.z; b = k.s.P[z + '_EK']['bacak']; self.assertEqual([b[str(i)] if str(i) in b else b[i] for i in range(1, 7)], ['V5_EK' + z, 'GND'] + ['%s_EK%s' % (z, q) for q in ('SDA', 'SCL', 'TX', 'RX')])
-            self.assertEqual(set(k.s.P['PTC2']['bacak'].values()), {'V5_' + z, 'V5_EK' + z}); self.assertEqual(bool(k.yer[z + '_EK'][3]), z == 'F')
+            z = k.s.z; b = k.s.P[z + '_EK']['bacak']; self.assertEqual([b[str(i)] if str(i) in b else b[i] for i in range(1, 9)], ['V5_EK' + z, 'GND', z + '_EKSDA', 'VPARK_' + z, 'PARK_%s1' % z, 'PARK_%s3' % z, z + '_EKSCL', z + '_EKRX'])
+            self.assertEqual(set(k.s.P['PTC2']['bacak'].values()), {'V5_' + z, 'V5_EK' + z}); self.assertEqual(k.yer[z + '_EK'][3], 1)
 
     def test_imza(self):
         for k in self.her():
